@@ -1,8 +1,30 @@
 import { useRef, useEffect, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { useGLTF, useAnimations } from '@react-three/drei';
 import { useSphere } from '@react-three/cannon';
 import * as THREE from 'three';
+
+// Placeholder fighter visual until Soldier.glb is added
+function FighterMesh() {
+  return (
+    <group>
+      {/* Body */}
+      <mesh castShadow>
+        <capsuleGeometry args={[0.3, 1.2, 4, 8]} />
+        <meshStandardMaterial color="#4488ff" />
+      </mesh>
+      {/* Head */}
+      <mesh position={[0, 0.9, 0]} castShadow>
+        <sphereGeometry args={[0.25]} />
+        <meshStandardMaterial color="#ffcc88" />
+      </mesh>
+      {/* Direction indicator */}
+      <mesh position={[0, 0.5, 0.4]} castShadow>
+        <coneGeometry args={[0.1, 0.3, 8]} rotation={[Math.PI / 2, 0, 0]} />
+        <meshStandardMaterial color="#ff4444" />
+      </mesh>
+    </group>
+  );
+}
 
 export function Fighter({ position = [0, 1, 0], targetPosition = [0, 0, 5] }) {
   const group = useRef();
@@ -17,10 +39,13 @@ export function Fighter({ position = [0, 1, 0], targetPosition = [0, 0, 5] }) {
     fixedRotation: true,
   }));
 
-  // Load the GLB model with animations
-  // Note: Place Soldier.glb in /public/models/ directory
-  const { scene, animations } = useGLTF('/models/Soldier.glb');
-  const { actions, names } = useAnimations(animations, group);
+  // Note: To use the Soldier.glb model with animations:
+  // 1. Place Soldier.glb in /client/public/models/
+  // 2. Uncomment the useGLTF and useAnimations hooks below
+  // 3. Replace <FighterMesh /> with <primitive ref={group} object={scene} />
+  
+  // const { scene, animations } = useGLTF('/models/Soldier.glb');
+  // const { actions } = useAnimations(animations, group);
 
   // Current animation state
   const [currentAnimation, setCurrentAnimation] = useState('Idle');
@@ -71,33 +96,25 @@ export function Fighter({ position = [0, 1, 0], targetPosition = [0, 0, 5] }) {
     };
   }, []);
 
-  // Play animations based on movement
-  useEffect(() => {
-    const speed = Math.sqrt(velocity[0] ** 2 + velocity[2] ** 2);
-    let newAnimation = 'Idle';
-
-    if (speed > 0.1) {
-      newAnimation = speed > 3 ? 'Run' : 'Walk';
-    }
-
-    if (newAnimation !== currentAnimation) {
-      const current = actions[currentAnimation];
-      const next = actions[newAnimation];
-
-      if (current) current.fadeOut(0.3);
-      if (next) {
-        next.reset().fadeIn(0.3).play();
-      }
-      setCurrentAnimation(newAnimation);
-    }
-  }, [velocity, actions, currentAnimation]);
-
-  // Start idle animation on mount
-  useEffect(() => {
-    if (actions.Idle) {
-      actions.Idle.play();
-    }
-  }, [actions]);
+  // Note: Animation code for when Soldier.glb is added
+  // useEffect(() => {
+  //   const speed = Math.sqrt(velocity[0] ** 2 + velocity[2] ** 2);
+  //   let newAnimation = 'Idle';
+  //   if (speed > 0.1) {
+  //     newAnimation = speed > 3 ? 'Run' : 'Walk';
+  //   }
+  //   if (newAnimation !== currentAnimation) {
+  //     const current = actions[currentAnimation];
+  //     const next = actions[newAnimation];
+  //     if (current) current.fadeOut(0.3);
+  //     if (next) next.reset().fadeIn(0.3).play();
+  //     setCurrentAnimation(newAnimation);
+  //   }
+  // }, [velocity, actions, currentAnimation]);
+  //
+  // useEffect(() => {
+  //   if (actions.Idle) actions.Idle.play();
+  // }, [actions]);
 
   useFrame(() => {
     if (!ref.current || !group.current) return;
@@ -129,15 +146,16 @@ export function Fighter({ position = [0, 1, 0], targetPosition = [0, 0, 5] }) {
     api.velocity.set(moveVector.x, velocity[1], moveVector.z);
 
     // Sync visual model with physics body
-    group.current.position.copy(ref.current.position);
+    if (group.current && ref.current) {
+      group.current.position.copy(ref.current.position);
+    }
   });
 
   return (
     <group ref={ref}>
-      <primitive ref={group} object={scene} />
+      <group ref={group}>
+        <FighterMesh />
+      </group>
     </group>
   );
 }
-
-// Preload the model
-useGLTF.preload('/models/Soldier.glb');

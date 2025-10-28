@@ -1,6 +1,6 @@
 import { Canvas } from '@react-three/fiber';
 import { Physics } from '@react-three/cannon';
-import { OrbitControls, Sky, Environment } from '@react-three/drei';
+import { OrbitControls, Sky } from '@react-three/drei';
 import { Fighter } from './Fighter';
 import { Ground } from './Ground';
 import { TargetDummy } from './TargetDummy';
@@ -11,6 +11,7 @@ export function Scene() {
       <Canvas
         shadows
         camera={{ position: [0, 5, 10], fov: 50 }}
+        gl={{ antialias: true, alpha: false }}
       >
         <Sky sunPosition={[100, 20, 100]} />
         <ambientLight intensity={0.5} />
@@ -20,6 +21,7 @@ export function Scene() {
           castShadow
           shadow-mapSize={[2048, 2048]}
         />
+        <pointLight position={[-10, 10, -10]} intensity={0.3} />
         
         <Physics gravity={[0, -9.81, 0]}>
           <Fighter position={[0, 1, 0]} targetPosition={[0, 0, 5]} />
@@ -27,7 +29,6 @@ export function Scene() {
           <Ground />
         </Physics>
 
-        <Environment preset="sunset" />
         <OrbitControls 
           enablePan={false}
           minPolarAngle={Math.PI / 4}
