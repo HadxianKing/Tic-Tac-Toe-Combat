@@ -18,8 +18,8 @@ function FighterMesh() {
         <meshStandardMaterial color="#ffcc88" />
       </mesh>
       {/* Direction indicator */}
-      <mesh position={[0, 0.5, 0.4]} castShadow>
-        <coneGeometry args={[0.1, 0.3, 8]} rotation={[Math.PI / 2, 0, 0]} />
+      <mesh position={[0, 0.5, 0.4]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+        <coneGeometry args={[0.1, 0.3, 8]} />
         <meshStandardMaterial color="#ff4444" />
       </mesh>
     </group>
