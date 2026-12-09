@@ -6,6 +6,8 @@ import * as Y from 'yuka';
 import { RagdollFighter } from './vendor/rfc/src/fighter/RagdollFighter.js';
 import { FighterAI } from './vendor/rfc/src/ai/FighterAI.js';
 import { RigSimulation, initPhysics, STEP } from './vendor/stick-steel/lib/rig/physics';
+import {FootPlanner,clampWalk} from './gait';
+import {solve2BoneIK,safeLimbQuat} from './vendor/rfc/src/fighter/kinematics/LimbKinematics.js';
 const YUKA = (Y as any).Vehicle ? Y : (Y as any).default;
 export const DT=1/120;
 export const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
@@ -23,7 +25,7 @@ export function relativeInput(input:Input,player:T.Vector3,opponent:T.Vector3):I
  return boundedInput(-p.z*fx-p.x*fz,-p.z*fz+p.x*fx);
 }
 export function seekInput(from:T.Vector3,to:T.Vector3):Input{
-  if(from.distanceTo(to)<1.3)return {x:0,z:0};
+  if(Math.hypot(from.x-to.x,from.z-to.z)<1.3)return {x:0,z:0};
   const v=new YUKA.Vehicle();v.maxSpeed=1;
   v.position.set(from.x,0,from.z);
   const target=new YUKA.Vector3(to.x,0,to.z);
@@ -36,6 +38,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene()){
   const root=new T.Group();scene.add(root);
   let world:any, events:any, fighters:any[], ai:any, meshes:any[][]=[];
   let ticks=0,collisionStarts=0,elapsedMs=0;
+  const gaitStates:any[]=[];let lastCommand={x:0,z:0};
   const fixed=engine==='cannon'?1/60:STEP;
   if(engine==='cannon'){
     world=new C.World({gravity:new C.Vec3(0,-9.81,0)});
@@ -53,7 +56,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene()){
     world.createCollider(RAPIER.ColliderDesc.cuboid(6,.1,6).setTranslation(0,-.1,0).setFriction(.85).setCollisionGroups((1<<16)|6));
     fighters=[new RigSimulation({world,events,collisionGroups:(2<<16)|5}),new RigSimulation({world,events,collisionGroups:(4<<16)|3})];
     fighters.forEach((f,i)=>{
-      f.origin.set(i?1.35:-1.35,0,0);f.heading=i?-Math.PI/2:Math.PI/2;f.reset();
+      f.origin.set(i?1.35:-1.35,0,0);f.heading=i?-Math.PI/2:Math.PI/2;f.setPose('guard');f.reset(true);
       meshes[i]=[...f.parts.values()].map((p:any)=>{
         const geometry=p.shape==='head'?new T.SphereGeometry(p.radius,16,12):p.shape==='foot'?new T.BoxGeometry(.144,.12,.29):p.shape==='hand'?new T.BoxGeometry(.075,.09,.11):new T.CapsuleGeometry(p.radius,Math.max(.01,p.length-2*p.radius),4,8);
         const mesh=new T.Mesh(geometry,new T.MeshStandardMaterial({color:i?0x457bb7:0xb74b45}));root.add(mesh);return {mesh,part:p};
@@ -61,32 +64,93 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene()){
     });
   }
   const position=(i:number)=>vec(engine==='cannon'?fighters[i].pelvis.position:fighters[i].parts.get('pelvis').body.translation());
+  const sides=['left','right'];
+  const up=new T.Vector3(0,1,0);
+  function rootRotation(i:number){const f=fighters[i];return new T.Quaternion().setFromAxisAngle(up,engine==='cannon'?f.facingAngle:f.heading);}
+  function rootPoint(i:number){return engine==='cannon'?fighters[i].rootPosition.clone():fighters[i].origin.clone();}
+  function initGait(i:number){
+    const f=fighters[i],r=rootRotation(i),root=rootPoint(i),inv=r.clone().invert();
+    const feet=engine==='cannon'?sides.map(s=>{const shin=f.currentPoseTarget[s+'Shin'];return shin.p.clone().add(new T.Vector3(0,-.20,0).applyQuaternion(shin.q));}):sides.map(s=>f.targets[s+'Foot'].clone().applyQuaternion(r).add(root));
+    const offsets=feet.map(p=>p.clone().sub(root).applyQuaternion(inv));
+    const footOffsets=engine==='cannon'?sides.map((s,j)=>f.currentPoseTarget[s+'Foot'].p.clone().sub(feet[j]).applyQuaternion(inv)):[];
+    const footRot=engine==='cannon'?sides.map(s=>inv.clone().multiply(f.currentPoseTarget[s+'Foot'].q)):[];
+    gaitStates[i]={plan:new FootPlanner(feet),offsets,footOffsets,footRot};
+  }
+  fighters.forEach((_,i)=>initGait(i));
+  function gaitFeet(i:number,velocity:T.Vector3){
+    const g=gaitStates[i],r=rootRotation(i),root=rootPoint(i);
+    const desired=g.offsets.map((p:T.Vector3)=>p.clone().applyQuaternion(r).add(root));
+    return g.plan.advance(desired,velocity,fixed);
+  }
+  function cannonGait(i:number){
+    const f=fighters[i],p=f.currentPoseTarget;
+    if(!p||f.limp||f.ragdollMode!=='HYBRID'||f.getUpTimer>0||f.state==='STRIKING'||f.jumpState!=='GROUNDED'||f.isRocked){gaitStates[i].suspended=true;return;}
+    if(gaitStates[i].suspended)initGait(i);
+    const feet=gaitFeet(i,f.rootVelocity),r=rootRotation(i),g=gaitStates[i],forward=new T.Vector3(1,0,0).applyQuaternion(r);
+    sides.forEach((s,j)=>{
+      const hip=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?-.15:.15).applyQuaternion(p.pelvis.q));
+      const ankle=feet[j].clone(),difference=ankle.clone().sub(hip);
+      if(difference.length()>.815)ankle.copy(hip).add(difference.setLength(.815));
+      const knee=solve2BoneIK(hip,ankle,.42,.40,forward);
+      p[s+'Thigh']={p:hip.clone().lerp(knee,.5),q:safeLimbQuat(hip,knee,forward,up)};
+      p[s+'Shin']={p:knee.clone().lerp(ankle,.5),q:safeLimbQuat(knee,ankle,forward,up)};
+      p[s+'Foot']={p:ankle.clone().add(g.footOffsets[j].clone().applyQuaternion(r)),q:r.clone().multiply(g.footRot[j])};
+    });
+  }
+  function bodyPoints(){return fighters.flatMap(f=>engine==='cannon'?f.bodies.map((b:any)=>vec(b.position)):[...f.parts.values()].map((p:any)=>vec(p.body.translation())));}
+  function footPositions(i:number){const f=fighters[i];return engine==='cannon'?sides.map(s=>vec(f[s+'Foot'].position)):sides.map(s=>vec(f.parts.get(s+' foot').body.translation()));}
   function sync(){
     if(engine==='cannon'){fighters.forEach(f=>f.updateMeshTransforms());return;}
     for(const list of meshes)for(const {mesh,part} of list){mesh.position.copy(part.body.translation());mesh.quaternion.copy(part.body.rotation()).multiply(part.visualRotation);}
   }
   function step(input:Input={x:0,z:0},opponent:Opponent='idle',strength=.6){
-    const t=performance.now();const p=boundedInput(input.x,input.z);
-    const q=opponent==='idle'?{x:0,z:0}:seekInput(position(1),position(0));
+    const t=performance.now();const p=clampWalk(boundedInput(input.x,input.z),position(0),position(1));
+    const q=opponent==='idle'?{x:0,z:0}:clampWalk(seekInput(position(1),position(0)),position(1),position(0));lastCommand=p;
     if(engine==='cannon'){
-      fighters[0].move(p.x,p.z);
-      if(opponent==='vendor')ai.update(fixed);else fighters[1].move(q.x,q.z);
-      fighters.forEach(f=>f.planReferencePose(fixed));world.step(fixed);
+      const previous=fighters.map(f=>f.bodies.map((b:any)=>vec(b.position)));
+      fighters[0].move(p.x*.38,p.z*.38);
+      if(opponent==='vendor')ai.update(fixed);else fighters[1].move(q.x*.38,q.z*.38);
+      if(opponent==='vendor'){
+        const f=fighters[1],v=f.targetMoveVelocity;const safe=clampWalk(boundedInput(v.x,v.z),position(1),position(0));v.x=safe.x*.66;v.z=safe.z*.66;
+      }
+      const restore:any[]=[];
+      fighters.forEach((f,i)=>{
+        f.planReferencePose(fixed);cannonGait(i);
+        // Pose is authoritative for HYBRID. Let the solver advance from the previous
+        // position once, then align the visible pose and collider without double integration.
+        if(f.ragdollMode==='HYBRID'&&!f.limp&&f.currentPoseTarget&&f.getUpTimer<=0){
+          f.bodies.forEach((b:any,j:number)=>{const target=f.currentPoseTarget[b.partName];if(!target||b.type!==C.Body.KINEMATIC)return;
+            const old=previous[i][j],dest=target.p.clone();
+            b.position.set(old.x,old.y,old.z);b.velocity.set((dest.x-old.x)/fixed,(dest.y-old.y)/fixed,(dest.z-old.z)/fixed);b.quaternion.copy(target.q);b.aabbNeedsUpdate=true;
+            restore.push({b,dest,q:target.q});
+          });
+        }
+      });
+      world.step(fixed);
+      for(const {b,dest,q:rot} of restore){b.position.copy(dest);b.quaternion.copy(rot);b.aabbNeedsUpdate=true;}
     }else{
       [p,q].forEach((v,i)=>{const f=fighters[i];f.strength=clamp(strength,.04,1);
-        f.origin.x=clamp(f.origin.x+v.x*fixed*.75,-3,3);f.origin.z=clamp(f.origin.z+v.z*fixed*.75,-3,3);f.prepareStep();
+        if(!f.ragdoll){
+          const delta=position(1-i).sub(position(i));const desired=Math.atan2(delta.x,delta.z);
+          const diff=Math.atan2(Math.sin(desired-f.heading),Math.cos(desired-f.heading));f.heading+=clamp(diff,-2*fixed,2*fixed);
+          const vel=new T.Vector3(v.x*.48,0,v.z*.48);
+          f.origin.x=clamp(f.origin.x+vel.x*fixed,-3,3);f.origin.z=clamp(f.origin.z+vel.z*fixed,-3,3);
+          const feet=gaitFeet(i,vel),inv=rootRotation(i).invert();
+          sides.forEach((s,j)=>{f.targets[s+'Foot'].copy(feet[j].sub(f.origin).applyQuaternion(inv));});
+        }
+        f.prepareStep();
       });world.step(events);events.drainCollisionEvents((_a:any,_b:any,started:boolean)=>{if(started)collisionStarts++;});
     }
     ticks++;elapsedMs+=performance.now()-t;
   }
   function release(){fighters.forEach(f=>{if(engine==='cannon')f.setRagdollMode('PASSIVE');else f.ragdoll=true;});}
-  function perturb(){const f=fighters[1];if(engine==='cannon'){f.setRagdollMode('ACTIVE');f.pelvis.applyImpulse(new C.Vec3(2,0,0));}else f.parts.get('pelvis').body.applyImpulse({x:2,y:0,z:0},true);}
-  function pose(name:'ready'|'guard'|'reach'){if(engine==='rapier')fighters.forEach(f=>f.setPose(name));else fighters.forEach(f=>f.setBlocking(name==='guard'));}
+  function perturb(){const f=fighters[1];if(engine==='cannon'){f.setRagdollMode('PASSIVE');f.autoRecoverTimer=0;f.pelvis.applyImpulse(new C.Vec3(2,0,0));}else f.parts.get('pelvis').body.applyImpulse({x:2,y:0,z:0},true);}
+  function pose(name:'ready'|'guard'|'reach'){if(engine==='rapier')fighters.forEach((f,i)=>{f.setPose(name);initGait(i);});else fighters.forEach(f=>f.setBlocking(name==='guard'));}
   function metrics(){const heights=fighters.map((_,i)=>position(i).y);
     const bodies=fighters.map(f=>engine==='cannon'?f.bodies.length:f.parts.size);
     const finite=fighters.every(f=>engine==='cannon'?f.bodies.every((b:any)=>[b.position.x,b.position.y,b.position.z].every(Number.isFinite)):[...f.parts.values()].every((p:any)=>{const b=p.body.translation();return [b.x,b.y,b.z].every(Number.isFinite);}));
-    return {engine,ticks,simSeconds:ticks*fixed,bodies,heights,finite,collisionStarts,meanStepMs:ticks?elapsedMs/ticks:0,jointError:engine==='rapier'?Math.max(...fighters.map(f=>f.diagnostics().maxJointError)):null};
+    return {engine,ticks,simSeconds:ticks*fixed,bodies,heights,finite,collisionStarts,positions:[position(0).toArray(),position(1).toArray()],steps:gaitStates.map(g=>g.plan.completed),lastCommand,meanStepMs:ticks?elapsedMs/ticks:0,jointError:engine==='rapier'?Math.max(...fighters.map(f=>f.diagnostics().maxJointError)):null};
   }
   function dispose(){if(engine==='cannon')fighters.forEach(f=>f.destroy());else{for(const list of meshes)for(const {mesh} of list){mesh.geometry.dispose();mesh.material.dispose();}events.free();world.free();}scene.remove(root);}
-  sync();return {engine,fixed,step,sync,pose,release,perturb,metrics,dispose,position};
+  sync();return {engine,fixed,step,sync,pose,release,perturb,metrics,dispose,position,bodyPoints,footPositions};
 }

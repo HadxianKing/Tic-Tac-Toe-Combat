@@ -20,6 +20,19 @@ jobs:
       - run: npm install --ignore-scripts --no-audit --no-fund
       - run: npm test
       - run: npm run build
+      - name: Browser touch and rotation checks
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          npm run preview -- --port 4173 > /tmp/tttc-preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          npm run test:browser
+      - name: Preserve browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: physics-lab-browser-evidence
+          path: simulator/landscape-*.png
+          if-no-files-found: ignore
       - name: Preserve dependency resolution for review
         if: always()
         uses: actions/upload-artifact@v4
