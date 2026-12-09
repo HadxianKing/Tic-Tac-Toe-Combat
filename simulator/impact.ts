@@ -1,0 +1,26 @@
+import * as T from 'three';
+export type Sample={point:T.Vector3,targets:{zone:string,center:T.Vector3,radius:number}[]};
+export function sweptContact(before:Sample,after:Sample,radius:number){
+ let best:{zone:string,distance:number}|null=null;
+ for(const target of after.targets){
+  const old=before.targets.find(t=>t.zone===target.zone);if(!old)continue;
+  const a=before.point.clone().sub(old.center),b=after.point.clone().sub(target.center),v=b.clone().sub(a);
+  const t=v.lengthSq()>1e-9?T.MathUtils.clamp(-a.dot(v)/v.lengthSq(),0,1):0;
+  const distance=a.addScaledVector(v,t).length();
+  if(distance<=target.radius+radius&&(!best||distance<best.distance))best={zone:target.zone,distance};
+ }return best;
+}
+export class PracticeHealth {
+ health=[100,100];lastHit=[-100,-100];downUntil=[0,0];hits=[0,0];knockdowns=[0,0];time=0;last='Ready';serial=[-1,-1];
+ tick(dt:number){this.time+=dt;for(let i=0;i<2;i++)if(this.time-this.lastHit[i]>=1)this.health[i]=Math.min(100,this.health[i]+dt*24);}
+ land(attacker:number,serial:number,zone:string,amount:number){
+  const defender=1-attacker;
+  if(this.serial[attacker]===serial||this.downUntil[defender]>this.time)return false;
+  this.serial[attacker]=serial;this.hits[attacker]++;this.health[defender]=Math.max(0,this.health[defender]-amount);this.lastHit[defender]=this.time;
+  this.last=(attacker===0?'Red':'Blue')+' landed · '+zone;
+  if(this.health[defender]===0)this.down(defender);
+  return true;
+ }
+ down(i:number){if(this.downUntil[i]>this.time)return;this.knockdowns[i]++;this.downUntil[i]=this.time+1.65;this.last=(i===0?'Red':'Blue')+' knocked down';}
+ snapshot(){return {health:this.health.slice(),hits:this.hits.slice(),knockdowns:this.knockdowns.slice(),last:this.last,down:this.downUntil.map(t=>t>this.time)};}
+}

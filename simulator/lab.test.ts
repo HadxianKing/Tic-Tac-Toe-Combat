@@ -76,3 +76,15 @@ test('side lock preserves chosen ordering; unlocked arena view permits exchange 
  assert.equal(sideForView(Math.PI,followGoal(Math.PI,'arcade',false,1,0)),-1);
  for(let i=1;i<=360;i++)assert.ok(Math.abs(angleDelta(followGoal((i-1)*Math.PI/180,'arcade',false,1,0),followGoal(i*Math.PI/180,'arcade',false,1,0)))<.03);
 });
+
+import {PracticeHealth,sweptContact} from './impact';
+test('practice hit deduplication, recovery delay and knockdown',()=>{const h=new PracticeHealth();assert.ok(h.land(0,1,'body',20));assert.equal(h.health[1],80);assert.equal(h.land(0,1,'body',20),false);h.tick(.9);assert.equal(h.health[1],80);h.tick(.2);assert.ok(h.health[1]>80);for(let i=2;i<8;i++)h.land(0,i,'body',20);assert.equal(h.health[1],0);assert.equal(h.knockdowns[1],1);h.tick(2);assert.ok(h.health[1]>0);});
+test('swept proxy checks contact and misses',()=>{const t=[{zone:'body',center:new T.Vector3(),radius:.2}];assert.ok(sweptContact({point:new T.Vector3(-1,0,0),targets:t},{point:new T.Vector3(1,0,0),targets:t},.1));assert.equal(sweptContact({point:new T.Vector3(-1,1,0),targets:t},{point:new T.Vector3(1,1,0),targets:t},.1),null);});
+for(const engine of ['cannon','rapier'] as const)test(engine+' practice miss, approach, hit and push recovery',async()=>{const l=await createLab(engine);try{
+ const tick=(s:number,x=0)=>{for(let i=0;i<Math.round(s/l.fixed);i++)l.step({x,z:0});};
+ tick(.5);l.action('jab');tick(.7);assert.equal(l.metrics().practice.hits[0],0);
+ tick(7,1);tick(.4);for(let i=0;i<5;i++){l.action(i%2?'cross':'jab');tick(.6);}
+ console.log('practice contacts',engine,JSON.stringify(l.metrics().practice),l.metrics().positions);assert.ok(l.metrics().practice.hits[0]>0,'close attack contact');
+ l.perturb();tick(.7);assert.ok(l.metrics().practice.down[1]);tick(3);assert.ok(l.position(1).y>.60,'recovery height');assert.ok(l.metrics().finite);
+ }finally{l.dispose();}
+});

@@ -1,5 +1,5 @@
-export type Strike='jab'|'cross'|'leadElbow'|'rearElbow';
-export type Action='jab'|'cross'|'clinch';
+export type Strike='jab'|'cross'|'leadElbow'|'rearElbow'|'hook'|'uppercut';
+export type Action='jab'|'cross'|'clinch'|'hook'|'uppercut';
 export function stickVector(x:number,y:number,dead=.10){
  const n=Math.hypot(x,y);if(!Number.isFinite(n)||n<=dead)return {x:0,z:0};
  const scale=(Math.min(1,n)-dead)/(1-dead);return {x:x/n*scale,z:y/n*scale};
@@ -14,10 +14,11 @@ export class Actions {
    this.last=this.mode==='entering'?'Clinch entry':'Clinch exit';return;
   }
   if(this.mode!=='free'&&this.mode!=='clinch'){this.last='Wait for clinch transition';return;}
+  if(this.mode==='clinch'&&a!=='jab'&&a!=='cross')return;
   const strike:Strike=this.mode==='clinch'?(a==='jab'?'leadElbow':'rearElbow'):a;
   if(this.punch)this.queued=strike;else this.start(strike);
  }
- start(a:Strike){this.punch=a;this.time=0;this.count++;this.last=({jab:'Jab',cross:'Cross',leadElbow:'Lead elbow',rearElbow:'Rear elbow'})[a];}
+ start(a:Strike){this.punch=a;this.time=0;this.count++;this.last=({jab:'Jab',cross:'Cross',leadElbow:'Lead elbow',rearElbow:'Rear elbow',hook:'Hook',uppercut:'Uppercut'})[a];}
  update(dt:number,gap:number,standing:boolean){
   this.modeTime+=dt;
   if(!standing){this.mode='free';this.punch=null;this.queued=null;this.last='Reset to stand';return;}

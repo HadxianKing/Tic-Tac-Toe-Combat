@@ -28,3 +28,6 @@ Screen-directional movement uses the actual camera azimuth. Default follow camer
 
 ## v0.6 camera modes
 UFC-inspired Arcade and Cinematic tracking use independently tuned angular response and viewing elevation. Lock fighter sides preserves ordering at time of enable; unlocked tracking stays in a stable arena hemisphere and permits side exchange. Fixed and manual orbit remain available. These are original approximations, not EA's proprietary implementation. Direction mapping uses actual camera azimuth. Camera choice and side lock persist across orientation changes and engine resets within the session. See EA UFC5 accessibility resources and post-beta notes, plus Dexerto camera guide.
+
+## v0.7 practice impact
+Geometric swept contact proxies, arbitrary practice health. Regeneration, scripted ragdoll and recovery. Rapier recovery resets pose at landing position; Cannon uses vendor stand-up blend. Imported MIT FootTarget swingArc drives foot lift. Hook/uppercut experimental. No verified physical clinch grip.

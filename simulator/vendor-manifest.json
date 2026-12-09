@@ -110,5 +110,29 @@
     "sourcePath": "lib/rig/hand.ts",
     "blob": "e9c4d72b9af2587ba5f939b75f451f9f058279ab",
     "license": "MIT"
+  },
+  {
+    "path": "simulator/vendor/locomotion/LICENSE",
+    "upstream": "PabloMesquida/three-procedural-locomotion",
+    "commit": "3441e5992828c29202f50d1a1250cf4830b1df32",
+    "sourcePath": "LICENSE",
+    "blob": "8fdaf5b13e233f54c6f2eb14075ce9fd505454cf",
+    "license": "MIT"
+  },
+  {
+    "path": "simulator/vendor/locomotion/src/locomotion/FootTarget.ts",
+    "upstream": "PabloMesquida/three-procedural-locomotion",
+    "commit": "3441e5992828c29202f50d1a1250cf4830b1df32",
+    "sourcePath": "src/locomotion/FootTarget.ts",
+    "blob": "9a5e8ffec45d1a45350f7b42e309fb892768369a",
+    "license": "MIT"
+  },
+  {
+    "path": "simulator/vendor/locomotion/src/rig/HumanRig.ts",
+    "upstream": "PabloMesquida/three-procedural-locomotion",
+    "commit": "3441e5992828c29202f50d1a1250cf4830b1df32",
+    "sourcePath": "src/rig/HumanRig.ts",
+    "blob": "f5d52a422c441ddc0e7dca867364254e9d689155",
+    "license": "MIT"
   }
 ]

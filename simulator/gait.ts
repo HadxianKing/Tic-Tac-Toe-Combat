@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {swingArc} from './vendor/locomotion/src/locomotion/FootTarget.ts';
 export const STEP_LIFT=.075;
 export class FootPlanner {
   feet:T.Vector3[]; private start:T.Vector3|null=null; private end:T.Vector3|null=null; private swing=-1; private clock=0;
@@ -16,7 +17,7 @@ export class FootPlanner {
       this.clock=Math.min(this.duration,this.clock+dt);
       const t=this.clock/this.duration,s=t*t*(3-2*t);
       this.feet[this.swing].copy(this.start!).lerp(this.end!,s);
-      this.feet[this.swing].y+=STEP_LIFT*Math.sin(Math.PI*t);
+      this.feet[this.swing].y+=STEP_LIFT*swingArc(t,1);
       if(t>=1){this.feet[this.swing].copy(this.end!);this.swing=-1;this.completed++;}
     }
     return this.feet.map(p=>p.clone());
