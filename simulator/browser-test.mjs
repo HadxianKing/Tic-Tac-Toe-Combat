@@ -51,7 +51,7 @@ try{
   await page.selectOption('#camera','arcade');assert.equal((await state()).cameraMode,'arcade');
   await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>window.__TTTC_STATE__().orientation==='portrait');
   // Make settings scrollable, then drag the joystick beyond its hit area in all four directions.
-  await page.locator('details').evaluate(e=>e.open=true);
+  await page.locator('#physicsPanel').evaluate(e=>e.open=true);
   await page.evaluate(()=>document.querySelector('main').scrollTop=0);
   const scrollBefore=await page.evaluate(()=>[scrollX,scrollY,document.querySelector('main').scrollTop]);
   const r=await page.locator('#joystick').boundingBox();assert.ok(r);
@@ -64,9 +64,13 @@ try{
    await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
    await page.waitForFunction(()=>!document.body.classList.contains('game-touch')&&Math.hypot(window.__TTTC_STATE__().input.x,window.__TTTC_STATE__().input.z)===0);
   }
-  await page.locator('details').evaluate(e=>e.open=false);
+  await page.locator('#physicsPanel').evaluate(e=>e.open=false);
   await touch.detach();
  }
+ await page.locator('#motionPanel').evaluate(e=>e.open=true);
+ await page.waitForFunction(()=>document.querySelector('#motionStatus').textContent.includes('mapped joints'),{},{timeout:15000});
+ await page.selectOption('#motionSelect','punch');await page.waitForFunction(()=>document.querySelector('#motionStatus').textContent.includes('mapped joints'),{},{timeout:15000});
+ console.log('Imported VRMA preview loaded idle and punch clips.');
  assert.deepEqual(errors,[]);
  console.log('Browser acceptance: two simultaneous touch pointers, movement during jab, elbow buttons, portrait/landscape, both engines, framing, Arcade/Cinematic/fixed/orbit and side-lock controls; four-direction joystick no-scroll checks passed.');
 }finally{await browser.close();}

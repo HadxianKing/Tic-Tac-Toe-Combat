@@ -134,5 +134,101 @@
     "sourcePath": "src/rig/HumanRig.ts",
     "blob": "f5d52a422c441ddc0e7dca867364254e9d689155",
     "license": "MIT"
+  },
+  {
+    "path": "simulator/vendor/ekza/LICENSE",
+    "sourcePath": "LICENSE",
+    "blob": "6a4d44b631d51b65f72dee3c26f21d2e2b69032a",
+    "license": "MIT",
+    "upstream": "ekza-space/ekza-studio",
+    "commit": "b7e3e92f25d2656caace50c0869aeef0d562dbf3"
+  },
+  {
+    "path": "simulator/vendor/ekza/boneMap.ts",
+    "sourcePath": "packages/io/src/library/boneMap.ts",
+    "blob": "9a249c41f970f1193193537f495478deaa465bdf",
+    "license": "MIT",
+    "upstream": "ekza-space/ekza-studio",
+    "commit": "b7e3e92f25d2656caace50c0869aeef0d562dbf3"
+  },
+  {
+    "path": "simulator/public/motions/idle.vrma",
+    "sourcePath": "apps/web/public/library/animations/idle.vrma",
+    "blob": "1ccb494b0fbe8880fcd5e200108f45856f2c42be",
+    "license": "CC0-1.0",
+    "upstream": "ekza-space/ekza-studio",
+    "commit": "b7e3e92f25d2656caace50c0869aeef0d562dbf3"
+  },
+  {
+    "path": "simulator/public/motions/walk.vrma",
+    "sourcePath": "apps/web/public/library/animations/walk.vrma",
+    "blob": "eda12c098a781c259cdc498753d756cd3fcc2b1e",
+    "license": "CC0-1.0",
+    "upstream": "ekza-space/ekza-studio",
+    "commit": "b7e3e92f25d2656caace50c0869aeef0d562dbf3"
+  },
+  {
+    "path": "simulator/public/motions/run.vrma",
+    "sourcePath": "apps/web/public/library/animations/run.vrma",
+    "blob": "1034e0fe090da17c64fd3d211f318bcdea22d40b",
+    "license": "CC0-1.0",
+    "upstream": "ekza-space/ekza-studio",
+    "commit": "b7e3e92f25d2656caace50c0869aeef0d562dbf3"
+  },
+  {
+    "path": "simulator/public/motions/jog.vrma",
+    "sourcePath": "apps/web/public/library/animations/jog.vrma",
+    "blob": "3adc7a35db58eb447818cb270ae135c412118bb3",
+    "license": "CC0-1.0",
+    "upstream": "ekza-space/ekza-studio",
+    "commit": "b7e3e92f25d2656caace50c0869aeef0d562dbf3"
+  },
+  {
+    "path": "simulator/public/motions/punch.vrma",
+    "sourcePath": "apps/web/public/library/animations/punch.vrma",
+    "blob": "594bd31a73f5fe0c11b6257a7571804633a5df6d",
+    "license": "CC0-1.0",
+    "upstream": "ekza-space/ekza-studio",
+    "commit": "b7e3e92f25d2656caace50c0869aeef0d562dbf3"
+  },
+  {
+    "path": "simulator/public/motions/hit.vrma",
+    "sourcePath": "apps/web/public/library/animations/hit.vrma",
+    "blob": "d27f1d596a82936a05b48c25f3d8854378cbce7f",
+    "license": "CC0-1.0",
+    "upstream": "ekza-space/ekza-studio",
+    "commit": "b7e3e92f25d2656caace50c0869aeef0d562dbf3"
+  },
+  {
+    "path": "simulator/public/motions/death.vrma",
+    "sourcePath": "apps/web/public/library/animations/death.vrma",
+    "blob": "c4999a5088591d7a21093866689283ff5620a0ce",
+    "license": "CC0-1.0",
+    "upstream": "ekza-space/ekza-studio",
+    "commit": "b7e3e92f25d2656caace50c0869aeef0d562dbf3"
+  },
+  {
+    "path": "simulator/public/motions/jump-start.vrma",
+    "sourcePath": "apps/web/public/library/animations/jump-start.vrma",
+    "blob": "32f83eb5d2654a8b15dd0de738e786f3aabf13e2",
+    "license": "CC0-1.0",
+    "upstream": "ekza-space/ekza-studio",
+    "commit": "b7e3e92f25d2656caace50c0869aeef0d562dbf3"
+  },
+  {
+    "path": "simulator/public/motions/jump-loop.vrma",
+    "sourcePath": "apps/web/public/library/animations/jump-loop.vrma",
+    "blob": "1d7016e530b2114e747e873006ea5bf934e84f0e",
+    "license": "CC0-1.0",
+    "upstream": "ekza-space/ekza-studio",
+    "commit": "b7e3e92f25d2656caace50c0869aeef0d562dbf3"
+  },
+  {
+    "path": "simulator/public/motions/jump-land.vrma",
+    "sourcePath": "apps/web/public/library/animations/jump-land.vrma",
+    "blob": "a82caa86364c7b2a5b24cf850d0d0e599428eff4",
+    "license": "CC0-1.0",
+    "upstream": "ekza-space/ekza-studio",
+    "commit": "b7e3e92f25d2656caace50c0869aeef0d562dbf3"
   }
 ]

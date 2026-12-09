@@ -88,3 +88,5 @@ for(const engine of ['cannon','rapier'] as const)test(engine+' practice miss, ap
  l.perturb();tick(.7);assert.ok(l.metrics().practice.down[1]);tick(3);assert.ok(l.position(1).y>.60,'recovery height');assert.ok(l.metrics().finite);
  }finally{l.dispose();}
 });
+
+import './asset.test';
