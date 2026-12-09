@@ -22,3 +22,6 @@ Select engine then load/reset; press Play or Single step. Hold arrows/WASD or to
 ## License and next gates
 Preserve original license notices; all vendor files copied verbatim at pinned commits. npm dependency notices: Three.js MIT https://github.com/mrdoob/three.js ; Cannon-es MIT https://github.com/pmndrs/cannon-es ; Rapier Apache-2.0 https://github.com/dimforge/rapier ; Yuka MIT https://github.com/Mugen87/yuka . Build artifacts require dependency notices and license audit before public distribution. No asset licenses inferred from code licenses.
 Next: verify install/build/headless tests; actual browser and iPhone; common rig + common timestep controlled benchmark; contact-gated attachment/release; foot placement and balance; independent pose editor and approved motion imports; then numerical position metadata and gameplay. Do not infer observed fight outcomes from simulation. No merging to main until owner review and acceptance tests.
+
+## v0.5 controls
+Screen-directional movement uses the actual camera azimuth. Default follow camera keeps red left/blue right, with fixed and orbit alternatives. Independent pointer input for movement and attacks. Contextual elbows are experimental posed animations, not validated physical strikes. Clinch movement is cooperative shared displacement, not force-coupled resistance. No hit scoring.

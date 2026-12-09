@@ -37,3 +37,25 @@ for(const engine of ['cannon','rapier'] as const)test(engine+' jab cross and cli
  tick(.5);l.action('cross');tick(.2);assert.equal(l.metrics().action.punch,'cross');tick(.6);l.action('clinch');tick(7.5);assert.equal(l.metrics().action.mode,'clinch',JSON.stringify(l.metrics()));l.action('clinch');tick(2.1);assert.equal(l.metrics().action.mode,'free');assert.ok(l.metrics().finite);
  }finally{l.dispose();}
 });
+
+import {combatAzimuth,screenMovement,smoothAzimuth} from './camera';
+test('screen movement and follow camera at cardinal angles',()=>{
+ for(const a of [0,Math.PI/2,Math.PI,-Math.PI/2]){
+ const red=new T.Vector3(-Math.cos(a),0,Math.sin(a)),blue=new T.Vector3(0,0,0);
+ const yaw=combatAzimuth(red,blue);
+ const right=screenMovement({x:1,z:0},yaw),up=screenMovement({x:0,z:-1},yaw);
+ const toward=blue.clone().sub(red).normalize();
+ assert.ok(right.x*toward.x+right.z*toward.z>.999);assert.ok(Math.abs(up.x*toward.x+up.z*toward.z)<1e-6);
+ }
+ assert.ok(Math.abs(smoothAzimuth(Math.PI-.01,-Math.PI+.01,.1)-(Math.PI-.01))<.03);
+});
+test('clinch buttons map to elbows, exit restores punches',()=>{const a=new Actions();a.press('clinch');a.update(.1,1,true);a.press('jab');assert.equal(a.punch,'leadElbow');a.press('cross');a.update(.6,1,true);assert.equal(a.punch,'rearElbow');a.press('clinch');a.update(.1,1.7,true);a.press('jab');assert.equal(a.punch,'jab');});
+for(const engine of ['cannon','rapier'] as const)test(engine+' move with attack and contextual elbow animation',async()=>{const l=await createLab(engine);try{
+ const tick=(seconds:number,x=0,z=0)=>{for(let i=0;i<Math.round(seconds/l.fixed);i++)l.step({x,z});};
+ tick(.5);const start=l.position(0);l.action('jab');tick(.25,0,-1);assert.equal(l.metrics().action.punch,'jab');assert.ok(l.position(0).z<start.z-.015,'move during jab');
+ tick(.6);l.action('clinch');tick(7.5);assert.equal(l.metrics().action.mode,'clinch');
+ const h=l.metrics().hands[0][0];l.action('jab');tick(.25);assert.equal(l.metrics().action.punch,'leadElbow');assert.ok(Math.hypot(...l.metrics().hands[0][0].map((v:number,i:number)=>v-h[i]))>.015,'lead elbow animation');
+ tick(.5);l.action('cross');tick(.25);assert.equal(l.metrics().action.punch,'rearElbow');assert.ok(l.metrics().finite);
+ l.action('clinch');tick(2.1);assert.equal(l.metrics().action.mode,'free');
+ }finally{l.dispose();}
+});

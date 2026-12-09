@@ -14,14 +14,22 @@ try{
   const before=(await state()).metrics.positions[0];
   const touch=await page.context().newCDPSession(page);
   const box=await page.locator('#joystick').boundingBox();assert.ok(box);
-  await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height*.12}]});
+  const j={x:box.x+box.width/2,y:box.y+box.height*.12,id:1};
+  await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[j]});
   await page.waitForFunction(()=>window.__TTTC_STATE__().input.z<0);
-  await page.waitForFunction(p=>window.__TTTC_STATE__().metrics.positions[0][0]>p+.12,before[0],{timeout:15000});
+  await page.waitForFunction(p=>window.__TTTC_STATE__().metrics.positions[0][2]<p-.12,before[2],{timeout:15000});
+  const jab=await page.locator('#jab').boundingBox();assert.ok(jab);
+  const simultaneousBefore=(await state()).metrics.positions[0];
+  await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[j,{x:jab.x+jab.width/2,y:jab.y+jab.height/2,id:2}]});
+  await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.count===1&&window.__TTTC_STATE__().input.z<0);
+  await page.waitForFunction(p=>window.__TTTC_STATE__().metrics.positions[0][2]<p-.02,simultaneousBefore[2],{timeout:10000});
   await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await page.waitForFunction(()=>window.__TTTC_STATE__().input.z===0);
-  await page.locator('#jab').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.count===1);
   await page.locator('#cross').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.count===2);
-  await page.locator('#clinch').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.mode==='entering'||window.__TTTC_STATE__().metrics.action.mode==='clinch');
+  await page.locator('#clinch').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.mode==='clinch',{},{timeout:30000});
+  await page.waitForFunction(()=>document.querySelector('#jab').textContent==='Lead elbow');
+  await page.locator('#jab').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch==='leadElbow');
+  await page.locator('#cross').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch==='rearElbow');
   await page.locator('#clinch').tap();await page.waitForFunction(()=>['exiting','free'].includes(window.__TTTC_STATE__().metrics.action.mode));
   await page.setViewportSize({width:844,height:390});
   await page.waitForFunction(()=>window.__TTTC_STATE__().orientation==='landscape'&&!window.__TTTC_STATE__().playing);
@@ -34,5 +42,5 @@ try{
   await touch.detach();
  }
  assert.deepEqual(errors,[]);
- console.log('Browser acceptance: portrait/landscape, two engines, real Chromium touch input, advance, release, pause-on-rotation, framing and side-by-side layout passed.');
+ console.log('Browser acceptance: two simultaneous touch pointers, movement during jab, elbow buttons, portrait/landscape, both engines and framing passed.');
 }finally{await browser.close();}
