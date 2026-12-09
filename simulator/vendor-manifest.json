@@ -1,0 +1,114 @@
+[
+  {
+    "path": "simulator/vendor/rfc/LICENSE",
+    "upstream": "radityabhardana/RagdollFightingChampionship",
+    "commit": "96ac1ff9a57d86be0bd478719c7c9b96171e945e",
+    "sourcePath": "LICENSE",
+    "blob": "30d79f8451e63ce1e5301bc29f99f69ec4a0069b",
+    "license": "MIT"
+  },
+  {
+    "path": "simulator/vendor/rfc/src/fighter/RagdollFighter.js",
+    "upstream": "radityabhardana/RagdollFightingChampionship",
+    "commit": "96ac1ff9a57d86be0bd478719c7c9b96171e945e",
+    "sourcePath": "src/fighter/RagdollFighter.js",
+    "blob": "e5d5f6f10d642ec1e22da2bc486f0b32ac033bf6",
+    "license": "MIT"
+  },
+  {
+    "path": "simulator/vendor/rfc/src/fighter/HumanFighterMesh.js",
+    "upstream": "radityabhardana/RagdollFightingChampionship",
+    "commit": "96ac1ff9a57d86be0bd478719c7c9b96171e945e",
+    "sourcePath": "src/fighter/HumanFighterMesh.js",
+    "blob": "6f9b4c8e1b485a6dbff2393bb45dda723311a718",
+    "license": "MIT"
+  },
+  {
+    "path": "simulator/vendor/rfc/src/fighter/styles/MMAStrikerStyle.js",
+    "upstream": "radityabhardana/RagdollFightingChampionship",
+    "commit": "96ac1ff9a57d86be0bd478719c7c9b96171e945e",
+    "sourcePath": "src/fighter/styles/MMAStrikerStyle.js",
+    "blob": "f18c2aeeafb48b18ac457e49fa2ab173a2fc5b57",
+    "license": "MIT"
+  },
+  {
+    "path": "simulator/vendor/rfc/src/fighter/styles/FightingStyle.js",
+    "upstream": "radityabhardana/RagdollFightingChampionship",
+    "commit": "96ac1ff9a57d86be0bd478719c7c9b96171e945e",
+    "sourcePath": "src/fighter/styles/FightingStyle.js",
+    "blob": "45106636440a1902bf3d250b8a3bbfeb9ac97627",
+    "license": "MIT"
+  },
+  {
+    "path": "simulator/vendor/rfc/src/fighter/kinematics/LimbKinematics.js",
+    "upstream": "radityabhardana/RagdollFightingChampionship",
+    "commit": "96ac1ff9a57d86be0bd478719c7c9b96171e945e",
+    "sourcePath": "src/fighter/kinematics/LimbKinematics.js",
+    "blob": "265ec2391a5801985eb6c15fdad8a4ce071bfc57",
+    "license": "MIT"
+  },
+  {
+    "path": "simulator/vendor/rfc/src/audio/SoundManager.js",
+    "upstream": "radityabhardana/RagdollFightingChampionship",
+    "commit": "96ac1ff9a57d86be0bd478719c7c9b96171e945e",
+    "sourcePath": "src/audio/SoundManager.js",
+    "blob": "12108d5783af6f1e7ff7b1baa338687acb69419c",
+    "license": "MIT"
+  },
+  {
+    "path": "simulator/vendor/rfc/src/combat/StaminaSystem.js",
+    "upstream": "radityabhardana/RagdollFightingChampionship",
+    "commit": "96ac1ff9a57d86be0bd478719c7c9b96171e945e",
+    "sourcePath": "src/combat/StaminaSystem.js",
+    "blob": "8c85b2584caebf58026115a69fc77db4fa802cc3",
+    "license": "MIT"
+  },
+  {
+    "path": "simulator/vendor/rfc/src/ai/FighterAI.js",
+    "upstream": "radityabhardana/RagdollFightingChampionship",
+    "commit": "96ac1ff9a57d86be0bd478719c7c9b96171e945e",
+    "sourcePath": "src/ai/FighterAI.js",
+    "blob": "fe4920f269f5824edf07fe25522b28d5aec8594f",
+    "license": "MIT"
+  },
+  {
+    "path": "simulator/vendor/stick-steel/LICENSE",
+    "upstream": "Rabneba/stick-steel",
+    "commit": "4c8e1d05a1ec47db93b687a81a82878727308b20",
+    "sourcePath": "LICENSE",
+    "blob": "377e186386c7ef2b3b5446080c5ca39be7e5e16d",
+    "license": "MIT"
+  },
+  {
+    "path": "simulator/vendor/stick-steel/lib/rig/physics.ts",
+    "upstream": "Rabneba/stick-steel",
+    "commit": "4c8e1d05a1ec47db93b687a81a82878727308b20",
+    "sourcePath": "lib/rig/physics.ts",
+    "blob": "fb7f556c399d9da946c8b984f567de0f05545ade",
+    "license": "MIT"
+  },
+  {
+    "path": "simulator/vendor/stick-steel/lib/rig/ik.ts",
+    "upstream": "Rabneba/stick-steel",
+    "commit": "4c8e1d05a1ec47db93b687a81a82878727308b20",
+    "sourcePath": "lib/rig/ik.ts",
+    "blob": "ad13d453e3a69f283eaeaf1acad01028c93e4a3b",
+    "license": "MIT"
+  },
+  {
+    "path": "simulator/vendor/stick-steel/lib/rig/anatomy.ts",
+    "upstream": "Rabneba/stick-steel",
+    "commit": "4c8e1d05a1ec47db93b687a81a82878727308b20",
+    "sourcePath": "lib/rig/anatomy.ts",
+    "blob": "cf7e3331a61c846fad6443391eb3f9afda7b290b",
+    "license": "MIT"
+  },
+  {
+    "path": "simulator/vendor/stick-steel/lib/rig/hand.ts",
+    "upstream": "Rabneba/stick-steel",
+    "commit": "4c8e1d05a1ec47db93b687a81a82878727308b20",
+    "sourcePath": "lib/rig/hand.ts",
+    "blob": "e9c4d72b9af2587ba5f939b75f451f9f058279ab",
+    "license": "MIT"
+  }
+]
