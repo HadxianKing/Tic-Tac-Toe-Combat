@@ -1,0 +1,61 @@
+name: Publish reviewed Physics Lab preview
+on:
+  push:
+    branches: ['main']
+    paths: ['.github/workflows/publish-physics-preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: physics-preview
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Explicitly pinned test build; update only after review.
+          ref: b77134d179828f0103ebbe703280fb4a8339841e
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install, test and build only the generic simulator
+        working-directory: simulator
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          npm test
+          npm run build -- --base=./
+          mkdir -p dist/licenses
+          cp vendor/rfc/LICENSE dist/licenses/RFC.txt
+          cp vendor/stick-steel/LICENSE dist/licenses/Stick-and-Steel.txt
+          cp vendor-manifest.json dist/licenses/
+          for pkg in three cannon-es yuka @dimforge/rapier3d-compat; do
+            dest="dist/licenses/$pkg"
+            mkdir -p "$dest"
+            find "node_modules/$pkg" -maxdepth 1 -type f \( -iname 'license*' -o -iname 'notice*' -o -iname 'copying*' \) -exec cp {} "$dest/" \;
+          done
+          cp package-lock.json dist/licenses/
+          test -f dist/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: physics-lab-browser-build
+          path: simulator/dist
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: simulator/dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy only when repository Pages is enabled
+        id: deployment
+        uses: actions/deploy-pages@v4
