@@ -1,0 +1,47 @@
+name: Verify Quaternius full Standard movement packs
+on:
+  push:
+    branches: ['simulator/physics-lab']
+    paths: ['.github/workflows/movement-assets.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch pinned CC0 mirrors and verify official pack archive digests
+        run: |
+          mkdir -p /tmp/tttc-motion-assets
+          cd /tmp/tttc-motion-assets
+          base=https://media.githubusercontent.com/media/MightyBubble/Ludots-Assets/fab331eff1cb9c552c60399ea10186ef675cd460/animations
+          curl --fail --retry 2 --location "$base/Quaternius-Universal-Animation-Library-Standard.zip" -o UAL1.zip
+          curl --fail --retry 2 --location "$base/Quaternius-Universal-Animation-Library-2-Standard.zip" -o UAL2.zip
+          printf '%s  %s\n' cc73fc4e495b82958207316596317a3f40b9fa38065bde1027937452da537724 UAL1.zip 4008ea208a604773a2b2177d965f0f5d3195498b5bf838c3f5785d68e95f2a68 UAL2.zip | sha256sum -c -
+          python - <<'PY'
+          import zipfile,json,struct
+          from pathlib import Path
+          index=[]
+          for p in sorted(Path('.').glob('*.zip')):
+              with zipfile.ZipFile(p) as z:
+                  assert z.testzip() is None
+                  entries=[]
+                  for n in z.namelist():
+                      if n.lower().endswith('.glb'):
+                          data=z.read(n)
+                          if data[:4]!=b'glTF': continue
+                          size=struct.unpack_from('<I',data,12)[0]
+                          j=json.loads(data[20:20+size])
+                          entries.append({'path':n,'animations':[a.get('name','unnamed') for a in j.get('animations',[])]})
+                  index.append({'pack':p.name,'files':z.namelist(),'glb':entries})
+          Path('inventory.json').write_text(json.dumps(index,indent=2))
+          print(json.dumps([{'pack':p['pack'],'glb':[{'path':x['path'],'clips':len(x['animations'])} for x in p['glb']]} for p in index],indent=2))
+          PY
+          printf '%s\n' 'Quaternius CC0 1.0 Standard releases; official pages https://quaternius.itch.io/universal-animation-library and https://quaternius.itch.io/universal-animation-library-2; mirrored archive commit fab331eff1cb9c552c60399ea10186ef675cd460. Unmodified archives for retargeting review; no paid editions.' > SOURCE.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quaternius-standard-packs-verified
+          path: /tmp/tttc-motion-assets/
+          retention-days: 30
