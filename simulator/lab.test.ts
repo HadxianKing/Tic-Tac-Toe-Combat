@@ -27,3 +27,13 @@ for(const engine of ['cannon','rapier'] as const)test(engine+' controlled moveme
  assert.ok(lab.metrics().steps[0]>=2,'steps completed');console.log(JSON.stringify({movement:engine,idle:idle.toArray(),after:after.toArray(),stopped:stopped.toArray(),steps:lab.metrics().steps}));
  }finally{lab.dispose();}
 });
+
+import {Actions,stickVector} from './actions';
+test('joystick dead zone, proportional input and radial clamp',()=>{assert.deepEqual(stickVector(.01,.02),{x:0,z:0});assert.ok(stickVector(0,-.5).z<0);assert.ok(Math.abs(Math.hypot(...Object.values(stickVector(2,-2)))-1)<1e-6);});
+test('action sequence queue and clinch enter / exit',()=>{const a=new Actions();a.press('jab');a.press('cross');a.update(.5,2,true);assert.equal(a.punch,'cross');a.press('clinch');assert.equal(a.mode,'entering');a.update(.1,1,true);assert.equal(a.mode,'clinch');a.press('clinch');assert.equal(a.mode,'exiting');a.update(.1,1.7,true);assert.equal(a.mode,'free');});
+for(const engine of ['cannon','rapier'] as const)test(engine+' jab cross and clinch pose toggle',async()=>{const l=await createLab(engine);try{
+ const tick=(seconds:number)=>{for(let i=0;i<Math.round(seconds/l.fixed);i++)l.step();};
+ tick(.5);const old=l.metrics().hands[0][0];l.action('jab');tick(.2);assert.equal(l.metrics().action.punch,'jab');assert.ok(Math.hypot(...l.metrics().hands[0][0].map((v:number,i:number)=>v-old[i]))>.025,'jab hand moves');
+ tick(.5);l.action('cross');tick(.2);assert.equal(l.metrics().action.punch,'cross');tick(.6);l.action('clinch');tick(7.5);assert.equal(l.metrics().action.mode,'clinch',JSON.stringify(l.metrics()));l.action('clinch');tick(2.1);assert.equal(l.metrics().action.mode,'free');assert.ok(l.metrics().finite);
+ }finally{l.dispose();}
+});

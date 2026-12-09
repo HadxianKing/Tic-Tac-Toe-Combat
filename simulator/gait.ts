@@ -23,9 +23,9 @@ export class FootPlanner {
   }
   get swinging(){return this.swing;}
 }
-export function clampWalk(input:{x:number,z:number},self:T.Vector3,other:T.Vector3){
+export function clampWalk(input:{x:number,z:number},self:T.Vector3,other:T.Vector3,minGap=1.18){
  const v=new T.Vector3(input.x,0,input.z);const delta=other.clone().sub(self);delta.y=0;
- const d=delta.length();if(d>1e-6){delta.divideScalar(d);const closing=v.dot(delta);if(closing>0){const scale=T.MathUtils.clamp((d-1.18)/.33,0,1);v.addScaledVector(delta,-closing*(1-scale));}}
+ const d=delta.length();if(d>1e-6){delta.divideScalar(d);const closing=v.dot(delta);if(closing>0){const scale=T.MathUtils.clamp((d-minGap)/.33,0,1);v.addScaledVector(delta,-closing*(1-scale));}}
  if(Math.hypot(self.x,self.z)>3.0){const outward=new T.Vector3(self.x,0,self.z).normalize();const c=v.dot(outward);if(c>0)v.addScaledVector(outward,-c);}
  return {x:v.x,z:v.z};
 }
