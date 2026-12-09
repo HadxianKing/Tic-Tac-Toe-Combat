@@ -59,3 +59,20 @@ for(const engine of ['cannon','rapier'] as const)test(engine+' move with attack 
  l.action('clinch');tick(2.1);assert.equal(l.metrics().action.mode,'free');
  }finally{l.dispose();}
 });
+
+import {followGoal,trackingYaw,sideForView,angleDelta} from './camera';
+test('Arcade responds faster than Cinematic, shortest arc and bounded rotation',()=>{
+ const arcade=trackingYaw(0,1,.1,'arcade'),cinema=trackingYaw(0,1,.1,'cinematic');
+ assert.ok(arcade>cinema&&cinema>0);assert.ok(arcade<=.5&&cinema<=.18+1e-8);
+ assert.ok(Math.abs(trackingYaw(Math.PI-.01,-Math.PI+.01,.1,'arcade')-(Math.PI-.01))<.03);
+});
+test('side lock preserves chosen ordering; unlocked arena view permits exchange without discontinuity',()=>{
+ for(const side of [1,-1] as const)for(let i=0;i<=360;i++){
+  const yaw=i*Math.PI/180;for(const mode of ['arcade','cinematic'] as const){
+   assert.equal(sideForView(yaw,followGoal(yaw,mode,true,side,0)),side);
+  }
+ }
+ assert.equal(sideForView(0,followGoal(0,'arcade',false,1,0)),1);
+ assert.equal(sideForView(Math.PI,followGoal(Math.PI,'arcade',false,1,0)),-1);
+ for(let i=1;i<=360;i++)assert.ok(Math.abs(angleDelta(followGoal((i-1)*Math.PI/180,'arcade',false,1,0),followGoal(i*Math.PI/180,'arcade',false,1,0)))<.03);
+});

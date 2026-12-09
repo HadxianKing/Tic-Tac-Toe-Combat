@@ -11,6 +11,7 @@ try{
  for(const engine of ['cannon','rapier']){
   await page.selectOption('#engine',engine);
   await page.waitForFunction(e=>window.__TTTC_STATE__?.().ready&&window.__TTTC_STATE__().metrics.engine===e,engine,{timeout:30000});
+  await page.selectOption('#camera','arcade');assert.equal((await state()).cameraMode,'arcade');
   const before=(await state()).metrics.positions[0];
   const touch=await page.context().newCDPSession(page);
   const box=await page.locator('#joystick').boundingBox();assert.ok(box);
@@ -39,8 +40,18 @@ try{
   await page.screenshot({path:'landscape-'+engine+'.png'});
   await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>window.__TTTC_STATE__().orientation==='portrait');
   assert.ok((await state()).framed);
+  // All modes and lock setting remain selectable, including after a rotation.
+  await page.selectOption('#camera','cinematic');assert.equal((await state()).cameraMode,'cinematic');
+  await page.locator('#lockSides').uncheck();assert.equal((await state()).lockSides,false);
+  await page.setViewportSize({width:844,height:390});await page.waitForFunction(()=>window.__TTTC_STATE__().orientation==='landscape');
+  assert.equal((await state()).cameraMode,'cinematic');assert.equal((await state()).lockSides,false);assert.ok((await state()).framed);
+  await page.locator('#lockSides').check();assert.equal((await state()).lockSides,true);
+  await page.selectOption('#camera','fixed');assert.equal((await state()).cameraMode,'fixed');assert.ok(await page.locator('#lockSides').isDisabled());
+  await page.selectOption('#camera','orbit');assert.equal((await state()).cameraMode,'orbit');
+  await page.selectOption('#camera','arcade');assert.equal((await state()).cameraMode,'arcade');
+  await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>window.__TTTC_STATE__().orientation==='portrait');
   await touch.detach();
  }
  assert.deepEqual(errors,[]);
- console.log('Browser acceptance: two simultaneous touch pointers, movement during jab, elbow buttons, portrait/landscape, both engines and framing passed.');
+ console.log('Browser acceptance: two simultaneous touch pointers, movement during jab, elbow buttons, portrait/landscape, both engines, framing, Arcade/Cinematic/fixed/orbit and side-lock controls passed.');
 }finally{await browser.close();}

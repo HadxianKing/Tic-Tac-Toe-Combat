@@ -25,3 +25,6 @@ Next: verify install/build/headless tests; actual browser and iPhone; common rig
 
 ## v0.5 controls
 Screen-directional movement uses the actual camera azimuth. Default follow camera keeps red left/blue right, with fixed and orbit alternatives. Independent pointer input for movement and attacks. Contextual elbows are experimental posed animations, not validated physical strikes. Clinch movement is cooperative shared displacement, not force-coupled resistance. No hit scoring.
+
+## v0.6 camera modes
+UFC-inspired Arcade and Cinematic tracking use independently tuned angular response and viewing elevation. Lock fighter sides preserves ordering at time of enable; unlocked tracking stays in a stable arena hemisphere and permits side exchange. Fixed and manual orbit remain available. These are original approximations, not EA's proprietary implementation. Direction mapping uses actual camera azimuth. Camera choice and side lock persist across orientation changes and engine resets within the session. See EA UFC5 accessibility resources and post-beta notes, plus Dexerto camera guide.
