@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+*Private_Study_Pack*
+*PRIVATE*
+*.mp4
+*.mov
+*.jpeg
+*.jpg
+private-data/
+
+library.json
+*.private.json
