@@ -15,6 +15,13 @@ export function boundedInput(x:number,z:number):Input{
   if(!Number.isFinite(x)||!Number.isFinite(z))return {x:0,z:0};
   const d=Math.max(1,Math.hypot(x,z));return {x:x/d,z:z/d};
 }
+// Map semantic player input to a horizontal opponent-relative movement objective.
+export function relativeInput(input:Input,player:T.Vector3,opponent:T.Vector3):Input{
+ const p=boundedInput(input.x,input.z);
+ let fx=opponent.x-player.x,fz=opponent.z-player.z;
+ const d=Math.hypot(fx,fz);if(d<1e-5){fx=1;fz=0;}else{fx/=d;fz/=d;}
+ return boundedInput(-p.z*fx-p.x*fz,-p.z*fz+p.x*fx);
+}
 export function seekInput(from:T.Vector3,to:T.Vector3):Input{
   if(from.distanceTo(to)<1.3)return {x:0,z:0};
   const v=new YUKA.Vehicle();v.maxSpeed=1;
