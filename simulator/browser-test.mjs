@@ -50,8 +50,23 @@ try{
   await page.selectOption('#camera','orbit');assert.equal((await state()).cameraMode,'orbit');
   await page.selectOption('#camera','arcade');assert.equal((await state()).cameraMode,'arcade');
   await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>window.__TTTC_STATE__().orientation==='portrait');
+  // Make settings scrollable, then drag the joystick beyond its hit area in all four directions.
+  await page.locator('details').evaluate(e=>e.open=true);
+  await page.evaluate(()=>document.querySelector('main').scrollTop=0);
+  const scrollBefore=await page.evaluate(()=>[scrollX,scrollY,document.querySelector('main').scrollTop]);
+  const r=await page.locator('#joystick').boundingBox();assert.ok(r);
+  const center={x:r.x+r.width/2,y:r.y+r.height/2,id:4};
+  for(const [dx,dy] of [[0,-100],[0,100],[-100,0],[100,0]]){
+   await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[center]});
+   await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:Math.max(2,Math.min(388,center.x+dx)),y:Math.max(2,Math.min(842,center.y+dy)),id:4}]});
+   await page.waitForFunction(()=>Math.hypot(window.__TTTC_STATE__().input.x,window.__TTTC_STATE__().input.z)>.1);
+   assert.deepEqual(await page.evaluate(()=>[scrollX,scrollY,document.querySelector('main').scrollTop]),scrollBefore);
+   await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   await page.waitForFunction(()=>!document.body.classList.contains('game-touch')&&Math.hypot(window.__TTTC_STATE__().input.x,window.__TTTC_STATE__().input.z)===0);
+  }
+  await page.locator('details').evaluate(e=>e.open=false);
   await touch.detach();
  }
  assert.deepEqual(errors,[]);
- console.log('Browser acceptance: two simultaneous touch pointers, movement during jab, elbow buttons, portrait/landscape, both engines, framing, Arcade/Cinematic/fixed/orbit and side-lock controls passed.');
+ console.log('Browser acceptance: two simultaneous touch pointers, movement during jab, elbow buttons, portrait/landscape, both engines, framing, Arcade/Cinematic/fixed/orbit and side-lock controls; four-direction joystick no-scroll checks passed.');
 }finally{await browser.close();}

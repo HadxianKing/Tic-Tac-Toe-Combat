@@ -45,18 +45,23 @@ function fitCamera(dt=0,snap=false){
 let wasLandscape=innerWidth>innerHeight;
 function resize(){const landscape=innerWidth>innerHeight;if(landscape!==wasLandscape){wasLandscape=landscape;setPlaying(false);}const v=$('view');renderer.setSize(v.clientWidth,v.clientHeight,false);camera.aspect=v.clientWidth/v.clientHeight;camera.updateProjectionMatrix();if(!orbit&&lab)fitCamera(0,true);}new ResizeObserver(resize).observe($('view'));
 let lab:any,playing=false,loading=false,acc=0,last=performance.now(),lastStats=0;const keys=new Set<string>();let stick={x:0,z:0};let stickId:number|null=null;
-function clearInput(){keys.clear();const old=stickId;stickId=null;stick={x:0,z:0};$('knob').style.transform='translate(-50%,-50%)';if(old!==null&&$('joystick').hasPointerCapture(old))$('joystick').releasePointerCapture(old);}
+function clearInput(){document.body.classList.remove('game-touch');keys.clear();const old=stickId;stickId=null;stick={x:0,z:0};$('knob').style.transform='translate(-50%,-50%)';if(old!==null&&$('joystick').hasPointerCapture(old))$('joystick').releasePointerCapture(old);}
 function setPlaying(v:boolean){playing=v;$('play').textContent=v?'Pause':'Play';$('status').textContent=v?'Running — drag joystick to move red':'Paused — press Play or drag joystick';if(!v){clearInput();acc=0;}}window.addEventListener('blur',()=>setPlaying(false));document.addEventListener('visibilitychange',()=>{if(document.hidden)setPlaying(false);});
 const map:Record<string,[number,number]>={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};
 window.addEventListener('keydown',e=>{if(map[e.key]&&!['INPUT','SELECT','TEXTAREA'].includes((e.target as HTMLElement).tagName)){e.preventDefault();if(lab&&!playing)setPlaying(true);keys.add(e.key);}});window.addEventListener('keyup',e=>keys.delete(e.key));
 const joy=$('joystick');
+// Non-passive touch fallback for mobile WebKit and embedded web views.
+document.addEventListener('touchmove',e=>{const t=e.target as Element|null;if(stickId!==null||t?.closest('#joystick,#actions,#view canvas')){if(e.cancelable)e.preventDefault();}},{passive:false,capture:true});
+document.addEventListener('contextmenu',e=>{if((e.target as Element)?.closest('#stage'))e.preventDefault();});
+window.addEventListener('pagehide',()=>setPlaying(false));
+
 function updateStick(e:PointerEvent){
  const r=joy.getBoundingClientRect(),radius=r.width*.5;const x=(e.clientX-r.left-radius)/radius,z=(e.clientY-r.top-r.height*.5)/radius;
  stick=stickVector(x,z);const n=Math.max(1,Math.hypot(x,z));$('knob').style.transform='translate(calc(-50% + '+(x/n*radius*.65)+'px),calc(-50% + '+(z/n*radius*.65)+'px))';
 }
-joy.addEventListener('pointerdown',(e:PointerEvent)=>{e.preventDefault();if(!lab||loading||stickId!==null)return;if(!playing)setPlaying(true);stickId=e.pointerId;try{joy.setPointerCapture(e.pointerId);}catch{}updateStick(e);});
-joy.addEventListener('pointermove',(e:PointerEvent)=>{if(e.pointerId===stickId)updateStick(e);});
-for(const type of ['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(type,(e:PointerEvent)=>{if(e.pointerId===stickId){stickId=null;stick={x:0,z:0};$('knob').style.transform='translate(-50%,-50%)';}});
+joy.addEventListener('pointerdown',(e:PointerEvent)=>{e.preventDefault();if(!lab||loading||stickId!==null)return;if(!playing)setPlaying(true);stickId=e.pointerId;document.body.classList.add('game-touch');try{joy.setPointerCapture(e.pointerId);}catch{}updateStick(e);});
+joy.addEventListener('pointermove',(e:PointerEvent)=>{if(e.pointerId===stickId){e.preventDefault();updateStick(e);}});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(type,(e:PointerEvent)=>{if(e.pointerId===stickId){document.body.classList.remove('game-touch');stickId=null;stick={x:0,z:0};$('knob').style.transform='translate(-50%,-50%)';}});
 for(const a of ['jab','cross','clinch'] as const){
  const fire=()=>{if(!lab||loading||$(a).disabled)return;if(!playing)setPlaying(true);lab.action(a);report();};
  $(a).addEventListener('pointerdown',(e:PointerEvent)=>{if(e.button!==0)return;e.preventDefault();fire();});
