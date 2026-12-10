@@ -266,3 +266,34 @@ test('Cannon angular footwork can remove directional fence pin without dropping 
   releaseTie(l);assert.equal(l.metrics().action.mode,'free');
  }finally{l.dispose();}
 });
+
+import {coupleClinch} from './clinch-motion';
+test('clinch lateral differential rotates; matched input translates; inward pressure is reduced',()=>{
+ const axis=new T.Vector3(1,0,0),zero={x:0,z:0},down={x:0,z:1},up={x:0,z:-1};
+ const one=coupleClinch(down,zero,axis);assert.ok(one.red.z>.5&&one.blue.z<-.5);assert.equal(one.translation,0);
+ const both=coupleClinch(down,down,axis);assert.equal(both.rotation,0);assert.equal(both.red.z,1);assert.equal(both.blue.z,1);
+ const opposed=coupleClinch(down,up,axis);assert.ok(opposed.rotation>one.rotation);assert.equal(opposed.translation,0);
+ assert.ok(coupleClinch({x:1,z:0},zero,axis).red.x<1);assert.equal(coupleClinch({x:-1,z:0},zero,axis).red.x,-1);
+});
+test('Cannon unilateral clinch turn changes pair angle while matched inputs translate',async()=>{
+ const l=await createLab('cannon');try{
+ l.action('clinch');for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();approachTie(l);
+ const before=l.position(1).sub(l.position(0)),center=l.position(0).add(l.position(1)).multiplyScalar(.5);
+ for(let n=0;n<65;n++){const d=l.position(1).sub(l.position(0)).setY(0).normalize();l.step({x:-d.z,z:d.x});}
+ const after=l.position(1).sub(l.position(0));assert.ok(before.angleTo(after)>.28,'pair turns');assert.equal(l.metrics().action.mode,'clinch');
+ assert.ok(l.position(0).add(l.position(1)).multiplyScalar(.5).distanceTo(center)<.4,'unilateral input primarily rotates');
+ const mid=l.position(0).add(l.position(1)).multiplyScalar(.5),axis=after.clone().setY(0).normalize(),v={x:-axis.z,z:axis.x};
+ for(let n=0;n<60;n++)l.step(v,'idle',.6,'neutral',v);
+ assert.ok(l.position(0).add(l.position(1)).multiplyScalar(.5).distanceTo(mid)>.25,'matched pair walks together');assert.equal(l.metrics().action.mode,'clinch');
+ }finally{l.dispose();}
+});
+test('Cannon lead and rear high kicks require head contact and halt travel',async()=>{
+ for(const a of ['leadKick','rearKick'] as const){const l=await createLab('cannon');try{
+ for(let n=0;n<900&&l.metrics().arenaGap>1.03;n++)l.step({x:1,z:0});
+ for(let n=0;n<24;n++)l.step();assert.equal(l.metrics().action.close,false);
+ const start=l.position(0);l.action(a,'up');assert.ok(l.metrics().action.punch?.includes('HighKick'));
+ for(let n=0;n<50;n++)l.step({x:0,z:-1});
+ const m=l.metrics();assert.ok(Math.abs(l.position(0).z-start.z)<.18,'head kick stops travel');
+ assert.ok(m.practice.hits[0]>0&&m.practice.last.includes('head'),a+' must land head '+JSON.stringify(m));
+ }finally{l.dispose();}}
+});
