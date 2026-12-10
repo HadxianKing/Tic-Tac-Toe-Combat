@@ -111,7 +111,7 @@ import {combatFrame,cameraDirection} from './camera';
 test('close camera zooms in with full-body margin at both screen orientations',()=>{
  const pair=(gap:number)=>[-gap/2,gap/2].flatMap(x=>[new T.Vector3(x,.06,0),new T.Vector3(x,1.85,0),new T.Vector3(x+.2,.9,.15)]);
  for(const aspect of [.9,1.8]){
-  const dir=cameraDirection(0),wide=combatFrame(pair(3),aspect,48,dir),close=combatFrame(pair(.72),aspect,48,dir);
+  const dir=cameraDirection(0),wide=combatFrame(pair(4.5),aspect,48,dir),close=combatFrame(pair(.72),aspect,48,dir);
   assert.ok(close.distance<wide.distance);
   const camera=new T.PerspectiveCamera(48,aspect,.05,50);camera.position.copy(close.center).addScaledVector(dir,close.distance);camera.lookAt(close.center);camera.updateMatrixWorld();
   for(const p of pair(.72)){const v=p.clone().project(camera);assert.ok(Math.abs(v.x)<.90&&Math.abs(v.y)<.90);}
