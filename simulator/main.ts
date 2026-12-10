@@ -1,10 +1,9 @@
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import {createLab,boundedInput} from './core';
-import {cameraFit} from './gait';
 import {initMotionViewer} from './motion-viewer';
 import {stickVector} from './actions';
-import {combatAzimuth,cameraDirection,screenMovement,followGoal,trackingYaw,sideForView,type CameraMode} from './camera';
+import {combatFrame,combatAzimuth,cameraDirection,screenMovement,followGoal,trackingYaw,sideForView,type CameraMode} from './camera';
 const $=(id:string)=>document.getElementById(id) as any;
 const scene=new T.Scene();scene.background=new T.Color(0x202c39);
 const camera=new T.PerspectiveCamera(48,1,.05,50);camera.position.set(4,2.9,5.5);
@@ -31,16 +30,17 @@ function setSideLock(on:boolean){
  syncCameraUI();
 }
 function fitCamera(dt=0,snap=false){
- if(!lab)return;const f=cameraFit(lab.bodyPoints(),camera.aspect,camera.fov);
+ if(!lab)return;
  if(mode==='orbit')return;
  const pair= combatAzimuth(lab.position(0),lab.position(1),azimuth);
  const target=mode==='fixed'?0:followGoal(pair,mode,lockSides,lockedSide,anchor);
  azimuth=snap||mode==='fixed'?target:trackingYaw(azimuth,target,dt,mode);
  const cinematic=mode==='cinematic';
- const required=f.distance*(cinematic?1.10:1);
+ const direction=cinematic?new T.Vector3(Math.sin(azimuth),.36,Math.cos(azimuth)).normalize():cameraDirection(azimuth);
+ const f=combatFrame(lab.bodyPoints(),camera.aspect,camera.fov,direction);
+ const required=f.distance*(cinematic?1.06:1);
  // Zoom outward immediately to protect framing; ease inward to reduce camera pumping.
  followDistance=snap||followDistance<required?required:required+(followDistance-required)*Math.exp(-(cinematic?2.5:9)*dt);
- const direction=cinematic?new T.Vector3(Math.sin(azimuth),.36,Math.cos(azimuth)).normalize():cameraDirection(azimuth);
  controls.target.copy(f.center);camera.position.copy(f.center).add(direction.multiplyScalar(followDistance));camera.lookAt(f.center);controls.update();
 }
 let wasLandscape=innerWidth>innerHeight;
@@ -79,9 +79,9 @@ for(const a of ['jab','cross','clinch','hook','uppercut'] as const){
  $(a).addEventListener('click',(e:MouseEvent)=>{if(e.detail===0)fire();});
 }
 function input(){let x=stick.x,z=stick.z;for(const k of keys){x+=map[k][0];z+=map[k][1];}return boundedInput(x,z);}
-function settings(){const opponent=$('ai').value==='vendor'&&lab.engine==='rapier'?'seek':$('ai').value;return [screenMovement(input(),visibleAzimuth()),opponent,Number($('strength').value)] as const;}
-function report(){if(!lab)return;const m=lab.metrics();for(let i=0;i<2;i++){$('hp'+i).textContent=Math.round(m.practice.health[i]);$('bar'+i).value=m.practice.health[i];}$('hitmsg').textContent=m.practice.last;$('hook').disabled=$('uppercut').disabled=m.action.mode!=='free';$('metrics').textContent=JSON.stringify(m,null,2);$('actionstatus').textContent=m.action.last;$('clinch').textContent=m.action.mode==='entering'?'Cancel':m.action.mode==='clinch'?'Exit clinch':m.action.mode==='exiting'?'Exiting…':'Clinch';$('clinch').classList.toggle('engaged',m.action.mode!=='free');$('jab').textContent=m.action.mode==='clinch'?'Lead elbow':'Jab';$('cross').textContent=m.action.mode==='clinch'?'Rear elbow':'Cross';$('jab').disabled=$('cross').disabled=m.action.mode==='entering'||m.action.mode==='exiting';}
-async function load(){if(loading)return;loading=true;playing=false;clearInput();acc=0;$('play').textContent='Play';$('load').disabled=true;$('status').textContent='Loading engine…';try{lab?.dispose();lab=null;lab=await createLab($('engine').value,scene);$('pose').value=lab.engine==='rapier'?'guard':'ready';orbit=mode==='orbit';controls.enabled=orbit;lockedSide=1;anchor=0;azimuth=0;followDistance=0;syncCameraUI();$('strength').disabled=lab.engine==='cannon';$('pose').querySelector('option[value="reach"], option:last-child').disabled=lab.engine==='cannon';$('ai').querySelector('option[value="vendor"]').disabled=lab.engine==='rapier';if(lab.engine==='rapier'&&$('ai').value==='vendor')$('ai').value='seek';resize();if(!orbit)fitCamera(0,true);setPlaying(false);report();}catch(e){$('status').textContent='Engine error: '+String(e);}finally{loading=false;$('load').disabled=false;}}
+function settings(){const opponent=$('ai').value==='vendor'&&lab.engine==='rapier'?'active':$('ai').value;return [screenMovement(input(),visibleAzimuth()),opponent,Number($('strength').value)] as const;}
+function report(){if(!lab)return;const m=lab.metrics();for(let i=0;i<2;i++){$('hp'+i).textContent=Math.round(m.practice.health[i]);$('bar'+i).value=m.practice.health[i];}$('hitmsg').textContent=m.practice.last;$('hook').disabled=$('uppercut').disabled=m.action.mode==='entering'||m.action.mode==='exiting';$('hook').textContent=m.action.mode==='clinch'?'Short punch':'Hook';$('uppercut').textContent=m.action.mode==='clinch'?'Knee':'Uppercut';$('metrics').textContent=JSON.stringify(m,null,2);$('actionstatus').textContent=m.action.last;$('clinch').textContent=m.action.mode==='entering'?'Cancel':m.action.mode==='clinch'?'Exit clinch':m.action.mode==='exiting'?'Exiting…':'Clinch';$('clinch').classList.toggle('engaged',m.action.mode!=='free');$('jab').textContent=m.action.mode==='clinch'?'Lead elbow':'Jab';$('cross').textContent=m.action.mode==='clinch'?'Rear elbow':'Cross';$('jab').disabled=$('cross').disabled=m.action.mode==='entering'||m.action.mode==='exiting';}
+async function load(){if(loading)return;loading=true;playing=false;clearInput();acc=0;$('play').textContent='Play';$('load').disabled=true;$('status').textContent='Loading engine…';try{lab?.dispose();lab=null;lab=await createLab($('engine').value,scene);$('pose').value=lab.engine==='rapier'?'guard':'ready';orbit=mode==='orbit';controls.enabled=orbit;lockedSide=1;anchor=0;azimuth=0;followDistance=0;syncCameraUI();$('strength').disabled=lab.engine==='cannon';$('pose').querySelector('option[value="reach"], option:last-child').disabled=lab.engine==='cannon';$('ai').querySelector('option[value="vendor"]').disabled=lab.engine==='rapier';if(lab.engine==='rapier'&&$('ai').value==='vendor')$('ai').value='active';resize();if(!orbit)fitCamera(0,true);setPlaying(false);report();}catch(e){$('status').textContent='Engine error: '+String(e);}finally{loading=false;$('load').disabled=false;}}
 $('load').onclick=load;$('engine').onchange=load;$('play').onclick=()=>{if(lab)setPlaying(!playing);};$('stop').onclick=()=>{clearInput();setPlaying(false);};$('fit').onclick=()=>{lockedSide=1;anchor=0;if(mode==='orbit')setCameraMode('arcade',true);else fitCamera(0,true);};$('camera').onchange=()=>setCameraMode($('camera').value);$('lockSides').onchange=()=>setSideLock($('lockSides').checked);$('step').onclick=()=>{if(lab&&!playing){lab.step(...settings());lab.sync();report();}};$('pose').onchange=()=>lab?.pose($('pose').value);$('release').onclick=()=>lab?.release();$('perturb').onclick=()=>lab?.perturb();
-function frame(now:number){requestAnimationFrame(frame);const delta=Math.min(.05,(now-last)/1000);last=now;try{if(playing&&lab){acc+=delta*Number($('speed').value);let n=0;while(acc>=lab.fixed&&n++<8){lab.step(...settings());acc-=lab.fixed;}lab.sync();}if(lab&&!orbit)fitCamera(delta);controls.update();renderer.render(scene,camera);const p=input();$('input').textContent='Input: '+(Math.hypot(p.x,p.z)<.01?'idle':(p.z<0?'up ':p.z>0?'down ':'')+(p.x<0?'left':p.x>0?'right':''))+(playing?' · running':' · paused');if(now-lastStats>100){lastStats=now;report();}}catch(e){setPlaying(false);$('status').textContent='Simulation error: '+String(e);}}if(new URLSearchParams(location.search).has('diagnostics'))(window as any).__TTTC_STATE__=()=>{camera.updateMatrixWorld();const projected=lab?.bodyPoints().map((p:T.Vector3)=>p.clone().project(camera))??[];return {ready:!!lab&&!loading,playing,orientation:wasLandscape?'landscape':'portrait',cameraMode:mode,lockSides,lockedSide,azimuth:visibleAzimuth(),input:input(),metrics:lab?.metrics(),framed:projected.length>0&&projected.every((v:T.Vector3)=>Math.abs(v.x)<1&&Math.abs(v.y)<1&&v.z>-1&&v.z<1)};};
+function frame(now:number){requestAnimationFrame(frame);const delta=Math.min(.05,(now-last)/1000);last=now;try{if(playing&&lab){acc+=delta*Number($('speed').value);let n=0;while(acc>=lab.fixed&&n++<8){lab.step(...settings());acc-=lab.fixed;}lab.sync();}if(lab&&!orbit)fitCamera(delta);controls.update();renderer.render(scene,camera);const p=input();$('input').textContent='Input: '+(Math.hypot(p.x,p.z)<.01?'idle':(p.z<0?'up ':p.z>0?'down ':'')+(p.x<0?'left':p.x>0?'right':''))+(playing?' · running':' · paused');if(now-lastStats>100){lastStats=now;report();}}catch(e){setPlaying(false);$('status').textContent='Simulation error: '+String(e);}}if(new URLSearchParams(location.search).has('diagnostics'))(window as any).__TTTC_STATE__=()=>{camera.updateMatrixWorld();const projected=lab?.bodyPoints().map((p:T.Vector3)=>p.clone().project(camera))??[];return {ready:!!lab&&!loading,playing,orientation:wasLandscape?'landscape':'portrait',cameraMode:mode,lockSides,lockedSide,azimuth:visibleAzimuth(),cameraDistance:camera.position.distanceTo(controls.target),input:input(),metrics:lab?.metrics(),framed:projected.length>0&&projected.every((v:T.Vector3)=>Math.abs(v.x)<1&&Math.abs(v.y)<1&&v.z>-1&&v.z<1)};};
 resize();requestAnimationFrame(frame);load();initMotionViewer();
