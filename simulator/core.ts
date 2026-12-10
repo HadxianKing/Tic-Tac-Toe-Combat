@@ -415,6 +415,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
     clinchInteraction='neutral';turnIntent=[0,0];
     if(actions.mode==='clinch'&&!actions.extending){const tangent=new T.Vector3(-delta.z,0,delta.x);turnIntent=[command.x*tangent.x+command.z*tangent.z,blueCommand.x*tangent.x+blueCommand.z*tangent.z];const pair=coupleClinch(command,blueCommand,delta);if(Math.abs(pair.rotation)<.25)turnIntent=[0,0];const leverage=rotationLeverage(limit-Math.max(roots[0].length(),roots[1].length()));turnIntent=turnIntent.map(v=>v*leverage);command={x:pair.red.x*leverage,z:pair.red.z*leverage};blueCommand={x:pair.blue.x*leverage,z:pair.blue.z*leverage};clinchInteraction=pair.interaction;}
     if(leapingStrike(actions.punch)&&actions.mode==='free'&&actions.time<.36)command={x:delta.x*1.8,z:delta.z*1.8};
+    if(actions.punch==='rearExtended'&&actions.mode==='free'&&actions.time<.32&&!guarding){command={x:command.x+delta.x*.78,z:command.z+delta.z*.78};}
     // Teeps use a short supporting-foot step and weight transfer, not stretched legs.
     if(actions.mode==='free'&&/^(lead|rear)Kick$/.test(actions.punch??'')&&actions.time<.38){const drive=actions.punch==='leadKick'?.53:1.25;command={x:delta.x*drive,z:delta.z*drive};}
     if(actions.mode==='free'&&/^(lead|rear)Kick$/.test(blueClinch.punch??'')&&blueClinch.time<.38){const drive=blueClinch.punch==='leadKick'?.53:1.25;blueCommand={x:-delta.x*drive,z:-delta.z*drive};}if(leapingStrike(blueClinch.punch)&&actions.mode==='free'&&blueClinch.time<.36)blueCommand={x:-delta.x*1.8,z:-delta.z*1.8};
