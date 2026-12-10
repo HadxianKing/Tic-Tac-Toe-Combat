@@ -279,7 +279,8 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene()){
     autoClinchCooldown=Math.max(0,autoClinchCooldown-fixed);const standing=!recovering.some(Boolean)&&position(0).y>.55&&position(1).y>.55;const pinned=fenceBehind(roots[0],delta.clone().negate());
     pressure=(opponent==='seek'||opponent==='vendor'||opponent==='active')&&!blueClinch.punch&&(actions.mode==='clinch'||actions.mode==='exiting')&&(blueIndex%2===0||blueWait>.40);
     if(opponent==='seek'&&standing&&actions.mode==='free'&&autoClinchCooldown===0&&gap<1.30&&!actions.punch){entryBy=1;actions.press('clinch');actions.last='Blue initiates collar tie';}
-    actions.update(fixed,gap,standing,!pinned,pressure);guarding=standing&&gesture==='guard'&&!actions.punch&&actions.mode==='free';
+    const physicalGap=Math.hypot(position(1).x-position(0).x,position(1).z-position(0).z);
+    actions.update(fixed,actions.mode==='free'?physicalGap:gap,standing,!pinned,pressure);guarding=standing&&gesture==='guard'&&!actions.punch&&actions.mode==='free';
     const special=actions.mode!=='free';const tieGap=Math.hypot(rootPoint(1).x-rootPoint(0).x,rootPoint(1).z-rootPoint(0).z);
     if((actions.mode==='clinch'||actions.mode==='exiting')&&opponent!=='idle'&&opponent!=='retreat'&&!recovering.some(Boolean)){
       blueClinch.mode='clinch';blueClinch.update(fixed,gap,true);blueWait-=fixed;
