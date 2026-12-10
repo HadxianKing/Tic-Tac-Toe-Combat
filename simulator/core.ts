@@ -141,7 +141,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene()){
     const a=attackState(i),strike=a.punch,w=a.envelope,dir=toward(i);
     if(tied||(strike&&!legStrike(strike))){
       const axis=new T.Vector3().crossVectors(up,dir).normalize(),isElbow=!!strike&&strike.includes('Elbow'),turn=new T.Quaternion().setFromAxisAngle(axis,(tied?.075:0)+(strike&&!legStrike(strike)?(tied?.28:.48)*w:0)),pivot=p.pelvis.p;
-      if(isElbow){const sign=sideIndex(i,strike!)===0?1:-1;turn.premultiply(new T.Quaternion().setFromAxisAngle(up,sign*.66*w));}
+      if(isElbow){const sign=sideIndex(i,strike!)===0?-1:1;turn.premultiply(new T.Quaternion().setFromAxisAngle(up,sign*.66*w));}
       for(const part of ['abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove']){
         p[part].p.sub(pivot).applyQuaternion(turn).add(pivot).addScaledVector(dir,(tied?.025:0)+(strike&&!legStrike(strike)?(tied?.10:.16)*w:0));p[part].q.premultiply(turn);
       }
