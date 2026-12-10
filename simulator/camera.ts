@@ -30,10 +30,10 @@ export function trackingYaw(current:number,goal:number,dt:number,mode:'arcade'|'
 
 // Fit projected body bounds rather than a bounding sphere. Retains full-body framing
 // while reducing wasted horizontal space when the fighters are close.
-export function combatFrame(points:T.Vector3[],aspect:number,fov:number,direction:T.Vector3){
+export function combatFrame(points:T.Vector3[],aspect:number,fov:number,direction:T.Vector3,margin=.22){
  const center=new T.Box3().setFromPoints(points).getCenter(new T.Vector3());
  const back=direction.clone().normalize(),right=new T.Vector3().crossVectors(new T.Vector3(0,1,0),back).normalize(),up=new T.Vector3().crossVectors(back,right);
- const v=Math.tan(T.MathUtils.degToRad(fov/2)),h=v*Math.max(.1,aspect),margin=.22;
+ const v=Math.tan(T.MathUtils.degToRad(fov/2)),h=v*Math.max(.1,aspect);
  let distance=1.2;
  for(const point of points){
   const d=point.clone().sub(center),depth=d.dot(back)+margin;
