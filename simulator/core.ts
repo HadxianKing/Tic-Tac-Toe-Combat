@@ -40,7 +40,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene()){
   const root=new T.Group();scene.add(root);
   let world:any, events:any, fighters:any[], ai:any, meshes:any[][]=[];
   let ticks=0,collisionStarts=0,elapsedMs=0;
-  const actions=new Actions(),practice=new PracticeHealth();const recovering=[false,false];let blueSerial=0,blueStrikeActive=false;let dispatched=0;const gaitStates:any[]=[];let lastCommand={x:0,z:0};
+  const actions=new Actions(),practice=new PracticeHealth();const recovering=[false,false],gettingUp=[false,false];let blueSerial=0,blueStrikeActive=false;let dispatched=0;const gaitStates:any[]=[];let lastCommand={x:0,z:0};
   const fixed=engine==='cannon'?1/60:STEP;
   if(engine==='cannon'){
     world=new C.World({gravity:new C.Vec3(0,-9.81,0)});
@@ -156,15 +156,15 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene()){
     return {point,targets:[{zone:'head',center:bodyAt(1-i,'head'),radius:.145},{zone:'body',center:bodyAt(1-i,'chest'),radius:.205}]};
   }
   function fall(i:number){
-    const f=fighters[i];practice.down(i);recovering[i]=true;
+    const f=fighters[i];practice.down(i);recovering[i]=true;gettingUp[i]=false;gaitStates[i].suspended=true;
     if(engine==='cannon'){f.setRagdollMode('PASSIVE');f.autoRecoverTimer=0;}
     else {f.ragdoll=true;const d=position(i).sub(position(1-i));d.y=0;d.normalize();f.parts.get('chest').body.applyImpulse({x:d.x*1.5,y:0,z:d.z*1.5},true);}
   }
   function recover(){
-    for(let i=0;i<2;i++)if(recovering[i]&&practice.time>=practice.downUntil[i]){
-      recovering[i]=false;const f=fighters[i];
-      if(engine==='cannon'){f.ragdollMode='ACTIVE';f.standUp();f.setBodiesPhysicsType(C.Body.KINEMATIC);}
-      else{const p=position(i);f.origin.set(clamp(p.x,-3,3),0,clamp(p.z,-3,3));f.setPose('guard');f.reset(true);sides.forEach((s,j)=>handRest[i][j].copy(f.targets[s+'Hand']));initGait(i);}
+    for(let i=0;i<2;i++)if(recovering[i]&&!gettingUp[i]&&practice.time>=practice.downUntil[i]){
+      const f=fighters[i];
+      if(engine==='cannon'){gettingUp[i]=true;f.ragdollMode='ACTIVE';f.standUp();f.setBodiesPhysicsType(C.Body.KINEMATIC);for(const b of f.bodies){b.velocity.setZero();b.angularVelocity.setZero();b.force.setZero();b.torque.setZero();}}
+      else{recovering[i]=false;const p=position(i);f.origin.set(clamp(p.x,-3,3),0,clamp(p.z,-3,3));f.setPose('guard');f.reset(true);sides.forEach((s,j)=>handRest[i][j].copy(f.targets[s+'Hand']));initGait(i);}
       practice.last=(i===0?'Red':'Blue')+' recovering';
     }
   }
@@ -181,7 +181,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene()){
   function step(input:Input={x:0,z:0},opponent:Opponent='idle',strength=.6){
     const t=performance.now();practice.tick(fixed);recover();
     const delta=position(1).sub(position(0));delta.y=0;const gap=delta.length();delta.normalize();
-    actions.update(fixed,gap,position(0).y>.55&&position(1).y>.55);
+    actions.update(fixed,gap,!recovering.some(Boolean)&&position(0).y>.55&&position(1).y>.55);
     const special=actions.mode!=='free';const active=actions.punch&&actions.time/actions.duration>.12&&actions.time/actions.duration<.82?actions.punch:null;const sample=active?strikeSample(0,active):null;
     let command=boundedInput(input.x,input.z);
     if(actions.mode==='entering')command={x:delta.x,z:delta.z};
@@ -191,16 +191,31 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene()){
     const q=actions.mode==='clinch'?p:special||opponent==='idle'?{x:0,z:0}:clampWalk(seekInput(position(1),position(0)),position(1),position(0));lastCommand=p;
     if(engine==='cannon'){
       const previous=fighters.map(f=>f.bodies.map((b:any)=>vec(b.position)));
-      fighters[0].move(p.x*.38,p.z*.38);
-      if(opponent==='vendor'&&!special)ai.update(fixed);else fighters[1].move(q.x*.38,q.z*.38);
-      if(opponent==='vendor'&&!special){
+      fighters[0].move(recovering[0]?0:p.x*.38,recovering[0]?0:p.z*.38);
+      if(opponent==='vendor'&&!special&&!recovering.some(Boolean))ai.update(fixed);else fighters[1].move(recovering[1]?0:q.x*.38,recovering[1]?0:q.z*.38);
+      if(opponent==='vendor'&&!special&&!recovering.some(Boolean)){
         const f=fighters[1],v=f.targetMoveVelocity;const safe=clampWalk(boundedInput(v.x,v.z),position(1),position(0));v.x=safe.x*.66;v.z=safe.z*.66;
       }
       if(actions.punch&&!actions.punch.toLowerCase().includes('elbow')&&actions.count!==dispatched){const f=fighters[0];if(!f.cannotAct()){f.triggerStrike(actions.punch.toUpperCase(),actions.punch==='jab'?.40:.50);dispatched=actions.count;}}
       if(special&&fighters[0].state==='STRIKING'){fighters[0].state='STAND_IDLE';fighters[0].strikeCooldown=0;}
       const restore:any[]=[];
       fighters.forEach((f,i)=>{
-        f.planReferencePose(fixed);cannonGait(i);if(actions.mode==='clinch'||(actions.mode==='entering'&&gap<1.35))cannonClinch(i);
+        f.planReferencePose(fixed);
+        if(gettingUp[i]){
+          // Vendor get-up blends rigid bodies, not currentPoseTarget. Render the same
+          // transforms during the blend and rebuild foot anchors only from a fresh stance.
+          if(f.getUpTimer>0){
+            f.currentPoseTarget=Object.fromEntries(f.bodies.map((b:any)=>[b.partName,{p:vec(b.position),q:new T.Quaternion(b.quaternion.x,b.quaternion.y,b.quaternion.z,b.quaternion.w)}]));
+            for(const b of f.bodies){b.velocity.setZero();b.angularVelocity.setZero();b.aabbNeedsUpdate=true;}
+          }else{
+            f.snapBodiesToStance(f.rootPosition.x,f.rootPosition.z);
+            for(const b of f.bodies)b.aabbNeedsUpdate=true;
+            initGait(i);gettingUp[i]=false;recovering[i]=false;
+            practice.last=(i===0?'Red':'Blue')+' ready';
+          }
+          return;
+        }
+        cannonGait(i);if(actions.mode==='clinch'||(actions.mode==='entering'&&gap<1.35))cannonClinch(i);
         // Pose is authoritative for HYBRID. Let the solver advance from the previous
         // position once, then align the visible pose and collider without double integration.
         if(f.ragdollMode==='HYBRID'&&!f.limp&&f.currentPoseTarget&&f.getUpTimer<=0){
@@ -240,7 +255,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene()){
   function metrics(){const heights=fighters.map((_,i)=>position(i).y);
     const bodies=fighters.map(f=>engine==='cannon'?f.bodies.length:f.parts.size);
     const finite=fighters.every(f=>engine==='cannon'?f.bodies.every((b:any)=>[b.position.x,b.position.y,b.position.z].every(Number.isFinite)):[...f.parts.values()].every((p:any)=>{const b=p.body.translation();return [b.x,b.y,b.z].every(Number.isFinite);}));
-    return {engine,ticks,simSeconds:ticks*fixed,bodies,heights,finite,collisionStarts,positions:[position(0).toArray(),position(1).toArray()],steps:gaitStates.map(g=>g.plan.completed),lastCommand,action:actions.snapshot(),practice:practice.snapshot(),heading: fighters.map((_,i)=>rootRotation(i).toArray()),hands:[handPositions(0).map(p=>p.toArray()),handPositions(1).map(p=>p.toArray())],meanStepMs:ticks?elapsedMs/ticks:0,jointError:engine==='rapier'?Math.max(...fighters.map(f=>f.diagnostics().maxJointError)):null};
+    return {engine,ticks,simSeconds:ticks*fixed,bodies,heights,finite,collisionStarts,positions:[position(0).toArray(),position(1).toArray()],steps:gaitStates.map(g=>g.plan.completed),lastCommand,action:actions.snapshot(),practice:practice.snapshot(),recovering:recovering.slice(),gettingUp:gettingUp.slice(),feet:fighters.map((_,i)=>footPositions(i).map(p=>p.toArray())),visualFeet:engine==='cannon'?fighters.map(f=>sides.map(s=>f[s+'FootMesh'].position.toArray())):null,heading: fighters.map((_,i)=>rootRotation(i).toArray()),hands:[handPositions(0).map(p=>p.toArray()),handPositions(1).map(p=>p.toArray())],meanStepMs:ticks?elapsedMs/ticks:0,jointError:engine==='rapier'?Math.max(...fighters.map(f=>f.diagnostics().maxJointError)):null};
   }
   function dispose(){if(engine==='cannon')fighters.forEach(f=>f.destroy());else{for(const list of meshes)for(const {mesh} of list){mesh.geometry.dispose();mesh.material.dispose();}events.free();world.free();}scene.remove(root);}
   sync();return {engine,fixed,step,sync,pose,release,perturb,metrics,dispose,position,bodyPoints,footPositions,action};
