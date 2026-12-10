@@ -40,3 +40,8 @@ export function cameraFit(points:T.Vector3[],aspect:number,fov:number){
 export const ARENA_RADIUS=3.5;
 export function constrainArena(p:T.Vector3){const d=Math.hypot(p.x,p.z);if(d>ARENA_RADIUS){p.x*=ARENA_RADIUS/d;p.z*=ARENA_RADIUS/d;}return p;}
 export function fenceBehind(p:T.Vector3,away:T.Vector3){return Math.hypot(p.x+away.x*.42,p.z+away.z*.42)>ARENA_RADIUS;}
+
+// A clinch restrains relative separation only while the tie is maintained; free
+// movement has no opponent-dependent maximum distance. At the limit, remove
+// only the separating component, leaving tangent movement and inward movement.
+export function limitTie(v:{x:number,z:number},otherV:{x:number,z:number},self:T.Vector3,other:T.Vector3,maxGap=1.23){const d=other.clone().sub(self);d.y=0;const gap=d.length();if(gap<1e-6)return v;d.normalize();const sep=(otherV.x-v.x)*d.x+(otherV.z-v.z)*d.z;if(sep<=0)return v;const allowed=sep*T.MathUtils.clamp((maxGap-gap)/.15,0,1);const fix=(sep-allowed);return {x:v.x+d.x*fix,z:v.z+d.z*fix};}
