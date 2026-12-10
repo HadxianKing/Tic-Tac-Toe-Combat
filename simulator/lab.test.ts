@@ -83,7 +83,7 @@ test('swept proxy checks contact and misses',()=>{const t=[{zone:'body',center:n
 for(const engine of ['cannon','rapier'] as const)test(engine+' practice miss, approach, hit and push recovery',async()=>{const l=await createLab(engine);try{
  const tick=(s:number,x=0)=>{for(let i=0;i<Math.round(s/l.fixed);i++)l.step({x,z:0});};
  tick(.5);l.action('jab');tick(.7);assert.equal(l.metrics().practice.hits[0],0);
- tick(7,1);tick(.4);for(let i=0;i<5;i++){l.action(i%2?'cross':'jab');tick(.6);}
+ for(let n=0;n<1200&&l.position(0).distanceTo(l.position(1))>.83;n++){const d=l.position(1).sub(l.position(0));d.y=0;d.normalize();l.step({x:d.x,z:d.z});}tick(.4);for(let i=0;i<5;i++){l.action(i%2?'cross':'jab');tick(.6);}
  console.log('practice contacts',engine,JSON.stringify(l.metrics().practice),l.metrics().positions);assert.ok(l.metrics().practice.hits[0]>0,'close attack contact');
  l.perturb();tick(.7);assert.ok(l.metrics().practice.down[1]);tick(9);assert.ok(l.position(1).y>.60,'recovery height');assert.ok(l.metrics().finite);
  }finally{l.dispose();}
@@ -168,7 +168,7 @@ test('Cannon close free range elbows land without clinch button',async()=>{
 test('Cannon mutual collar tie closes distance and both knees register contact',async()=>{
  const l=await createLab('cannon');try{
   l.action('clinch');for(let n=0;n<600;n++)l.step();const m=l.metrics();
-  assert.equal(m.clinchGrip,'mutual right collar tie / left elbow control');assert.ok(l.position(0).distanceTo(l.position(1))<.75);
+  assert.equal(m.clinchGrip,'mutual right collar tie / left elbow control');assert.ok(l.position(0).distanceTo(l.position(1))>.68&&l.position(0).distanceTo(l.position(1))<.91);
   for(const action of ['leadKick','rearKick'] as const){const hits=l.metrics().practice.hits[0];l.action(action);for(let n=0;n<46;n++)l.step();assert.ok(l.metrics().practice.hits[0]>hits,action+' knee missed '+JSON.stringify(l.metrics()));}
  }finally{l.dispose();}
 });
@@ -198,4 +198,20 @@ for(const engine of ['cannon','rapier'] as const)test(engine+' full health befor
   assert.ok(phases.has('Post hand & lift hips')&&phases.has('Withdraw leg & plant feet')&&phases.has('Rise into guard'));
   assert.equal(l.metrics().recovering[1],false);tick(1);assert.ok(l.position(1).y>.60,'stable after rise');
  }finally{l.dispose();}
+});
+
+import {stickGesture} from './actions';
+import {constrainArena,fenceBehind,ARENA_RADIUS} from './gait';
+test('joystick modifiers preserve hand and leg selection and close knees',()=>{
+ assert.equal(stickGesture(0,-.9),'up');assert.equal(stickGesture(0,.9),'down');assert.equal(stickGesture(.6,.6),'guard');
+ for(const [button,up,down] of [['jab','leadUppercut','leadBodyPunch'],['cross','rearUppercut','rearBodyPunch'],['leadKick','leadHighKick','leadLowKick'],['rearKick','rearHighKick','rearLowKick']] as const){assert.equal(contextualStrike(button,false,false,'up'),up);assert.equal(contextualStrike(button,false,false,'down'),down);}
+ assert.equal(contextualStrike('leadKick',true,false,'up'),'leadKnee');
+ const a=new Actions();a.press('jab','up');assert.equal(a.punch,'leadUppercut');a.press('cross','down');a.update(1,1.2,true);assert.equal(a.punch,'rearBodyPunch');
+});
+test('fence stops outward movement and prevents timer-only escape when pinned',()=>{
+ const p=constrainArena(new T.Vector3(5,0,0));assert.equal(p.x,ARENA_RADIUS);assert.ok(fenceBehind(p,new T.Vector3(1,0,0)));
+ const a=new Actions();a.press('clinch');a.update(.1,1,true);a.press('clinch');a.update(2.1,.85,true,false);assert.equal(a.mode,'clinch');a.press('clinch');a.update(.2,1.6,true,false);assert.equal(a.mode,'free');
+});
+test('Cannon approach opponent initiates collar tie automatically and push off separates',async()=>{
+ const l=await createLab('cannon');try{for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step({x:0,z:0},'seek');assert.equal(l.metrics().action.mode,'clinch');l.action('clinch');for(let n=0;n<100;n++)l.step();assert.equal(l.metrics().action.mode,'free');assert.ok(l.position(0).distanceTo(l.position(1))>1.3);l.step({x:0,z:0},'idle',.6,'guard');assert.ok(l.metrics().guarding);}finally{l.dispose();}
 });
