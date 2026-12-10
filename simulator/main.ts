@@ -37,7 +37,9 @@ function fitCamera(dt=0,snap=false){
  azimuth=snap||mode==='fixed'?target:trackingYaw(azimuth,target,dt,mode);
  const cinematic=mode==='cinematic';
  const direction=cinematic?new T.Vector3(Math.sin(azimuth),.36,Math.cos(azimuth)).normalize():cameraDirection(azimuth);
- const f=combatFrame(lab.bodyPoints(),camera.aspect,camera.fov,direction);
+ const a=lab.position(0),b=lab.position(1),gap=Math.hypot(a.x-b.x,a.z-b.z);
+ const padding=.17+.13*T.MathUtils.smoothstep(gap,.8,2.6);
+ const f=combatFrame(lab.bodyPoints(),camera.aspect,camera.fov,direction,padding);
  const required=f.distance*(cinematic?1.06:1);
  // Zoom outward immediately to protect framing; ease inward to reduce camera pumping.
  followDistance=snap||followDistance<required?required:required+(followDistance-required)*Math.exp(-(cinematic?2.5:9)*dt);
