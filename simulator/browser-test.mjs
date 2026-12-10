@@ -91,6 +91,13 @@ try{
   await page.locator('#physicsPanel').evaluate(e=>e.open=false);
   await touch.detach();
  }
+ await page.locator('#skinPanel').evaluate(e=>e.open=true);
+ assert.equal(await page.locator('#redSkin option').count(),10);assert.equal(await page.locator('#blueSkin option').count(),10);
+ await page.selectOption('#redSkin','boxer');await page.selectOption('#blueSkin','topknot');
+ await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.skins.join(',')==='boxer,topknot');
+ await page.selectOption('#engine','cannon');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.engine==='cannon'&&window.__TTTC_STATE__().metrics.skins.join(',')==='boxer,topknot');
+ await page.screenshot({path:'landscape-skins.png'});
+ await page.locator('#skinPanel').evaluate(e=>e.open=false);
  await page.locator('#motionPanel').evaluate(e=>e.open=true);
  await page.waitForFunction(()=>document.querySelector('#motionStatus').textContent.includes('mapped joints'),{},{timeout:15000});
  await page.selectOption('#motionSelect','punch');await page.waitForFunction(()=>document.querySelector('#motionStatus').textContent.includes('mapped joints'),{},{timeout:15000});
