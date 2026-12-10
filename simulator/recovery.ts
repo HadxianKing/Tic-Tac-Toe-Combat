@@ -17,8 +17,9 @@ export function recoveryFrames(standing:BodyPose,forward:T.Vector3,engine:'canno
  const pelvis=standing.pelvis.p,root=pelvis.clone();root.y=0;
  const point=(f:number,h:number,r:number)=>root.clone().addScaledVector(F,f).addScaledVector(R,r).addScaledVector(U,h);
  function pose(stage:number){
-  const p=clone(standing),heights=[.24,.43,.57],pitches=[-.29,.40,.43],shift=[-.18,-.12,-.06];
-  const hip=point(shift[stage],heights[stage],0),turn=new T.Quaternion().setFromAxisAngle(R,pitches[stage]);
+  const p=clone(standing),heights=[.24,.40,.57],pitches=[-.35,-.65,.43],shift=[-.18,-.12,-.06];
+  const hip=point(shift[stage],heights[stage],0),turn=new T.Quaternion().setFromAxisAngle(new T.Vector3().crossVectors(U,F),pitches[stage]);
+  if(stage<2)turn.premultiply(new T.Quaternion().setFromAxisAngle(F,(engine==='cannon'?1:-1)*(stage===0?.28:.52)));
   for(const [n,v] of Object.entries(p)){v.p.sub(pelvis).applyQuaternion(turn).add(hip);v.q.premultiply(turn);}
   // Infer segment endpoint directions from standing geometry; preserve each rig's own bone orientations.
   for(const [j,side] of ['left','right'].entries()){
@@ -39,7 +40,7 @@ export function recoveryFrames(standing:BodyPose,forward:T.Vector3,engine:'canno
    p[foot].p.copy(end);p[foot].q.copy(standing[foot].q);
    const shoulder=p[upper].p.clone().sub(p[fore].p).normalize().multiplyScalar(lengths[0]/2).add(p[upper].p);
    const guard=p[hand].p.clone().addScaledVector(F,.03);
-   const post=point(-.43,.07,.33);
+   const post=point(-.38,.07,.30);
    const handGoal=j===1&&stage<2?post:guard;
    p[hand].p.copy(segmentPair(upper,fore,hand,shoulder,handGoal,lengths[0],lengths[1],R.clone().multiplyScalar(sign).addScaledVector(U,-.3)));
   }
