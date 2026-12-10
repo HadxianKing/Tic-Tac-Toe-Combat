@@ -4,7 +4,7 @@ import {createLab,boundedInput} from './core';
 import {createCrowd,type CrowdMode} from './crowd';
 import {initMotionViewer} from './motion-viewer';
 import {SKINS,registerSkin} from './skins';
-import {stickVector,stickGesture,contextualStrike,strikeLabels} from './actions';
+import {stickVector,stickGesture,contextualStrike,strikeLabels,HOLD_MS,type Gesture} from './actions';
 import {combatFrame,combatAzimuth,cameraDirection,screenMovement,clinchScreenMovement,followGoal,trackingYaw,sideForView,type CameraMode} from './camera';
 const $=(id:string)=>document.getElementById(id) as any;
 const scene=new T.Scene();scene.background=new T.Color(0x202c39);
@@ -56,7 +56,9 @@ let wasLandscape=innerWidth>innerHeight;
 function resize(){const landscape=innerWidth>innerHeight;if(landscape!==wasLandscape){wasLandscape=landscape;setPlaying(false);}const v=$('view');renderer.setSize(v.clientWidth,v.clientHeight,false);camera.aspect=v.clientWidth/v.clientHeight;camera.updateProjectionMatrix();if(!orbit&&lab)fitCamera(0,true);}new ResizeObserver(resize).observe($('view'));
 let lab:any,playing=false,loading=false,acc=0,last=performance.now(),lastStats=0;const keys=new Set<string>();let stick={x:0,z:0};let stickId:number|null=null;let gestureYaw:number|null=null;let stickTouchId:number|null=null;
 function clearStick(){const old=stickId;stickId=null;gestureYaw=null;stickTouchId=null;stick={x:0,z:0};document.body.classList.remove('game-touch');$('knob').style.transform='translate(-50%,-50%)';try{if(old!==null&&$('joystick').hasPointerCapture(old))$('joystick').releasePointerCapture(old);}catch{ /* capture may already be gone */ }}
-function clearInput(){keys.clear();clearStick();}
+const pendingPunches=new Map<number,{timer:ReturnType<typeof setTimeout>,fire:()=>void}>();
+function cancelPunches(){for(const p of pendingPunches.values())clearTimeout(p.timer);pendingPunches.clear();}
+function clearInput(){keys.clear();clearStick();cancelPunches();}
 function setPlaying(v:boolean){playing=v;$('play').textContent=v?'Pause':'Play';$('status').textContent=v?'Running — drag joystick to move red':'Paused — press Play or drag joystick';if(!v){clearInput();acc=0;}}window.addEventListener('blur',()=>setPlaying(false));document.addEventListener('visibilitychange',()=>{if(document.hidden)setPlaying(false);});
 const map:Record<string,[number,number]>={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};
 window.addEventListener('keydown',e=>{if(map[e.key]&&!['INPUT','SELECT','TEXTAREA'].includes((e.target as HTMLElement).tagName)){e.preventDefault();if(lab&&!playing)setPlaying(true);keys.add(e.key);}});window.addEventListener('keyup',e=>keys.delete(e.key));
@@ -83,10 +85,23 @@ for(const type of ['touchend','touchcancel'])document.addEventListener(type,(e:T
  if(!remaining.length||(stickTouchId!==null?!remaining.some(t=>t.identifier===stickTouchId):ended.some(isJoyTouch)&&!remaining.some(isJoyTouch)))clearStick();
 },{capture:true,passive:true});
 for(const a of ['jab','cross','clinch','leadHook','rearHook','leadKick','rearKick'] as const){
- const fire=()=>{if(!lab||loading||$(a).disabled)return;if(!playing)setPlaying(true);const v=input();lab.action(a,stickGesture(v.x,v.z));report();};
- $(a).addEventListener('pointerdown',(e:PointerEvent)=>{if(e.button!==0)return;e.preventDefault();fire();});
- $(a).addEventListener('click',(e:MouseEvent)=>{if(e.detail===0)fire();});
+ const fire=(g:Gesture,held=false)=>{if(!lab||loading||$(a).disabled)return;if(!playing)setPlaying(true);lab.action(a,g,held);report();};
+ const gesture=()=>{const v=input();return stickGesture(v.x,v.z);};
+ $(a).addEventListener('pointerdown',(e:PointerEvent)=>{
+  if(e.button!==0||!lab||loading||$(a).disabled)return;e.preventDefault();
+  if(!playing)setPlaying(true);
+  const g=gesture(),m=lab.metrics(),canHold=(a==='jab'||a==='cross')&&m.action.mode==='free'&&!m.action.close&&(g==='neutral'||g==='guard');
+  if(!canHold){fire(g);return;}
+  if(pendingPunches.has(e.pointerId))return;
+  try{$(a).setPointerCapture(e.pointerId);}catch{}
+  const id=e.pointerId,timer=setTimeout(()=>{if(pendingPunches.delete(id))fire(g,true);},HOLD_MS);
+  pendingPunches.set(id,{timer,fire:()=>fire(g)});
+ });
+ $(a).addEventListener('lostpointercapture',(e:PointerEvent)=>{const p=pendingPunches.get(e.pointerId);if(p){clearTimeout(p.timer);pendingPunches.delete(e.pointerId);}});
+ $(a).addEventListener('click',(e:MouseEvent)=>{if(e.detail===0)fire(gesture());});
 }
+window.addEventListener('pointerup',e=>{const p=pendingPunches.get(e.pointerId);if(p){clearTimeout(p.timer);pendingPunches.delete(e.pointerId);p.fire();}},true);
+window.addEventListener('pointercancel',e=>{const p=pendingPunches.get(e.pointerId);if(p){clearTimeout(p.timer);pendingPunches.delete(e.pointerId);}},true);
 function input(){let x=stick.x,z=stick.z;for(const k of keys){x+=map[k][0];z+=map[k][1];}return boundedInput(x,z);}
 function settings(){const opponent=$('ai').value==='vendor'&&lab.engine==='rapier'?'active':$('ai').value;const v=input(),tied=lab.isClinch();if(lab.crowd){lab.setMode(crowdBehavior());return [screenMovement(v,gestureYaw??visibleAzimuth()),opponent,Number($('strength').value),stickGesture(v.x,v.z)] as const;}const pair=combatAzimuth(lab.position(0),lab.position(1));const side=lockSides?lockedSide:sideForView(pair,gestureYaw??visibleAzimuth());const movement=tied?clinchScreenMovement(v,lab.position(0),lab.position(1),side):screenMovement(v,gestureYaw??visibleAzimuth());return [movement,opponent,Number($('strength').value),stickGesture(v.x,v.z)] as const;}
 function crowdBehavior():CrowdMode{return $('ai').value==='nearest'?'nearest':$('ai').value==='seek'?'clinch':$('ai').value==='idle'?'idle':'hunt';}
