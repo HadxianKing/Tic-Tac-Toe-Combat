@@ -11,6 +11,7 @@ import {gripButtons,gripLabels,GRIP_HOLD_MS,type Grip} from './grips';
 import {stickVector,stickGesture,attackGesture,contextualStrike,strikeLabels,HOLD_MS,type Gesture} from './actions';
 import {combatFrame,combatAzimuth,cameraDirection,screenMovement,clinchScreenMovement,followGoal,trackingYaw,sideForView,type CameraMode} from './camera';
 const $=(id:string)=>document.getElementById(id) as any;
+const diagnosticMode=new URLSearchParams(location.search).has('diagnostics');if(diagnosticMode)$('diagnosticEngine').style.display='';else $('engine').value='cannon';
 const scene=new T.Scene();scene.background=new T.Color(0x202c39);
 const camera=new T.PerspectiveCamera(48,1,.05,50);camera.position.set(4,2.9,5.5);
 const renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));$('view').append(renderer.domElement);
