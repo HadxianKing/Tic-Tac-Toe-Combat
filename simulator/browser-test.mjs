@@ -18,6 +18,7 @@ try{
  for(const engine of ['cannon','rapier']){
   await page.selectOption('#engine',engine);
   await page.waitForFunction(e=>window.__TTTC_STATE__?.().ready&&window.__TTTC_STATE__().metrics.engine===e,engine,{timeout:30000});
+  await page.locator('#presetPanel').evaluate(e=>e.open=true);await page.selectOption('#preGrip','classic');await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.preferredGrip==='classic');await page.locator('#presetPanel').evaluate(e=>e.open=false);
   await page.selectOption('#camera','arcade');assert.equal((await state()).cameraMode,'arcade');
   const refBefore=await state();await page.locator('#referee').check();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.referee.visible);const refAfter=await state();assert.equal(refAfter.metrics.engine,engine);assert.equal(refAfter.metrics.ticks,refBefore.metrics.ticks);assert.deepEqual(refAfter.metrics.positions,refBefore.metrics.positions);assert.equal(refAfter.cameraMode,'arcade');await page.selectOption('#camera','referee');assert.equal((await state()).cameraMode,'referee');await page.selectOption('#camera','arcade');await page.locator('#referee').uncheck();await page.waitForFunction(()=>!window.__TTTC_STATE__().metrics.referee.visible);
   const before=(await state()).metrics.positions[0];
@@ -58,7 +59,7 @@ try{
   assert.equal((await state()).metrics.action.mode,'clinch');assert.equal((await state()).metrics.action.extending,false);
   await page.locator('#jab').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch==='leadElbow');
   await page.locator('#cross').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch==='rearElbow');
-  await page.locator('#clinch').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.clinchRange==='extended'&&!window.__TTTC_STATE__().metrics.action.extending,{},{timeout:20000});assert.equal((await state()).metrics.action.mode,'clinch');await page.locator('#clinch').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.mode==='free',{},{timeout:15000});
+  await page.locator('#clinch').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.clinchRange==='extended'&&!window.__TTTC_STATE__().metrics.action.extending,{},{timeout:20000});assert.equal((await state()).metrics.action.mode,'clinch');await page.locator('#clinch').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.mode==='free',{},{timeout:15000});await page.waitForFunction(()=>document.querySelector('#clinch').textContent==='Double collar');
   await page.setViewportSize({width:844,height:390});
   await page.waitForFunction(()=>window.__TTTC_STATE__().orientation==='landscape'&&!window.__TTTC_STATE__().playing);
   assert.ok((await state()).framed);
@@ -184,6 +185,7 @@ try{
  await touchAt(.92,.5);await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.clinchRange==='close',{},{timeout:20000});await releaseG();
  await touchAt(.5,.92);await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.grapple.stage==='half-guard',{},{timeout:20000});
  await page.screenshot({path:'ground-half-guard.png'});assert.equal((await state()).metrics.practice.health[1],100);
+ await page.locator('#clinch').dispatchEvent('pointerdown',{pointerId:94,pointerType:'touch',button:0,bubbles:true});await page.waitForFunction(()=>document.querySelector('#clinch').textContent==='Ground mode');await page.locator('#clinch').dispatchEvent('pointerup',{pointerId:94,pointerType:'touch',button:0,bubbles:true});await page.locator('#jab').tap();await page.waitForFunction(()=>!document.querySelector('#actions').classList.contains('grip-select')&&window.__TTTC_STATE__().metrics.preferredGround==='knee-on-belly');
  await releaseG();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.grapple.stage==='turtle',{},{timeout:15000});await page.screenshot({path:'ground-turtle.png'});
  await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.grapple.stage==='one-knee',{},{timeout:15000});
  await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.grapple.stage==='rear-body-lock',{},{timeout:15000});
