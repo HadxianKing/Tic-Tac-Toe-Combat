@@ -255,3 +255,14 @@ test('wide arena camera frame preserves both fighters at raised angle in portrai
  const points=[-3.45,3.45].flatMap(x=>[new T.Vector3(x,.04,0),new T.Vector3(x,1.8,0),new T.Vector3(x+.18,.9,.16)]);
  for(const aspect of [.55,2.2]){const direction=new T.Vector3(0,.78,1).normalize(),f=combatFrame(points,aspect,48,direction,.3),c=new T.PerspectiveCamera(48,aspect,.05,50);c.position.copy(f.center).addScaledVector(direction,f.distance);c.lookAt(f.center);c.updateMatrixWorld();assert.ok(c.position.y>2.2);for(const p of points){const q=p.clone().project(c);assert.ok(Math.abs(q.x)<.95&&Math.abs(q.y)<.95);}}
 });
+
+test('Cannon angular footwork can remove directional fence pin without dropping the tie',async()=>{
+ const l=await createLab('cannon');try{
+  for(let n=0;n<450;n++)l.step({x:-1,z:0});
+  for(let n=0;n<900&&!(l.metrics().action.mode==='clinch'&&l.metrics().action.clinchRange==='close');n++)l.step({x:0,z:0},'seek');
+  assert.ok(l.metrics().pinned[0]);const before=l.position(0);
+  for(let n=0;n<600&&l.metrics().pinned[0];n++){const d=l.position(1).sub(l.position(0));d.y=0;d.normalize();l.step({x:-d.z,z:d.x});}
+  assert.equal(l.metrics().action.mode,'clinch');assert.equal(l.metrics().pinned[0],false,JSON.stringify(l.metrics()));assert.ok(l.position(0).distanceTo(before)>.3);
+  releaseTie(l);assert.equal(l.metrics().action.mode,'free');
+ }finally{l.dispose();}
+});
