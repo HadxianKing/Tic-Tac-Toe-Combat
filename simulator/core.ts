@@ -6,7 +6,7 @@ import * as Y from 'yuka';
 import { RagdollFighter } from './vendor/rfc/src/fighter/RagdollFighter.js';
 import { FighterAI } from './vendor/rfc/src/ai/FighterAI.js';
 import { RigSimulation, initPhysics, STEP } from './vendor/stick-steel/lib/rig/physics';
-import {FootPlanner,clampWalk,constrainArena,fenceBehind,ARENA_RADIUS,limitTie} from './gait';
+import {FootPlanner,clampWalk,constrainArena,fenceBehind,ARENA_RADIUS} from './gait';
 import {solve2BoneIK,safeLimbQuat} from './vendor/rfc/src/fighter/kinematics/LimbKinematics.js';
 import {GET_UP_DURATION,recoveryFrames,recoveryPose,recoveryStage,type BodyPose} from './recovery';
 import {PracticeHealth,sweptContact,type Sample} from './impact';
@@ -120,7 +120,12 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene()){
     // other fighter's right elbow/forearm. Use the actual right arm transforms.
     const elbow=engine==='cannon'?vec(other.rightUpperArm.position).add(new T.Vector3(0,-.175,0).applyQuaternion(other.rightUpperArm.quaternion)):bodyAt(1-i,'right upper arm').lerp(bodyAt(1-i,'right forearm'),.5);
     const fore=bodyAt(1-i,engine==='cannon'?'rightForearm':'right forearm');
-    return [elbow.lerp(fore,.28).addScaledVector(dir,-.025),neck.lerp(head,.28).addScaledVector(dir,.075).addScaledVector(lateral,.085)];
+    const closeTargets=[elbow.lerp(fore,.28).addScaledVector(dir,-.025),neck.lerp(head,.28).addScaledVector(dir,.075).addScaledVector(lateral,.085)];
+    // At arm's length transition to a bent-arm shoulder/forearm frame;
+    // do not pretend a distant hand is still wrapped around the nape.
+    const chest=bodyAt(1-i,'chest'),gap=rootPoint(i).distanceTo(rootPoint(1-i)),w=T.MathUtils.smoothstep(gap,.88,1.18);
+    const extended=[fore.clone().addScaledVector(dir,-.08),chest.clone().addScaledVector(dir,-.12).addScaledVector(lateral,.16).add(new T.Vector3(0,.10,0))];
+    return closeTargets.map((v,j)=>v.lerp(extended[j],w));
   }
   function attackState(i:number){return i===0?actions:blueClinch;}
   function sideIndex(i:number,strike:string){return (((strike.startsWith('lead')||['jab','hook','shortPunch'].includes(strike))?0:1)^(engine==='cannon'&&fighters[i].stance==='SOUTHPAW'?1:0));}
