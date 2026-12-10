@@ -3,7 +3,7 @@ import {swingArc} from './vendor/locomotion/src/locomotion/FootTarget.ts';
 export const STEP_LIFT=.075;
 export class FootPlanner {
   feet:T.Vector3[]; private start:T.Vector3|null=null; private end:T.Vector3|null=null; private swing=-1; private clock=0;
-  readonly duration=.27; completed=0;
+  readonly duration=.18; completed=0;
   constructor(initial:T.Vector3[]){this.feet=initial.map(p=>p.clone());}
   advance(desired:T.Vector3[],velocity:T.Vector3,dt:number){
     if(this.swing<0){
@@ -27,7 +27,7 @@ export class FootPlanner {
 export function clampWalk(input:{x:number,z:number},self:T.Vector3,other:T.Vector3,minGap=1.18){
  const v=new T.Vector3(input.x,0,input.z);const delta=other.clone().sub(self);delta.y=0;
  const d=delta.length();if(d>1e-6){delta.divideScalar(d);const closing=v.dot(delta);if(closing>0){const scale=T.MathUtils.clamp((d-minGap)/.33,0,1);v.addScaledVector(delta,-closing*(1-scale));}}
- if(Math.hypot(self.x,self.z)>3.0){const outward=new T.Vector3(self.x,0,self.z).normalize();const c=v.dot(outward);if(c>0)v.addScaledVector(outward,-c);}
+ const outward=new T.Vector3(self.x,0,self.z);const radius=outward.length();if(radius>3.0){outward.normalize();const c=v.dot(outward);if(c>0)v.addScaledVector(outward,-c*(1-T.MathUtils.clamp((ARENA_RADIUS-radius)/.32,0,1)));}
  return {x:v.x,z:v.z};
 }
 export function cameraFit(points:T.Vector3[],aspect:number,fov:number){
@@ -36,3 +36,7 @@ export function cameraFit(points:T.Vector3[],aspect:number,fov:number){
  const half=T.MathUtils.degToRad(fov/2);const limiting=Math.min(half,Math.atan(Math.tan(half)*Math.max(.1,aspect)));
  return {center,distance:radius/Math.sin(limiting)*1.10};
 }
+
+export const ARENA_RADIUS=3.5;
+export function constrainArena(p:T.Vector3){const d=Math.hypot(p.x,p.z);if(d>ARENA_RADIUS){p.x*=ARENA_RADIUS/d;p.z*=ARENA_RADIUS/d;}return p;}
+export function fenceBehind(p:T.Vector3,away:T.Vector3){return Math.hypot(p.x+away.x*.42,p.z+away.z*.42)>ARENA_RADIUS;}
