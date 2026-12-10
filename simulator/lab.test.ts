@@ -408,3 +408,11 @@ test('referee travels before clearing fighters; queued downed fighter is next',(
 test('wall-assisted escape doubles progress without overriding a held-down top',()=>{const g=new Grapple();g.updateStanding(3,true,[gi(true),gi()]);for(let i=0;i<30;i++)g.updateGround(1/60,[gi(true),gi(false,true)],true,2);assert.equal(g.progress,0);for(let i=0;i<26;i++)g.updateGround(1/60,[gi(),gi(false,true)],true,2);assert.equal(g.position,'turtle');assert.equal(turnDamageScale(.6),.30);assert.equal(turnDamageScale(.1),1);});
 test('20-fighter large arena keeps targets enemy-only and clears stale ties when mode changes',()=>{const l=createCrowd(new T.Scene(),19,'all','classic',SKINS.map(s=>s.id),'nearest',{size:'large',teams:true,lives:3,referee:true});try{for(let n=0;n<120;n++)l.step();let m=l.metrics();assert.equal(m.count,20);assert.ok(m.finite);assert.ok(m.positions.every(p=>Math.hypot(p[0],p[2])<=arenaRadius('large')+.01));assert.ok(m.targets.every((j,i)=>j<0||m.match.teams![i]!==m.match.teams![j]));l.setMode('idle');m=l.metrics();assert.equal(m.activeTies,0);assert.ok(m.targets.every(t=>t===-1));}finally{l.dispose();}});
 test('crowd switching from nearest to hunt removes previous strike targets',()=>{const l=createCrowd(new T.Scene(),6,'all','classic',SKINS.map(s=>s.id),'nearest');try{for(let n=0;n<90;n++)l.step();l.setMode('hunt');l.step();assert.ok(l.metrics().targets.slice(1).every(t=>t===0||t===-1));}finally{l.dispose();}});
+
+test('Cannon measures teep reach against jab and leaping attacks at controlled gaps',async()=>{
+ const reach:Record<string,number>={};for(const a of ['jab','leadKick','rearKick','leadLeap'] as const){reach[a]=0;for(const desired of [1.0,1.1,1.2,1.3,1.4,1.5,1.6]){
+ const l=await createLab('cannon');try{for(let n=0;n<900&&l.metrics().arenaGap>desired;n++)l.step({x:1,z:0});for(let n=0;n<24;n++)l.step();const actual=l.metrics().arenaGap;
+ l.action(a==='leadLeap'?'jab':a,a==='leadLeap'?'up':'neutral');for(let n=0;n<55;n++)l.step();if(l.metrics().practice.hits[0]>0)reach[a]=Math.max(reach[a],actual);
+ }finally{l.dispose();}}}
+ console.log('Measured strike reach',JSON.stringify(reach));assert.ok(reach.jab>0);assert.ok(reach.leadKick>=reach.jab-.12,JSON.stringify(reach));assert.ok(reach.rearKick>=reach.jab+.04,JSON.stringify(reach));assert.ok(reach.leadLeap>reach.jab+.10,JSON.stringify(reach));
+});
