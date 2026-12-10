@@ -56,7 +56,7 @@ for(const engine of ['cannon','rapier'] as const)test(engine+' move with attack 
  tick(.6);l.action('clinch');tick(7.5);assert.equal(l.metrics().action.mode,'clinch');
  approachTie(l);const h=l.metrics().hands[0][0];l.action('jab');tick(.25);assert.equal(l.metrics().action.punch,'leadElbow');assert.ok(Math.hypot(...l.metrics().hands[0][0].map((v:number,i:number)=>v-h[i]))>.015,'lead elbow animation');
  tick(.5);l.action('cross');tick(.25);assert.equal(l.metrics().action.punch,'rearElbow');assert.ok(l.metrics().finite);
- l.action('clinch');tick(2.1);assert.equal(l.metrics().action.mode,'free');
+ releaseTie(l);assert.equal(l.metrics().action.mode,'free');
  }finally{l.dispose();}
 });
 
@@ -83,7 +83,7 @@ test('swept proxy checks contact and misses',()=>{const t=[{zone:'body',center:n
 for(const engine of ['cannon','rapier'] as const)test(engine+' practice miss, approach, hit and push recovery',async()=>{const l=await createLab(engine);try{
  const tick=(s:number,x=0)=>{for(let i=0;i<Math.round(s/l.fixed);i++)l.step({x,z:0});};
  tick(.5);l.action('jab');tick(.7);assert.equal(l.metrics().practice.hits[0],0);
- for(let n=0;n<1200&&l.position(0).distanceTo(l.position(1))>.83;n++){const d=l.position(1).sub(l.position(0));d.y=0;d.normalize();l.step({x:d.x,z:d.z});}tick(.4);for(let i=0;i<5;i++){l.action(i%2?'cross':'jab');tick(.6);}
+ for(let n=0;n<1200&&l.metrics().arenaGap>.76;n++){const d=l.position(1).sub(l.position(0));d.y=0;d.normalize();l.step({x:d.x,z:d.z});}tick(.4);for(let i=0;i<5;i++){l.action(i%2?'cross':'jab');tick(.6);}
  console.log('practice contacts',engine,JSON.stringify(l.metrics().practice),l.metrics().positions);assert.ok(l.metrics().practice.hits[0]>0,'close attack contact');
  l.perturb();tick(.7);assert.ok(l.metrics().practice.down[1]);tick(9);assert.ok(l.position(1).y>.60,'recovery height');assert.ok(l.metrics().finite);
  }finally{l.dispose();}
