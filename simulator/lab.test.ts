@@ -186,15 +186,15 @@ test('Cannon lead and rear kicks miss at long distance and land at kick range',a
  }
 });
 
-for(const engine of ['cannon','rapier'] as const)test(engine+' health regenerates during phased get-up; no premature attacks; stable return',async()=>{
+for(const engine of ['cannon','rapier'] as const)test(engine+' health regenerates during phased get-up; attacker remains active; stable return',async()=>{
  const l=await createLab(engine);try{
   const tick=(s:number)=>{for(let n=0;n<Math.round(s/l.fixed);n++){l.step();l.sync();}};
   l.perturb();tick(1.8);assert.equal(l.metrics().practice.health[1],0);assert.equal(l.metrics().gettingUp[1],false);
   tick(.35);assert.ok(l.metrics().practice.health[1]>0&&l.metrics().practice.health[1]<100);assert.equal(l.metrics().gettingUp[1],true);
-  const count=l.metrics().action.count;l.action('jab');assert.equal(l.metrics().action.count,count);
+  const count=l.metrics().action.count,hits=l.metrics().practice.hits[0];l.action('jab');assert.equal(l.metrics().action.count,count+1);
   const phases=new Set<string>();let previous=l.position(1);
   for(let n=0;n<Math.round(3.2/l.fixed);n++){l.step();l.sync();const m=l.metrics(),p=l.position(1);phases.add(m.recoveryPhase[1]);assert.ok(p.distanceTo(previous)<.25,'no pelvis teleport');previous=p;assert.ok(m.finite);}
-  assert.ok(phases.has('Post hand & lift hips')&&phases.has('Withdraw leg & plant feet')&&phases.has('Rise into guard'));
+  assert.equal(l.metrics().practice.hits[0],hits);assert.ok(phases.has('Post hand & lift hips')&&phases.has('Withdraw leg & plant feet')&&phases.has('Rise into guard'));
   assert.equal(l.metrics().recovering[1],false);assert.equal(l.metrics().practice.health[1],100);tick(1);assert.ok(l.position(1).y>.60,'stable after rise');
  }finally{l.dispose();}
 });
