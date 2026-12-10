@@ -8,6 +8,7 @@ try{
  await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready,{},{timeout:30000});
  const state=()=>page.evaluate(()=>window.__TTTC_STATE__());
  assert.equal((await state()).orientation,'portrait');assert.ok((await state()).framed);
+ assert.deepEqual(await page.locator('.action-buttons button').evaluateAll(es=>es.map(e=>e.id)),['jab','cross','leadHook','rearHook','clinch']);assert.equal(await page.locator('#leadHook').textContent(),'Lead hook');assert.equal(await page.locator('#rearHook').textContent(),'Rear hook');
  for(const engine of ['cannon','rapier']){
   await page.selectOption('#engine',engine);
   await page.waitForFunction(e=>window.__TTTC_STATE__?.().ready&&window.__TTTC_STATE__().metrics.engine===e,engine,{timeout:30000});
@@ -30,15 +31,16 @@ try{
   const wideDistance=(await state()).cameraDistance;
   await page.locator('#clinch').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.mode==='clinch',{},{timeout:30000});
   await page.waitForFunction(d=>window.__TTTC_STATE__().cameraDistance<d&&window.__TTTC_STATE__().framed,wideDistance,{timeout:15000});
-  await page.waitForFunction(()=>document.querySelector('#hook').textContent==='Short punch'&&document.querySelector('#uppercut').textContent==='Knee');
+  await page.waitForFunction(()=>document.querySelector('#leadHook').textContent==='Lead elbow'&&document.querySelector('#rearHook').textContent==='Rear elbow');
   await page.waitForFunction(()=>document.querySelector('#leadKick').textContent==='Lead knee'&&document.querySelector('#rearKick').textContent==='Rear knee'&&window.__TTTC_STATE__().metrics.clinchGrip.includes('mutual right collar tie'));
   await page.screenshot({path:'landscape-collar-tie.png'});
   await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.clinchRange==='extended');
+  await page.waitForFunction(()=>document.querySelector('#jab').textContent==='Lead elbow'&&document.querySelector('#cross').textContent==='Rear elbow');
   const stickBox=await page.locator('#joystick').boundingBox();
   await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:stickBox.x+stickBox.width*.91,y:stickBox.y+stickBox.height*.5,id:8}]});
   await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.clinchRange==='close',{},{timeout:20000});
   await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-  await page.waitForFunction(()=>document.querySelector('#jab').textContent==='Lead elbow');
+  await page.waitForFunction(()=>document.querySelector('#jab').textContent==='Lead elbow'&&document.querySelector('#clinch').textContent==='Push off');
   await page.locator('#jab').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch==='leadElbow');
   await page.locator('#cross').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch==='rearElbow');
   await page.locator('#clinch').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.clinchRange==='extended'&&!window.__TTTC_STATE__().metrics.action.extending,{},{timeout:20000});assert.equal((await state()).metrics.action.mode,'clinch');await page.locator('#clinch').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.mode==='free',{},{timeout:15000});
