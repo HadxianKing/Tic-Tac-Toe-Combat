@@ -338,7 +338,7 @@ test('clinch axial commands distinguish opposing pressure, yielding drive and mu
 for(const engine of ['cannon','rapier'] as const)test(engine+' contested pressure holds; yielding drive moves both; bilateral retreat releases without a button',async()=>{
  const l=await createLab(engine);try{
  l.action('clinch');for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();approachTie(l);
- const tickPair=(rn:number,bn:number,n:number)=>{for(let k=0;k<n;k++){const d=l.position(1).sub(l.position(0)).setY(0).normalize();l.step({x:d.x*rn,z:d.z*rn},'idle',.6,'neutral',{x:d.x*bn,z:d.z*bn});}};
+ const tickPair=(rn:number,bn:number,n:number)=>{for(let k=0;k<Math.round(n/60/l.fixed);k++){const d=l.position(1).sub(l.position(0)).setY(0).normalize();l.step({x:d.x*rn,z:d.z*rn},'idle',.6,'neutral',{x:d.x*bn,z:d.z*bn});}};
  const mid=()=>l.position(0).add(l.position(1)).multiplyScalar(.5),start=mid(),gap=l.metrics().arenaGap;
  tickPair(1,-1,90);let m=l.metrics();assert.equal(m.clinchInteraction,'stalemate');assert.equal(m.action.mode,'clinch');assert.ok(mid().distanceTo(start)<.25);assert.ok(Math.abs(m.arenaGap-gap)<.16);
  const before=mid();tickPair(1,1,100);m=l.metrics();assert.equal(m.clinchInteraction,'red-drives');assert.ok(mid().distanceTo(before)>.30,JSON.stringify(m));assert.equal(m.action.mode,'clinch');
