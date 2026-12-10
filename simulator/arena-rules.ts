@@ -1,0 +1,38 @@
+import * as T from 'three';
+export type ArenaSize='small'|'medium'|'large';
+export const arenaRadius=(size:ArenaSize)=>size==='small'?2.65:size==='large'?5.15:3.5;
+export type MatchFormat='solo'|'melee'|'teams';
+export type ArenaOptions={size?:ArenaSize,lives?:number,teams?:boolean,referee?:boolean};
+export function eligibleEnemy(i:number,j:number,live:boolean[],teams?:number[]){return i!==j&&!!live[j]&&(!teams||teams[i]!==teams[j]);}
+export class ArenaMatch {
+ readonly knockdowns:number[];readonly scored:number[];readonly eliminated:boolean[];readonly teams?:number[];readonly lives:number;done=false;winner:number|null=null;
+ constructor(readonly count:number,options:ArenaOptions={}){
+  this.lives=options.lives??0;this.knockdowns=Array(count).fill(0);this.scored=Array(count).fill(0);this.eliminated=Array(count).fill(false);
+  if(options.teams)this.teams=Array.from({length:count},(_,i)=>i%2);
+ }
+ down(i:number,attacker:number){if(this.eliminated[i]||this.done)return;this.knockdowns[i]++;if(attacker>=0)this.scored[attacker]++;if(this.lives&&this.knockdowns[i]>=this.lives)this.eliminated[i]=true;
+  const alive=this.eliminated.map((e,i)=>e?-1:i).filter(i=>i>=0);
+  if(this.lives&&this.teams&&new Set(alive.map(i=>this.teams![i])).size<=1){this.done=true;this.winner=alive.length?this.teams[alive[0]]:null;}
+  else if(this.lives&&!this.teams&&alive.length<=1){this.done=true;this.winner=alive[0]??null;}
+ }
+ snapshot(){return {lives:this.lives,done:this.done,winner:this.winner,teams:this.teams??null,eliminated:this.eliminated.slice(),standings:this.knockdowns.map((k,i)=>({fighter:i,livesRemaining:this.lives?Math.max(0,this.lives-k):null,knockdowns:k,scored:this.scored[i],eliminated:this.eliminated[i]})).sort((a,b)=>Number(a.eliminated)-Number(b.eliminated)||a.knockdowns-b.knockdowns||b.scored-a.scored||a.fighter-b.fighter)};}
+}
+// Referee serves one queued downed fighter at a time. Clearance is applied
+// only once the official has arrived, not instantly on a distant knockout.
+export class RefereePolicy {
+ position=new T.Vector3(0,0,-2);target=-1;waving=false;served=new Set<number>();
+ update(dt:number,positions:T.Vector3[],down:boolean[],radius:number){
+  for(const i of this.served)if(!down[i])this.served.delete(i);
+  if(this.target>=0&&!down[this.target]){this.target=-1;this.waving=false;}
+  if(this.target<0){let best=Infinity;for(let i=0;i<down.length;i++)if(down[i]&&!this.served.has(i)){const d=this.position.distanceToSquared(positions[i]);if(d<best){best=d;this.target=i;}}}
+  const goal=this.target>=0?positions[this.target].clone().setY(0).add(new T.Vector3(.65,0,.45)):this.observe(positions,down,radius);
+  if(goal.length()>radius-.25)goal.setLength(radius-.25);
+  const v=goal.sub(this.position),d=v.length();if(d>.001)this.position.addScaledVector(v,Math.min(1,dt*2.8/d));
+  this.waving=this.target>=0&&this.position.distanceTo(positions[this.target].clone().setY(0))<1.1;
+  if(this.waving)this.served.add(this.target);
+ }
+ observe(positions:T.Vector3[],down:boolean[],radius:number){const live=positions.filter((_,i)=>!down[i]);const center=live.reduce((a,b)=>a.add(b),new T.Vector3()).multiplyScalar(1/Math.max(1,live.length)).setY(0);let best=new T.Vector3(),score=-Infinity;for(let k=0;k<12;k++){const a=k*Math.PI/6,p=center.clone().add(new T.Vector3(Math.cos(a)*2.15,0,Math.sin(a)*2.15));if(p.length()>radius-.3)continue;const clearance=Math.min(4,...live.map(v=>v.distanceTo(p)));const s=clearance-.12*p.distanceTo(this.position);if(s>score){score=s;best=p;}}return best;}
+ retreat(i:number,positions:T.Vector3[],live:boolean[]){if(!this.waving||!live[i]||i===this.target)return null;const d=positions[i].clone().sub(positions[this.target]).setY(0);if(d.length()>=1.65)return null;if(d.length()<.01)d.set(1,0,0);return d.normalize();}
+ snapshot(){return {target:this.target,waving:this.waving,position:this.position.toArray()};}
+}
+export function turnDamageScale(rotation:number){return Math.abs(rotation)>.25?.30:1;}
