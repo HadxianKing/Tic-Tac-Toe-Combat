@@ -23,7 +23,7 @@ try{
   const jab=await page.locator('#jab').boundingBox();assert.ok(jab);
   const simultaneousBefore=(await state()).metrics.positions[0];
   await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[j,{x:jab.x+jab.width/2,y:jab.y+jab.height/2,id:2}]});
-  await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.count===1&&window.__TTTC_STATE__().input.z<0&&window.__TTTC_STATE__().metrics.action.punch==='leadUppercut');
+  await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.count===1&&window.__TTTC_STATE__().input.z<0&&window.__TTTC_STATE__().metrics.action.punch==='leadLeap');
   await page.waitForFunction(p=>window.__TTTC_STATE__().metrics.positions[0][2]<p-.02,simultaneousBefore[2],{timeout:10000});
   await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await page.waitForFunction(()=>window.__TTTC_STATE__().input.z===0);
