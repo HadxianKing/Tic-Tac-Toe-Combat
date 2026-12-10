@@ -1,0 +1,33 @@
+import * as T from 'three';
+import {HumanFighterMesh} from './vendor/rfc/src/fighter/HumanFighterMesh.js';
+
+// Original generic appearance presets; no fighter likenesses or external model assets.
+export const SKINS=[
+ {id:'classic',label:'Classic corner',skin:0xd6a383,shorts:0x252a32,hair:0x221a15,style:'SLICK_FADE',beard:'CLEAN_SHAVEN'},
+ {id:'boxer',label:'Boxer',skin:0x855035,shorts:0x22242b,hair:0x211b19,style:'SHAVED',beard:'LEAN_GOATEE'},
+ {id:'muay-thai',label:'Muay Thai',skin:0xba8255,shorts:0x913b24,hair:0x201915,style:'SLICK_FADE',beard:'CLEAN_SHAVEN'},
+ {id:'kickboxer',label:'Kickboxer',skin:0xe0b18d,shorts:0x31616b,hair:0xc6ad70,style:'BLEACHED_BLONDE',beard:'CLEAN_SHAVEN'},
+ {id:'bjj',label:'BJJ / no-gi',skin:0x9c6747,shorts:0x29264d,hair:0x241e19,style:'SLICK_UNDERCUT',beard:'TRIMMED_GOATEE'},
+ {id:'wrestler',label:'Wrestler',skin:0xc99573,shorts:0x526b37,hair:0x33251c,style:'SHAVED',beard:'RUGGED_TRIMMED'},
+ {id:'topknot',label:'Topknot',skin:0xb88361,shorts:0x35383f,hair:0x211b18,style:'SAMURAI_TOPKNOT',beard:'SAMURAI_TUFT'},
+ {id:'undercut',label:'Undercut',skin:0xe2ae8a,shorts:0x3c543e,hair:0x8b4828,style:'SLICK_UNDERCUT',beard:'FULL_GINGER_BEARD'},
+ {id:'chinstrap',label:'Chinstrap',skin:0xc18d6b,shorts:0x3a4a69,hair:0x241c18,style:'SLICK_FADE',beard:'DAGESTANI_CHINSTRAP'},
+ {id:'mustache',label:'Mustache',skin:0x704732,shorts:0x715329,hair:0x181513,style:'SHAVED',beard:'MUSTACHE_STUBBLE'},
+] as const;
+export type SkinId=typeof SKINS[number]['id'];
+export function skinById(id:string){return SKINS.find(s=>s.id===id)??SKINS[0];}
+export function disposeVisual(obj:T.Object3D){const materials=new Set<T.Material>(),geometries=new Set<T.BufferGeometry>();obj.traverse(o=>{if(o instanceof T.Mesh){geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m);}});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());}
+export function applyCannonSkin(f:any,id:string,i:number){
+ const s=skinById(id),corner=i===0?'RED':'BLUE',base=i===0?0xb74b45:0x457bb7;
+ const next=new HumanFighterMesh({isPlayer:i===0,corner,skinColor:s.skin,pantsColor:s.id==='classic'?base:s.shorts,trunksTrimColor:base,hairColor:s.hair,hairStyle:s.style,beardStyle:s.beard,tattooType:'NONE'});
+ const parts:Record<string,T.Group>={pelvis:next.buildPelvisMesh(),abdomen:next.buildAbdomenMesh(),chest:next.buildChestMesh(),neck:next.buildNeckMesh(),head:next.buildHeadMesh()};
+ for(const side of ['left','right']){parts[side+'UpperArm']=next.buildUpperArmMesh(side);parts[side+'Forearm']=next.buildForearmMesh(side);parts[side+'Glove']=next.buildGloveMesh(side);parts[side+'Thigh']=next.buildThighMesh();parts[side+'Shin']=next.buildShinMesh();parts[side+'Foot']=next.buildFootMesh();}
+ for(const [name,newPart] of Object.entries(parts)){const group=f[name+'Mesh'] as T.Group;for(const child of [...group.children]){group.remove(child);disposeVisual(child);}for(const child of [...newPart.children])group.add(child);}
+ // Damage registration clones materials; dispose the unused template materials.
+ const previous=f.humanMesh;f.humanMesh=next;f.initDamageVisuals();
+ for(const template of [previous,next])if(template)for(const v of Object.values(template))if(v instanceof T.Material)v.dispose();
+}
+export function applyRapierSkin(meshes:any[],id:string,i:number){
+ const s=skinById(id),corner=i===0?0xb74b45:0x457bb7;
+ for(const {mesh,part} of meshes){const name=part.name;const color=s.id==='classic'?corner:name==='pelvis'||name.includes('thigh')?s.shorts:part.shape==='hand'?corner:s.skin;mesh.material.color.setHex(color);}
+}
