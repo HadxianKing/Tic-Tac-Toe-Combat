@@ -10,10 +10,10 @@ export function sweptContact(before:Sample,after:Sample,radius:number){
   if(distance<=target.radius+radius&&(!best||distance<best.distance))best={zone:target.zone,distance};
  }return best;
 }
-export const REGEN_DELAY=2,REGEN_RATE=24;
+export const REGEN_DELAY=2,REGEN_RATE=24,DOWN_REGEN_RATE=100/3;
 export class PracticeHealth {
  health=[100,100];lastHit=[-100,-100];downUntil=[0,0];grounded=[false,false];hits=[0,0];knockdowns=[0,0];time=0;last='Ready';serial=[-1,-1];
- tick(dt:number){this.time+=dt;for(let i=0;i<2;i++){const elapsed=Math.max(0,Math.min(dt,this.time-this.lastHit[i]-REGEN_DELAY));this.health[i]=Math.min(100,this.health[i]+elapsed*REGEN_RATE);}}
+ tick(dt:number){this.time+=dt;for(let i=0;i<2;i++){const elapsed=Math.max(0,Math.min(dt,this.time-this.lastHit[i]-REGEN_DELAY));this.health[i]=Math.min(100,this.health[i]+elapsed*(this.grounded[i]?DOWN_REGEN_RATE:REGEN_RATE));}}
  land(attacker:number,serial:number,zone:string,amount:number){
   const defender=1-attacker;
   if(this.serial[attacker]===serial||this.grounded[defender])return false;
@@ -24,6 +24,6 @@ export class PracticeHealth {
  }
  down(i:number){if(this.grounded[i])return;this.grounded[i]=true;this.health[i]=0;this.lastHit[i]=this.time;this.knockdowns[i]++;this.downUntil[i]=this.time+REGEN_DELAY;this.last=(i===0?'Red':'Blue')+' knocked down';}
  ready(i:number){this.grounded[i]=false;this.downUntil[i]=0;}
- canRise(i:number){return this.grounded[i]&&this.health[i]>=100&&this.time>=this.downUntil[i];}
+ canRise(i:number){return this.grounded[i]&&this.time>=this.downUntil[i]-1e-8;}
  snapshot(){return {health:this.health.slice(),hits:this.hits.slice(),knockdowns:this.knockdowns.slice(),last:this.last,down:this.grounded.slice()};}
 }
