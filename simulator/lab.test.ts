@@ -78,14 +78,14 @@ test('side lock preserves chosen ordering; unlocked arena view permits exchange 
 });
 
 import {PracticeHealth,sweptContact} from './impact';
-test('practice hit deduplication, recovery delay and knockdown',()=>{const h=new PracticeHealth();assert.ok(h.land(0,1,'body',20));assert.equal(h.health[1],80);assert.equal(h.land(0,1,'body',20),false);h.tick(.9);assert.equal(h.health[1],80);h.tick(.2);assert.ok(h.health[1]>80);for(let i=2;i<8;i++)h.land(0,i,'body',20);assert.equal(h.health[1],0);assert.equal(h.knockdowns[1],1);h.tick(2);assert.ok(h.health[1]>0);});
+test('practice hit deduplication, recovery delay and knockdown',()=>{const h=new PracticeHealth();assert.ok(h.land(0,1,'body',20));assert.equal(h.health[1],80);assert.equal(h.land(0,1,'body',20),false);h.tick(1.9);assert.equal(h.health[1],80);h.tick(.2);assert.ok(h.health[1]>80);for(let i=2;i<8;i++)h.land(0,i,'body',20);assert.equal(h.health[1],0);assert.equal(h.knockdowns[1],1);h.tick(2);assert.equal(h.health[1],0);h.tick(2);assert.ok(h.health[1]>0);assert.equal(h.canRise(1),false);h.tick(3);assert.ok(h.canRise(1));assert.equal(h.land(0,99,'body',20),false);h.ready(1);assert.ok(h.land(0,99,'body',20));});
 test('swept proxy checks contact and misses',()=>{const t=[{zone:'body',center:new T.Vector3(),radius:.2}];assert.ok(sweptContact({point:new T.Vector3(-1,0,0),targets:t},{point:new T.Vector3(1,0,0),targets:t},.1));assert.equal(sweptContact({point:new T.Vector3(-1,1,0),targets:t},{point:new T.Vector3(1,1,0),targets:t},.1),null);});
 for(const engine of ['cannon','rapier'] as const)test(engine+' practice miss, approach, hit and push recovery',async()=>{const l=await createLab(engine);try{
  const tick=(s:number,x=0)=>{for(let i=0;i<Math.round(s/l.fixed);i++)l.step({x,z:0});};
  tick(.5);l.action('jab');tick(.7);assert.equal(l.metrics().practice.hits[0],0);
  tick(7,1);tick(.4);for(let i=0;i<5;i++){l.action(i%2?'cross':'jab');tick(.6);}
  console.log('practice contacts',engine,JSON.stringify(l.metrics().practice),l.metrics().positions);assert.ok(l.metrics().practice.hits[0]>0,'close attack contact');
- l.perturb();tick(.7);assert.ok(l.metrics().practice.down[1]);tick(3);assert.ok(l.position(1).y>.60,'recovery height');assert.ok(l.metrics().finite);
+ l.perturb();tick(.7);assert.ok(l.metrics().practice.down[1]);tick(9);assert.ok(l.position(1).y>.60,'recovery height');assert.ok(l.metrics().finite);
  }finally{l.dispose();}
 });
 
@@ -97,9 +97,9 @@ test('Cannon repeated recovery restores visual and physical feet and stays stand
   tick(.5);const base=l.metrics(),baseFeet=base.feet[1].map((f:number[])=>f[1]);
   for(let round=0;round<3;round++){
    l.perturb();tick(.7);assert.ok(l.metrics().recovering[1]);
-   tick(1.1);assert.ok(l.metrics().gettingUp[1]);
+   tick(5.7);assert.ok(l.metrics().gettingUp[1]);
    const blend=l.metrics();for(let j=0;j<2;j++)assert.ok(new T.Vector3(...blend.feet[1][j]).distanceTo(new T.Vector3(...blend.visualFeet![1][j]))<.03,'get-up mesh follows body');
-   tick(1.3);assert.equal(l.metrics().recovering[1],false);
+   tick(3);assert.equal(l.metrics().recovering[1],false);
    for(let j=0;j<8;j++){tick(.25);const m=l.metrics();assert.ok(m.heights[1]>.60);assert.ok(m.finite);
     for(let k=0;k<2;k++){assert.ok(Math.abs(m.feet[1][k][1]-baseFeet[k])<.12,'foot height remains near standing baseline');assert.ok(new T.Vector3(...m.feet[1][k]).distanceTo(new T.Vector3(...m.visualFeet![1][k]))<.03,'foot mesh matches collider');}
    }
@@ -184,4 +184,18 @@ test('Cannon lead and rear kicks miss at long distance and land at kick range',a
    assert.ok(l.metrics().practice.hits[0]>0,action+' failed to register '+JSON.stringify(l.metrics()));
   }finally{l.dispose();}
  }
+});
+
+for(const engine of ['cannon','rapier'] as const)test(engine+' full health before phased get-up; no premature attacks; stable return',async()=>{
+ const l=await createLab(engine);try{
+  const tick=(s:number)=>{for(let n=0;n<Math.round(s/l.fixed);n++){l.step();l.sync();}};
+  l.perturb();tick(1.8);assert.equal(l.metrics().practice.health[1],0);assert.equal(l.metrics().gettingUp[1],false);
+  tick(2);assert.ok(l.metrics().practice.health[1]>0&&l.metrics().practice.health[1]<100);assert.equal(l.metrics().gettingUp[1],false);
+  tick(2.5);assert.equal(l.metrics().practice.health[1],100);assert.equal(l.metrics().gettingUp[1],true);
+  const count=l.metrics().action.count;l.action('jab');assert.equal(l.metrics().action.count,count);
+  const phases=new Set<string>();let previous=l.position(1);
+  for(let n=0;n<Math.round(3.2/l.fixed);n++){l.step();l.sync();const m=l.metrics(),p=l.position(1);phases.add(m.recoveryPhase[1]);assert.ok(p.distanceTo(previous)<.25,'no pelvis teleport');previous=p;assert.ok(m.finite);}
+  assert.ok(phases.has('Post hand & lift hips')&&phases.has('Withdraw leg & plant feet')&&phases.has('Rise into guard'));
+  assert.equal(l.metrics().recovering[1],false);tick(1);assert.ok(l.position(1).y>.60,'stable after rise');
+ }finally{l.dispose();}
 });
