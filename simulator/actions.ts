@@ -1,11 +1,11 @@
-export type Strike='jab'|'cross'|'leadElbow'|'rearElbow'|'hook'|'uppercut'|'shortPunch'|'knee'|'leadKnee'|'rearKnee'|'leadKick'|'rearKick'|'leadUppercut'|'rearUppercut'|'leadBodyPunch'|'rearBodyPunch'|'leadHighKick'|'rearHighKick'|'leadLowKick'|'rearLowKick'|'leadHook'|'rearHook'|'leadBodyHook'|'rearBodyHook'|'leadExtended'|'rearExtended';
+export type Strike='jab'|'cross'|'leadElbow'|'rearElbow'|'hook'|'uppercut'|'shortPunch'|'knee'|'leadKnee'|'rearKnee'|'leadKick'|'rearKick'|'leadUppercut'|'rearUppercut'|'leadBodyPunch'|'rearBodyPunch'|'leadHighKick'|'rearHighKick'|'leadLowKick'|'rearLowKick'|'leadHook'|'rearHook'|'leadBodyHook'|'rearBodyHook'|'leadExtended'|'rearExtended'|'leadLeap'|'rearLeap'|'leadGazelleHook'|'rearOverhand';
 export type Action='jab'|'cross'|'clinch'|'leadHook'|'rearHook'|'leadKick'|'rearKick';
 export function stickVector(x:number,y:number,dead=.10){
  const n=Math.hypot(x,y);if(!Number.isFinite(n)||n<=dead)return {x:0,z:0};
  const scale=(Math.min(1,n)-dead)/(1-dead);return {x:x/n*scale,z:y/n*scale};
 }
-export const strikeLabels:Record<Strike,string>={jab:'Jab',cross:'Cross',leadElbow:'Lead elbow',rearElbow:'Rear elbow',hook:'Hook',uppercut:'Uppercut',shortPunch:'Short punch',knee:'Knee',leadKnee:'Lead knee',rearKnee:'Rear knee',leadKick:'Lead kick',rearKick:'Rear kick',leadUppercut:'Lead uppercut',rearUppercut:'Rear uppercut',leadBodyPunch:'Lead body punch',rearBodyPunch:'Rear body punch',leadHighKick:'Lead high kick',rearHighKick:'Rear high kick',leadLowKick:'Lead low kick',rearLowKick:'Rear low kick',leadHook:'Lead hook',rearHook:'Rear hook',leadBodyHook:'Lead body hook',rearBodyHook:'Rear body hook',leadExtended:'Extended jab',rearExtended:'Extended cross'};
-export type Gesture='neutral'|'up'|'down'|'guard';
+export const strikeLabels:Record<Strike,string>={jab:'Jab',cross:'Cross',leadElbow:'Lead elbow',rearElbow:'Rear elbow',hook:'Hook',uppercut:'Uppercut',shortPunch:'Short punch',knee:'Knee',leadKnee:'Lead knee',rearKnee:'Rear knee',leadKick:'Lead kick',rearKick:'Rear kick',leadUppercut:'Lead uppercut',rearUppercut:'Rear uppercut',leadBodyPunch:'Lead body punch',rearBodyPunch:'Rear body punch',leadHighKick:'Lead high kick',rearHighKick:'Rear high kick',leadLowKick:'Lead low kick',rearLowKick:'Rear low kick',leadHook:'Lead hook',rearHook:'Rear hook',leadBodyHook:'Lead body hook',rearBodyHook:'Rear body hook',leadExtended:'Extended jab',rearExtended:'Extended cross',leadLeap:'Leaping jab',rearLeap:'Leaping cross',leadGazelleHook:'Gazelle hook',rearOverhand:'Rear overhand'};
+export type Gesture='neutral'|'up'|'down'|'guard'|'upForward';
 export function stickGesture(x:number,z:number):Gesture{if(z>.38&&Math.abs(x)>.28&&Math.abs(x)/z>.48&&Math.abs(x)/z<1.9)return 'guard';if(z<-.38&&Math.abs(x)<-z*.7)return 'up';if(z>.38&&Math.abs(x)<z*.7)return 'down';return 'neutral';}
 export function contextualStrike(a:Exclude<Action,'clinch'>,close:boolean,clinch:boolean,gesture:Gesture='neutral',held=false):Strike{
  if(clinch){
@@ -14,11 +14,12 @@ export function contextualStrike(a:Exclude<Action,'clinch'>,close:boolean,clinch
   if(a==='leadKick'||a==='rearKick')return a==='leadKick'?'leadKnee':'rearKnee';
  }
  if(a==='leadHook'||a==='rearHook'){
+  if(!clinch&&(gesture==='up'||gesture==='upForward'))return a==='leadHook'?'leadGazelleHook':'rearOverhand';
   if(gesture==='down')return a==='leadHook'?'leadBodyHook':'rearBodyHook';
   return a;
  }
- if(a==='jab'||a==='cross'){if(gesture==='up')return a==='jab'?'leadUppercut':'rearUppercut';if(gesture==='down')return a==='jab'?'leadBodyPunch':'rearBodyPunch';}
- if(!close&&(a==='leadKick'||a==='rearKick')){if(gesture==='up')return a==='leadKick'?'leadHighKick':'rearHighKick';if(gesture==='down')return a==='leadKick'?'leadLowKick':'rearLowKick';}
+ if(a==='jab'||a==='cross'){if(gesture==='up'||gesture==='upForward')return a==='jab'?'leadLeap':'rearLeap';if(gesture==='down')return a==='jab'?'leadBodyPunch':'rearBodyPunch';}
+ if(!close&&(a==='leadKick'||a==='rearKick')){if(gesture==='up'||gesture==='upForward')return a==='leadKick'?'leadHighKick':'rearHighKick';if(gesture==='down')return a==='leadKick'?'leadLowKick':'rearLowKick';}
  if(close){if(a==='jab')return 'leadElbow';if(a==='cross')return 'rearElbow';if(a==='leadKick')return 'leadKnee';if(a==='rearKick')return 'rearKnee';}
  if(held&&(a==='jab'||a==='cross'))return a==='jab'?'leadExtended':'rearExtended';
  return a;
@@ -59,7 +60,10 @@ export class Actions {
   }
   if(this.punch){this.time+=dt;if(this.time>this.duration){const q=this.queued;this.queued=null;this.punch=null;if(q)this.start(q);}}
  }
- get duration(){return this.punch==='jab'?.46:this.punch==='cross'?.56:this.punch?.toLowerCase().includes('knee')?.72:this.punch?.toLowerCase().includes('kick')?.82:.55;}
+ get duration(){return this.punch==='jab'?.46:this.punch==='cross'?.56:/Leap|Gazelle|Overhand/.test(this.punch??'')?.68:this.punch?.toLowerCase().includes('knee')?.72:this.punch?.toLowerCase().includes('kick')?.82:.55;}
  get envelope(){return this.punch?Math.sin(Math.PI*Math.min(1,this.time/this.duration)):0;}
  snapshot(){return {mode:this.mode,close:this.close,clinchRange:this.clinchRange,extending:this.extending,punch:this.punch,queued:this.queued,last:this.last,count:this.count};}
 }
+
+export const leapingStrike=(s:string|null)=>!!s&&/Leap|Gazelle|Overhand/.test(s);
+export function attackGesture(x:number,z:number,towardSign:number):Gesture{if(z<-.38&&x*towardSign>.28&&Math.abs(x/z)>.48&&Math.abs(x/z)<1.9)return 'upForward';return stickGesture(x,z);}
