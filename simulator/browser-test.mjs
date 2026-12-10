@@ -43,6 +43,13 @@ try{
   await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.clinchRange==='close',{},{timeout:20000});
   await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await page.waitForFunction(()=>document.querySelector('#jab').textContent==='Lead elbow'&&document.querySelector('#clinch').textContent==='Push off');
+  // Grip mode must intercept long clinch presses without starting a release.
+  await page.locator('#clinch').dispatchEvent('pointerdown',{pointerId:91,pointerType:'touch',button:0,bubbles:true});await page.waitForFunction(()=>document.querySelector('#clinch').textContent==='Grip mode');
+  await page.locator('#clinch').dispatchEvent('pointerup',{pointerId:91,pointerType:'touch',button:0,bubbles:true});
+  assert.equal((await state()).metrics.action.mode,'clinch');const gripCount=(await state()).metrics.action.count;
+  await page.locator('#leadHook').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.clinchGrip==='Double collar tie');assert.equal((await state()).metrics.action.count,gripCount);
+  await page.locator('#clinch').dispatchEvent('pointerdown',{pointerId:92,pointerType:'touch',button:0,bubbles:true});await page.waitForFunction(()=>document.querySelector('#clinch').textContent==='Push off');await page.locator('#clinch').dispatchEvent('pointerup',{pointerId:92,pointerType:'touch',button:0,bubbles:true});
+  assert.equal((await state()).metrics.action.mode,'clinch');assert.equal((await state()).metrics.action.extending,false);
   await page.locator('#jab').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch==='leadElbow');
   await page.locator('#cross').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch==='rearElbow');
   await page.locator('#clinch').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.clinchRange==='extended'&&!window.__TTTC_STATE__().metrics.action.extending,{},{timeout:20000});assert.equal((await state()).metrics.action.mode,'clinch');await page.locator('#clinch').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.mode==='free',{},{timeout:15000});
