@@ -117,8 +117,8 @@ test('close camera zooms in with full-body margin at both screen orientations',(
   for(const p of pair(.72)){const v=p.clone().project(camera);assert.ok(Math.abs(v.x)<.90&&Math.abs(v.y)<.90);}
  }
 });
-test('clinch context maps both hook buttons to elbows and restores hooks on release',()=>{
- const a=new Actions();a.press('clinch');a.update(.1,1.2,true);a.press('leadHook');assert.equal(a.punch,'leadElbow');a.update(.6,1.2,true);a.press('rearHook');assert.equal(a.punch,'rearElbow');a.press('clinch');a.update(.1,1.7,true);a.press('leadHook');assert.equal(a.punch,'leadHook');
+test('clinch context preserves both hook buttons before and after release',()=>{
+ const a=new Actions();a.press('clinch');a.update(.1,1.2,true);a.press('leadHook');assert.equal(a.punch,'leadHook');a.update(.6,1.2,true);a.press('rearHook');assert.equal(a.punch,'rearHook');a.press('clinch');a.update(.1,1.7,true);a.press('leadHook');assert.equal(a.punch,'leadHook');
 });
 test('Cannon clinch lead and rear elbows must register real contact and damage',async()=>{
  const l=await createLab('cannon');try{
@@ -303,10 +303,10 @@ test('held clinch down input remains tangent through full rotation',()=>{
  const p=new T.Vector3();for(let k=0;k<360;k+=10){const q=new T.Vector3(Math.cos(k*Math.PI/180),0,Math.sin(k*Math.PI/180));const v=clinchScreenMovement({x:0,z:1},p,q,1);assert.ok(Math.abs(v.x*q.x+v.z*q.z)<1e-6);assert.ok(Math.abs(Math.hypot(v.x,v.z)-1)<1e-6);}
 });
 
-test('both hook buttons select head or body by gesture; all clinch hands select elbows',()=>{
+test('both hook buttons select head or body by gesture; only jab and cross select elbows in clinch',()=>{
  for(const [a,h,b,e] of [['leadHook','leadHook','leadBodyHook','leadElbow'],['rearHook','rearHook','rearBodyHook','rearElbow']] as const){
  assert.equal(contextualStrike(a,false,false),h);assert.equal(contextualStrike(a,false,false,'down'),b);
- for(const close of [false,true])for(const g of ['neutral','up','down','guard'] as const)assert.equal(contextualStrike(a,close,true,g),e);
+ for(const close of [false,true])for(const g of ['neutral','up','down','guard'] as const)assert.equal(contextualStrike(a,close,true,g),g==='down'?b:h);
  }
  for(const g of ['neutral','up','down','guard'] as const){assert.equal(contextualStrike('jab',false,true,g),'leadElbow');assert.equal(contextualStrike('cross',false,true,g),'rearElbow');}
 });
@@ -355,3 +355,5 @@ test('Cannon passive retreat remains tied; retreat opponent permits automatic re
  assert.equal(l.metrics().action.mode,'free');assert.ok(l.metrics().arenaGap>=1.40);
  }finally{l.dispose();}
 });
+
+test('Cannon close clinch hook buttons use head and body strike trajectories',async()=>{for(const a of ['leadHook','rearHook'] as const)for(const g of ['neutral','down'] as const){const l=await createLab('cannon');try{l.action('clinch');for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();approachTie(l);l.action(a,g);assert.equal(l.metrics().action.punch,g==='down'?(a==='leadHook'?'leadBodyHook':'rearBodyHook'):a);for(let n=0;n<38;n++)l.step();assert.ok(l.metrics().practice.hits[0]>0,a+' '+g+' missed '+JSON.stringify(l.metrics()));assert.ok(g==='down'?/body|abdomen/.test(l.metrics().practice.last):l.metrics().practice.last.includes('head'));}finally{l.dispose();}}});
