@@ -143,6 +143,18 @@ try{
  await pt.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:pb.x+pb.width*.08,y:pb.y+pb.height*.5,id:11}]});
  await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.mode==='free'&&window.__TTTC_STATE__().metrics.action.last.includes('Mutual retreat'),{},{timeout:15000});
  await pt.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await pt.detach();await page.locator('#stop').click();await page.selectOption('#ai','idle');
+ // Separate crowd mode must use all character meshes and preserve the duel lab.
+ await page.selectOption('#crowdCount','12');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.count===13,{},{timeout:30000});
+ await page.selectOption('#ai','nearest');await page.locator('#play').click();
+ await page.waitForFunction(()=>{const m=window.__TTTC_STATE__().metrics;return m.totalHits>0&&m.targets.slice(1).some(t=>t>0)&&window.__TTTC_STATE__().framed;},{},{timeout:40000});
+ await page.screenshot({path:'crowd-free-for-all.png'});
+ await page.locator('#stop').click();await page.selectOption('#crowdCount','2');
+ await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.count===3);
+ await page.selectOption('#ai','seek');await page.locator('#play').click();
+ await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.activeTies>0,{},{timeout:25000});
+ await page.screenshot({path:'crowd-clinch.png'});
+ await page.locator('#stop').click();await page.selectOption('#crowdCount','1');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!window.__TTTC_STATE__().metrics.crowd);
+ await page.selectOption('#ai','idle');
  await page.locator('#motionPanel').evaluate(e=>e.open=true);
  await page.waitForFunction(()=>document.querySelector('#motionStatus').textContent.includes('mapped joints'),{},{timeout:15000});
  await page.selectOption('#motionSelect','punch');await page.waitForFunction(()=>document.querySelector('#motionStatus').textContent.includes('mapped joints'),{},{timeout:15000});
