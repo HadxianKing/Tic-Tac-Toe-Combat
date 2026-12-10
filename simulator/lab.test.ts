@@ -390,9 +390,9 @@ test('Cannon wrestler and boxer behavior differs under the same standing control
 });
 test('Cannon head kick posture raises support foot and pelvis and leans rearward',async()=>{for(const a of ['leadKick','rearKick'] as const){const l=await createLab('cannon');try{
  for(let n=0;n<900&&l.metrics().arenaGap>1.03;n++)l.step({x:1,z:0});for(let n=0;n<24;n++)l.step();
- const base=l.metrics().poseDiagnostics![0]!,support=a==='leadKick'?1:0;let lift=0,hip=0,lean=0;
- l.action(a,'up');for(let n=0;n<50;n++){l.step();const p=l.metrics().poseDiagnostics![0]!;lift=Math.max(lift,p.footHeight[support]-base.footHeight[support]);hip=Math.max(hip,p.pelvis-base.pelvis);lean=Math.max(lean,p.torsoRearLean);}
- assert.ok(lift>.045&&hip>.07&&lean>25,JSON.stringify({a,lift,hip,lean}));assert.ok(l.metrics().practice.last.includes('head'));
+ const base=l.metrics().poseDiagnostics![0]!,support=a==='leadKick'?1:0;let lift=0,hip=0,lean=0,turnAway=0;const f=new T.Vector3(...base.chestForward).setY(0).normalize(),side=new T.Vector3(-f.z,0,f.x);
+ l.action(a,'up');for(let n=0;n<50;n++){l.step();const p=l.metrics().poseDiagnostics![0]!;lift=Math.max(lift,p.footHeight[support]-base.footHeight[support]);hip=Math.max(hip,p.pelvis-base.pelvis);lean=Math.max(lean,p.torsoRearLean);const sign=a==='leadKick'?1:-1;turnAway=Math.max(turnAway,new T.Vector3(...p.chestForward).setY(0).normalize().dot(side)*sign);}
+ assert.ok(lift>.045&&hip>.07&&lean>25&&turnAway>.45,JSON.stringify({a,lift,hip,lean,turnAway}));assert.ok(l.metrics().practice.last.includes('head'));
  }finally{l.dispose();}}});
 test('Cannon top ground punches make real contact without requiring a knockout',async()=>{const l=await createLab('cannon');try{l.action('clinch');for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();approachTie(l);for(let n=0;n<190;n++)l.step({x:0,z:1},'idle',.6,'down');for(let n=0;n<30;n++)l.step({x:0,z:1},'idle',.6,'down');assert.equal(l.metrics().grapple.stage,'half-guard');l.action('jab');for(let n=0;n<36;n++)l.step({x:0,z:1},'idle',.6,'down');assert.ok(l.metrics().practice.hits[0]>0,JSON.stringify(l.metrics()));assert.ok(l.metrics().practice.health[1]<100);assert.ok(l.metrics().grapple.active);}finally{l.dispose();}});
 
