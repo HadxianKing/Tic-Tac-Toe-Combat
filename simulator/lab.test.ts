@@ -147,3 +147,28 @@ for(const engine of ['cannon','rapier'] as const)test(engine+' all ten appearanc
   for(let i=0;i<60;i++)l.step({x:1,z:0});l.sync();assert.ok(l.metrics().finite);
  }finally{l.dispose();}
 });
+
+import {contextualStrike} from './actions';
+test('automatic range switches elbow and knee actions with hysteresis, without entering clinch',()=>{
+ const a=new Actions();a.update(.016,1.1,true);a.press('jab');assert.equal(a.punch,'jab');
+ a.update(1,.90,true);assert.equal(a.mode,'free');assert.equal(a.close,true);
+ a.press('cross');assert.equal(a.punch,'rearElbow');
+ a.update(1,.96,true);assert.equal(a.close,true);a.press('leadKick');assert.equal(a.punch,'leadKnee');
+ a.update(1,1.01,true);assert.equal(a.close,false);a.press('rearKick');assert.equal(a.punch,'rearKick');
+ assert.equal(contextualStrike('rearKick',false,true),'rearKnee');
+});
+test('Cannon close free range elbows land without clinch button',async()=>{
+ const l=await createLab('cannon');try{
+  for(let n=0;n<900&&!l.metrics().action.close;n++)l.step({x:1,z:0});
+  for(let n=0;n<30;n++)l.step();
+  assert.equal(l.metrics().action.mode,'free');assert.ok(l.metrics().action.close);
+  for(const action of ['jab','cross'] as const){const hits=l.metrics().practice.hits[0];l.action(action);for(let n=0;n<36;n++)l.step();assert.ok(l.metrics().practice.hits[0]>hits,action+' close elbow missed '+JSON.stringify(l.metrics()));}
+ }finally{l.dispose();}
+});
+test('Cannon mutual collar tie closes distance and both knees register contact',async()=>{
+ const l=await createLab('cannon');try{
+  l.action('clinch');for(let n=0;n<600;n++)l.step();const m=l.metrics();
+  assert.equal(m.clinchGrip,'mutual right collar tie / left elbow control');assert.ok(l.position(0).distanceTo(l.position(1))<.75);
+  for(const action of ['leadKick','rearKick'] as const){const hits=l.metrics().practice.hits[0];l.action(action);for(let n=0;n<46;n++)l.step();assert.ok(l.metrics().practice.hits[0]>hits,action+' knee missed '+JSON.stringify(l.metrics()));}
+ }finally{l.dispose();}
+});
