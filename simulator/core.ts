@@ -262,7 +262,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
     else if(!elbow)point=handPositions(i)[s==='left'?0:1];
     else if(engine==='cannon'){const b=f[s+'UpperArm'];point=vec(b.position).add(new T.Vector3(0,-.175,0).applyQuaternion(b.quaternion));}
     else {const arm=f.parts.get(s+' upper arm'),fore=f.parts.get(s+' forearm');point=vec(arm.body.translation()).lerp(vec(fore.body.translation()),.52);}
-    const targets=[{zone:'head',center:bodyAt(1-i,'head'),radius:.145},{zone:'body',center:bodyAt(1-i,'chest'),radius:.205},{zone:'abdomen',center:abdomen(1-i),radius:.18}];if(!grapple.active&&(/HighKick/.test(strike)||/^(lead|rear)(Hook|Extended)$/.test(strike)))return {point,targets:targets.filter(t=>t.zone==='head')};if(/BodyHook/.test(strike))return {point,targets:targets.filter(t=>t.zone!=='head')};if(kick){for(const side of sides){for(const part of ['Thigh','Shin'])targets.push({zone:side+' '+part.toLowerCase(),center:bodyAt(1-i,engine==='cannon'?side+part:side+' '+part.toLowerCase()),radius:.13});}}return {point,targets};
+    const targets=[{zone:'head',center:bodyAt(1-i,'head'),radius:.145},{zone:'body',center:bodyAt(1-i,'chest'),radius:.205},{zone:'abdomen',center:abdomen(1-i),radius:.18}];if(!grapple.active&&(/HighKick|Gazelle|Overhand|Leap/.test(strike)||/^(lead|rear)(Hook|Extended)$/.test(strike)))return {point,targets:targets.filter(t=>t.zone==='head')};if(/BodyHook/.test(strike))return {point,targets:targets.filter(t=>t.zone!=='head')};if(kick){for(const side of sides){for(const part of ['Thigh','Shin'])targets.push({zone:side+' '+part.toLowerCase(),center:bodyAt(1-i,engine==='cannon'?side+part:side+' '+part.toLowerCase()),radius:.13});}}return {point,targets};
   }
   function fall(i:number){
     const f=fighters[i];if(recovering[i])return;practice.down(i);recovering[i]=true;gettingUp[i]=false;rise[i]=null;gaitStates[i].suspended=true;
@@ -397,8 +397,11 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
     }
     if(blueInput){blueCommand=boundedInput(blueInput.x,blueInput.z);if(actions.mode==='clinch'&&!actions.extending){blueCommand.x*=.72;blueCommand.z*=.72;}}
     clinchInteraction='neutral';turnIntent=[0,0];
-    if(actions.mode==='clinch'&&!actions.extending){const tangent=new T.Vector3(-delta.z,0,delta.x);turnIntent=[command.x*tangent.x+command.z*tangent.z,blueCommand.x*tangent.x+blueCommand.z*tangent.z];const pair=coupleClinch(command,blueCommand,delta);command=pair.red;blueCommand=pair.blue;clinchInteraction=pair.interaction;}
-    if(leapingStrike(actions.punch)&&actions.mode==='free'&&actions.time<.36)command={x:delta.x*1.8,z:delta.z*1.8};if(leapingStrike(blueClinch.punch)&&actions.mode==='free'&&blueClinch.time<.36)blueCommand={x:-delta.x*1.8,z:-delta.z*1.8};
+    if(actions.mode==='clinch'&&!actions.extending){const tangent=new T.Vector3(-delta.z,0,delta.x);turnIntent=[command.x*tangent.x+command.z*tangent.z,blueCommand.x*tangent.x+blueCommand.z*tangent.z];const pair=coupleClinch(command,blueCommand,delta);if(Math.abs(pair.rotation)<.25)turnIntent=[0,0];command=pair.red;blueCommand=pair.blue;clinchInteraction=pair.interaction;}
+    if(leapingStrike(actions.punch)&&actions.mode==='free'&&actions.time<.36)command={x:delta.x*1.8,z:delta.z*1.8};
+    // Teeps use a short supporting-foot step and weight transfer, not stretched legs.
+    if(actions.mode==='free'&&/^(lead|rear)Kick$/.test(actions.punch??'')&&actions.time<.38){const drive=actions.punch==='leadKick'?.82:1.17;command={x:delta.x*drive,z:delta.z*drive};}
+    if(actions.mode==='free'&&/^(lead|rear)Kick$/.test(blueClinch.punch??'')&&blueClinch.time<.38){const drive=blueClinch.punch==='leadKick'?.82:1.17;blueCommand={x:-delta.x*drive,z:-delta.z*drive};}if(leapingStrike(blueClinch.punch)&&actions.mode==='free'&&blueClinch.time<.36)blueCommand={x:-delta.x*1.8,z:-delta.z*1.8};
     if(/HighKick/.test(actions.punch??''))command={x:0,z:0};
     if(/HighKick/.test(blueClinch.punch??''))blueCommand={x:0,z:0};
     let p=clampWalk(command,roots[0],roots[1],.72,limit),q=clampWalk(blueCommand,roots[1],roots[0],.72,limit);
