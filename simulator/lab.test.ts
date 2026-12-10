@@ -117,8 +117,8 @@ test('close camera zooms in with full-body margin at both screen orientations',(
   for(const p of pair(.72)){const v=p.clone().project(camera);assert.ok(Math.abs(v.x)<.90&&Math.abs(v.y)<.90);}
  }
 });
-test('clinch context exposes short punch and knee without changing free strikes',()=>{
- const a=new Actions();a.press('clinch');a.update(.1,1,true);a.press('hook');assert.equal(a.punch,'shortPunch');a.update(.6,1,true);a.press('uppercut');assert.equal(a.punch,'knee');a.press('clinch');a.update(.1,1.7,true);a.press('hook');assert.equal(a.punch,'hook');
+test('clinch context maps both hook buttons to elbows and restores hooks on release',()=>{
+ const a=new Actions();a.press('clinch');a.update(.1,1.2,true);a.press('leadHook');assert.equal(a.punch,'leadElbow');a.update(.6,1.2,true);a.press('rearHook');assert.equal(a.punch,'rearElbow');a.press('clinch');a.update(.1,1.7,true);a.press('leadHook');assert.equal(a.punch,'leadHook');
 });
 test('Cannon clinch lead and rear elbows must register real contact and damage',async()=>{
  const l=await createLab('cannon');try{
@@ -132,7 +132,7 @@ test('Cannon active clinch cycles opposing punches, knees and elbows and lands d
   const tick=(s:number,mode:'idle'|'active'='idle')=>{for(let i=0;i<Math.round(s/l.fixed);i++)l.step({x:0,z:0},mode);};
   tick(.5);l.action('clinch');tick(9);assert.equal(l.metrics().opponentAction.count,0);
   const seen=new Set<string>();for(let i=0;i<Math.round(5.0/l.fixed);i++){l.step({x:0,z:0},'active');const m=l.metrics();if(m.opponentAction.punch)seen.add(m.opponentAction.punch);}
-  assert.ok(seen.has('shortPunch')&&seen.has('knee')&&seen.has('leadElbow'),JSON.stringify([...seen]));
+  assert.ok(seen.has('leadElbow')&&[...seen].some(s=>/knee/i.test(s)),JSON.stringify([...seen]));
   assert.ok(l.metrics().practice.hits[1]>0,'opponent contact');assert.ok(l.metrics().finite);
  }finally{l.dispose();}
 });
@@ -301,4 +301,28 @@ test('Cannon lead and rear high kicks require head contact and halt travel',asyn
 import {clinchScreenMovement} from './camera';
 test('held clinch down input remains tangent through full rotation',()=>{
  const p=new T.Vector3();for(let k=0;k<360;k+=10){const q=new T.Vector3(Math.cos(k*Math.PI/180),0,Math.sin(k*Math.PI/180));const v=clinchScreenMovement({x:0,z:1},p,q,1);assert.ok(Math.abs(v.x*q.x+v.z*q.z)<1e-6);assert.ok(Math.abs(Math.hypot(v.x,v.z)-1)<1e-6);}
+});
+
+test('both hook buttons select head or body by gesture; all clinch hands select elbows',()=>{
+ for(const [a,h,b,e] of [['leadHook','leadHook','leadBodyHook','leadElbow'],['rearHook','rearHook','rearBodyHook','rearElbow']] as const){
+ assert.equal(contextualStrike(a,false,false),h);assert.equal(contextualStrike(a,false,false,'down'),b);
+ for(const close of [false,true])for(const g of ['neutral','up','down','guard'] as const)assert.equal(contextualStrike(a,close,true,g),e);
+ }
+ for(const g of ['neutral','up','down','guard'] as const){assert.equal(contextualStrike('jab',false,true,g),'leadElbow');assert.equal(contextualStrike('cross',false,true,g),'rearElbow');}
+});
+for(const engine of ['cannon','rapier'] as const)test(engine+' both guard directions preserve blocking and reduce forward/back speed',async()=>{
+ for(const sign of [-1,1]){const g=await createLab(engine),n=await createLab(engine);try{
+ const v={x:sign*.7,z:.7};g.step(v,'idle',.6,'guard');n.step(v);assert.ok(g.metrics().guarding);assert.ok(sign*g.metrics().lastCommand.x>0);assert.ok(Math.hypot(g.metrics().lastCommand.x,g.metrics().lastCommand.z)<Math.hypot(n.metrics().lastCommand.x,n.metrics().lastCommand.z));assert.equal(g.metrics().lastCommand.z,0);
+ }finally{g.dispose();n.dispose();}}
+});
+test('Cannon extended clinch elbow attempts miss at full reach',async()=>{
+ const l=await createLab('cannon');try{l.action('clinch');for(let n=0;n<450&&l.metrics().action.mode!=='clinch';n++)l.step();for(let n=0;n<30;n++)l.step();assert.equal(l.metrics().action.clinchRange,'extended');
+ const hits=l.metrics().practice.hits[0];l.action('jab');assert.equal(l.metrics().action.punch,'leadElbow');for(let n=0;n<38;n++)l.step();assert.equal(l.metrics().practice.hits[0],hits);
+ }finally{l.dispose();}
+});
+test('Cannon lead and rear hooks register the intended head and body targets',async()=>{
+ for(const a of ['leadHook','rearHook'] as const)for(const g of ['neutral','down'] as const){const l=await createLab('cannon');try{
+ for(let n=0;n<900&&l.metrics().arenaGap>1.05;n++)l.step({x:1,z:0});for(let n=0;n<24;n++)l.step();assert.equal(l.metrics().action.close,false);
+ l.action(a,g);for(let n=0;n<38;n++)l.step();const m=l.metrics();assert.ok(m.practice.hits[0]>0,a+' '+g+' missed '+JSON.stringify(m));assert.ok(g==='down'?/body|abdomen/.test(m.practice.last):m.practice.last.includes('head'),m.practice.last);
+ }finally{l.dispose();}}
 });
