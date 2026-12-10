@@ -22,6 +22,7 @@ export class ArenaMatch {
 }
 // Referee serves one queued downed fighter at a time. Clearance is applied
 // only once the official has arrived, not instantly on a distant knockout.
+export const REF_CLEARANCE_RADIUS=3;
 export class RefereePolicy {
  position=new T.Vector3(0,0,-2);target=-1;waving=false;served=new Set<number>();arrivalTime=0;
  update(dt:number,positions:T.Vector3[],down:boolean[],radius:number,eliminated:boolean[]=[],health:number[]=[],recent:number[]=[]){
@@ -35,7 +36,7 @@ export class RefereePolicy {
   if(this.waving){this.served.add(this.target);this.arrivalTime+=dt;}
  }
  observe(positions:T.Vector3[],down:boolean[],radius:number){const live=positions.filter((_,i)=>!down[i]);const center=live.reduce((a,b)=>a.add(b),new T.Vector3()).multiplyScalar(1/Math.max(1,live.length)).setY(0);let best=new T.Vector3(),score=-Infinity;for(let k=0;k<12;k++){const a=k*Math.PI/6,p=center.clone().add(new T.Vector3(Math.cos(a)*2.15,0,Math.sin(a)*2.15));if(p.length()>radius-.3)continue;const clearance=Math.min(4,...live.map(v=>v.distanceTo(p)));const s=clearance-.12*p.distanceTo(this.position);if(s>score){score=s;best=p;}}return best;}
- retreat(i:number,positions:T.Vector3[],live:boolean[],radius=3.5){if(!this.waving||!live[i]||i===this.target)return null;const d=positions[i].clone().sub(positions[this.target]).setY(0);if(d.length()>=3.0)return null;return clearanceDirection(positions[i],positions[this.target],this.position,radius,positions.filter((_,j)=>live[j]&&j!==i));}
+ retreat(i:number,positions:T.Vector3[],live:boolean[],radius=3.5){if(!this.waving||!live[i]||i===this.target)return null;const d=positions[i].clone().sub(positions[this.target]).setY(0);if(d.length()>=REF_CLEARANCE_RADIUS)return null;return clearanceDirection(positions[i],positions[this.target],this.position,radius,positions.filter((_,j)=>live[j]&&j!==i));}
  snapshot(){return {target:this.target,waving:this.waving,position:this.position.toArray()};}
 }
 export function turnDamageScale(rotation:number){return Math.abs(rotation)>.25?.30:1;}
