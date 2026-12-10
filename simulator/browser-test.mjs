@@ -7,12 +7,14 @@ try{
  await page.goto('http://127.0.0.1:4173/?diagnostics=1');
  await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready,{},{timeout:30000});
  const state=()=>page.evaluate(()=>window.__TTTC_STATE__());
+ await page.selectOption('#ai','idle');
  assert.equal((await state()).orientation,'portrait');assert.ok((await state()).framed);
  assert.deepEqual(await page.locator('.action-buttons button').evaluateAll(es=>es.map(e=>e.id)),['jab','cross','leadHook','rearHook','clinch']);assert.equal(await page.locator('#leadHook').textContent(),'Lead hook');assert.equal(await page.locator('#rearHook').textContent(),'Rear hook');
  for(const engine of ['cannon','rapier']){
   await page.selectOption('#engine',engine);
   await page.waitForFunction(e=>window.__TTTC_STATE__?.().ready&&window.__TTTC_STATE__().metrics.engine===e,engine,{timeout:30000});
   await page.selectOption('#camera','arcade');assert.equal((await state()).cameraMode,'arcade');
+  const refBefore=await state();await page.locator('#referee').check();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.referee.visible);const refAfter=await state();assert.equal(refAfter.metrics.engine,engine);assert.equal(refAfter.metrics.ticks,refBefore.metrics.ticks);assert.deepEqual(refAfter.metrics.positions,refBefore.metrics.positions);assert.equal(refAfter.cameraMode,'arcade');await page.selectOption('#camera','referee');assert.equal((await state()).cameraMode,'referee');await page.selectOption('#camera','arcade');await page.locator('#referee').uncheck();await page.waitForFunction(()=>!window.__TTTC_STATE__().metrics.referee.visible);
   const before=(await state()).metrics.positions[0];
   const touch=await page.context().newCDPSession(page);
   const box=await page.locator('#joystick').boundingBox();assert.ok(box);
