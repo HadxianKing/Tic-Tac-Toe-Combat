@@ -1,0 +1,13 @@
+import * as T from 'three';
+export function defensiveMove(self:T.Vector3,other:T.Vector3,radius:number,clock:number){
+ const away=self.clone().sub(other).setY(0),gap=away.length();if(gap<.001)away.set(1,0,0);else away.normalize();
+ const tangent=new T.Vector3(-away.z,0,away.x),edge=self.clone().setY(0),near=edge.length()>radius-.8;
+ const a=tangent.clone(),b=tangent.clone().negate();const cost=(v:T.Vector3)=>self.clone().addScaledVector(v,.85).length();
+ const side=near?(cost(a)<cost(b)?a:b):Math.floor(clock/2.3)%2?a:b;
+ const move=side.multiplyScalar(gap<1.4?.8:.48).addScaledVector(away,gap<1.65?.65:gap>2.2?-.18:0);
+ if(near){const normal=edge.normalize(),out=move.dot(normal);if(out>0)move.addScaledVector(normal,-out);move.addScaledVector(normal,-.32);}
+ if(move.length()>1)move.normalize();return {x:move.x,z:move.z};
+}
+export const guardChip=(stationary:boolean)=>stationary?2.5:5;
+export const rotationLeverage=(gapToFence:number)=>gapToFence<.5?.55:1;
+export const baseStrikeDamage=(s:string)=>s==='jab'||s==='leadLeap'?14:s==='cross'||s==='rearLeap'?18:s==='rearExtended'?25:s==='shortPunch'?10:20;
