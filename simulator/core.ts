@@ -46,12 +46,12 @@ export function seekInput(from:T.Vector3,to:T.Vector3):Input{
   return boundedInput(force.x,force.z);
 }
 const vec=(p:any)=>new T.Vector3(p.x,p.y,p.z);
-export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),size:ArenaSize='medium',refereeEnabled=false){
+export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),size:ArenaSize='medium',refereeEnabled=false,toughness=[1,1]){
   const limit=arenaRadius(size);
   const root=new T.Group();scene.add(root);let refereeView=false;let preferredGrip:Grip='classic',activeGrip:Grip='classic',gripCooldown=0,returnWindow=0;const official=createOfficial(root),refPolicy=new RefereePolicy();let refPosition=new T.Vector3(0,0,-2),refMessage='',refVisible=false,refGesture:'observe'|'wave'|'separate'='observe',refBreak:null|{top:number;elapsed:number;start:BodyPose[];frames:BodyPose[][]}=null,refBack=0,refTop=-1,defensive=false,defenseTie=0;
   let world:any, events:any, fighters:any[], ai:any, meshes:any[][]=[];
   let ticks=0,collisionStarts=0,elapsedMs=0;
-  const actions=new Actions(),practice=new PracticeHealth();const recovering=[false,false],gettingUp=[false,false],rise:[null|{start:BodyPose;frames:BodyPose[];elapsed:number},null|{start:BodyPose;frames:BodyPose[];elapsed:number}]=[null,null];let blueSerial=0,blueStrikeActive=false;const blueClinch=new Actions();let blueWait=.65,blueIndex=0,autoClinchCooldown=0,pushIssued=false,entryBy=0;let pressure=false;let guarding=false;let dispatched=0;const gaitStates:any[]=[];let lastCommand={x:0,z:0},lastBlueCommand={x:0,z:0};let clinchInteraction:RadialInteraction='neutral';let turnIntent=[0,0];
+  const actions=new Actions(),practice=new PracticeHealth(toughness);const recovering=[false,false],gettingUp=[false,false],rise:[null|{start:BodyPose;frames:BodyPose[];elapsed:number},null|{start:BodyPose;frames:BodyPose[];elapsed:number}]=[null,null];let blueSerial=0,blueStrikeActive=false;const blueClinch=new Actions();let blueWait=.65,blueIndex=0,autoClinchCooldown=0,pushIssued=false,entryBy=0;let pressure=false;let guarding=false;let dispatched=0;const gaitStates:any[]=[];let lastCommand={x:0,z:0},lastBlueCommand={x:0,z:0};let clinchInteraction:RadialInteraction='neutral';let turnIntent=[0,0];
   const skinIds=['classic','classic'];const grapple=new Grapple();let groundBase:BodyPose[]=[],groundStart:BodyPose[]=[],groundRelease=false,scootClock=0,wallAssist=false,groundAnchor=new T.Vector3(),groundForward=new T.Vector3(1,0,0),groundDamage=false,level=0,guardHands=[false,false],blueGuard=false,profileIntent='Ready',profileClock=0;
   function setSkin(i:number,id:string){if(i!==0&&i!==1)return;const s=skinById(id);if(skinIds[i]===s.id&&!s.id.startsWith('custom-'))return;if(engine==='cannon')applyCannonSkin(fighters[i],s.id,i);else applyRapierSkin(meshes[i],s.id,i);skinIds[i]=s.id;}
   const fixed=engine==='cannon'?1/60:STEP;
@@ -161,7 +161,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
       if(!tied&&(!strike||legStrike(strike)||j!==sideIndex(i,strike))&&!(i===0&&guardHands[j])&&!(i===1&&blueGuard))return;
       const upper=p[s+'UpperArm'],glove=p[s+'Glove'];
       const shoulder=upper.p.clone().add(new T.Vector3(0,.175,0).applyQuaternion(upper.q));
-      const end=targets[j].clone();if(!tied&&((i===0&&guardHands[j])||(i===1&&blueGuard&&(!strike||legStrike(strike)||j!==sideIndex(i,strike))))){const incoming=attackState(1-i).punch,bodyKick=!!incoming&&/^(lead|rear)Kick$/.test(incoming);end.copy(bodyKick?p.abdomen.p:p.head.p).addScaledVector(dir,bodyKick?.24:.13).addScaledVector(new T.Vector3(-dir.z,0,dir.x),j===0?-.18:.18).add(new T.Vector3(0,bodyKick?.10:-.08,0));}const off=end.clone().sub(shoulder);
+      const end=targets[j].clone();if(!tied&&((i===0&&guardHands[j])||(i===1&&blueGuard&&(!strike||legStrike(strike)||j!==sideIndex(i,strike))))){const incoming=attackState(1-i).punch,bodyKick=!!incoming&&/^(lead|rear)(Body)?Kick$/.test(incoming);end.copy(bodyKick?p.abdomen.p:p.head.p).addScaledVector(dir,bodyKick?.24:.13).addScaledVector(new T.Vector3(-dir.z,0,dir.x),j===0?-.18:.18).add(new T.Vector3(0,bodyKick?.10:-.08,0));}const off=end.clone().sub(shoulder);
       if(off.length()>.635)end.copy(shoulder).add(off.setLength(.635));
       let elbow=solve2BoneIK(shoulder,end,.35,.31,new T.Vector3(0,-1,j===0?-.3:.3));
       if(strike&&!legStrike(strike)&&j===sideIndex(i,strike)){
@@ -206,16 +206,17 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
         const sk=solve2BoneIK(supportHip,supportAnkle,.42,.40,forward);p[support+'Thigh']={p:supportHip.clone().lerp(sk,.5),q:safeLimbQuat(supportHip,sk,forward,up)};p[support+'Shin']={p:sk.clone().lerp(supportAnkle,.5),q:safeLimbQuat(sk,supportAnkle,forward,up)};
       }
       const high=/HighKick/.test(strike);
-      if(high){
+      const round=/BodyKick/.test(strike)||high, lift=high?1:.55;
+      if(round){
         // Pivot over the planted foot, elevate the kicking hip by rolling the pelvis,
         // and counter-lean the upper body. No artificial leg length increase.
         const support=sides[1-j],supportAnkle=p[support+'Shin'].p.clone().add(new T.Vector3(0,-.20,0).applyQuaternion(p[support+'Shin'].q));
-        supportAnkle.y+=.125*w; // rise onto the ball of the supporting foot
+        supportAnkle.y+=.125*w*lift; // rise onto the ball of the supporting foot
         const sideAxis=new T.Vector3(0,0,j===0?-1:1).applyQuaternion(p.pelvis.q).setY(0).normalize();
         const rollAxis=new T.Vector3().crossVectors(sideAxis,up).normalize(),pivot=p.pelvis.p.clone();
-        const roll=new T.Quaternion().setFromAxisAngle(rollAxis,.96*w),yaw=new T.Quaternion().setFromAxisAngle(up,(j===0?-1:1)*1.36*w);
+        const roll=new T.Quaternion().setFromAxisAngle(rollAxis,.96*w*lift),yaw=new T.Quaternion().setFromAxisAngle(up,(j===0?-1:1)*1.36*w);
         const twist=yaw.clone().multiply(roll);
-        p.pelvis.q.premultiply(twist);p.pelvis.p.addScaledVector(dir,.14*w).addScaledVector(up,.175*w);
+        p.pelvis.q.premultiply(twist);p.pelvis.p.addScaledVector(dir,.14*w).addScaledVector(up,.175*w*lift);
         const sh=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?.15:-.15).applyQuaternion(p.pelvis.q));
         const reach=sh.clone().sub(supportAnkle);if(reach.length()>.817)p.pelvis.p.add(supportAnkle.clone().add(reach.setLength(.817)).sub(sh));
         // Find a feasible small hip correction toward head height, respecting both leg lengths.
@@ -225,16 +226,16 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
         const sk=solve2BoneIK(actualHip,supportAnkle,.42,.40,forward);
         p[support+'Thigh']={p:actualHip.clone().lerp(sk,.5),q:safeLimbQuat(actualHip,sk,forward,up)};p[support+'Shin']={p:sk.clone().lerp(supportAnkle,.5),q:safeLimbQuat(sk,supportAnkle,forward,up)};
         const supportFoot=p[support+'Foot'],toeDir=forward.clone().applyQuaternion(yaw).setY(0).normalize(),heelAxis=new T.Vector3().crossVectors(up,toeDir).normalize();supportFoot.p.addScaledVector(up,.06*w);supportFoot.q.premultiply(yaw).premultiply(new T.Quaternion().setFromAxisAngle(heelAxis,.60*w));
-        const counter=new T.Quaternion().setFromAxisAngle(new T.Vector3().crossVectors(up,dir).normalize(),-.66*w).multiply(yaw);
+        const counter=new T.Quaternion().setFromAxisAngle(new T.Vector3().crossVectors(up,dir).normalize(),-.66*w*lift).multiply(yaw);
         for(const n of ['abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove']){p[n].p.sub(pivot).applyQuaternion(counter).add(p.pelvis.p);p[n].q.premultiply(counter);}
       }
-      if(!high&&!/LowKick|knee/i.test(strike)){const drive=(j===0?.13:.24)*w;for(const n of ['pelvis','abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove'])p[n].p.addScaledVector(dir,drive);const support=sides[1-j],sh=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?.15:-.15).applyQuaternion(p.pelvis.q)),ank=p[support+'Shin'].p.clone().add(new T.Vector3(0,-.20,0).applyQuaternion(p[support+'Shin'].q));const offset=sh.clone().sub(ank);if(offset.length()>.817){const fix=ank.clone().add(offset.setLength(.817)).sub(sh);for(const n of ['pelvis','abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove'])p[n].p.add(fix);}const h=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?.15:-.15).applyQuaternion(p.pelvis.q)),k=solve2BoneIK(h,ank,.42,.40,forward);p[support+'Thigh']={p:h.clone().lerp(k,.5),q:safeLimbQuat(h,k,forward,up)};p[support+'Shin']={p:k.clone().lerp(ank,.5),q:safeLimbQuat(k,ank,forward,up)};}
+      if(!round&&!/LowKick|knee/i.test(strike)){const drive=(j===0?.13:.24)*w;for(const n of ['pelvis','abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove'])p[n].p.addScaledVector(dir,drive);const support=sides[1-j],sh=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?.15:-.15).applyQuaternion(p.pelvis.q)),ank=p[support+'Shin'].p.clone().add(new T.Vector3(0,-.20,0).applyQuaternion(p[support+'Shin'].q));const offset=sh.clone().sub(ank);if(offset.length()>.817){const fix=ank.clone().add(offset.setLength(.817)).sub(sh);for(const n of ['pelvis','abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove'])p[n].p.add(fix);}const h=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?.15:-.15).applyQuaternion(p.pelvis.q)),k=solve2BoneIK(h,ank,.42,.40,forward);p[support+'Thigh']={p:h.clone().lerp(k,.5),q:safeLimbQuat(h,k,forward,up)};p[support+'Shin']={p:k.clone().lerp(ank,.5),q:safeLimbQuat(k,ank,forward,up)};}
       const hip=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?-.15:.15).applyQuaternion(p.pelvis.q));
       const old=p[s+'Shin'].p.clone().add(new T.Vector3(0,.20,0).applyQuaternion(p[s+'Shin'].q));
       let knee:T.Vector3,ankle:T.Vector3;
       if(/kick/i.test(strike)){
         const rest=p[s+'Shin'].p.clone().add(new T.Vector3(0,-.20,0).applyQuaternion(p[s+'Shin'].q));
-        const goal=kickGoal(i,strike).addScaledVector(dir,-.025);if(high){const lateral=new T.Vector3(-dir.z,0,dir.x);goal.addScaledVector(lateral,(j===0?-1:1)*(.5-a.time/a.duration)*.45);goal.y+=.045;}const v=goal.sub(hip);v.setLength(Math.min(.80,v.length()));
+        const goal=kickGoal(i,strike).addScaledVector(dir,-.025);if(round){const lateral=new T.Vector3(-dir.z,0,dir.x);goal.addScaledVector(lateral,(j===0?-1:1)*(.5-a.time/a.duration)*.45);goal.y+=.045;}const v=goal.sub(hip);v.setLength(Math.min(.80,v.length()));
         ankle=rest.lerp(hip.clone().add(v),w);const off=ankle.clone().sub(hip);if(off.length()>.815)ankle.copy(hip).add(off.setLength(.815));
         knee=solve2BoneIK(hip,ankle,.42,.40,new T.Vector3(0,1,0).addScaledVector(dir,.2));
       }else{
@@ -264,13 +265,13 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
     const f=fighters[i],elbow=strike.toLowerCase().includes('elbow'),knee=/knee/i.test(strike),kick=/kick/i.test(strike);
     const s=sides[sideIndex(i,strike)];
     let point:T.Vector3;
-    if(kick&&/HighKick/.test(strike)){if(engine==='cannon'){const b=f[s+'Shin'];point=vec(b.position).add(new T.Vector3(0,-.16,0).applyQuaternion(b.quaternion));}else point=bodyAt(i,s+' shin').lerp(bodyAt(i,s+' foot'),.8);}
+    if(kick&&/HighKick|BodyKick/.test(strike)){if(engine==='cannon'){const b=f[s+'Shin'];point=vec(b.position).add(new T.Vector3(0,-.16,0).applyQuaternion(b.quaternion));}else point=bodyAt(i,s+' shin').lerp(bodyAt(i,s+' foot'),.8);}
     else if(kick)point=footPositions(i)[s==='left'?0:1];
     else if(knee){if(engine==='cannon'){const b=f[s+'Shin'];point=vec(b.position).add(new T.Vector3(0,.20,0).applyQuaternion(b.quaternion));}else point=vec(f.parts.get(s+' thigh').body.translation()).lerp(vec(f.parts.get(s+' shin').body.translation()),.5);}
     else if(!elbow)point=handPositions(i)[s==='left'?0:1];
     else if(engine==='cannon'){const b=f[s+'UpperArm'];point=vec(b.position).add(new T.Vector3(0,-.175,0).applyQuaternion(b.quaternion));}
     else {const arm=f.parts.get(s+' upper arm'),fore=f.parts.get(s+' forearm');point=vec(arm.body.translation()).lerp(vec(fore.body.translation()),.52);}
-    const targets=[{zone:'head',center:bodyAt(1-i,'head'),radius:.145},{zone:'body',center:bodyAt(1-i,'chest'),radius:.205},{zone:'abdomen',center:abdomen(1-i),radius:.18}];if(!grapple.active&&(/HighKick|Gazelle|Overhand|Leap/.test(strike)||/^(lead|rear)(Hook|Extended)$/.test(strike)))return {point,targets:targets.filter(t=>t.zone==='head')};if(/BodyHook/.test(strike))return {point,targets:targets.filter(t=>t.zone!=='head')};if(kick){for(const side of sides){for(const part of ['Thigh','Shin'])targets.push({zone:side+' '+part.toLowerCase(),center:bodyAt(1-i,engine==='cannon'?side+part:side+' '+part.toLowerCase()),radius:.13});}}return {point,targets};
+    const targets=[{zone:'head',center:bodyAt(1-i,'head'),radius:.145},{zone:'body',center:bodyAt(1-i,'chest'),radius:.205},{zone:'abdomen',center:abdomen(1-i),radius:.18}];if(!grapple.active&&(/HighKick|Gazelle|Overhand|Leap/.test(strike)||/^(lead|rear)(Hook|Extended)$/.test(strike)))return {point,targets:targets.filter(t=>t.zone==='head')};if(/BodyHook|BodyKick/.test(strike))return {point,targets:targets.filter(t=>t.zone!=='head')};if(kick){for(const side of sides){for(const part of ['Thigh','Shin'])targets.push({zone:side+' '+part.toLowerCase(),center:bodyAt(1-i,engine==='cannon'?side+part:side+' '+part.toLowerCase()),radius:.13});}}return {point,targets};
   }
   function fall(i:number){
     const f=fighters[i];if(recovering[i])return;practice.down(i);recovering[i]=true;gettingUp[i]=false;rise[i]=null;gaitStates[i].suspended=true;
@@ -315,7 +316,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
       for(const part of f.parts.values()){part.body.setBodyType(RAPIER.RigidBodyType.Dynamic,true);part.body.setLinvel({x:0,y:0,z:0},true);part.body.setAngvel({x:0,y:0,z:0},true);}
       f.ragdoll=false;sides.forEach((s,j)=>handRest[i][j].copy(f.targets[s+'Hand']));
     }
-    initGait(i);gettingUp[i]=false;recovering[i]=false;rise[i]=null;practice.health[i]=100;practice.ready(i);practice.last=(i===0?'Red':'Blue')+' ready';
+    initGait(i);gettingUp[i]=false;recovering[i]=false;rise[i]=null;practice.health[i]=practice.maxHP[i];practice.ready(i);practice.last=(i===0?'Red':'Blue')+' ready';
   }
   const checkLeg=[-1,-1]; 
   function checkPose(i:number){if(engine!=='cannon'||checkLeg[i]<0)return;const p=fighters[i].currentPoseTarget;if(!p)return;const j=checkLeg[i],s=sides[j],d=toward(i),forward=new T.Vector3(1,0,0).applyQuaternion(rootRotation(i)),hip=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?-.15:.15).applyQuaternion(p.pelvis.q)),lateral=new T.Vector3(-d.z,0,d.x),knee=hip.clone().addScaledVector(d,.30).addScaledVector(lateral,j===0?-.10:.10).addScaledVector(up,.21),ankle=knee.clone().addScaledVector(up,-.36).addScaledVector(d,-.12);
@@ -371,8 +372,8 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
     const t=performance.now();practice.tick(fixed);recover();if(refBreak){stepRefBreak();return;}if(grapple.active){groundStep(input,gesture,opponent,blueGesture,blueInput);return;}
     const roots=[rootPoint(0),rootPoint(1)],delta=roots[1].clone().sub(roots[0]);delta.y=0;const gap=delta.length();delta.normalize();
     gripCooldown=Math.max(0,gripCooldown-fixed);returnWindow=Math.max(0,returnWindow-fixed);autoClinchCooldown=Math.max(0,autoClinchCooldown-fixed);const bothStanding=!recovering.some(Boolean),standing=!recovering[0]&&position(0).y>.55;const pinned=fenceBehind(roots[0],delta.clone().negate(),limit);
-    defensive=opponent==='defensive';const profile=profileFor(skinIds[1]),profileOn=opponent==='profile',clock=ticks*fixed,beat=Math.floor(clock/1.6),wantClinch=defensive?gap<1.07&&practice.health[0]>=50:profileOn&&(choice(beat,3)<profile.clinch||practice.health[1]<30&&profile.clinch<.2),wantShot=defensive?practice.health[0]>=50&&actions.clinchRange==='close'&&defenseTie>1.2:profileOn&&choice(Math.floor(clock/6),7)<profile.shot;
-    if(refBack>0){refBack=Math.max(0,refBack-fixed);refVisible=true;}else{refPolicy.update(fixed,roots,recovering,limit,[],practice.health);refPosition.copy(refPolicy.position);refVisible=refereeEnabled;refGesture=refPolicy.waving?'wave':'observe';refMessage=refereeEnabled&&refPolicy.waving?'Step back':'';}
+    defensive=opponent==='defensive';const profile=profileFor(skinIds[1]),profileOn=opponent==='profile',clock=ticks*fixed,beat=Math.floor(clock/1.6),wantClinch=defensive?gap<1.07&&practice.health[0]>=practice.maxHP[0]*.5:profileOn&&(choice(beat,3)<profile.clinch||practice.health[1]<practice.maxHP[1]*.30&&profile.clinch<.2),wantShot=defensive?practice.health[0]>=practice.maxHP[0]*.5&&actions.clinchRange==='close'&&defenseTie>1.2:profileOn&&choice(Math.floor(clock/6),7)<profile.shot;
+    if(refBack>0){refBack=Math.max(0,refBack-fixed);refVisible=true;}else{refPolicy.update(fixed,roots,recovering,limit,[],practice.health.map((v,i)=>v/practice.maxHP[i]*100));refPosition.copy(refPolicy.position);refVisible=refereeEnabled;refGesture=refPolicy.waving?'wave':'observe';refMessage=refereeEnabled&&refPolicy.waving?'Step back':'';}
     if(actions.mode==='clinch')defenseTie+=fixed;else defenseTie=0;
     pressure=defensive?wantClinch&&!blueClinch.punch:profileOn?wantClinch&&!blueClinch.punch:blueInput?blueInput.x*delta.x+blueInput.z*delta.z<-.12:opponent==='pressure'||(opponent==='seek'||opponent==='vendor'||opponent==='active')&&!blueClinch.punch&&(actions.mode==='clinch'||actions.mode==='exiting')&&(blueIndex%2===0||blueWait>.40);
     if((opponent==='seek'||opponent==='pressure'||wantClinch)&&bothStanding&&actions.mode==='free'&&autoClinchCooldown===0&&gap<1.30&&!actions.punch){entryBy=1;activeGrip=preferredGrip;actions.press('clinch');actions.last='Blue initiates collar tie';}
@@ -386,8 +387,8 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
     const special=actions.mode!=='free';const tieGap=Math.hypot(rootPoint(1).x-rootPoint(0).x,rootPoint(1).z-rootPoint(0).z);
     if((actions.mode==='clinch'||actions.mode==='exiting')&&opponent!=='idle'&&opponent!=='retreat'&&opponent!=='pressure'&&!recovering.some(Boolean)){
       blueClinch.mode='clinch';blueClinch.update(fixed,gap,true);blueWait-=fixed;
-      if(!blueClinch.punch&&blueWait<=0&&(!defensive||practice.health[0]>=50&&!wantShot&&choice(beat,31)<.12)&&(!profileOn||!wantShot&&choice(beat,13)<profile.strike)){const sequence:Strike[]=actions.clinchRange==='extended'?['leadElbow','rearElbow','leadKnee','rearKnee']:['shortPunch','knee','leadElbow','rearElbow'];blueClinch.start(profileOn&&profile.body>.60?'leadBodyHook':sequence[blueIndex++%sequence.length]);blueWait=1.15;}
-    }else if((profileOn||defensive)&&bothStanding&&actions.mode==='free'){blueClinch.mode='free';blueClinch.update(fixed,gap,true);blueWait-=fixed;if(!blueClinch.punch&&blueWait<=0&&gap<1.48&&(!defensive||practice.health[0]>=50)&&choice(beat,19)<(defensive?.12:profile.strike)){const seq:Strike[]=profile.body>.60?['jab','cross','leadHook','rearBodyHook']:['muay-thai','kickboxer'].includes(skinIds[1])?['jab','leadLowKick','rearKick','rearHighKick','cross']:['jab','cross','leadKick','rearHook'];blueClinch.start(defensive?'jab':seq[blueIndex++%seq.length]);blueWait=defensive?2:.7+(1-profile.strike)*.8;}}else{blueClinch.punch=null;blueClinch.queued=null;blueClinch.mode='free';blueWait=.65;}
+      if(!blueClinch.punch&&blueWait<=0&&(!defensive||practice.health[0]>=practice.maxHP[0]*.5&&!wantShot&&choice(beat,31)<.12)&&(!profileOn||!wantShot&&choice(beat,13)<profile.strike)){const sequence:Strike[]=actions.clinchRange==='extended'?['leadElbow','rearElbow','leadKnee','rearKnee']:['shortPunch','knee','leadElbow','rearElbow'];blueClinch.start(profileOn&&profile.body>.60?'leadBodyHook':sequence[blueIndex++%sequence.length]);blueWait=1.15;}
+    }else if((profileOn||defensive)&&bothStanding&&actions.mode==='free'){blueClinch.mode='free';blueClinch.update(fixed,gap,true);blueWait-=fixed;if(!blueClinch.punch&&blueWait<=0&&gap<1.48&&(!defensive||practice.health[0]>=practice.maxHP[0]*.5)&&choice(beat,19)<(defensive?.12:profile.strike)){const seq:Strike[]=profile.body>.60?['jab','cross','leadHook','rearBodyHook']:['muay-thai','kickboxer'].includes(skinIds[1])?['jab','leadLowKick','rearKick','rearHighKick','cross']:['jab','cross','leadKick','rearHook'];blueClinch.start(defensive?'jab':seq[blueIndex++%seq.length]);blueWait=defensive?2:.7+(1-profile.strike)*.8;}}else{blueClinch.punch=null;blueClinch.queued=null;blueClinch.mode='free';blueWait=.65;}
     const blueActive=blueClinch.punch&&blueClinch.time/blueClinch.duration>.18&&blueClinch.time/blueClinch.duration<.78?blueClinch.punch:null;
     const blueSample=blueActive?strikeSample(1,blueActive):null;const active=actions.punch&&actions.time/actions.duration>.12&&actions.time/actions.duration<.82?actions.punch:null;const sample=active?strikeSample(0,active):null;
     let command=boundedInput(input.x,input.z),blueCommand:Input={x:0,z:0};
@@ -402,8 +403,8 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
       if(pressure)blueCommand={x:-delta.x*.64,z:-delta.z*.64};
       else if(opponent==='retreat')blueCommand={x:delta.x*.65,z:delta.z*.65};
       if(profileOn&&!wantShot&&!blueClinch.punch&&choice(beat,23)<profile.exit){blueCommand={x:delta.x*.65,z:delta.z*.65};if(gap>1.12&&!actions.extending&&actions.mode==='clinch'){actions.mode='exiting';actions.modeTime=0;}}
-      if(profileOn&&!wantShot&&profile.exit>.6&&practice.health[1]<35&&actions.clinchRange==='close'&&!blueClinch.punch){blueCommand={x:-delta.z*.85,z:delta.x*.85};}
-      if(defensive){const tangent=new T.Vector3(-delta.z,0,delta.x);const sign=roots[1].clone().add(tangent).length()<roots[1].clone().sub(tangent).length()?1:-1;blueCommand=actions.clinchRange==='extended'&&defenseTie<1.25&&practice.health[0]>=50?{x:-delta.x*.8,z:-delta.z*.8}:wantShot?{x:0,z:0}:{x:tangent.x*sign*.85,z:tangent.z*sign*.85};if((defenseTie>2.1&&!wantShot||practice.health[0]<50)&&!actions.extending){if(actions.clinchRange==='close'){actions.extending=true;actions.modeTime=0;}else{actions.mode='exiting';actions.modeTime=0;}}profileIntent=wantShot?'Control takedown':'Turn and disengage';}
+      if(profileOn&&!wantShot&&profile.exit>.6&&practice.health[1]<practice.maxHP[1]*.35&&actions.clinchRange==='close'&&!blueClinch.punch){blueCommand={x:-delta.z*.85,z:delta.x*.85};}
+      if(defensive){const tangent=new T.Vector3(-delta.z,0,delta.x);const sign=roots[1].clone().add(tangent).length()<roots[1].clone().sub(tangent).length()?1:-1;blueCommand=actions.clinchRange==='extended'&&defenseTie<1.25&&practice.health[0]>=practice.maxHP[0]*.5?{x:-delta.x*.8,z:-delta.z*.8}:wantShot?{x:0,z:0}:{x:tangent.x*sign*.85,z:tangent.z*sign*.85};if((defenseTie>2.1&&!wantShot||practice.health[0]<practice.maxHP[0]*.5)&&!actions.extending){if(actions.clinchRange==='close'){actions.extending=true;actions.modeTime=0;}else{actions.mode='exiting';actions.modeTime=0;}}profileIntent=wantShot?'Control takedown':'Turn and disengage';}
       if(gesture==='down'&&actions.clinchRange==='close')command={x:0,z:0};if(gesture==='up'&&actions.clinchRange==='close')command={x:0,z:0};
       if(actions.extending||actions.mode==='exiting'){
         const release=actions.mode==='exiting',drive=release?.95:.8;
@@ -425,8 +426,8 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
     // Teeps use a short supporting-foot step and weight transfer, not stretched legs.
     if(actions.mode==='free'&&/^(lead|rear)Kick$/.test(actions.punch??'')&&actions.time<.38){const drive=actions.punch==='leadKick'?.53:1.25;command={x:delta.x*drive,z:delta.z*drive};}
     if(actions.mode==='free'&&/^(lead|rear)Kick$/.test(blueClinch.punch??'')&&blueClinch.time<.38){const drive=blueClinch.punch==='leadKick'?.53:1.25;blueCommand={x:-delta.x*drive,z:-delta.z*drive};}if(leapingStrike(blueClinch.punch)&&actions.mode==='free'&&blueClinch.time<.36)blueCommand={x:-delta.x*1.8,z:-delta.z*1.8};
-    if(/HighKick/.test(actions.punch??''))command={x:0,z:0};
-    if(/HighKick/.test(blueClinch.punch??''))blueCommand={x:0,z:0};
+    if(/HighKick|BodyKick/.test(actions.punch??''))command={x:0,z:0};
+    if(/HighKick|BodyKick/.test(blueClinch.punch??''))blueCommand={x:0,z:0};
     if(refBack>0){const away=clearanceDirection(roots[refTop],roots[1-refTop],refPosition,limit);command=refTop===0?{x:away.x*1.45,z:away.z*1.45}:{x:0,z:0};blueCommand=refTop===1?{x:away.x*1.45,z:away.z*1.45}:{x:0,z:0};}else if(refereeEnabled&&refPolicy.waving){const rr=refPolicy.retreat(0,roots,recovering.map(v=>!v),limit),rb=refPolicy.retreat(1,roots,recovering.map(v=>!v),limit);if(rr)command={x:rr.x*1.3,z:rr.z*1.3};if(rb)blueCommand={x:rb.x*1.3,z:rb.z*1.3};}
     let p=clampWalk(command,roots[0],roots[1],.72,limit),q=clampWalk(blueCommand,roots[1],roots[0],.72,limit);
     if(actions.mode==='clinch'&&clinchInteraction!=='mutual-retreat'){
@@ -440,7 +441,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
     lastCommand=p;lastBlueCommand=q;
     if(engine==='cannon'){
       const previous=fighters.map(f=>f.bodies.map((b:any)=>vec(b.position)));
-      fighters[0].setBlocking(guarding&&!actions.punch);if(/HighKick/.test(actions.punch??''))fighters[0].rootVelocity.set(0,0,0);fighters[0].move(recovering[0]?0:p.x*(special?.38:.76),recovering[0]?0:p.z*(special?.38:.76));
+      fighters[0].setBlocking(guarding&&!actions.punch);if(/HighKick|BodyKick/.test(actions.punch??''))fighters[0].rootVelocity.set(0,0,0);fighters[0].move(recovering[0]?0:p.x*(special?.38:.76),recovering[0]?0:p.z*(special?.38:.76));
       if(opponent==='vendor'&&!special&&!recovering.some(Boolean))ai.update(fixed);else fighters[1].move(recovering[1]?0:q.x*(special?.38:.76),recovering[1]?0:q.z*(special?.38:.76));
       if(opponent==='vendor'&&!special&&!recovering.some(Boolean)){
         const f=fighters[1],v=f.targetMoveVelocity;const safe=clampWalk(boundedInput(v.x,v.z),position(1),position(0),1.18,limit);v.x=safe.x*.66;v.z=safe.z*.66;
@@ -475,7 +476,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
           const feet=gaitFeet(i,vel),inv=rootRotation(i).invert();
           sides.forEach((s,j)=>{f.targets[s+'Foot'].copy(feet[j].sub(f.origin).applyQuaternion(inv));});
         }
-        if(!f.ragdoll&&legStrike(attackState(i).punch)){const a=attackState(i),s=sides[sideIndex(i,a.punch!)],kick=/kick/i.test(a.punch!);f.targets[s+'Foot'].lerp(new T.Vector3(s==='left'?-.16:.16,kick?(/HighKick/.test(a.punch!)?1.55:/LowKick/.test(a.punch!)?.23:.52):.48,kick?.70:.28),a.envelope);}
+        if(!f.ragdoll&&legStrike(attackState(i).punch)){const a=attackState(i),s=sides[sideIndex(i,a.punch!)],kick=/kick/i.test(a.punch!);f.targets[s+'Foot'].lerp(new T.Vector3(s==='left'?-.16:.16,kick?(/HighKick/.test(a.punch!)?1.55:/BodyKick/.test(a.punch!)?1.0:/LowKick/.test(a.punch!)?.23:.52):.48,kick?.70:.28),a.envelope);}
         rapierHands(i);if(i===0&&(actions.extending||actions.mode==='exiting')&&actions.modeTime<.45){for(const [j,s] of sides.entries())f.setTarget(s+'Hand',new T.Vector3(j===0?-.20:.20,1.35,.60));}if(i===0&&guarding){sides.forEach((s,j)=>{if(guardHands[j])f.setTarget(s+'Hand',new T.Vector3(j===0?-.18:.18,1.62-level,.30));});}f.prepareStep();
       });world.step(events);events.drainCollisionEvents((_a:any,_b:any,started:boolean)=>{if(started)collisionStarts++;});
     }

@@ -1,14 +1,15 @@
 import * as T from 'three';
+import {teamAssignments,type Slot} from './roster';
 export type ArenaSize='small'|'medium'|'large';
 export const arenaRadius=(size:ArenaSize)=>size==='small'?2.65:size==='large'?5.15:3.5;
 export type MatchFormat='solo'|'melee'|'teams';
-export type ArenaOptions={size?:ArenaSize,lives?:number,teams?:boolean,referee?:boolean,arcadeReferee?:boolean,watch?:boolean};
+export type ArenaOptions={size?:ArenaSize,lives?:number,teams?:boolean,referee?:boolean,arcadeReferee?:boolean,watch?:boolean,roster?:Slot[],toughness?:number[],refHunt?:boolean,duration?:number};
 export function eligibleEnemy(i:number,j:number,live:boolean[],teams?:number[]){return i!==j&&!!live[j]&&(!teams||teams[i]!==teams[j]);}
 export class ArenaMatch {
  readonly knockdowns:number[];readonly scored:number[];readonly eliminated:boolean[];readonly teams?:number[];readonly lives:number;done=false;winner:number|null=null;
  constructor(readonly count:number,options:ArenaOptions={}){
   this.lives=options.lives??0;this.knockdowns=Array(count).fill(0);this.scored=Array(count).fill(0);this.eliminated=Array(count).fill(false);
-  if(options.teams)this.teams=Array.from({length:count},(_,i)=>i%2);
+  if(options.teams)this.teams=teamAssignments(count);
  }
  down(i:number,attacker:number){this.downMany([i],attacker);}
  downMany(ids:number[],attacker:number){if(this.done)return;for(const i of new Set(ids)){if(this.eliminated[i])continue;this.knockdowns[i]++;if(attacker>=0&&attacker!==i)this.scored[attacker]++;if(this.lives&&this.knockdowns[i]>=this.lives)this.eliminated[i]=true;}
@@ -45,8 +46,8 @@ export class ArcadeOfficial {
  tick(dt:number){if(this.down>0){this.down=Math.max(0,this.down-dt);if(this.down<=1e-8){this.down=0;this.health=50;this.immunity=5;return this.lastAttacker;}}else this.immunity=Math.max(0,this.immunity-dt);return null;}
  snapshot(){return {health:this.health,down:this.down,immunity:this.immunity,lastAttacker:this.lastAttacker};}
 }
-export function blastHealth(health:number,active:boolean){return !active?health:health<10?0:health*.5;}
-export function selectRoamTarget(i:number,positions:T.Vector3[],live:boolean[],teams:number[]|undefined,roll:number,allowRef:boolean){const pool=positions.map((_,j)=>j).filter(j=>eligibleEnemy(i,j,live,teams));if(allowRef)pool.push(positions.length);return pool.length?pool[Math.min(pool.length-1,Math.floor(Math.max(0,roll)*pool.length))]:-1;}
+export function blastHealth(health:number,active:boolean,maxHP=100){return !active?health:health<maxHP*.1?0:health*.5;}
+export function selectRoamTarget(i:number,positions:T.Vector3[],live:boolean[],teams:number[]|undefined,roll:number,allowRef:boolean,refWeight=1){const pool=positions.map((_,j)=>j).filter(j=>eligibleEnemy(i,j,live,teams));if(allowRef)for(let k=0;k<refWeight;k++)pool.push(positions.length);return pool.length?pool[Math.min(pool.length-1,Math.floor(Math.max(0,roll)*pool.length))]:-1;}
 
  // Choose a clearance path that gains distance from the protected fighter
  // without stepping into the fence, referee or another fighter.

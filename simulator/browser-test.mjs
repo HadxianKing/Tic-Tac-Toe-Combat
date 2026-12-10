@@ -7,7 +7,7 @@ try{
  await page.goto('http://127.0.0.1:4173/?diagnostics=1');
  await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready,{},{timeout:30000});
  const state=()=>page.evaluate(()=>window.__TTTC_STATE__());
- await page.selectOption('#ai','idle');
+ await page.locator('#matchTeams').uncheck();await page.waitForFunction(()=>window.__TTTC_STATE__().ready);await page.selectOption('#crowdCount','1');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!window.__TTTC_STATE__().metrics.crowd);await page.locator('#referee').uncheck();await page.selectOption('#ai','idle');
  assert.equal((await state()).orientation,'portrait');assert.ok((await state()).framed);
  assert.deepEqual(await page.locator('.action-buttons button').evaluateAll(es=>es.map(e=>e.id)),['jab','cross','leadHook','rearHook','clinch']);assert.equal(await page.locator('#leadHook').textContent(),'Lead hook');assert.equal(await page.locator('#rearHook').textContent(),'Rear hook');
  for(const engine of ['cannon','rapier']){
