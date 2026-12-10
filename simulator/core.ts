@@ -128,9 +128,9 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene()){
     const targets=tied?targetPair(i):sides.map(s=>p[s+'Glove'].p.clone()),forward=new T.Vector3(1,0,0).applyQuaternion(rootRotation(i));
     const a=attackState(i),strike=a.punch,w=a.envelope,dir=toward(i);
     if(tied||(strike&&!legStrike(strike))){
-      const axis=new T.Vector3().crossVectors(up,dir).normalize(),turn=new T.Quaternion().setFromAxisAngle(axis,(tied?.075:0)+(strike&&!legStrike(strike)?.28*w:0)),pivot=p.pelvis.p;
+      const axis=new T.Vector3().crossVectors(up,dir).normalize(),turn=new T.Quaternion().setFromAxisAngle(axis,(tied?.075:0)+(strike&&!legStrike(strike)?(tied?.28:.48)*w:0)),pivot=p.pelvis.p;
       for(const part of ['abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove']){
-        p[part].p.sub(pivot).applyQuaternion(turn).add(pivot).addScaledVector(dir,(tied?.025:0)+(strike&&!legStrike(strike)?.10*w:0));p[part].q.premultiply(turn);
+        p[part].p.sub(pivot).applyQuaternion(turn).add(pivot).addScaledVector(dir,(tied?.025:0)+(strike&&!legStrike(strike)?(tied?.10:.16)*w:0));p[part].q.premultiply(turn);
       }
     }
     sides.forEach((s,j)=>{
