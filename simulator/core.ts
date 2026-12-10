@@ -167,7 +167,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene()){
     if(strike&&legStrike(strike)){
       const j=sideIndex(i,strike),s=sides[j];
       if(/knee/i.test(strike)){
-        const drive=.12*w;for(const n of ['pelvis','abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove'])p[n].p.addScaledVector(dir,drive);
+        const drive=.17*w;for(const n of ['pelvis','abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove'])p[n].p.addScaledVector(dir,drive);
         const support=sides[1-j],supportHip=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?.15:-.15).applyQuaternion(p.pelvis.q)),supportAnkle=p[support+'Shin'].p.clone().add(new T.Vector3(0,-.20,0).applyQuaternion(p[support+'Shin'].q));
         const sk=solve2BoneIK(supportHip,supportAnkle,.42,.40,forward);p[support+'Thigh']={p:supportHip.clone().lerp(sk,.5),q:safeLimbQuat(supportHip,sk,forward,up)};p[support+'Shin']={p:sk.clone().lerp(supportAnkle,.5),q:safeLimbQuat(sk,supportAnkle,forward,up)};
       }
@@ -274,7 +274,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene()){
     autoClinchCooldown=Math.max(0,autoClinchCooldown-fixed);const standing=!recovering.some(Boolean)&&position(0).y>.55&&position(1).y>.55;const pinned=fenceBehind(position(0),delta.clone().negate());
     if(opponent==='seek'&&standing&&actions.mode==='free'&&autoClinchCooldown===0&&gap<1.30&&!actions.punch){entryBy=1;actions.press('clinch');actions.last='Blue initiates collar tie';}
     actions.update(fixed,gap,standing,!pinned);guarding=standing&&gesture==='guard'&&!actions.punch&&actions.mode==='free';
-    const special=actions.mode!=='free';
+    const special=actions.mode!=='free';const tieGap=Math.hypot(rootPoint(1).x-rootPoint(0).x,rootPoint(1).z-rootPoint(0).z);
     if(actions.mode==='clinch'&&opponent!=='idle'&&!recovering.some(Boolean)){
       blueClinch.mode='clinch';blueClinch.update(fixed,gap,true);blueWait-=fixed;
       if(!blueClinch.punch&&blueWait<=0){const sequence:Strike[]=['shortPunch','knee','leadElbow','rearElbow'];blueClinch.start(sequence[blueIndex++%sequence.length]);blueWait=1.15;}
@@ -285,9 +285,9 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene()){
     if(guarding)command={x:-delta.x*.42,z:-delta.z*.42};
     if(actions.mode==='entering')command=entryBy===1?{x:0,z:0}:{x:delta.x,z:delta.z};
     if(actions.mode==='exiting'){command=pinned?{x:0,z:0}:{x:-delta.x*.8,z:-delta.z*.8};if(!pushIssued){pushIssued=true;actions.last='Push off';if(engine==='cannon'){fighters[1].rootVelocity.addScaledVector(delta,.8);if(!pinned)fighters[0].rootVelocity.addScaledVector(delta,-.35);}else fighters[1].parts.get('chest').body.applyImpulse({x:delta.x*.55,y:0,z:delta.z*.55},true);}}else pushIssued=false;
-    if(actions.mode==='clinch'){command={x:command.x*.45,z:command.z*.45};if(engine==='cannon'&&gap>.79){command.x+=delta.x*.32;command.z+=delta.z*.32;}else if(engine==='cannon'&&gap<.73){command.x-=delta.x*.25;command.z-=delta.z*.25;}}
+    if(actions.mode==='clinch'){command={x:command.x*.45,z:command.z*.45};if(engine==='cannon'&&tieGap>.79){command.x+=delta.x*.32;command.z+=delta.z*.32;}else if(engine==='cannon'&&tieGap<.73){command.x-=delta.x*.25;command.z-=delta.z*.25;}}
     const p=clampWalk(command,position(0),position(1),special?.72:.72);
-    const q=actions.mode==='exiting'?clampWalk({x:delta.x*.85,z:delta.z*.85},position(1),position(0)):actions.mode==='clinch'?(engine==='cannon'&&gap>.79?{x:p.x-delta.x*.32,z:p.z-delta.z*.32}:engine==='cannon'&&gap<.73?{x:p.x+delta.x*.5,z:p.z+delta.z*.5}:p):actions.mode==='entering'?(entryBy===1?clampWalk({x:-delta.x,z:-delta.z},position(1),position(0),.72):{x:0,z:0}):opponent==='seek'?clampWalk({x:-delta.x,z:-delta.z},position(1),position(0),.98):opponent==='idle'||opponent==='active'?{x:0,z:0}:clampWalk(seekInput(position(1),position(0)),position(1),position(0));lastCommand=p;
+    const q=actions.mode==='exiting'?clampWalk({x:delta.x*.85,z:delta.z*.85},position(1),position(0)):actions.mode==='clinch'?(engine==='cannon'&&tieGap>.79?{x:p.x-delta.x*.32,z:p.z-delta.z*.32}:engine==='cannon'&&tieGap<.73?{x:p.x+delta.x*.5,z:p.z+delta.z*.5}:p):actions.mode==='entering'?(entryBy===1?clampWalk({x:-delta.x,z:-delta.z},position(1),position(0),.72):{x:0,z:0}):opponent==='seek'?clampWalk({x:-delta.x,z:-delta.z},position(1),position(0),.98):opponent==='idle'||opponent==='active'?{x:0,z:0}:clampWalk(seekInput(position(1),position(0)),position(1),position(0));lastCommand=p;
     if(engine==='cannon'){
       const previous=fighters.map(f=>f.bodies.map((b:any)=>vec(b.position)));
       fighters[0].setBlocking(guarding);fighters[0].move(recovering[0]?0:p.x*(special?.38:.76),recovering[0]?0:p.z*(special?.38:.76));
