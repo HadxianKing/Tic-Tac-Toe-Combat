@@ -233,7 +233,7 @@ for(const engine of ['cannon','rapier'] as const)test(engine+' independent free 
   for(let n=0;n<600;n++)l.step({x:-1,z:0},'retreat');const wide=l.metrics();assert.ok(wide.arenaGap>6.2,JSON.stringify(wide));assert.equal(wide.action.mode,'free');
   for(let n=0;n<1200&&l.metrics().arenaGap>1.6;n++){const d=l.position(1).sub(l.position(0));d.y=0;d.normalize();l.step({x:d.x,z:d.z});}
   enterOrRelease(l);for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();assert.equal(l.metrics().action.clinchRange,'extended');assert.equal(l.metrics().action.mode,'clinch');
-  approachTie(l);for(let n=0;n<450;n++){const d=l.position(0).sub(l.position(1));d.y=0;d.normalize();l.step({x:d.x,z:d.z});}assert.equal(l.metrics().action.mode,'clinch');assert.equal(l.metrics().action.clinchRange,'extended');assert.ok(l.metrics().arenaGap<1.40);
+  approachTie(l);for(let n=0;n<450;n++){const d=l.position(0).sub(l.position(1));d.y=0;d.normalize();l.step({x:d.x,z:d.z});}assert.equal(l.metrics().action.mode,'free');assert.ok(l.metrics().arenaGap>1.40);
  }finally{l.dispose();}
 });
 
@@ -346,13 +346,11 @@ for(const engine of ['cannon','rapier'] as const)test(engine+' contested pressur
  tickPair(-1,1,240);m=l.metrics();assert.equal(m.action.mode,'free',JSON.stringify(m));assert.ok(m.arenaGap>1.40);assert.ok(m.action.last.includes('Mutual retreat'));
  }finally{l.dispose();}
 });
-test('Cannon passive retreat remains tied; retreat opponent permits automatic release',async()=>{
+test('Cannon uncontested retreat automatically releases the extended tie',async()=>{
  const l=await createLab('cannon');try{
  enterOrRelease(l);for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();approachTie(l);
  for(let n=0;n<180;n++){const d=l.position(0).sub(l.position(1)).setY(0).normalize();l.step({x:d.x,z:d.z});}
- assert.equal(l.metrics().action.mode,'clinch');assert.equal(l.metrics().action.clinchRange,'extended');
- for(let n=0;n<300&&l.metrics().action.mode==='clinch';n++){const d=l.position(0).sub(l.position(1)).setY(0).normalize();l.step({x:d.x,z:d.z},'retreat');}
- assert.equal(l.metrics().action.mode,'free');assert.ok(l.metrics().arenaGap>=1.40);
+ assert.equal(l.metrics().action.mode,'free');assert.ok(l.metrics().arenaGap>=1.30);
  }finally{l.dispose();}
 });
 

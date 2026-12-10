@@ -35,10 +35,10 @@ export class ClinchContest {
   if(leader<0){this.reset();return {release:false,drive:-1};}
   const moving=v[leader].clone().normalize(),other=v[1-leader],matching=other.length()>.14&&other.clone().normalize().dot(moving)>.82&&other.dot(moving)>=v[leader].length()*.55;
   if(this.leader!==leader){this.reset();this.leader=leader;}
-  const turned=this.previous.lengthSq()>.1&&moving.dot(this.previous)<.82;if(turned){this.changed=this.follow>.08;this.angle=0;this.follow=0;this.retreat=0;}
+  const turned=this.previous.lengthSq()>.1&&moving.dot(this.previous)<.82;if(turned){this.drive=0;this.changed=this.follow>.08;this.angle=0;this.follow=0;this.retreat=0;}
   this.previous.copy(moving);
-  if(matching){this.follow+=dt;this.retreat=0;this.changed=false;this.angle=0;if(this.follow>=2.5){this.drive=.65;this.follow=0;}}
-  else{this.follow=0;this.retreat+=dt;if(this.changed)this.angle+=dt;}
+  if(matching){this.follow+=dt;this.retreat=0;this.changed=false;this.angle=0;if(this.follow>=2.5-1e-8){this.drive=.65;this.follow=0;}}
+  else{this.follow=0;this.retreat=extended?this.retreat+dt:0;if(this.changed)this.angle=extended?this.angle+dt:0;}
   return {release:extended&&!blocked&&(this.retreat>=2/3-1e-8||this.changed&&this.angle>=1/3-1e-8),drive:this.drive>0?1-leader:-1};
  }
 }
