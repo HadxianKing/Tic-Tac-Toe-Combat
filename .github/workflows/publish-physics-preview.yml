@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           # Explicitly pinned test build; update only after review.
-          ref: bab04a62a542e5c637d8760ccbf3b3931d9cc81a
+          ref: f7d1955f5300ef1b3919e100af89d6bfa725d4df
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
