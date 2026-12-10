@@ -10,17 +10,20 @@ export function sweptContact(before:Sample,after:Sample,radius:number){
   if(distance<=target.radius+radius&&(!best||distance<best.distance))best={zone:target.zone,distance};
  }return best;
 }
+export const REGEN_DELAY=2,REGEN_RATE=24;
 export class PracticeHealth {
- health=[100,100];lastHit=[-100,-100];downUntil=[0,0];hits=[0,0];knockdowns=[0,0];time=0;last='Ready';serial=[-1,-1];
- tick(dt:number){this.time+=dt;for(let i=0;i<2;i++)if(this.time-this.lastHit[i]>=1)this.health[i]=Math.min(100,this.health[i]+dt*24);}
+ health=[100,100];lastHit=[-100,-100];downUntil=[0,0];grounded=[false,false];hits=[0,0];knockdowns=[0,0];time=0;last='Ready';serial=[-1,-1];
+ tick(dt:number){this.time+=dt;for(let i=0;i<2;i++){const elapsed=Math.max(0,Math.min(dt,this.time-this.lastHit[i]-REGEN_DELAY));this.health[i]=Math.min(100,this.health[i]+elapsed*REGEN_RATE);}}
  land(attacker:number,serial:number,zone:string,amount:number){
   const defender=1-attacker;
-  if(this.serial[attacker]===serial||this.downUntil[defender]>this.time)return false;
+  if(this.serial[attacker]===serial||this.grounded[defender])return false;
   this.serial[attacker]=serial;this.hits[attacker]++;this.health[defender]=Math.max(0,this.health[defender]-amount);this.lastHit[defender]=this.time;
   this.last=(attacker===0?'Red':'Blue')+' landed · '+zone;
   if(this.health[defender]===0)this.down(defender);
   return true;
  }
- down(i:number){if(this.downUntil[i]>this.time)return;this.knockdowns[i]++;this.downUntil[i]=this.time+1.65;this.last=(i===0?'Red':'Blue')+' knocked down';}
- snapshot(){return {health:this.health.slice(),hits:this.hits.slice(),knockdowns:this.knockdowns.slice(),last:this.last,down:this.downUntil.map(t=>t>this.time)};}
+ down(i:number){if(this.grounded[i])return;this.grounded[i]=true;this.health[i]=0;this.lastHit[i]=this.time;this.knockdowns[i]++;this.downUntil[i]=this.time+REGEN_DELAY;this.last=(i===0?'Red':'Blue')+' knocked down';}
+ ready(i:number){this.grounded[i]=false;this.downUntil[i]=0;}
+ canRise(i:number){return this.grounded[i]&&this.health[i]>=100&&this.time>=this.downUntil[i];}
+ snapshot(){return {health:this.health.slice(),hits:this.hits.slice(),knockdowns:this.knockdowns.slice(),last:this.last,down:this.grounded.slice()};}
 }
