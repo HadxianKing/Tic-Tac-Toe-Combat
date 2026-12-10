@@ -2,7 +2,7 @@ import * as T from 'three';
 export type ArenaSize='small'|'medium'|'large';
 export const arenaRadius=(size:ArenaSize)=>size==='small'?2.65:size==='large'?5.15:3.5;
 export type MatchFormat='solo'|'melee'|'teams';
-export type ArenaOptions={size?:ArenaSize,lives?:number,teams?:boolean,referee?:boolean};
+export type ArenaOptions={size?:ArenaSize,lives?:number,teams?:boolean,referee?:boolean,arcadeReferee?:boolean};
 export function eligibleEnemy(i:number,j:number,live:boolean[],teams?:number[]){return i!==j&&!!live[j]&&(!teams||teams[i]!==teams[j]);}
 export class ArenaMatch {
  readonly knockdowns:number[];readonly scored:number[];readonly eliminated:boolean[];readonly teams?:number[];readonly lives:number;done=false;winner:number|null=null;
@@ -10,7 +10,8 @@ export class ArenaMatch {
   this.lives=options.lives??0;this.knockdowns=Array(count).fill(0);this.scored=Array(count).fill(0);this.eliminated=Array(count).fill(false);
   if(options.teams)this.teams=Array.from({length:count},(_,i)=>i%2);
  }
- down(i:number,attacker:number){if(this.eliminated[i]||this.done)return;this.knockdowns[i]++;if(attacker>=0)this.scored[attacker]++;if(this.lives&&this.knockdowns[i]>=this.lives)this.eliminated[i]=true;
+ down(i:number,attacker:number){this.downMany([i],attacker);}
+ downMany(ids:number[],attacker:number){if(this.done)return;for(const i of new Set(ids)){if(this.eliminated[i])continue;this.knockdowns[i]++;if(attacker>=0&&attacker!==i)this.scored[attacker]++;if(this.lives&&this.knockdowns[i]>=this.lives)this.eliminated[i]=true;}
   const alive=this.eliminated.map((e,i)=>e?-1:i).filter(i=>i>=0);
   if(this.lives&&this.teams&&new Set(alive.map(i=>this.teams![i])).size<=1){this.done=true;this.winner=alive.length?this.teams[alive[0]]:null;}
   else if(this.lives&&!this.teams&&alive.length<=1){this.done=true;this.winner=alive[0]??null;}
@@ -36,3 +37,13 @@ export class RefereePolicy {
  snapshot(){return {target:this.target,waving:this.waving,position:this.position.toArray()};}
 }
 export function turnDamageScale(rotation:number){return Math.abs(rotation)>.25?.30:1;}
+
+export class ArcadeOfficial {
+ health=50;down=0;immunity=0;lastAttacker=-1;
+ get vulnerable(){return this.down<=0&&this.immunity<=0;}
+ hit(attacker:number,damage:number){if(!this.vulnerable)return false;this.health=Math.max(0,this.health-damage);this.lastAttacker=attacker;if(this.health===0)this.down=5;return true;}
+ tick(dt:number){if(this.down>0){this.down=Math.max(0,this.down-dt);if(this.down<=1e-8){this.down=0;this.health=50;this.immunity=5;return this.lastAttacker;}}else this.immunity=Math.max(0,this.immunity-dt);return null;}
+ snapshot(){return {health:this.health,down:this.down,immunity:this.immunity,lastAttacker:this.lastAttacker};}
+}
+export function blastHealth(health:number,active:boolean){return !active?health:health<10?0:health*.5;}
+export function selectRoamTarget(i:number,positions:T.Vector3[],live:boolean[],teams:number[]|undefined,roll:number,allowRef:boolean){const pool=positions.map((_,j)=>j).filter(j=>eligibleEnemy(i,j,live,teams));if(allowRef)pool.push(positions.length);return pool.length?pool[Math.min(pool.length-1,Math.floor(Math.max(0,roll)*pool.length))]:-1;}
