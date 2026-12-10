@@ -9,8 +9,8 @@ export type Gesture='neutral'|'up'|'down'|'guard';
 export function stickGesture(x:number,z:number):Gesture{if(z>.38&&Math.abs(x)>.28&&Math.abs(x)/z>.48&&Math.abs(x)/z<1.9)return 'guard';if(z<-.38&&Math.abs(x)<-z*.7)return 'up';if(z>.38&&Math.abs(x)<z*.7)return 'down';return 'neutral';}
 export function contextualStrike(a:Exclude<Action,'clinch'>,close:boolean,clinch:boolean,gesture:Gesture='neutral'):Strike{
  if(clinch){
-  if(a==='jab'||a==='leadHook')return 'leadElbow';
-  if(a==='cross'||a==='rearHook')return 'rearElbow';
+  if(a==='jab')return 'leadElbow';
+  if(a==='cross')return 'rearElbow';
   if(a==='leadKick'||a==='rearKick')return a==='leadKick'?'leadKnee':'rearKnee';
  }
  if(a==='leadHook'||a==='rearHook'){
