@@ -41,3 +41,7 @@ export function combatFrame(points:T.Vector3[],aspect:number,fov:number,directio
  }
  return {center,distance};
 }
+
+// In a maintained tie, screen up/down means continuous relative turning, not a
+// fixed world-space direction that becomes radial after a quarter turn.
+export function clinchScreenMovement(input:{x:number,z:number},player:T.Vector3,opponent:T.Vector3,side:1|-1){return screenMovement(input,combatAzimuth(player,opponent)+(side===-1?Math.PI:0));}
