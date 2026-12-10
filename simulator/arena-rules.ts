@@ -2,7 +2,7 @@ import * as T from 'three';
 export type ArenaSize='small'|'medium'|'large';
 export const arenaRadius=(size:ArenaSize)=>size==='small'?2.65:size==='large'?5.15:3.5;
 export type MatchFormat='solo'|'melee'|'teams';
-export type ArenaOptions={size?:ArenaSize,lives?:number,teams?:boolean,referee?:boolean,arcadeReferee?:boolean};
+export type ArenaOptions={size?:ArenaSize,lives?:number,teams?:boolean,referee?:boolean,arcadeReferee?:boolean,watch?:boolean};
 export function eligibleEnemy(i:number,j:number,live:boolean[],teams?:number[]){return i!==j&&!!live[j]&&(!teams||teams[i]!==teams[j]);}
 export class ArenaMatch {
  readonly knockdowns:number[];readonly scored:number[];readonly eliminated:boolean[];readonly teams?:number[];readonly lives:number;done=false;winner:number|null=null;
@@ -33,7 +33,7 @@ export class RefereePolicy {
   if(this.waving){this.served.add(this.target);this.arrivalTime+=dt;}
  }
  observe(positions:T.Vector3[],down:boolean[],radius:number){const live=positions.filter((_,i)=>!down[i]);const center=live.reduce((a,b)=>a.add(b),new T.Vector3()).multiplyScalar(1/Math.max(1,live.length)).setY(0);let best=new T.Vector3(),score=-Infinity;for(let k=0;k<12;k++){const a=k*Math.PI/6,p=center.clone().add(new T.Vector3(Math.cos(a)*2.15,0,Math.sin(a)*2.15));if(p.length()>radius-.3)continue;const clearance=Math.min(4,...live.map(v=>v.distanceTo(p)));const s=clearance-.12*p.distanceTo(this.position);if(s>score){score=s;best=p;}}return best;}
- retreat(i:number,positions:T.Vector3[],live:boolean[]){if(!this.waving||!live[i]||i===this.target)return null;const d=positions[i].clone().sub(positions[this.target]).setY(0);if(d.length()>=3.0)return null;if(d.length()<.01)d.set(1,0,0);return d.normalize();}
+ retreat(i:number,positions:T.Vector3[],live:boolean[],radius=3.5){if(!this.waving||!live[i]||i===this.target)return null;const d=positions[i].clone().sub(positions[this.target]).setY(0);if(d.length()>=3.0)return null;return clearanceDirection(positions[i],positions[this.target],this.position,radius,positions.filter((_,j)=>live[j]&&j!==i));}
  snapshot(){return {target:this.target,waving:this.waving,position:this.position.toArray()};}
 }
 export function turnDamageScale(rotation:number){return Math.abs(rotation)>.25?.30:1;}
@@ -47,3 +47,14 @@ export class ArcadeOfficial {
 }
 export function blastHealth(health:number,active:boolean){return !active?health:health<10?0:health*.5;}
 export function selectRoamTarget(i:number,positions:T.Vector3[],live:boolean[],teams:number[]|undefined,roll:number,allowRef:boolean){const pool=positions.map((_,j)=>j).filter(j=>eligibleEnemy(i,j,live,teams));if(allowRef)pool.push(positions.length);return pool.length?pool[Math.min(pool.length-1,Math.floor(Math.max(0,roll)*pool.length))]:-1;}
+
+ // Choose a clearance path that gains distance from the protected fighter
+ // without stepping into the fence, referee or another fighter.
+export function clearanceDirection(self:T.Vector3,protectedAt:T.Vector3,official:T.Vector3,radius:number,others:T.Vector3[]=[]){
+ const away=self.clone().sub(protectedAt).setY(0);if(away.length()<.001)away.set(1,0,0);else away.normalize();
+ let best=new T.Vector3(),score=-Infinity;for(let k=0;k<16;k++){const a=k*Math.PI/8,d=new T.Vector3(Math.cos(a),0,Math.sin(a)),next=self.clone().setY(0).addScaledVector(d,.65);if(next.length()>radius-.08)continue;
+ const gain=next.distanceTo(protectedAt.clone().setY(0))-self.clone().setY(0).distanceTo(protectedAt.clone().setY(0));
+ const room=Math.min(1,...others.filter(p=>p.distanceTo(self)>.05).map(p=>next.distanceTo(p.clone().setY(0))));
+ const refRoom=next.distanceTo(official.clone().setY(0));const s=gain*2+room*.65+Math.min(1.5,refRoom)*.4+d.dot(away)*.15;if(s>score){score=s;best=d;}}
+ if(best.lengthSq()<.001)best.copy(self).setY(0).normalize().negate();return best;
+}
