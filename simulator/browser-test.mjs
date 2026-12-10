@@ -159,6 +159,21 @@ try{
  await ht.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
  await page.waitForTimeout(350);assert.equal((await state()).metrics.action.count,before);
  await page.locator('#jab').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch==='jab');await ht.detach();await page.locator('#stop').click();
+ // Mobile ground-control sequence: down in close clinch, hold then release.
+ await page.locator('#load').click();await page.waitForFunction(()=>window.__TTTC_STATE__().ready);
+ await page.selectOption('#ai','idle');await page.locator('#clinch').tap();
+ await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.mode==='clinch',{},{timeout:20000});
+ const gt=await page.context().newCDPSession(page),gb=await page.locator('#joystick').boundingBox();
+ const touchAt=async(x,y)=>gt.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:gb.x+gb.width*x,y:gb.y+gb.height*y,id:15}]});
+ const releaseG=async()=>gt.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ await touchAt(.92,.5);await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.clinchRange==='close',{},{timeout:20000});await releaseG();
+ await touchAt(.5,.92);await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.grapple.stage==='half-guard',{},{timeout:20000});
+ await page.screenshot({path:'ground-half-guard.png'});assert.equal((await state()).metrics.practice.health[1],100);
+ await releaseG();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.grapple.stage==='turtle',{},{timeout:15000});await page.screenshot({path:'ground-turtle.png'});
+ await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.grapple.stage==='one-knee',{},{timeout:15000});
+ await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.grapple.stage==='rear-body-lock',{},{timeout:15000});
+ await page.waitForFunction(()=>!window.__TTTC_STATE__().metrics.grapple.active&&window.__TTTC_STATE__().metrics.action.mode==='clinch',{},{timeout:15000});
+ await gt.detach();await page.locator('#stop').click();await page.locator('#load').click();await page.waitForFunction(()=>window.__TTTC_STATE__().ready);
  // Separate crowd mode must use all character meshes and preserve the duel lab.
  await page.selectOption('#crowdCount','12');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.count===13,{},{timeout:30000});
  await page.selectOption('#ai','nearest');await page.locator('#play').click();
