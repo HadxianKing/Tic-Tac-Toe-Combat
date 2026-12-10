@@ -10,34 +10,46 @@ export function stickGesture(x:number,z:number):Gesture{if(z>.38&&Math.abs(x)>.2
 export function contextualStrike(a:Exclude<Action,'clinch'>,close:boolean,clinch:boolean,gesture:Gesture='neutral'):Strike{
  if(a==='jab'||a==='cross'){if(gesture==='up')return a==='jab'?'leadUppercut':'rearUppercut';if(gesture==='down')return a==='jab'?'leadBodyPunch':'rearBodyPunch';}
  if(!close&&!clinch&&(a==='leadKick'||a==='rearKick')){if(gesture==='up')return a==='leadKick'?'leadHighKick':'rearHighKick';if(gesture==='down')return a==='leadKick'?'leadLowKick':'rearLowKick';}
- if(close||clinch){if(a==='jab')return 'leadElbow';if(a==='cross')return 'rearElbow';if(a==='leadKick')return 'leadKnee';if(a==='rearKick')return 'rearKnee';}
+ if(close){if(a==='jab')return 'leadElbow';if(a==='cross')return 'rearElbow';if(a==='leadKick')return 'leadKnee';if(a==='rearKick')return 'rearKnee';}
+ if(clinch&&(a==='leadKick'||a==='rearKick'))return a==='leadKick'?'leadKnee':'rearKnee';
  if(clinch&&a==='hook')return 'shortPunch';if(clinch&&a==='uppercut')return 'knee';return a;
 }
 export class Actions {
  mode:'free'|'entering'|'clinch'|'exiting'='free';
- punch:Strike|null=null;queued:Strike|null=null;time=0;modeTime=0;close=false;last='Ready';count=0;
+ punch:Strike|null=null;queued:Strike|null=null;time=0;modeTime=0;close=false;clinchRange:'close'|'extended'='extended';extending=false;last='Ready';count=0;
  press(a:Action,gesture:Gesture='neutral'){
   if(a==='clinch'){
-   this.punch=null;this.queued=null;this.time=0;this.modeTime=0;
-   this.mode=this.mode==='free'?'entering':this.mode==='entering'||this.mode==='clinch'?'exiting':'entering';
-   this.last=this.mode==='entering'?'Clinch entry':'Clinch exit';return;
+   this.punch=null;this.queued=null;this.time=0;
+   if(this.mode==='free'){this.mode='entering';this.modeTime=0;this.extending=false;this.last='Clinch entry';}
+   else if(this.mode==='entering'){this.mode='free';this.modeTime=0;this.last='Entry cancelled';}
+   else if(this.mode==='clinch'){
+    if(this.clinchRange==='close'){this.extending=true;this.modeTime=0;this.last='Frame / extend collar tie';}
+    else{this.mode='exiting';this.modeTime=0;this.extending=false;this.last='Attempt release';}
+   }
+   return;
   }
   if(this.mode!=='free'&&this.mode!=='clinch'){this.last='Wait for clinch transition';return;}
-  const strike=contextualStrike(a,this.close,this.mode==='clinch',gesture);
+  const strike=contextualStrike(a,this.mode==='clinch'?this.clinchRange==='close':this.close,this.mode==='clinch',gesture);
   if(this.punch)this.queued=strike;else this.start(strike);
  }
  start(a:Strike){this.punch=a;this.time=0;this.count++;this.last=strikeLabels[a];}
- update(dt:number,gap:number,standing:boolean,canSeparate=true){
+ update(dt:number,gap:number,standing:boolean,canSeparate=true,pressure=false){
   this.modeTime+=dt;
   this.close=standing&&(this.close?gap<1.00:gap<=.91);
-  if(!standing){this.mode='free';this.punch=null;this.queued=null;this.last='Reset to stand';return;}
-  if(this.mode==='entering'&&gap<=1.04){this.mode='clinch';this.modeTime=0;this.last='Mutual right collar tie';}
+  if(!standing){this.extending=false;this.mode='free';this.punch=null;this.queued=null;this.last='Reset to stand';return;}
+  if(this.mode==='entering'&&gap<=1.22){this.mode='clinch';this.modeTime=0;this.clinchRange='extended';this.extending=false;this.last='Extended collar tie';}
   if(this.mode==='entering'&&this.modeTime>8){this.mode='free';this.last='Entry timed out';}
-  if(this.mode==='clinch'&&gap>1.55){this.mode='free';this.punch=null;this.queued=null;this.last='Separated';}
-  if(this.mode==='exiting'&&(gap>=1.48||this.modeTime>2.0)){if(gap>=1.48||canSeparate){this.mode='free';this.last='Separated';}else{this.mode='clinch';this.modeTime=0;this.last='Fence: still in clinch';}}
+  if(this.mode==='clinch'||this.mode==='exiting'){
+   this.clinchRange=this.clinchRange==='close'?(gap>=1.05?'extended':'close'):(gap<=.88?'close':'extended');
+   if(this.extending&&(gap>=1.12||this.modeTime>1.6)){this.extending=false;this.last=gap>=1.12?'Extended collar tie':'Frame resisted';}
+   if(this.mode==='exiting'){
+    if(gap>=1.43){this.mode='free';this.modeTime=0;this.last='Released';}
+    else if((pressure&&gap<1.03)||this.modeTime>=1.25){this.mode='clinch';this.modeTime=0;this.extending=false;this.last=pressure?'Opponent re-established tie':canSeparate?'Release resisted':'Fence: release resisted';}
+   }
+  }
   if(this.punch){this.time+=dt;if(this.time>this.duration){const q=this.queued;this.queued=null;this.punch=null;if(q)this.start(q);}}
  }
  get duration(){return this.punch==='jab'?.46:this.punch==='cross'?.56:this.punch?.toLowerCase().includes('knee')?.72:this.punch?.toLowerCase().includes('kick')?.82:.55;}
  get envelope(){return this.punch?Math.sin(Math.PI*Math.min(1,this.time/this.duration)):0;}
- snapshot(){return {mode:this.mode,close:this.close,punch:this.punch,queued:this.queued,last:this.last,count:this.count};}
+ snapshot(){return {mode:this.mode,close:this.close,clinchRange:this.clinchRange,extending:this.extending,punch:this.punch,queued:this.queued,last:this.last,count:this.count};}
 }
