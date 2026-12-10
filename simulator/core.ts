@@ -393,7 +393,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
       // tie limits maximum separation, while circling stays unrestricted.
       command={x:command.x*.72,z:command.z*.72};
       if(pressure)blueCommand={x:-delta.x*.64,z:-delta.z*.64};
-      else if(defensive){blueCommand=defensiveMove(roots[1],roots[0],limit,clock);profileIntent='Guard and angle out';}if(opponent==='retreat')blueCommand={x:delta.x*.65,z:delta.z*.65};
+      else if(opponent==='retreat')blueCommand={x:delta.x*.65,z:delta.z*.65};
       if(profileOn&&!wantShot&&!blueClinch.punch&&choice(beat,23)<profile.exit){blueCommand={x:delta.x*.65,z:delta.z*.65};if(gap>1.12&&!actions.extending&&actions.mode==='clinch'){actions.mode='exiting';actions.modeTime=0;}}
       if(profileOn&&!wantShot&&profile.exit>.6&&practice.health[1]<35&&actions.clinchRange==='close'&&!blueClinch.punch){blueCommand={x:-delta.z*.85,z:delta.x*.85};}
       if(defensive){const tangent=new T.Vector3(-delta.z,0,delta.x);const sign=roots[1].clone().add(tangent).length()<roots[1].clone().sub(tangent).length()?1:-1;blueCommand=actions.clinchRange==='extended'&&defenseTie<1.25&&practice.health[0]>=50?{x:-delta.x*.8,z:-delta.z*.8}:wantShot?{x:0,z:0}:{x:tangent.x*sign*.85,z:tangent.z*sign*.85};if((defenseTie>2.1&&!wantShot||practice.health[0]<50)&&!actions.extending){if(actions.clinchRange==='close'){actions.extending=true;actions.modeTime=0;}else{actions.mode='exiting';actions.modeTime=0;}}profileIntent=wantShot?'Control takedown':'Turn and disengage';}
@@ -408,7 +408,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
     }else{
       pushIssued=false;
       if(opponent==='seek'||opponent==='pressure')blueCommand={x:-delta.x,z:-delta.z};
-      if(opponent==='retreat')blueCommand={x:delta.x,z:delta.z};if(profileOn){const range=profile.range,feint=profile.shot>.6&&beat%4===1;const speed=wantClinch&&!feint?1:gap>range+.12?.65:gap<range-.18||feint?-.65:0;blueCommand={x:-delta.x*speed,z:-delta.z*speed};profileIntent=wantClinch?'Seeking clinch':feint?'Distance feint':blueClinch.punch?'Striking':'Managing range';}
+      if(defensive){blueCommand=defensiveMove(roots[1],roots[0],limit,clock);profileIntent='Guard and angle out';}if(opponent==='retreat')blueCommand={x:delta.x,z:delta.z};if(profileOn){const range=profile.range,feint=profile.shot>.6&&beat%4===1;const speed=wantClinch&&!feint?1:gap>range+.12?.65:gap<range-.18||feint?-.65:0;blueCommand={x:-delta.x*speed,z:-delta.z*speed};profileIntent=wantClinch?'Seeking clinch':feint?'Distance feint':blueClinch.punch?'Striking':'Managing range';}
     }
     if(actions.mode==='free')lowEntry=false;
     if(blueInput){blueCommand=boundedInput(blueInput.x,blueInput.z);if(actions.mode==='clinch'&&!actions.extending){blueCommand.x*=.72;blueCommand.z*=.72;}}
