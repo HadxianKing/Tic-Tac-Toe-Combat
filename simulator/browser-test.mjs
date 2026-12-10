@@ -216,6 +216,27 @@ try{
  await page.waitForFunction(()=>document.querySelector('#motionStatus').textContent.includes('mapped joints'),{},{timeout:15000});
  await page.selectOption('#motionSelect','punch');await page.waitForFunction(()=>document.querySelector('#motionStatus').textContent.includes('mapped joints'),{},{timeout:15000});
  console.log('Imported VRMA preview loaded idle and punch clips.');
+ // Simulate a standard connected controller through the actual browser input path.
+ await page.locator('#motionPanel').evaluate(e=>e.open=false);
+ await page.selectOption('#engine','cannon');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.engine==='cannon');
+ await page.evaluate(()=>{window.fakePad={id:'Mock Xbox',index:0,connected:true,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[window.fakePad]});});
+ await page.waitForFunction(()=>document.querySelector('#padStatus').textContent.includes('Mock Xbox'));
+ const initial=(await state()).metrics.action.count;
+ await page.evaluate(()=>{window.fakePad.axes[1]=-1;window.fakePad.buttons[2]={pressed:true,value:1};});
+ await page.waitForFunction(c=>{const s=window.__TTTC_STATE__();return s.input.z<-.9&&s.metrics.action.count>c&&s.metrics.action.punch==='leadLeap';},initial);
+ await page.evaluate(()=>{window.fakePad.axes[1]=0;window.fakePad.buttons[2]={pressed:false,value:0};});
+ await page.waitForFunction(()=>window.__TTTC_STATE__().input.z===0);
+ await page.evaluate(()=>Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[]}));
+ await page.locator('#stop').click();await page.locator('#load').click();await page.waitForFunction(()=>window.__TTTC_STATE__().ready);
+ await page.locator('#presetPanel').evaluate(e=>e.open=true);
+ await page.locator('#moveBindings select').first().selectOption('rearUppercut');
+ await page.locator('#presetName').fill('Regression fighter');await page.locator('#savePreset').click();
+ const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('tttc-fighter-presets-v1')));
+ assert.equal(saved.find(p=>p.name==='Regression fighter').moves['jab:tap'],'rearUppercut');
+ await page.locator('#resetMoves').click();await page.locator('#fighterPreset').selectOption('0');await page.waitForFunction(()=>window.__TTTC_STATE__().ready);
+ await page.locator('#jab').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch==='rearUppercut');
+ console.log('Simulated gamepad directional attack and persisted custom fighter loadout passed.');
+
  assert.deepEqual(errors,[]);
  console.log('Browser acceptance: two simultaneous touch pointers, movement during jab, elbow buttons, portrait/landscape, both engines, framing, Arcade/Cinematic/fixed/orbit and side-lock controls; four-direction joystick no-scroll checks passed.');
 }finally{await browser.close();}
