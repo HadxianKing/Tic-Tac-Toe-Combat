@@ -1,28 +1,29 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {canonicalBone,rigAudit} from './rig-retarget';
 import {UAL_BONE_MAP} from './vendor/ekza/boneMap';
 const $=(id:string)=>document.getElementById(id) as any;
 export function initMotionViewer(){
  const panel=$('motionPanel'),canvas=$('motionCanvas') as HTMLCanvasElement,ctx=canvas.getContext('2d')!;
- let mixer:T.AnimationMixer|null=null,root:T.Object3D|null=null,bones=new Map<string,T.Object3D>(),clip:T.AnimationClip|null=null,version=0,loaded=false;
+ let entries:any[]=[];let mixer:T.AnimationMixer|null=null,root:T.Object3D|null=null,bones=new Map<string,T.Object3D>(),clip:T.AnimationClip|null=null,version=0,loaded=false;
  const edges=[['hips','spine'],['spine','chest'],['chest','upperChest'],['upperChest','neck'],['neck','head'],['chest','neck'],...['left','right'].flatMap(s=>[['upperChest',s+'Shoulder'],['chest',s+'Shoulder'],[s+'Shoulder',s+'UpperArm'],[s+'UpperArm',s+'LowerArm'],[s+'LowerArm',s+'Hand'],['hips',s+'UpperLeg'],[s+'UpperLeg',s+'LowerLeg'],[s+'LowerLeg',s+'Foot'],[s+'Foot',s+'Toes']])];
  const base=import.meta.env.BASE_URL+'motions/';
  async function load(){
   const seq=++version;try{
    $('motionStatus').textContent='Loading clip…';
-   const g=await new GLTFLoader().loadAsync(base+$('motionSelect').value+'.vrma');
+   const item=entries.find(c=>c.id===$('motionSelect').value);const g=await new GLTFLoader().loadAsync(base+(item?.file??$('motionSelect').value+'.vrma'));
    if(seq!==version)return;
    mixer?.stopAllAction();root=g.scene;bones=new Map();
    const ext=g.parser.json.extensions?.VRMC_vrm_animation?.humanoid?.humanBones??{};
    for(const [name,data] of Object.entries(ext)){const n=await g.parser.getDependency('node',(data as any).node);if(n)bones.set(name,n);}
-   if(!bones.size)root.traverse(n=>{const mapped=(UAL_BONE_MAP as any)[n.name]||n.name;if(/hips|spine|chest|neck|head|UpperArm|LowerArm|Hand|UpperLeg|LowerLeg|Foot|Toes|Shoulder/i.test(mapped))bones.set(mapped,n);});
+   if(!bones.size)root.traverse(n=>{const mapped=(UAL_BONE_MAP as any)[n.name]||canonicalBone(n.name);if(/hips|spine|chest|neck|head|UpperArm|LowerArm|Hand|UpperLeg|LowerLeg|Foot|Toes|Shoulder/i.test(mapped))bones.set(mapped,n);});
    if(seq!==version)return;
-   clip=g.animations[0];if(!clip||bones.size<8)throw Error('Unsupported clip or skeleton');
+   clip=g.animations.find(c=>c.name===item?.source)??g.animations[0];if(!clip||bones.size<8)throw Error('Unsupported clip or skeleton');
    mixer=new T.AnimationMixer(root);mixer.clipAction(clip).play();loaded=true;
-   $('motionStatus').textContent=clip.duration.toFixed(2)+'s · '+bones.size+' mapped joints · actual imported CC0 animation';
+   $('motionStatus').textContent=clip.duration.toFixed(2)+'s · '+bones.size+' mapped joints · actual imported CC0 animation · '+(rigAudit(bones.keys()).missing.length?'mapping incomplete':'core joints mapped');
   }catch(e){if(seq===version)$('motionStatus').textContent='Clip error: '+String(e);}
  }
- async function populate(){if($('motionSelect').options.length)return;const r=await fetch(base+'manifest.json');if(!r.ok)throw Error('Manifest unavailable');const m=await r.json();for(const c of m.clips){const o=document.createElement('option');o.value=c.id;o.textContent=c.label;$('motionSelect').append(o);}await load();}
+ async function populate(){if($('motionSelect').options.length)return;const r=await fetch(base+'manifest.json');if(!r.ok)throw Error('Manifest unavailable');const m=await r.json();entries=m.clips;for(const c of m.clips){const o=document.createElement('option');o.value=c.id;o.textContent=c.label;$('motionSelect').append(o);}await load();}
  panel.addEventListener('toggle',()=>{if(panel.open){populate().catch(e=>$('motionStatus').textContent=String(e));}});$('motionSelect').onchange=load;$('motionReplay').onclick=()=>{if(mixer&&clip)mixer.clipAction(clip).reset().play();};
  let last=performance.now();const project=(v:T.Vector3)=>[v.x*.88-v.z*.48,v.y+.10*(v.x+v.z)];
  function frame(now:number){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;if(!panel.open||!loaded||!root||!mixer)return;mixer.update(dt);root.updateMatrixWorld(true);
