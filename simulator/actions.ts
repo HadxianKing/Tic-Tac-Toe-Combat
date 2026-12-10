@@ -14,7 +14,6 @@ export function contextualStrike(a:Exclude<Action,'clinch'>,close:boolean,clinch
   if(a==='leadKick'||a==='rearKick')return a==='leadKick'?'leadKnee':'rearKnee';
  }
  if(a==='leadHook'||a==='rearHook'){
-  if(close)return a==='leadHook'?'leadElbow':'rearElbow';
   if(gesture==='down')return a==='leadHook'?'leadBodyHook':'rearBodyHook';
   return a;
  }
