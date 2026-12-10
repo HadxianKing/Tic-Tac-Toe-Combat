@@ -64,6 +64,27 @@ try{
    await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
    await page.waitForFunction(()=>!document.body.classList.contains('game-touch')&&Math.hypot(window.__TTTC_STATE__().input.x,window.__TTTC_STATE__().input.z)===0);
   }
+  // Reproduce lost capture / release outside the joystick and WebKit touch fallback.
+  await page.evaluate(()=>{
+   const joy=document.querySelector('#joystick'),r=joy.getBoundingClientRect();
+   const start=(id)=>joy.dispatchEvent(new PointerEvent('pointerdown',{pointerId:id,pointerType:'touch',clientX:r.right-1,clientY:r.top+r.height/2,bubbles:true,cancelable:true}));
+   const input=()=>window.__TTTC_STATE__().input;
+   const check=(ok,msg)=>{if(!ok)throw new Error(msg);};
+   start(500);check(input().x>.5,'joystick starts right');
+   window.dispatchEvent(new PointerEvent('pointerup',{pointerId:501,pointerType:'touch'}));check(input().x>.5,'other finger does not release joystick');
+   window.dispatchEvent(new PointerEvent('pointerup',{pointerId:500,pointerType:'touch'}));check(input().x===0&&input().z===0,'outside release clears joystick');
+   start(502);window.dispatchEvent(new PointerEvent('pointercancel',{pointerId:502,pointerType:'touch'}));check(input().x===0,'global cancel clears');
+   start(503);joy.dispatchEvent(new PointerEvent('lostpointercapture',{pointerId:503,pointerType:'touch'}));check(input().x===0,'lost capture clears');
+   start(504);
+   const t=new Touch({identifier:70,target:joy,clientX:r.right-1,clientY:r.top+r.height/2});
+   const other=new Touch({identifier:71,target:document.querySelector('#jab')});
+   joy.dispatchEvent(new TouchEvent('touchstart',{touches:[t],changedTouches:[t],bubbles:true}));
+   document.querySelector('#jab').dispatchEvent(new TouchEvent('touchend',{touches:[t],changedTouches:[other],bubbles:true}));check(input().x>.5,'other touch ends while joystick remains');
+   joy.dispatchEvent(new TouchEvent('touchcancel',{touches:[other],changedTouches:[t],bubbles:true}));check(input().x===0&&input().z===0,'touch cancel fallback clears active joystick');
+   check(!document.body.classList.contains('game-touch'),'touch lock cleared');
+   check(document.querySelector('#knob').style.transform==='translate(-50%, -50%)','knob centered');
+   start(505);window.dispatchEvent(new PointerEvent('pointerup',{pointerId:505,pointerType:'touch'}));check(input().x===0,'next gesture works');
+  });
   await page.locator('#physicsPanel').evaluate(e=>e.open=false);
   await touch.detach();
  }
