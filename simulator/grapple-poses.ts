@@ -5,7 +5,7 @@ const U=new T.Vector3(0,1,0);
 const clone=(p:BodyPose):BodyPose=>Object.fromEntries(Object.entries(p).map(([n,v])=>[n,{p:v.p.clone(),q:v.q.clone()}]));
 // Procedural paired poses, not mocap. Local positions are tied to a common
 // anchor and facing direction; IK retains limb lengths and floor clearance.
-export function grapplePose(base:BodyPose,anchor:T.Vector3,forward:T.Vector3,stage:number,top:boolean,engine:'cannon'|'rapier',strike=0,hand=0):BodyPose{
+export function grapplePose(base:BodyPose,anchor:T.Vector3,forward:T.Vector3,stage:number,top:boolean,engine:'cannon'|'rapier',strike=0,hand=0,target?:BodyPose):BodyPose{
  const F=forward.clone().setY(0).normalize(),R=new T.Vector3(-F.z,0,F.x),p=clone(base),c=engine==='cannon';
  const center=anchor.clone().setY(0),point=(x:number,y:number,z:number)=>center.clone().addScaledVector(F,x).addScaledVector(U,y).addScaledVector(R,z);
  const h=top?[.57,.67,.81,.94][stage]:[.25,.46,.64,.94][stage];
@@ -31,7 +31,7 @@ export function grapplePose(base:BodyPose,anchor:T.Vector3,forward:T.Vector3,sta
   p[ft].q.copy(base[ft].q).premultiply(yaw);
   const shoulder=p[a].p.clone().add(p[a].p.clone().sub(p[b].p).normalize().multiplyScalar(l[0]/2));
   let goal=top?point(stage===0?.17:.13,stage===0?.40:stage===1?.55:stage===2?.84:1.03,sign*.18):stage===1?point(.43,.10,sign*.26):stage===0?point(.06,.46,sign*.24):point(.27,stage===2?.86:1.34,sign*.21);
-  if(strike>0&&j===hand)goal.lerp(top?point(.45,stage===0?.42:stage===1?.59:stage===2?.95:1.42,0):point(-.24,stage===0?.57:.95,0),strike);
+  if(strike>0&&j===hand)goal.lerp(target?(stage===0&&top?target.chest.p:target.head.p):top?point(.45,stage===0?.42:stage===1?.59:stage===2?.95:1.42,0):point(-.24,stage===0?.57:.95,0),strike);
   limb(a,b,e,shoulder,goal,l[0],l[1],R.clone().multiplyScalar(sign).addScaledVector(U,-.3));
  }
  for(const v of Object.values(p))v.p.y=Math.max(.05,v.p.y);
