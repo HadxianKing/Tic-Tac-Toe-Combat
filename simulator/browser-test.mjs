@@ -100,6 +100,19 @@ try{
  await page.selectOption('#engine','cannon');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.engine==='cannon'&&window.__TTTC_STATE__().metrics.skins.join(',')==='boxer,topknot');
  await page.screenshot({path:'landscape-skins.png'});
  await page.locator('#skinPanel').evaluate(e=>e.open=false);
+ // Exercise the actual staged recovery in the browser, with a known knockdown.
+ await page.locator('#load').click();
+ await page.waitForFunction(()=>window.__TTTC_STATE__().ready);
+ await page.locator('#physicsPanel').evaluate(e=>e.open=true);
+ await page.locator('#perturb').click();
+ await page.locator('#physicsPanel').evaluate(e=>e.open=false);
+ await page.locator('#play').click();
+ await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.recovering[1]&&window.__TTTC_STATE__().metrics.practice.health[1]===0&&document.querySelector('#jab').disabled);
+ await page.waitForFunction(()=>{const m=window.__TTTC_STATE__().metrics;return m.gettingUp[1]&&m.practice.health[1]===100;},{},{timeout:30000});
+ await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.recoveryPhase[1]==='Post hand & lift hips');
+ await page.screenshot({path:'landscape-technical-getup.png'});
+ await page.waitForFunction(()=>!window.__TTTC_STATE__().metrics.recovering[1]&&!document.querySelector('#jab').disabled,{},{timeout:20000});
+ await page.locator('#stop').click();
  await page.locator('#motionPanel').evaluate(e=>e.open=true);
  await page.waitForFunction(()=>document.querySelector('#motionStatus').textContent.includes('mapped joints'),{},{timeout:15000});
  await page.selectOption('#motionSelect','punch');await page.waitForFunction(()=>document.querySelector('#motionStatus').textContent.includes('mapped joints'),{},{timeout:15000});
