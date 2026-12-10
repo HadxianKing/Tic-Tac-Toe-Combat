@@ -146,8 +146,8 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
   function cannonClinch(i:number,tied:boolean){
     const f=fighters[i],p=f.currentPoseTarget;if(!p||f.ragdollMode!=='HYBRID'||f.limp)return;
     const targets=tied?targetPair(i):sides.map(s=>p[s+'Glove'].p.clone()),forward=new T.Vector3(1,0,0).applyQuaternion(rootRotation(i));
-    const a=attackState(i),strike=a.punch,w=a.envelope,dir=toward(i);
-    if(tied||(strike&&!legStrike(strike))){
+    const a=attackState(i),strike=a.punch,w=a.envelope,dir=toward(i),nativeStraight=i===0&&!tied&&(strike==='jab'||strike==='cross');
+    if(tied||(strike&&!legStrike(strike)&&!nativeStraight)){
       const axis=new T.Vector3().crossVectors(up,dir).normalize(),isElbow=!!strike&&strike.includes('Elbow'),isHook=!!strike&&/Hook$/.test(strike),isExtended=!!strike&&/Extended$/.test(strike),turn=new T.Quaternion().setFromAxisAngle(axis,(tied?.075:0)+(strike&&!legStrike(strike)?(tied?.28:.48)*w:0)),pivot=p.pelvis.p;
       if(isElbow||isHook||isExtended||strike==='rearOverhand'){const sign=sideIndex(i,strike!)===0?-1:1;turn.premultiply(new T.Quaternion().setFromAxisAngle(up,sign*(isElbow?.66:.78)*w));}
       for(const part of ['abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove']){
@@ -155,6 +155,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
       }
     }
     sides.forEach((s,j)=>{
+      if(nativeStraight&&j===sideIndex(i,strike!))return;
       if(!tied&&(!strike||legStrike(strike)||j!==sideIndex(i,strike))&&!(i===0&&guardHands[j])&&!(i===1&&blueGuard))return;
       const upper=p[s+'UpperArm'],glove=p[s+'Glove'];
       const shoulder=upper.p.clone().add(new T.Vector3(0,.175,0).applyQuaternion(upper.q));
@@ -215,7 +216,10 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
         p.pelvis.q.premultiply(twist);p.pelvis.p.addScaledVector(dir,.14*w).addScaledVector(up,.175*w);
         const sh=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?.15:-.15).applyQuaternion(p.pelvis.q));
         const reach=sh.clone().sub(supportAnkle);if(reach.length()>.817)p.pelvis.p.add(supportAnkle.clone().add(reach.setLength(.817)).sub(sh));
-        const actualHip=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?.15:-.15).applyQuaternion(p.pelvis.q));
+        // Find a feasible small hip correction toward head height, respecting both leg lengths.
+        const supportOffset=new T.Vector3(0,-.06,j===0?.15:-.15).applyQuaternion(p.pelvis.q),kickOffset=new T.Vector3(0,-.06,j===0?-.15:.15).applyQuaternion(p.pelvis.q),headGoal=kickGoal(i,strike),baseHip=p.pelvis.p.clone();let best=baseHip.clone(),cost=Math.max(0,baseHip.clone().add(kickOffset).distanceTo(headGoal)-.80);
+        if(cost>.005&&w>.20){for(const dx of [0,.045,.09,.135,.18])for(const dy of [0,.045,.09,.135]){const candidate=baseHip.clone().addScaledVector(dir,dx*w).addScaledVector(up,dy*w);const sh=candidate.clone().add(supportOffset),reach=sh.clone().sub(supportAnkle);if(reach.length()>.817)candidate.add(supportAnkle.clone().add(reach.setLength(.817)).sub(sh));const error=Math.max(0,candidate.clone().add(kickOffset).distanceTo(headGoal)-.80)+candidate.distanceTo(baseHip)*.035;if(error<cost&&candidate.distanceTo(baseHip)<.23){cost=error;best=candidate;}}p.pelvis.p.copy(best);}
+        const actualHip=p.pelvis.p.clone().add(supportOffset);
         const sk=solve2BoneIK(actualHip,supportAnkle,.42,.40,forward);
         p[support+'Thigh']={p:actualHip.clone().lerp(sk,.5),q:safeLimbQuat(actualHip,sk,forward,up)};p[support+'Shin']={p:sk.clone().lerp(supportAnkle,.5),q:safeLimbQuat(sk,supportAnkle,forward,up)};
         const supportFoot=p[support+'Foot'],toeDir=forward.clone().applyQuaternion(yaw).setY(0).normalize(),heelAxis=new T.Vector3().crossVectors(up,toeDir).normalize();supportFoot.p.addScaledVector(up,.06*w);supportFoot.q.premultiply(yaw).premultiply(new T.Quaternion().setFromAxisAngle(heelAxis,.60*w));
