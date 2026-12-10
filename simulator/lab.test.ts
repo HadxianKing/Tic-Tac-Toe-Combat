@@ -172,3 +172,16 @@ test('Cannon mutual collar tie closes distance and both knees register contact',
   for(const action of ['leadKick','rearKick'] as const){const hits=l.metrics().practice.hits[0];l.action(action);for(let n=0;n<46;n++)l.step();assert.ok(l.metrics().practice.hits[0]>hits,action+' knee missed '+JSON.stringify(l.metrics()));}
  }finally{l.dispose();}
 });
+
+test('Cannon lead and rear kicks miss at long distance and land at kick range',async()=>{
+ for(const action of ['leadKick','rearKick'] as const){
+  const l=await createLab('cannon');try{
+   const tick=(n:number)=>{for(let k=0;k<n;k++)l.step();};
+   l.action(action);tick(55);assert.equal(l.metrics().practice.hits[0],0,'long range kick must miss');
+   for(let n=0;n<900&&l.position(0).distanceTo(l.position(1))>1.10;n++)l.step({x:1,z:0});
+   tick(24);assert.equal(l.metrics().action.close,false);assert.equal(l.metrics().action.mode,'free');
+   l.action(action);assert.equal(l.metrics().action.punch,action);tick(55);
+   assert.ok(l.metrics().practice.hits[0]>0,action+' failed to register '+JSON.stringify(l.metrics()));
+  }finally{l.dispose();}
+ }
+});
