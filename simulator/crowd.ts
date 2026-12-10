@@ -3,7 +3,7 @@ import * as C from 'cannon-es';
 import {RagdollFighter} from './vendor/rfc/src/fighter/RagdollFighter.js';
 import {solve2BoneIK,safeLimbQuat} from './vendor/rfc/src/fighter/kinematics/LimbKinematics.js';
 import {SKINS,skinById,disposeVisual} from './skins';
-import {Actions,contextualStrike,strikeLabels,type Action,type Gesture,type Strike} from './actions';
+import {Actions,contextualStrike,strikeLabels,leapingStrike,type Action,type Gesture,type Strike} from './actions';
 import {sweptContact,type Sample} from './impact';
 import {boundedInput,type Input} from './core';
 import {ArenaMatch,RefereePolicy,arenaRadius,eligibleEnemy,turnDamageScale,type ArenaOptions} from './arena-rules';
@@ -44,7 +44,7 @@ export function createCrowd(scene:T.Scene,count:number,skin:string,playerSkin:st
   const arm=(side:string,goal:T.Vector3,elbowStrike=false)=>{const u=p[side+'UpperArm'],shoulder=u.p.clone().add(new T.Vector3(0,.175,0).applyQuaternion(u.q));const v=goal.clone().sub(shoulder);if(v.length()>.64)goal.copy(shoulder).add(v.setLength(.64));let elbow=solve2BoneIK(shoulder,goal,.35,.31,lateral.clone().multiplyScalar(side==='left'?-1:1).add(new T.Vector3(0,-.25,0)));if(elbowStrike){elbow=shoulder.clone().add(target.head.p.clone().sub(shoulder).setLength(.35));goal.copy(elbow).add(shoulder.clone().sub(elbow).setLength(.31));}p[side+'UpperArm']={p:shoulder.clone().lerp(elbow,.5),q:safeLimbQuat(shoulder,elbow,dir,up)};p[side+'Forearm']={p:elbow.clone().lerp(goal,.5),q:safeLimbQuat(elbow,goal,dir,up)};p[side+'Glove'].p.copy(goal);};
   if(ties[i]===j){arm('right',target.neck.p.clone().addScaledVector(dir,-.08));arm('left',target.rightForearm.p.clone());}
   if(!s)return;const side=/^lead|^jab|^hook|^shortPunch/.test(s)?'left':'right';
-  if(/kick|knee/i.test(s)){const hip=p.pelvis.p.clone().add(new T.Vector3(0,-.06,side==='left'?-.15:.15).applyQuaternion(p.pelvis.q)),goal=/HighKick/.test(s)?target.head.p.clone():/knee/i.test(s)?target.abdomen.p.clone():target.leftThigh.p.clone(),rest=p[side+'Foot'].p.clone(),v=goal.sub(hip);v.setLength(Math.min(.8,v.length()));const ankle=rest.lerp(hip.clone().add(v),w),off=ankle.clone().sub(hip);if(off.length()>.815)ankle.copy(hip).add(off.setLength(.815));const knee=solve2BoneIK(hip,ankle,.42,.40,up.clone());p[side+'Thigh']={p:hip.clone().lerp(knee,.5),q:safeLimbQuat(hip,knee,dir,up)};p[side+'Shin']={p:knee.clone().lerp(ankle,.5),q:safeLimbQuat(knee,ankle,dir,up)};p[side+'Foot'].p.copy(ankle);return;}
+  if(/kick|knee/i.test(s)){const hip=p.pelvis.p.clone().add(new T.Vector3(0,-.06,side==='left'?-.15:.15).applyQuaternion(p.pelvis.q)),goal=/HighKick/.test(s)?target.head.p.clone():/knee/i.test(s)?target.abdomen.p.clone():/LowKick/.test(s)?target.leftShin.p.clone():target.abdomen.p.clone(),rest=p[side+'Foot'].p.clone(),v=goal.sub(hip);v.setLength(Math.min(.8,v.length()));const ankle=rest.lerp(hip.clone().add(v),w),off=ankle.clone().sub(hip);if(off.length()>.815)ankle.copy(hip).add(off.setLength(.815));const knee=solve2BoneIK(hip,ankle,.42,.40,up.clone());p[side+'Thigh']={p:hip.clone().lerp(knee,.5),q:safeLimbQuat(hip,knee,dir,up)};p[side+'Shin']={p:knee.clone().lerp(ankle,.5),q:safeLimbQuat(knee,ankle,dir,up)};p[side+'Foot'].p.copy(ankle);return;}
   const goal=(/Body/.test(s)?target.abdomen.p:target.head.p).clone();if(/Extended/.test(s))goal.addScaledVector(lateral,(side==='left'?-1:1)*(.5-a.time/a.duration)*.7);if(/Hook/.test(s)){const sign=side==='left'?-1:1,phase=a.time/a.duration,theta=T.MathUtils.lerp(1.32,-.74,T.MathUtils.smoothstep(phase,.12,.78)),q=new T.Quaternion().setFromAxisAngle(up,-sign*.78*w),pivot=p.pelvis.p;for(const k of ['abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove']){p[k].p.sub(pivot).applyQuaternion(q).add(pivot);p[k].q.premultiply(q);}const u=p[side+'UpperArm'],shoulder=u.p.clone().add(new T.Vector3(0,.175,0).applyQuaternion(u.q)),arc=shoulder.clone().addScaledVector(dir,.49*Math.cos(theta)).addScaledVector(lateral,sign*.49*Math.sin(theta));arc.y=goal.y;goal.copy(arc.lerp(goal,.4));const v=goal.clone().sub(shoulder);if(v.length()>.535)goal.copy(shoulder).add(v.setLength(.535));}
   arm(side,p[side+'Glove'].p.clone().lerp(goal,w),/Elbow/.test(s)&&w>.65);
  }
@@ -70,19 +70,19 @@ export function createCrowd(scene:T.Scene,count:number,skin:string,playerSkin:st
     }
    }
    if(ties[i]>=0){velocities[i].multiplyScalar(.75);if(gap>1.48)unlink(i);}
-   if(/HighKick/.test(a.punch??''))velocities[i].set(0,0,0);
+   if(leapingStrike(a.punch)&&ties[i]<0&&a.time<.36)velocities[i].copy(d).multiplyScalar(1.6);if(/HighKick/.test(a.punch??''))velocities[i].set(0,0,0);
    f.setBlocking(i===0&&guarding);
   }
   for(let i=0;i<n;i++){const j=ties[i];if(j<=i)continue;const d=direction(i,j),p=coupleClinch({x:velocities[i].x,z:velocities[i].z},{x:velocities[j].x,z:velocities[j].z},d);const tangent=new T.Vector3(-d.z,0,d.x);rotating[i]=velocities[i].dot(tangent);rotating[j]=velocities[j].dot(tangent);velocities[i].set(p.red.x,0,p.red.z);velocities[j].set(p.blue.x,0,p.blue.z);}
   for(let i=0;i<n;i++){const retreat=ref?.retreat(i,positions,live);if(retreat){unlink(i);actions[i].punch=null;actions[i].queued=null;velocities[i].copy(retreat);}}
   // Pair separation uses positional repulsion, not a single opponent lock.
   for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){if(!live[i]||!live[j])continue;const d=positions[j].clone().sub(positions[i]);d.y=0;const len=d.length(),min=ties[i]===j?.76:.80;if(len<min){if(len<.001)d.set(1,0,0);else d.divideScalar(len);const push=(min-len)*3;velocities[i].addScaledVector(d,-push);velocities[j].addScaledVector(d,push);}}
-  for(let i=0;i<n;i++){const f=fighters[i];if(!live[i])continue;const v=velocities[i];if(v.length()>1)v.normalize();f.move(v.x*.76,v.z*.76);f.planReferencePose(fixed);bound(f.rootPosition,limit);const j=targets[i];if(j>=0)poseStrike(i,j);}
+  for(let i=0;i<n;i++){const f=fighters[i];if(!live[i])continue;const v=velocities[i];if(v.length()>(leapingStrike(actions[i].punch)?1.6:1))v.setLength(leapingStrike(actions[i].punch)?1.6:1);f.move(v.x*.76,v.z*.76);f.planReferencePose(fixed);bound(f.rootPosition,limit);const j=targets[i];if(j>=0)poseStrike(i,j);}
   for(let i=0;i<n;i++){const a=actions[i],j=targets[i];if(!live[i]||j<0||!live[j]||!a.punch||landed[i])continue;const t=a.time/a.duration;if(t<.28||t>.75)continue;const p=fighters[i].currentPoseTarget,q=fighters[j].currentPoseTarget,s=a.punch,side=/^lead|^jab|^hook|^shortPunch/.test(s)?'left':'right';if(!p||!q)continue;
    const point=/Elbow/.test(s)?p[side+'UpperArm'].p.clone().add(new T.Vector3(0,-.175,0).applyQuaternion(p[side+'UpperArm'].q)):/kick|knee/i.test(s)?p[side+'Foot'].p:p[side+'Glove'].p;
-   const zone=/Body|knee/i.test(s)?'body':/kick/i.test(s)&&!/HighKick/.test(s)?'leg':'head',target=zone==='head'?q.head.p:zone==='leg'?q.leftThigh.p:q.abdomen.p;
+   const zone=/Body|knee/i.test(s)?'body':/LowKick/.test(s)?'leg':/kick/i.test(s)&&!/HighKick/.test(s)?'body':'head',target=zone==='head'?q.head.p:zone==='leg'?q.leftShin.p:q.abdomen.p;
    const sample:Sample={point,targets:[{zone,center:target,radius:zone==='head'?.145:.20}]};if(!sweptContact(sample,sample,.105))continue;
-   landed[i]=true;hitCount[i]++;hits++;health[j]=Math.max(0,health[j]-(j===0&&guarding?5:s==='jab'?14:s==='cross'?18:20)*(ties[j]===i?turnDamageScale(rotating[j]):1));lastHit[j]=now;last=(i===0?'Player':'Opponent '+i)+' → '+(j===0?'Player':'Opponent '+j)+' · '+zone;
+   landed[i]=true;hitCount[i]++;hits++;health[j]=Math.max(0,health[j]-(j===0&&guarding?5:s==='jab'||s==='leadLeap'?14:s==='cross'||s==='rearLeap'?18:20)*(ties[j]===i?turnDamageScale(rotating[j]):1));lastHit[j]=now;last=(i===0?'Player':'Opponent '+i)+' → '+(j===0?'Player':'Opponent '+j)+' · '+zone;
    if(health[j]===0){koCount[j]++;match.down(j,i);down[j]=match.eliminated[j]?Infinity:5;unlink(j);actions[j].punch=null;fighters[j].move(0,0);}
   }
  }
