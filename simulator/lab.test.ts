@@ -90,3 +90,19 @@ for(const engine of ['cannon','rapier'] as const)test(engine+' practice miss, ap
 });
 
 import './asset.test';
+
+test('Cannon repeated recovery restores visual and physical feet and stays standing',async()=>{
+ const l=await createLab('cannon');try{
+  const tick=(seconds:number)=>{for(let i=0;i<Math.round(seconds/l.fixed);i++){l.step();l.sync();}};
+  tick(.5);const base=l.metrics(),baseFeet=base.feet[1].map((f:number[])=>f[1]);
+  for(let round=0;round<3;round++){
+   l.perturb();tick(.7);assert.ok(l.metrics().recovering[1]);
+   tick(1.1);assert.ok(l.metrics().gettingUp[1]);
+   const blend=l.metrics();for(let j=0;j<2;j++)assert.ok(new T.Vector3(...blend.feet[1][j]).distanceTo(new T.Vector3(...blend.visualFeet![1][j]))<.03,'get-up mesh follows body');
+   tick(1.3);assert.equal(l.metrics().recovering[1],false);
+   for(let j=0;j<8;j++){tick(.25);const m=l.metrics();assert.ok(m.heights[1]>.60);assert.ok(m.finite);
+    for(let k=0;k<2;k++){assert.ok(Math.abs(m.feet[1][k][1]-baseFeet[k])<.12,'foot height remains near standing baseline');assert.ok(new T.Vector3(...m.feet[1][k]).distanceTo(new T.Vector3(...m.visualFeet![1][k]))<.03,'foot mesh matches collider');}
+   }
+  }
+ }finally{l.dispose();}
+});
