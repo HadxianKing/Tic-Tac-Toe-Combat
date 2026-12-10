@@ -21,18 +21,18 @@ export class ArenaMatch {
 // only once the official has arrived, not instantly on a distant knockout.
 export class RefereePolicy {
  position=new T.Vector3(0,0,-2);target=-1;waving=false;served=new Set<number>();arrivalTime=0;
- update(dt:number,positions:T.Vector3[],down:boolean[],radius:number,eliminated:boolean[]=[]){
+ update(dt:number,positions:T.Vector3[],down:boolean[],radius:number,eliminated:boolean[]=[],health:number[]=[],recent:number[]=[]){
   for(const i of this.served)if(!down[i])this.served.delete(i);
   if(this.target>=0&&(!down[this.target]||eliminated[this.target]&&this.arrivalTime>=1.2)){this.target=-1;this.waving=false;this.arrivalTime=0;}
-  if(this.target<0){let best=Infinity;for(let i=0;i<down.length;i++)if(down[i]&&!this.served.has(i)){const d=this.position.distanceToSquared(positions[i]);if(d<best){best=d;this.target=i;}}}
-  const goal=this.target>=0?positions[this.target].clone().setY(0).add(new T.Vector3(.65,0,.45)):this.observe(positions,down,radius);
+  if(this.target<0){let best=Infinity;for(let i=0;i<down.length;i++)if(down[i]&&!this.served.has(i)){const d=recent.length?-(recent[i]??-1):this.position.distanceToSquared(positions[i]);if(d<best){best=d;this.target=i;}}}
+  const vulnerable=health.reduce((best,v,i)=>!down[i]&&v<=20&&(best<0||v<health[best])?i:best,-1);const goal=this.target>=0?positions[this.target].clone().setY(0).add(new T.Vector3(.65,0,.45)):vulnerable>=0?positions[vulnerable].clone().setY(0).add(new T.Vector3(1.2,0,.9)):this.observe(positions,down,radius);
   if(goal.length()>radius-.25)goal.setLength(radius-.25);
   const v=goal.sub(this.position),d=v.length();if(d>.001)this.position.addScaledVector(v,Math.min(1,dt*2.8/d));
   this.waving=this.target>=0&&this.position.distanceTo(positions[this.target].clone().setY(0))<1.1;
   if(this.waving){this.served.add(this.target);this.arrivalTime+=dt;}
  }
  observe(positions:T.Vector3[],down:boolean[],radius:number){const live=positions.filter((_,i)=>!down[i]);const center=live.reduce((a,b)=>a.add(b),new T.Vector3()).multiplyScalar(1/Math.max(1,live.length)).setY(0);let best=new T.Vector3(),score=-Infinity;for(let k=0;k<12;k++){const a=k*Math.PI/6,p=center.clone().add(new T.Vector3(Math.cos(a)*2.15,0,Math.sin(a)*2.15));if(p.length()>radius-.3)continue;const clearance=Math.min(4,...live.map(v=>v.distanceTo(p)));const s=clearance-.12*p.distanceTo(this.position);if(s>score){score=s;best=p;}}return best;}
- retreat(i:number,positions:T.Vector3[],live:boolean[]){if(!this.waving||!live[i]||i===this.target)return null;const d=positions[i].clone().sub(positions[this.target]).setY(0);if(d.length()>=1.65)return null;if(d.length()<.01)d.set(1,0,0);return d.normalize();}
+ retreat(i:number,positions:T.Vector3[],live:boolean[]){if(!this.waving||!live[i]||i===this.target)return null;const d=positions[i].clone().sub(positions[this.target]).setY(0);if(d.length()>=3.0)return null;if(d.length()<.01)d.set(1,0,0);return d.normalize();}
  snapshot(){return {target:this.target,waving:this.waving,position:this.position.toArray()};}
 }
 export function turnDamageScale(rotation:number){return Math.abs(rotation)>.25?.30:1;}
