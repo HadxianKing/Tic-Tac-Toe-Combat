@@ -7,6 +7,11 @@ try{
  await page.goto('http://127.0.0.1:4173/?diagnostics=1');
  await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready,{},{timeout:30000});
  const state=()=>page.evaluate(()=>window.__TTTC_STATE__());
+ async function approachClinch(){
+  await page.evaluate(()=>document.activeElement?.blur());const touch=await page.context().newCDPSession(page);
+  try{for(let attempt=0;attempt<16;attempt++){const s=await state();if(s.metrics.arenaGap<=1.22)return;const p=s.metrics.positions[0],q=s.metrics.positions[1],dx=q[0]-p[0],dz=q[2]-p[2],d=Math.hypot(dx,dz),cos=Math.cos(s.azimuth),sin=Math.sin(s.azimuth),x=(dx*cos-dz*sin)/d,z=(dx*sin+dz*cos)/d;const r=await page.locator('#joystick').boundingBox();await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width*(.5+x*.44),y:r.y+r.height*(.5+z*.44),id:87}]});try{await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.arenaGap<=1.22,{},{timeout:800});}catch{}await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}assert.ok((await state()).metrics.arenaGap<=1.25,JSON.stringify(await state()));}finally{await touch.detach();}
+ }
+
  await page.locator('#matchTeams').uncheck();await page.waitForFunction(()=>window.__TTTC_STATE__().ready);await page.selectOption('#crowdCount','1');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!window.__TTTC_STATE__().metrics.crowd);await page.locator('#referee').uncheck();await page.selectOption('#ai','idle');
  assert.equal((await state()).orientation,'portrait');assert.ok((await state()).framed);
  assert.deepEqual(await page.locator('.action-buttons button').evaluateAll(es=>es.map(e=>e.id)),['jab','cross','leadHook','rearHook','clinch']);assert.equal(await page.locator('#leadHook').textContent(),'Lead hook');assert.equal(await page.locator('#rearHook').textContent(),'Rear hook');
@@ -31,7 +36,7 @@ try{
   await page.waitForFunction(()=>window.__TTTC_STATE__().input.z===0);
   await page.locator('#cross').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.count===2);
   const wideDistance=(await state()).cameraDistance;
-  await page.keyboard.down('ArrowRight');await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.arenaGap<=1.21,{},{timeout:25000});await page.keyboard.up('ArrowRight');
+  await approachClinch();
   await page.locator('#clinch').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.mode==='clinch',{},{timeout:30000});
   await page.waitForFunction(d=>window.__TTTC_STATE__().cameraDistance<d&&window.__TTTC_STATE__().framed,wideDistance,{timeout:15000});
   await page.waitForFunction(()=>document.querySelector('#leadHook').textContent==='Lead hook'&&document.querySelector('#rearHook').textContent==='Rear hook');
@@ -171,7 +176,7 @@ try{
  await page.locator('#jab').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch==='jab');await ht.detach();await page.locator('#stop').click();
  // Mobile ground-control sequence: down in close clinch, hold then release.
  await page.locator('#load').click();await page.waitForFunction(()=>window.__TTTC_STATE__().ready);
- await page.selectOption('#ai','idle');await page.keyboard.down('ArrowRight');await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.arenaGap<=1.21,{},{timeout:25000});await page.keyboard.up('ArrowRight');await page.locator('#clinch').tap();
+ await page.selectOption('#ai','idle');await approachClinch();await page.locator('#clinch').tap();
  await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.mode==='clinch',{},{timeout:20000});
  const gt=await page.context().newCDPSession(page),gb=await page.locator('#joystick').boundingBox();
  const touchAt=async(x,y)=>gt.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:gb.x+gb.width*x,y:gb.y+gb.height*y,id:15}]});
