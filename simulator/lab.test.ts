@@ -136,3 +136,14 @@ test('Cannon active clinch cycles opposing punches, knees and elbows and lands d
   assert.ok(l.metrics().practice.hits[1]>0,'opponent contact');assert.ok(l.metrics().finite);
  }finally{l.dispose();}
 });
+
+import {SKINS} from './skins';
+for(const engine of ['cannon','rapier'] as const)test(engine+' all ten appearances switch without moving fighters or resetting health',async()=>{
+ const l=await createLab(engine);try{
+  for(let i=0;i<30;i++)l.step();const before=l.metrics();
+  assert.equal(new Set(SKINS.map(s=>s.id)).size,10);
+  for(const s of SKINS){l.setSkin(0,s.id);l.setSkin(1,s.id);l.sync();const m=l.metrics();assert.deepEqual(m.skins,[s.id,s.id]);assert.deepEqual(m.positions,before.positions);assert.deepEqual(m.practice.health,before.practice.health);assert.deepEqual(m.bodies,before.bodies);}
+  l.setSkin(0,'boxer');l.setSkin(1,'topknot');assert.deepEqual(l.metrics().skins,['boxer','topknot']);
+  for(let i=0;i<60;i++)l.step({x:1,z:0});l.sync();assert.ok(l.metrics().finite);
+ }finally{l.dispose();}
+});
