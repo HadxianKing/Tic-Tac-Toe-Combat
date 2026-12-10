@@ -175,6 +175,17 @@ try{
  await page.waitForFunction(()=>!window.__TTTC_STATE__().metrics.grapple.active&&window.__TTTC_STATE__().metrics.action.mode==='clinch',{},{timeout:15000});
  await gt.detach();await page.locator('#stop').click();await page.locator('#load').click();await page.waitForFunction(()=>window.__TTTC_STATE__().ready);
  // Separate crowd mode must use all character meshes and preserve the duel lab.
+ await page.selectOption('#arenaSize','large');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.arenaRadius===5.15);
+ await page.selectOption('#crowdCount','19');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.count===20,{},{timeout:30000});
+ await page.locator('#matchTeams').check();await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.match.teams?.length===20);
+ await page.selectOption('#matchLives','3');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.match.lives===3);
+ await page.locator('#referee').check();await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!!window.__TTTC_STATE__().metrics.referee);
+ await page.locator('#play').click();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.totalHits>0&&window.__TTTC_STATE__().framed,{},{timeout:40000});
+ await page.screenshot({path:'arena-20-team-referee.png'});await page.locator('#stop').click();
+ await page.locator('#referee').uncheck();await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!window.__TTTC_STATE__().metrics.referee);
+ await page.selectOption('#matchLives','0');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.match.lives===0);
+ await page.locator('#matchTeams').uncheck();await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!window.__TTTC_STATE__().metrics.match.teams);
+ await page.selectOption('#arenaSize','medium');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.arenaRadius===3.5);
  await page.selectOption('#crowdCount','12');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.count===13,{},{timeout:30000});
  await page.selectOption('#ai','nearest');await page.locator('#play').click();
  await page.waitForFunction(()=>{const m=window.__TTTC_STATE__().metrics;return m.totalHits>0&&m.targets.slice(1).some(t=>t>0)&&window.__TTTC_STATE__().framed;},{},{timeout:40000});
