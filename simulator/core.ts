@@ -165,7 +165,13 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene()){
       p[s+'Glove']={p:end.clone(),q:glove.q};
     });
     if(strike&&legStrike(strike)){
-      const j=sideIndex(i,strike),s=sides[j],hip=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?-.15:.15).applyQuaternion(p.pelvis.q));
+      const j=sideIndex(i,strike),s=sides[j];
+      if(/knee/i.test(strike)){
+        const drive=.12*w;for(const n of ['pelvis','abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove'])p[n].p.addScaledVector(dir,drive);
+        const support=sides[1-j],supportHip=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?.15:-.15).applyQuaternion(p.pelvis.q)),supportAnkle=p[support+'Shin'].p.clone().add(new T.Vector3(0,-.20,0).applyQuaternion(p[support+'Shin'].q));
+        const sk=solve2BoneIK(supportHip,supportAnkle,.42,.40,forward);p[support+'Thigh']={p:supportHip.clone().lerp(sk,.5),q:safeLimbQuat(supportHip,sk,forward,up)};p[support+'Shin']={p:sk.clone().lerp(supportAnkle,.5),q:safeLimbQuat(sk,supportAnkle,forward,up)};
+      }
+      const hip=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?-.15:.15).applyQuaternion(p.pelvis.q));
       const old=p[s+'Shin'].p.clone().add(new T.Vector3(0,.20,0).applyQuaternion(p[s+'Shin'].q));
       let knee:T.Vector3,ankle:T.Vector3;
       if(/kick/i.test(strike)){
