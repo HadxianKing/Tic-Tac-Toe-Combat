@@ -15,7 +15,10 @@ export const SKINS=[
  {id:'mustache',label:'Mustache',skin:0x704732,shorts:0x715329,hair:0x181513,style:'SHAVED',beard:'MUSTACHE_STUBBLE'},
 ] as const;
 export type SkinId=typeof SKINS[number]['id'];
-export function skinById(id:string){return SKINS.find(s=>s.id===id)??SKINS[0];}
+export type Appearance={id:string,label:string,skin:number,shorts:number,hair:number,style:string,beard:string};
+const custom=new Map<string,Appearance>();
+export function registerSkin(i:number,options:Omit<Appearance,'id'|'label'>){const id='custom-'+i;const s={...options,id,label:'Custom fighter'};custom.set(id,s);return id;}
+export function skinById(id:string):Appearance{return custom.get(id)??SKINS.find(s=>s.id===id)??SKINS[0];}
 export function disposeVisual(obj:T.Object3D){const materials=new Set<T.Material>(),geometries=new Set<T.BufferGeometry>();obj.traverse(o=>{if(o instanceof T.Mesh){geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m);}});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());}
 export function applyCannonSkin(f:any,id:string,i:number){
  const s=skinById(id),corner=i===0?'RED':'BLUE',base=i===0?0xb74b45:0x457bb7;
