@@ -24,3 +24,21 @@ export function coupleClinch(red:Motion,blue:Motion,axis:T.Vector3){
  return {red:{x:p.x,z:p.z},blue:{x:q.x,z:q.z},rotation,translation:common,interaction};
 }
 export const strikePhase=(t:number)=>Math.sin(Math.PI*T.MathUtils.clamp(t,0,1));
+
+export const CLINCH_ENTRY_RANGE=1.25;
+export class ClinchContest {
+ retreat=0;follow=0;angle=0;leader=-1;previous=new T.Vector3();changed=false;drive=0;
+ reset(){this.retreat=this.follow=this.angle=this.drive=0;this.leader=-1;this.previous.set(0,0,0);this.changed=false;}
+ step(dt:number,red:Motion,blue:Motion,axis:T.Vector3,extended:boolean,blocked:boolean){
+  const d=axis.clone().setY(0).normalize(),v=[new T.Vector3(red.x,0,red.z),new T.Vector3(blue.x,0,blue.z)],out=[-v[0].dot(d),v[1].dot(d)],leader=out[0]>.16&&out[0]>=out[1]?0:out[1]>.16?1:-1;
+  this.drive=Math.max(0,this.drive-dt);
+  if(leader<0){this.reset();return {release:false,drive:-1};}
+  const moving=v[leader].clone().normalize(),other=v[1-leader],matching=other.length()>.14&&other.clone().normalize().dot(moving)>.82&&other.dot(moving)>=v[leader].length()*.55;
+  if(this.leader!==leader){this.reset();this.leader=leader;}
+  const turned=this.previous.lengthSq()>.1&&moving.dot(this.previous)<.82;if(turned){this.changed=this.follow>.08;this.angle=0;this.follow=0;this.retreat=0;}
+  this.previous.copy(moving);
+  if(matching){this.follow+=dt;this.retreat=0;this.changed=false;this.angle=0;if(this.follow>=2.5){this.drive=.65;this.follow=0;}}
+  else{this.follow=0;this.retreat+=dt;if(this.changed)this.angle+=dt;}
+  return {release:extended&&!blocked&&(this.retreat>=2/3-1e-8||this.changed&&this.angle>=1/3-1e-8),drive:this.drive>0?1-leader:-1};
+ }
+}

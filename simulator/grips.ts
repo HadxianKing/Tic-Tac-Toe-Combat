@@ -1,18 +1,30 @@
 import * as T from 'three';
-export const GRIPS=['classic','double-wrist','lead-collar-biceps','double-collar','crossface'] as const;
+export const GRIPS=['classic','double-wrist','lead-collar-biceps','double-collar','crossface','double-underhooks'] as const;
 export type Grip=typeof GRIPS[number];
-export const gripLabels:Record<Grip,string>={classic:'mutual right collar tie / left elbow control','double-wrist':'Double wrist control','lead-collar-biceps':'Lead collar / rear biceps','double-collar':'Double collar tie',crossface:'Crossface frame'};
-export const gripButtons={jab:'double-wrist',cross:'lead-collar-biceps',leadHook:'double-collar',rearHook:'crossface'} as const;
+export const gripLabels:Record<Grip,string>={classic:'mutual right collar tie / left elbow control','double-wrist':'Double wrist control','lead-collar-biceps':'Lead collar / rear biceps','double-collar':'Double collar tie',crossface:'Crossface frame','double-underhooks':'Double underhooks'};
+export const gripButtons={jab:'double-wrist',cross:'lead-collar-biceps',leadHook:'double-collar',rearHook:'crossface',leadKick:'double-underhooks',rearKick:'classic'} as const;
 export const GRIP_HOLD_MS=600,GRIP_SWITCH_COOLDOWN=.8;
 export type Landmarks={head:T.Vector3,neck:T.Vector3,chest:T.Vector3,abdomen:T.Vector3,leftWrist:T.Vector3,rightWrist:T.Vector3,leftBiceps:T.Vector3,rightBiceps:T.Vector3};
 // Paired hand targets; visual control only, not physical grip constraints.
 export function gripTargets(grip:Grip,owner:boolean,other:Landmarks,dir:T.Vector3,lead=0):T.Vector3[]{
  const side=new T.Vector3(-dir.z,0,dir.x),at=(p:T.Vector3,f:number,s:number,y=0)=>p.clone().addScaledVector(dir,f).addScaledVector(side,s).add(new T.Vector3(0,y,0));
  const collar=(s:number)=>at(other.neck,.075,s,.10),frame=(s:number)=>at(other.chest,-.12,s,.04);
- if(!owner){if(grip==='double-wrist')return [at(other.leftWrist,-.06,-.03),at(other.rightWrist,-.06,.03)];if(grip==='double-collar')return [at(other.abdomen,-.12,-.19),at(other.abdomen,-.12,.19)];if(grip==='lead-collar-biceps')return [at(other.rightBiceps,-.05,0),frame(.17)];if(grip==='crossface')return [frame(-.18),at(other.leftBiceps,-.05,.05)];}
+ if(!owner){if(grip==='double-underhooks')return [at(other.rightBiceps,-.04,-.02),at(other.leftBiceps,-.04,.02)];if(grip==='double-wrist')return [at(other.leftWrist,-.06,-.03),at(other.rightWrist,-.06,.03)];if(grip==='double-collar')return [at(other.abdomen,-.12,-.19),at(other.abdomen,-.12,.19)];if(grip==='lead-collar-biceps')return [at(other.rightBiceps,-.05,0),frame(.17)];if(grip==='crossface')return [frame(-.18),at(other.leftBiceps,-.05,.05)];}
+ if(grip==='double-underhooks')return [at(other.chest,.19,-.21,.13),at(other.chest,.19,.21,.13)];
  if(grip==='double-wrist')return [other.rightWrist.clone(),other.leftWrist.clone()];
  if(grip==='double-collar')return [collar(-.11),collar(.11)];
  if(grip==='lead-collar-biceps'){const a=[collar(-.10),other.leftBiceps.clone()];return lead===0?a:a.reverse();}
- if(grip==='crossface')return [at(other.head,-.10,-.12,-.04),frame(.17)];
+ if(grip==='crossface')return [at(other.head,-.07,.17,-.06),frame(.17)];
  return [other.rightBiceps.clone(),collar(.085)];
 }
+
+export type GripChoice={grip:Grip,order:number};
+export class GripBook {
+ private next=0;readonly choices:GripChoice[];
+ constructor(n:number){this.choices=Array.from({length:n},()=>({grip:'classic',order:Infinity}));}
+ choose(i:number,grip:Grip){const old=this.choices[i];if(old.grip===grip)return false;this.choices[i]={grip,order:grip==='classic'?Infinity:++this.next};return true;}
+ reset(i:number){this.choices[i]={grip:'classic',order:Infinity};}
+ pair(a:number,b:number){const x=this.choices[a],y=this.choices[b],owner=x.order<=y.order?a:b;return {owner,grip:this.choices[owner].grip};}
+}
+export function styleGrip(skin:string):Grip{if(skin==='boxer'||skin==='kickboxer'||skin==='topknot')return 'crossface';if(skin==='wrestler'||skin==='bjj'||skin==='chinstrap')return 'double-underhooks';if(skin==='muay-thai')return 'double-collar';if(skin==='undercut')return 'double-wrist';return 'lead-collar-biceps';}
+export function retreatWindow(grip:Grip,owner:number,defender:number){return grip==='crossface'&&owner===defender?1:grip==='double-underhooks'&&owner!==defender?.5:2/3;}

@@ -34,7 +34,7 @@ test('action sequence queue and clinch enter / exit',()=>{const a=new Actions();
 for(const engine of ['cannon','rapier'] as const)test(engine+' jab cross and clinch pose toggle',async()=>{const l=await createLab(engine);try{
  const tick=(seconds:number)=>{for(let i=0;i<Math.round(seconds/l.fixed);i++)l.step();};
  tick(.5);const old=l.metrics().hands[0][0];l.action('jab');tick(.2);assert.equal(l.metrics().action.punch,'jab');assert.ok(Math.hypot(...l.metrics().hands[0][0].map((v:number,i:number)=>v-old[i]))>.025,'jab hand moves');
- tick(.5);l.action('cross');tick(.2);assert.equal(l.metrics().action.punch,'cross');tick(.6);l.action('clinch');tick(7.5);assert.equal(l.metrics().action.mode,'clinch',JSON.stringify(l.metrics()));releaseTie(l);assert.equal(l.metrics().action.mode,'free');assert.ok(l.metrics().finite);
+ tick(.5);l.action('cross');tick(.2);assert.equal(l.metrics().action.punch,'cross');tick(.6);enterOrRelease(l);tick(7.5);assert.equal(l.metrics().action.mode,'clinch',JSON.stringify(l.metrics()));releaseTie(l);assert.equal(l.metrics().action.mode,'free');assert.ok(l.metrics().finite);
  }finally{l.dispose();}
 });
 
@@ -53,7 +53,7 @@ test('close clinch buttons map to elbows, extended release restores punches',()=
 for(const engine of ['cannon','rapier'] as const)test(engine+' move with attack and contextual elbow animation',async()=>{const l=await createLab(engine);try{
  const tick=(seconds:number,x=0,z=0)=>{for(let i=0;i<Math.round(seconds/l.fixed);i++)l.step({x,z});};
  tick(.5);const start=l.position(0);l.action('jab');tick(.25,0,-1);assert.equal(l.metrics().action.punch,'jab');assert.ok(l.position(0).z<start.z-.015,'move during jab');
- tick(.6);l.action('clinch');tick(7.5);assert.equal(l.metrics().action.mode,'clinch');
+ tick(.6);enterOrRelease(l);tick(7.5);assert.equal(l.metrics().action.mode,'clinch');
  approachTie(l);const h=l.metrics().hands[0][0];l.action('jab');tick(.25);assert.equal(l.metrics().action.punch,'leadElbow');assert.ok(Math.hypot(...l.metrics().hands[0][0].map((v:number,i:number)=>v-h[i]))>.015,'lead elbow animation');
  tick(.5);l.action('cross');tick(.25);assert.equal(l.metrics().action.punch,'rearElbow');assert.ok(l.metrics().finite);
  releaseTie(l);assert.equal(l.metrics().action.mode,'free');
@@ -123,14 +123,14 @@ test('clinch context preserves both hook buttons before and after release',()=>{
 test('Cannon clinch lead and rear elbows must register real contact and damage',async()=>{
  const l=await createLab('cannon');try{
   const tick=(s:number)=>{for(let i=0;i<Math.round(s/l.fixed);i++)l.step();};
-  tick(.5);l.action('clinch');tick(9);assert.equal(l.metrics().action.mode,'clinch');approachTie(l);
+  tick(.5);enterOrRelease(l);tick(9);assert.equal(l.metrics().action.mode,'clinch');approachTie(l);
   for(const action of ['jab','cross'] as const){const before=l.metrics().practice.hits[0];l.action(action);tick(.6);const m=l.metrics();assert.ok(m.practice.hits[0]>before,action+' failed to land '+JSON.stringify(m));assert.ok(m.practice.health[1]<100);}
  }finally{l.dispose();}
 });
 test('Cannon active clinch cycles opposing punches, knees and elbows and lands damage',async()=>{
  const l=await createLab('cannon');try{
   const tick=(s:number,mode:'idle'|'active'='idle')=>{for(let i=0;i<Math.round(s/l.fixed);i++)l.step({x:0,z:0},mode);};
-  tick(.5);l.action('clinch');tick(9);assert.equal(l.metrics().opponentAction.count,0);
+  tick(.5);enterOrRelease(l);tick(9);assert.equal(l.metrics().opponentAction.count,0);
   const seen=new Set<string>();for(let i=0;i<Math.round(5.0/l.fixed);i++){l.step({x:0,z:0},'active');const m=l.metrics();if(m.opponentAction.punch)seen.add(m.opponentAction.punch);}
   assert.ok(seen.has('leadElbow')&&[...seen].some(s=>/knee/i.test(s)),JSON.stringify([...seen]));
   assert.ok(l.metrics().practice.hits[1]>0,'opponent contact');assert.ok(l.metrics().finite);
@@ -167,7 +167,7 @@ test('Cannon close free range elbows land without clinch button',async()=>{
 });
 test('Cannon mutual collar tie closes distance and both knees register contact',async()=>{
  const l=await createLab('cannon');try{
-  l.action('clinch');for(let n=0;n<600;n++)l.step();approachTie(l);const m=l.metrics();
+  enterOrRelease(l);for(let n=0;n<600;n++)l.step();approachTie(l);const m=l.metrics();
   assert.equal(m.clinchGrip,'mutual right collar tie / left elbow control');assert.ok(l.position(0).distanceTo(l.position(1))>.68&&l.position(0).distanceTo(l.position(1))<.91);
   for(const action of ['leadKick','rearKick'] as const){const hits=l.metrics().practice.hits[0];l.action(action);for(let n=0;n<46;n++)l.step();assert.ok(l.metrics().practice.hits[0]>hits,action+' knee missed '+JSON.stringify(l.metrics()));}
  }finally{l.dispose();}
@@ -221,8 +221,8 @@ function approachTie(l:Awaited<ReturnType<typeof createLab>>){
  assert.equal(l.metrics().action.clinchRange,'close',JSON.stringify(l.metrics()));
 }
 function releaseTie(l:Awaited<ReturnType<typeof createLab>>){
- if(l.metrics().action.clinchRange==='close'){l.action('clinch');for(let n=0;n<160&&l.metrics().action.extending;n++)l.step();assert.equal(l.metrics().action.mode,'clinch');assert.equal(l.metrics().action.clinchRange,'extended',JSON.stringify(l.metrics()));}
- l.action('clinch');for(let n=0;n<160&&l.metrics().action.mode==='exiting';n++)l.step();
+ if(l.metrics().action.clinchRange==='close'){enterOrRelease(l);for(let n=0;n<160&&l.metrics().action.extending;n++)l.step();assert.equal(l.metrics().action.mode,'clinch');assert.equal(l.metrics().action.clinchRange,'extended',JSON.stringify(l.metrics()));}
+ enterOrRelease(l);for(let n=0;n<160&&l.metrics().action.mode==='exiting';n++)l.step();
 }
 test('release is conditional: frame first, pressure can reclose, extended release succeeds only at separation',()=>{
  const a=new Actions();a.press('clinch');a.update(.1,1.2,true);assert.equal(a.clinchRange,'extended');a.update(.1,.80,true);a.press('clinch');assert.ok(a.extending);assert.equal(a.mode,'clinch');a.update(.5,1.15,true);a.press('clinch');assert.equal(a.mode,'exiting');a.update(.1,.97,true,true,true);assert.equal(a.mode,'clinch');a.update(.1,1.18,true);a.press('clinch');a.update(.1,1.45,true);assert.equal(a.mode,'free');
@@ -232,7 +232,7 @@ for(const engine of ['cannon','rapier'] as const)test(engine+' independent free 
   for(let n=0;n<600;n++)l.step({x:-1,z:0},'idle');const first=l.metrics();assert.ok(first.positions[0][0]<-3.0);assert.ok(first.arenaGap>4.2);assert.ok(Math.abs(first.positions[1][0]-1.35)<.25);
   for(let n=0;n<600;n++)l.step({x:-1,z:0},'retreat');const wide=l.metrics();assert.ok(wide.arenaGap>6.2,JSON.stringify(wide));assert.equal(wide.action.mode,'free');
   for(let n=0;n<1200&&l.metrics().arenaGap>1.6;n++){const d=l.position(1).sub(l.position(0));d.y=0;d.normalize();l.step({x:d.x,z:d.z});}
-  l.action('clinch');for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();assert.equal(l.metrics().action.clinchRange,'extended');assert.equal(l.metrics().action.mode,'clinch');
+  enterOrRelease(l);for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();assert.equal(l.metrics().action.clinchRange,'extended');assert.equal(l.metrics().action.mode,'clinch');
   approachTie(l);for(let n=0;n<450;n++){const d=l.position(0).sub(l.position(1));d.y=0;d.normalize();l.step({x:d.x,z:d.z});}assert.equal(l.metrics().action.mode,'clinch');assert.equal(l.metrics().action.clinchRange,'extended');assert.ok(l.metrics().arenaGap<1.40);
  }finally{l.dispose();}
 });
@@ -244,10 +244,10 @@ test('Cannon fence frame maintains tie before second release and displaces oppon
   for(let n=0;n<900&&!(l.metrics().action.mode==='clinch'&&l.metrics().action.clinchRange==='close');n++)l.step({x:0,z:0},'seek');
   assert.equal(l.metrics().action.clinchRange,'close',JSON.stringify(l.metrics()));assert.ok(l.metrics().atFence[0]);
   const red=l.position(0),blue=l.position(1);
-  l.action('clinch');for(let n=0;n<180&&l.metrics().action.extending;n++)l.step();
+  enterOrRelease(l);for(let n=0;n<180&&l.metrics().action.extending;n++)l.step();
   assert.equal(l.metrics().action.mode,'clinch');assert.equal(l.metrics().action.clinchRange,'extended',JSON.stringify(l.metrics()));
   assert.ok(l.position(1).distanceTo(blue)>.16,'opponent displaced by frame');assert.ok(l.position(0).distanceTo(red)<.25,'backed fighter does not go through fence');
-  l.action('clinch');for(let n=0;n<160&&l.metrics().action.mode==='exiting';n++)l.step();
+  enterOrRelease(l);for(let n=0;n<160&&l.metrics().action.mode==='exiting';n++)l.step();
   assert.equal(l.metrics().action.mode,'free',JSON.stringify(l.metrics()));
  }finally{l.dispose();}
 });
@@ -277,7 +277,7 @@ test('clinch lateral differential rotates; matched input translates; inward pres
 });
 test('Cannon unilateral clinch turn changes pair angle while matched inputs translate',async()=>{
  const l=await createLab('cannon');try{
- l.action('clinch');for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();approachTie(l);
+ enterOrRelease(l);for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();approachTie(l);
  const before=l.position(1).sub(l.position(0)),center=l.position(0).add(l.position(1)).multiplyScalar(.5);
  for(let n=0;n<65;n++){const d=l.position(1).sub(l.position(0)).setY(0).normalize();l.step({x:-d.z,z:d.x});}
  const after=l.position(1).sub(l.position(0));assert.ok(before.angleTo(after)>.28,'pair turns');assert.equal(l.metrics().action.mode,'clinch');
@@ -316,7 +316,7 @@ for(const engine of ['cannon','rapier'] as const)test(engine+' both guard direct
  }finally{g.dispose();n.dispose();}}
 });
 test('Cannon extended clinch elbow attempts miss at full reach',async()=>{
- const l=await createLab('cannon');try{l.action('clinch');for(let n=0;n<450&&l.metrics().action.mode!=='clinch';n++)l.step();for(let n=0;n<30;n++)l.step();assert.equal(l.metrics().action.clinchRange,'extended');
+ const l=await createLab('cannon');try{enterOrRelease(l);for(let n=0;n<450&&l.metrics().action.mode!=='clinch';n++)l.step();for(let n=0;n<30;n++)l.step();assert.equal(l.metrics().action.clinchRange,'extended');
  const hits=l.metrics().practice.hits[0];l.action('jab');assert.equal(l.metrics().action.punch,'leadElbow');for(let n=0;n<38;n++)l.step();assert.equal(l.metrics().practice.hits[0],hits);
  }finally{l.dispose();}
 });
@@ -337,7 +337,7 @@ test('clinch axial commands distinguish opposing pressure, yielding drive and mu
 });
 for(const engine of ['cannon','rapier'] as const)test(engine+' contested pressure holds; yielding drive moves both; bilateral retreat releases without a button',async()=>{
  const l=await createLab(engine);try{
- l.action('clinch');for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();approachTie(l);
+ enterOrRelease(l);for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();approachTie(l);
  const tickPair=(rn:number,bn:number,n:number)=>{for(let k=0;k<Math.round(n/60/l.fixed);k++){const d=l.position(1).sub(l.position(0)).setY(0).normalize();l.step({x:d.x*rn,z:d.z*rn},'idle',.6,'neutral',{x:d.x*bn,z:d.z*bn});}};
  const mid=()=>l.position(0).add(l.position(1)).multiplyScalar(.5),start=mid(),gap=l.metrics().arenaGap;
  tickPair(1,-1,90);let m=l.metrics();assert.equal(m.clinchInteraction,'stalemate');assert.equal(m.action.mode,'clinch');assert.ok(mid().distanceTo(start)<.25);assert.ok(Math.abs(m.arenaGap-gap)<.16);
@@ -348,7 +348,7 @@ for(const engine of ['cannon','rapier'] as const)test(engine+' contested pressur
 });
 test('Cannon passive retreat remains tied; retreat opponent permits automatic release',async()=>{
  const l=await createLab('cannon');try{
- l.action('clinch');for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();approachTie(l);
+ enterOrRelease(l);for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();approachTie(l);
  for(let n=0;n<180;n++){const d=l.position(0).sub(l.position(1)).setY(0).normalize();l.step({x:d.x,z:d.z});}
  assert.equal(l.metrics().action.mode,'clinch');assert.equal(l.metrics().action.clinchRange,'extended');
  for(let n=0;n<300&&l.metrics().action.mode==='clinch';n++){const d=l.position(0).sub(l.position(1)).setY(0).normalize();l.step({x:d.x,z:d.z},'retreat');}
@@ -356,7 +356,7 @@ test('Cannon passive retreat remains tied; retreat opponent permits automatic re
  }finally{l.dispose();}
 });
 
-test('Cannon close clinch hook buttons use head and body strike trajectories',async()=>{for(const a of ['leadHook','rearHook'] as const)for(const g of ['neutral','down'] as const){const l=await createLab('cannon');try{l.action('clinch');for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();approachTie(l);l.action(a,g);assert.equal(l.metrics().action.punch,g==='down'?(a==='leadHook'?'leadBodyHook':'rearBodyHook'):a);for(let n=0;n<38;n++)l.step();assert.ok(l.metrics().practice.hits[0]>0,a+' '+g+' missed '+JSON.stringify(l.metrics()));assert.ok(g==='down'?/body|abdomen/.test(l.metrics().practice.last):l.metrics().practice.last.includes('head'));}finally{l.dispose();}}});
+test('Cannon close clinch hook buttons use head and body strike trajectories',async()=>{for(const a of ['leadHook','rearHook'] as const)for(const g of ['neutral','down'] as const){const l=await createLab('cannon');try{enterOrRelease(l);for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();approachTie(l);l.action(a,g);assert.equal(l.metrics().action.punch,g==='down'?(a==='leadHook'?'leadBodyHook':'rearBodyHook'):a);for(let n=0;n<38;n++)l.step();assert.ok(l.metrics().practice.hits[0]>0,a+' '+g+' missed '+JSON.stringify(l.metrics()));assert.ok(g==='down'?/body|abdomen/.test(l.metrics().practice.last):l.metrics().practice.last.includes('head'));}finally{l.dispose();}}});
 
 import {createCrowd,crowdRoster,nearestTarget} from './crowd';
 test('crowd roster sizes and independent nearest-target selection',()=>{const ids=SKINS.map(s=>s.id);assert.equal(new Set(crowdRoster(10,'all',ids)).size,10);assert.equal(crowdRoster(99,'all',ids).length,20);assert.deepEqual(crowdRoster(2,'boxer',ids),['boxer','boxer']);const p=[new T.Vector3(0,0,0),new T.Vector3(3,0,0),new T.Vector3(2.8,0,0)];assert.equal(nearestTarget(1,p,[true,true,true],'nearest'),2);assert.equal(nearestTarget(1,p,[true,true,true],'hunt'),0);assert.equal(nearestTarget(1,p,[true,true,false],'nearest'),0);});
@@ -383,7 +383,7 @@ test('profiles distinguish tactics without modifying damage stats',()=>{assert.e
 test('straight up and down allow opposing circle movement on both duel engines; only diagonals guard',async()=>{for(const engine of ['cannon','rapier'] as const){for(const sign of [-1,1]){const l=await createLab(engine);try{const p=l.position(0);for(let n=0;n<45;n++)l.step({x:0,z:sign},'idle',.6,sign<0?'up':'down');const m=l.metrics();assert.equal(m.guarding,false);assert.ok(m.guardHands.every(v=>!v));assert.ok(m.level<.01);assert.ok(sign*m.lastCommand.z>.15);assert.ok(sign*(l.position(0).z-p.z)>.10,JSON.stringify({engine,sign,start:p.toArray(),end:l.position(0).toArray()}));}finally{l.dispose();}}}});
 test('body punch still changes level without activating stationary guard; diagonal guard retains off-hand',async()=>{const l=await createLab('cannon');try{l.action('cross','down');for(let n=0;n<12;n++)l.step({x:0,z:1},'idle',.6,'down');assert.ok(l.metrics().level>.12);assert.equal(l.metrics().guarding,false);assert.equal(l.metrics().action.punch,'rearBodyPunch');l.step({x:-.7,z:.7},'idle',.6,'guard');assert.deepEqual(l.metrics().guardHands,[true,false]);}finally{l.dispose();}});
 test('crowd straight down moves in the opposite circle direction without guarding',()=>{for(const sign of [-1,1]){const l=createCrowd(new T.Scene(),2,'all','classic',SKINS.map(s=>s.id),'idle');try{const p=l.metrics().positions[0];for(let n=0;n<45;n++)l.step({x:0,z:sign},'idle',.6,sign<0?'up':'down');const m=l.metrics();assert.equal(m.guarding,false);assert.ok(sign*(m.positions[0][2]-p[2])>.1,JSON.stringify(m.positions[0]));}finally{l.dispose();}}});
-test('Cannon contested grapple enters and returns via staged rise, health not zeroed',async()=>{const l=await createLab('cannon');try{l.action('clinch');for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();approachTie(l);for(let n=0;n<70;n++)l.step({x:0,z:1},'idle',.6,'down');assert.equal(l.metrics().grapple.stage,'half-guard');assert.equal(l.metrics().practice.health[1],100);for(let n=0;n<80;n++)l.step({x:0,z:1},'idle',.6,'down');assert.equal(l.metrics().grapple.stage,'half-guard');for(let n=0;n<230&&l.metrics().grapple.active;n++)l.step();assert.equal(l.metrics().grapple.active,false);assert.equal(l.metrics().action.mode,'clinch');}finally{l.dispose();}});
+test('Cannon contested grapple enters and returns via staged rise, health not zeroed',async()=>{const l=await createLab('cannon');try{enterOrRelease(l);for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();approachTie(l);for(let n=0;n<70;n++)l.step({x:0,z:1},'idle',.6,'down');assert.equal(l.metrics().grapple.stage,'half-guard');assert.equal(l.metrics().practice.health[1],100);for(let n=0;n<80;n++)l.step({x:0,z:1},'idle',.6,'down');assert.equal(l.metrics().grapple.stage,'half-guard');for(let n=0;n<230&&l.metrics().grapple.active;n++)l.step();assert.equal(l.metrics().grapple.active,false);assert.equal(l.metrics().action.mode,'clinch');}finally{l.dispose();}});
 test('Cannon can move and strike while opponent recovers without damaging them',async()=>{const l=await createLab('cannon');try{l.perturb();for(let n=0;n<10;n++)l.step();const p=l.position(0);l.action('jab');assert.equal(l.metrics().action.punch,'jab');for(let n=0;n<30;n++)l.step({x:0,z:1});assert.ok(l.position(0).distanceTo(p)>.15);assert.equal(l.metrics().practice.hits[0],0);assert.equal(l.metrics().practice.health[1],0);}finally{l.dispose();}});
 
 test('Cannon wrestler and boxer behavior differs under the same standing controls',async()=>{
@@ -396,7 +396,7 @@ test('Cannon head kick posture raises support foot and pelvis and leans rearward
  l.action(a,'up');for(let n=0;n<50;n++){l.step();const p=l.metrics().poseDiagnostics![0]!;lift=Math.max(lift,p.footHeight[support]-base.footHeight[support]);hip=Math.max(hip,p.pelvis-base.pelvis);lean=Math.max(lean,p.torsoRearLean);const sign=a==='leadKick'?1:-1;turnAway=Math.max(turnAway,new T.Vector3(...p.chestForward).setY(0).normalize().dot(side)*sign);}
  assert.ok(lift>.045&&hip>.07&&lean>25&&turnAway>.45,JSON.stringify({a,lift,hip,lean,turnAway}));assert.ok(l.metrics().practice.last.includes('head'));
  }finally{l.dispose();}}});
-test('Cannon top ground punches make real contact without requiring a knockout',async()=>{const l=await createLab('cannon');try{l.action('clinch');for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();approachTie(l);for(let n=0;n<190;n++)l.step({x:0,z:1},'idle',.6,'down');for(let n=0;n<30;n++)l.step({x:0,z:1},'idle',.6,'down');assert.equal(l.metrics().grapple.stage,'half-guard');l.action('jab');for(let n=0;n<36;n++)l.step({x:0,z:1},'idle',.6,'down');assert.ok(l.metrics().practice.hits[0]>0,JSON.stringify(l.metrics()));assert.ok(l.metrics().practice.health[1]<100);assert.ok(l.metrics().grapple.active);}finally{l.dispose();}});
+test('Cannon top ground punches make real contact without requiring a knockout',async()=>{const l=await createLab('cannon');try{enterOrRelease(l);for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();approachTie(l);for(let n=0;n<190;n++)l.step({x:0,z:1},'idle',.6,'down');for(let n=0;n<30;n++)l.step({x:0,z:1},'idle',.6,'down');assert.equal(l.metrics().grapple.stage,'half-guard');l.action('jab');for(let n=0;n<36;n++)l.step({x:0,z:1},'idle',.6,'down');assert.ok(l.metrics().practice.hits[0]>0,JSON.stringify(l.metrics()));assert.ok(l.metrics().practice.health[1]<100);assert.ok(l.metrics().grapple.active);}finally{l.dispose();}});
 
 import {ArenaMatch,RefereePolicy,arenaRadius,turnDamageScale} from './arena-rules';
 import {attackGesture} from './actions';
@@ -424,7 +424,7 @@ test('style-aware crowd wrestler can take passive player down, bottom rise conte
 import {baseStrikeDamage,guardChip,defensiveMove,rotationLeverage} from './defense';
 test('one-second shot, uninterrupted attempt, per-position ten-second inactivity',()=>{const g=new Grapple();g.updateStanding(.74,true,[gi(true),gi()]);assert.equal(g.active,false);g.updateStanding(.02,false,[gi(true),gi()]);assert.equal(g.shot[0],0);g.updateStanding(1,true,[gi(true),gi()]);assert.equal(g.position,'half-guard');g.updateGround(8,[gi(true),gi(false,true)],false);assert.equal(g.quiet,8);g.updateGround(.85,[gi(),gi(false,true)],false);assert.equal(g.position,'turtle');assert.equal(g.quiet,0);g.updateGround(1.9,[gi(true),gi(false,true)],false);assert.equal(g.position,'turtle');g.updateGround(.1,[gi(true),gi(false,true)],false);assert.equal(g.position,'rear-body-lock');});
 test('stiff damage, stationary guard and defensive fence avoidance',()=>{assert.equal(baseStrikeDamage('leadExtended'),20);assert.equal(baseStrikeDamage('rearExtended'),25);assert.equal(guardChip(true),guardChip(false)/2);assert.equal(rotationLeverage(.2),.55);const p=defensiveMove(new T.Vector3(3.3,0,0),new T.Vector3(2,0,0),3.5,0);assert.ok(p.x<=0);});
-test('Cannon automatic inactivity referee warns, animates both standing and preserves health',async()=>{const l=await createLab('cannon');try{l.action('clinch');for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();approachTie(l);for(let n=0;n<70;n++)l.step({x:0,z:1},'idle',.6,'down');assert.equal(l.metrics().grapple.stage,'half-guard');let warned=false,breaking=false,back=false;for(let n=0;n<1000;n++){l.step({x:0,z:1},'idle',.6,'down');const m=l.metrics();warned||=m.referee.message==='I need more activity';breaking||=m.referee.breaking;back||=m.referee.retreating;if(back&&!m.referee.retreating)break;}assert.ok(warned&&breaking&&back);assert.equal(l.metrics().practice.health[1],100);assert.equal(l.metrics().action.mode,'free');}finally{l.dispose();}});
+test('Cannon automatic inactivity referee warns, animates both standing and preserves health',async()=>{const l=await createLab('cannon');try{enterOrRelease(l);for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();approachTie(l);for(let n=0;n<70;n++)l.step({x:0,z:1},'idle',.6,'down');assert.equal(l.metrics().grapple.stage,'half-guard');let warned=false,breaking=false,back=false;for(let n=0;n<1000;n++){l.step({x:0,z:1},'idle',.6,'down');const m=l.metrics();warned||=m.referee.message==='I need more activity';breaking||=m.referee.breaking;back||=m.referee.retreating;if(back&&!m.referee.retreating)break;}assert.ok(warned&&breaking&&back);assert.equal(l.metrics().practice.health[1],100);assert.equal(l.metrics().action.mode,'free');}finally{l.dispose();}});
 
 import {ArcadeOfficial,blastHealth,selectRoamTarget} from './arena-rules';
 test('arcade official 50 health, five second down, blast and protection, score attribution',()=>{const a=new ArcadeOfficial();assert.ok(a.hit(2,25));assert.ok(a.hit(3,25));assert.equal(a.down,5);assert.equal(a.hit(1,20),false);assert.equal(a.tick(4.9),null);assert.equal(a.tick(.1),3);assert.equal(a.health,50);assert.equal(a.hit(0,25),false);a.tick(5);assert.ok(a.vulnerable);assert.equal(blastHealth(100,true),50);assert.equal(blastHealth(50,true),25);assert.equal(blastHealth(9,true),0);assert.equal(blastHealth(9,false),9);const m=new ArenaMatch(4,{lives:1});m.downMany([0,1,2],3);assert.equal(m.scored[3],3);assert.equal(m.winner,3);});
@@ -442,9 +442,15 @@ test('watch arena computer controls the central fighter without user button inpu
 
 import {gripTargets,gripLabels,GRIPS} from './grips';
 test('landed ground strikes create escape openings only with bottom rise; mount is strongest',()=>{const g=new Grapple();g.forceTakedown(0);assert.equal(g.damageScale(0),.45);g.noteBottomHit();g.updateGround(.45,[gi(true),gi()],true);assert.equal(g.position,'half-guard');g.updateGround(.01,[gi(true),gi(false,true)],false);assert.equal(g.position,'turtle');assert.equal(g.damageScale(0),.30);g.noteBottomHit();g.updateGround(.45,[gi(true),gi(false,true)],true);assert.equal(g.position,'one-knee');g.noteBottomHit();g.updateGround(.45,[gi(true),gi(false,true)],true);assert.equal(g.position,'rear-body-lock');g.noteBottomHit();assert.ok(g.updateGround(.45,[gi(true),gi(false,true)],true));assert.equal(g.active,false);const h=new Grapple();h.forceTakedown(0);h.updateGround(1,[gi(true),gi()],false);assert.equal(h.damageScale(0),.85);});
-test('grip targets are finite and distinct and live grip switch resets takedown',async()=>{const l=await createLab('cannon');try{assert.ok(l.setGrip('double-collar'));l.action('clinch');for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();approachTie(l);assert.equal(l.metrics().clinchGrip,gripLabels['double-collar']);for(let n=0;n<25;n++)l.step({x:0,z:1},'idle',.6,'down');assert.ok(l.metrics().grapple.takedown[0]>0);assert.ok(l.setGrip('double-wrist'));assert.equal(l.metrics().grapple.takedown[0],0);assert.equal(l.setGrip('crossface'),false);for(let n=0;n<55;n++)l.step();assert.ok(l.setGrip('crossface'));assert.ok(l.metrics().action.extending);assert.ok(l.metrics().finite);}finally{l.dispose();}});
+test('grip targets are finite and distinct and live grip switch resets takedown',async()=>{const l=await createLab('cannon');try{assert.ok(l.setGrip('double-collar'));enterOrRelease(l);for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();approachTie(l);assert.equal(l.metrics().clinchGrip,gripLabels['double-collar']);for(let n=0;n<25;n++)l.step({x:0,z:1},'idle',.6,'down');assert.ok(l.metrics().grapple.takedown[0]>0);assert.ok(l.setGrip('double-wrist'));assert.equal(l.metrics().grapple.takedown[0],0);assert.equal(l.setGrip('crossface'),false);for(let n=0;n<55;n++)l.step();assert.ok(l.setGrip('crossface'));assert.equal(l.metrics().clinchGrip,'Crossface frame');assert.ok(l.metrics().finite);}finally{l.dispose();}});
 
 import {mixedRoster,teamAssignments,maxHealth} from './roster';
 test('new tap hold and directional attack bindings',()=>{for(const [b,hold,up] of [['leadHook','leadGazelleHook','leadUppercut'],['rearHook','rearOverhand','rearUppercut'],['leadKick','leadBodyKick','leadHighKick'],['rearKick','rearBodyKick','rearHighKick']] as const){assert.equal(contextualStrike(b,false,false,'neutral',true),hold);assert.equal(contextualStrike(b,false,false,'up'),up);}});
 test('toughness expands health without reducing actual strike damage',()=>{const p=new PracticeHealth([5,1]);assert.deepEqual(p.health,[500,100]);p.land(1,1,'head',20);assert.equal(p.health[0],480);p.tick(1);assert.equal(p.health[0],480);assert.equal(maxHealth(9),500);assert.equal(blastHealth(49,true,500),0);assert.equal(blastHealth(50,true,500),25);});
 test('mixed rosters use unique skins before repeats and player is on smaller team',()=>{for(let n=2;n<=21;n++){const t=teamAssignments(n);assert.equal(t[0],0);assert.equal(t.filter(x=>x===0).length,Math.floor(n/2));}const p=mixedRoster(5,['a','b','c','d','e'],'a',()=>.5);assert.equal(new Set(p.map(x=>x.skin)).size,5);const l=createCrowd(new T.Scene(),20,'all','classic',SKINS.map(s=>s.id),'idle',{teams:true,toughness:[5]});try{const m=l.metrics();assert.equal(m.count,21);assert.equal(m.allHealth[0],500);assert.equal(m.allMaxHP[1],100);assert.equal(m.match.teams!.filter(x=>x===0).length,10);}finally{l.dispose();}});
+function enterOrRelease(l:Awaited<ReturnType<typeof createLab>>){if(l.metrics().action.mode==='free'&&!l.metrics().grapple.active){for(let n=0;n<1000&&l.metrics().arenaGap>1.20;n++){const d=l.position(1).sub(l.position(0)).setY(0).normalize();l.step({x:d.x,z:d.z});}}l.action('clinch');}
+import {GripBook,retreatWindow} from './grips';
+import {ClinchContest} from './clinch-motion';
+test('custom grips override classic; earlier active choice wins; KO reset loses priority',()=>{const g=new GripBook(3);g.choose(1,'double-underhooks');g.choose(0,'crossface');assert.deepEqual(g.pair(0,1),{owner:1,grip:'double-underhooks'});assert.equal(retreatWindow('double-underhooks',1,0),.5);g.reset(1);assert.deepEqual(g.pair(0,1),{owner:0,grip:'crossface'});assert.equal(retreatWindow('crossface',0,0),1);g.choose(1,'double-collar');assert.equal(g.pair(1,0).owner,0);assert.equal(g.pair(1,2).owner,1);});
+test('clinch contest unopposed retreat, matched pressure, angled release',()=>{const c=new ClinchContest(),d=new T.Vector3(1,0,0);let r;for(let n=0;n<40;n++)r=c.step(1/60,{x:-1,z:0},{x:0,z:0},d,true,false);assert.ok(r!.release);c.reset();for(let n=0;n<150;n++)r=c.step(1/60,{x:-1,z:0},{x:-1,z:0},d,true,false);assert.equal(r!.release,false);assert.equal(r!.drive,1);c.reset();for(let n=0;n<30;n++)c.step(1/60,{x:-1,z:0},{x:-1,z:0},d,true,false);for(let n=0;n<20;n++)r=c.step(1/60,{x:-.5,z:.86},{x:-1,z:0},d,true,false);assert.ok(r!.release);});
+test('far clinch press does not walk the player across the cage',async()=>{const l=await createLab('cannon');try{assert.ok(l.metrics().arenaGap>1.25);l.action('clinch');assert.equal(l.metrics().action.mode,'free');for(let n=0;n<90;n++)l.step();assert.equal(l.metrics().action.mode,'free');}finally{l.dispose();}});
