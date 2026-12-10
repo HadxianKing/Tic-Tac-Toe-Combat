@@ -9,8 +9,8 @@ import {FootPlanner,cameraFit,clampWalk} from './gait';
 test('alternating foot targets keep the other foot planted and lift a swing foot',()=>{
  const initial=[new T.Vector3(-.2,.068,0),new T.Vector3(.2,.068,0)];
  const p=new FootPlanner(initial),goal=initial.map(v=>v.clone().add(new T.Vector3(0,0,.22)));
- const next=p.advance(goal,new T.Vector3(0,0,.4),.135);assert.ok(next[p.swinging].y>.12);assert.deepEqual(next[1-p.swinging].toArray(),initial[1-p.swinging].toArray());
- p.advance(goal,new T.Vector3(0,0,.4),.135);assert.equal(p.completed,1);
+ const next=p.advance(goal,new T.Vector3(0,0,.4),p.duration*.25);assert.ok(next[p.swinging].y>.12);assert.deepEqual(next[1-p.swinging].toArray(),initial[1-p.swinging].toArray());
+ p.advance(goal,new T.Vector3(0,0,.4),p.duration);assert.equal(p.completed,1);
 });
 test('approach is blocked at minimum gap, retreat is available',()=>{assert.equal(clampWalk({x:1,z:0},new T.Vector3(),new T.Vector3(1,0,0)).x,0);assert.equal(clampWalk({x:-1,z:0},new T.Vector3(),new T.Vector3(1,0,0)).x,-1);});
 test('portrait and landscape camera fit body-center points',()=>{
