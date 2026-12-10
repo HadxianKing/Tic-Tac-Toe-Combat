@@ -29,7 +29,7 @@ export const HOLD_MS=220;
 export class Actions {
  mode:'free'|'entering'|'clinch'|'exiting'='free';
  punch:Strike|null=null;queued:Strike|null=null;time=0;modeTime=0;close=false;clinchRange:'close'|'extended'='extended';extending=false;last='Ready';count=0;
- press(a:Action,gesture:Gesture='neutral',held=false){
+ press(a:Action,gesture:Gesture='neutral',held=false,override?:Strike){
   if(a==='clinch'){
    this.punch=null;this.queued=null;this.time=0;
    if(this.mode==='free'){this.mode='entering';this.modeTime=0;this.extending=false;this.last='Clinch entry';}
@@ -41,7 +41,7 @@ export class Actions {
    return;
   }
   if(this.mode!=='free'&&this.mode!=='clinch'){this.last='Wait for clinch transition';return;}
-  const strike=contextualStrike(a,this.mode==='clinch'?this.clinchRange==='close':this.close,this.mode==='clinch',gesture,held);
+  const strike=(this.mode==='free'&&!this.close&&override)||contextualStrike(a,this.mode==='clinch'?this.clinchRange==='close':this.close,this.mode==='clinch',gesture,held);
   if(this.punch)this.queued=strike;else this.start(strike);
  }
  start(a:Strike){this.punch=a;this.time=0;this.count++;this.last=strikeLabels[a];}

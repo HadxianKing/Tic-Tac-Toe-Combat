@@ -24,6 +24,7 @@ export class GripBook {
  constructor(n:number){this.choices=Array.from({length:n},()=>({grip:'classic',order:Infinity}));}
  choose(i:number,grip:Grip){const old=this.choices[i];if(old.grip===grip)return false;this.choices[i]={grip,order:grip==='classic'?Infinity:++this.next};return true;}
  reset(i:number){this.choices[i]={grip:'classic',order:Infinity};}
+ retreat(defender:number,attacker:number){const cross=this.choices[defender].grip==='crossface',under=this.choices[attacker].grip==='double-underhooks';if(cross&&under)return 2/3;return cross?1:under?.5:2/3;}
  pair(a:number,b:number){const x=this.choices[a],y=this.choices[b],owner=x.order<=y.order?a:b;return {owner,grip:this.choices[owner].grip};}
 }
 export function styleGrip(skin:string):Grip{if(skin==='boxer'||skin==='kickboxer'||skin==='topknot')return 'crossface';if(skin==='wrestler'||skin==='bjj'||skin==='chinstrap')return 'double-underhooks';if(skin==='muay-thai')return 'double-collar';if(skin==='undercut')return 'double-wrist';return 'lead-collar-biceps';}
