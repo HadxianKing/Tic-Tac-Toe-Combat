@@ -3,6 +3,8 @@ export const GRIPS=['classic','double-wrist','lead-collar-biceps','double-collar
 export type Grip=typeof GRIPS[number];
 export const gripLabels:Record<Grip,string>={classic:'mutual right collar tie / left elbow control','double-wrist':'Double wrist control','lead-collar-biceps':'Lead collar / rear biceps','double-collar':'Double collar tie',crossface:'Crossface frame','double-underhooks':'Double underhooks'};
 export const gripButtons={jab:'double-wrist',cross:'lead-collar-biceps',leadHook:'double-collar',rearHook:'crossface',leadKick:'double-underhooks',rearKick:'classic'} as const;
+export const gripShort:Record<Grip,string>={classic:'Standard','double-wrist':'Double wrist','lead-collar-biceps':'Collar / biceps','double-collar':'Double collar',crossface:'Crossface','double-underhooks':'Double unders'};
+export const gripNotes:Record<Grip,string>={classic:'Neutral collar and arm tie. Baseline escape timing.','double-wrist':'Controls wrists; potential hand-control and strike-lane tradeoffs.','lead-collar-biceps':'One collar tie and opposite biceps control; asymmetrical hand positions.','double-collar':'Two hands on the head; potential knee-oriented control; punches require releasing a hand.','crossface':'Defensive frame; 1s takedown response window, unless opposed by double unders.','double-underhooks':'Close torso control; opponent response window 0.5s, unless opposed by crossface.'};
 export const GRIP_HOLD_MS=600,GRIP_SWITCH_COOLDOWN=.8;
 export type Landmarks={head:T.Vector3,neck:T.Vector3,chest:T.Vector3,abdomen:T.Vector3,leftWrist:T.Vector3,rightWrist:T.Vector3,leftBiceps:T.Vector3,rightBiceps:T.Vector3};
 // Paired hand targets; visual control only, not physical grip constraints.

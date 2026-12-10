@@ -54,7 +54,7 @@ try{
   await page.locator('#clinch').dispatchEvent('pointerup',{pointerId:91,pointerType:'touch',button:0,bubbles:true});
   assert.equal((await state()).metrics.action.mode,'clinch');const gripCount=(await state()).metrics.action.count;
   await page.locator('#leadHook').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.clinchGrip==='Double collar tie');assert.equal((await state()).metrics.action.count,gripCount);
-  await page.locator('#clinch').dispatchEvent('pointerdown',{pointerId:92,pointerType:'touch',button:0,bubbles:true});await page.waitForFunction(()=>document.querySelector('#clinch').textContent==='Push off');await page.locator('#clinch').dispatchEvent('pointerup',{pointerId:92,pointerType:'touch',button:0,bubbles:true});
+  await page.waitForFunction(()=>document.querySelector('#clinch').textContent==='Push off'&&!document.querySelector('#actions').classList.contains('grip-select'));
   assert.equal((await state()).metrics.action.mode,'clinch');assert.equal((await state()).metrics.action.extending,false);
   await page.locator('#jab').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch==='leadElbow');
   await page.locator('#cross').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch==='rearElbow');
