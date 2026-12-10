@@ -236,3 +236,22 @@ for(const engine of ['cannon','rapier'] as const)test(engine+' independent free 
   approachTie(l);for(let n=0;n<450;n++){const d=l.position(0).sub(l.position(1));d.y=0;d.normalize();l.step({x:d.x,z:d.z});}assert.equal(l.metrics().action.mode,'clinch');assert.equal(l.metrics().action.clinchRange,'extended');assert.ok(l.metrics().arenaGap<1.40);
  }finally{l.dispose();}
 });
+
+test('Cannon fence frame maintains tie before second release and displaces opponent',async()=>{
+ const l=await createLab('cannon');try{
+  for(let n=0;n<450;n++)l.step({x:-1,z:0},'idle');
+  assert.ok(l.metrics().atFence[0]);
+  for(let n=0;n<900&&!(l.metrics().action.mode==='clinch'&&l.metrics().action.clinchRange==='close');n++)l.step({x:0,z:0},'seek');
+  assert.equal(l.metrics().action.clinchRange,'close',JSON.stringify(l.metrics()));assert.ok(l.metrics().atFence[0]);
+  const red=l.position(0),blue=l.position(1);
+  l.action('clinch');for(let n=0;n<180&&l.metrics().action.extending;n++)l.step();
+  assert.equal(l.metrics().action.mode,'clinch');assert.equal(l.metrics().action.clinchRange,'extended',JSON.stringify(l.metrics()));
+  assert.ok(l.position(1).distanceTo(blue)>.16,'opponent displaced by frame');assert.ok(l.position(0).distanceTo(red)<.25,'backed fighter does not go through fence');
+  l.action('clinch');for(let n=0;n<160&&l.metrics().action.mode==='exiting';n++)l.step();
+  assert.equal(l.metrics().action.mode,'free',JSON.stringify(l.metrics()));
+ }finally{l.dispose();}
+});
+test('wide arena camera frame preserves both fighters at raised angle in portrait and landscape',()=>{
+ const points=[-3.45,3.45].flatMap(x=>[new T.Vector3(x,.04,0),new T.Vector3(x,1.8,0),new T.Vector3(x+.18,.9,.16)]);
+ for(const aspect of [.55,2.2]){const direction=new T.Vector3(0,.78,1).normalize(),f=combatFrame(points,aspect,48,direction,.3),c=new T.PerspectiveCamera(48,aspect,.05,50);c.position.copy(f.center).addScaledVector(direction,f.distance);c.lookAt(f.center);c.updateMatrixWorld();assert.ok(c.position.y>2.2);for(const p of points){const q=p.clone().project(c);assert.ok(Math.abs(q.x)<.95&&Math.abs(q.y)<.95);}}
+});
