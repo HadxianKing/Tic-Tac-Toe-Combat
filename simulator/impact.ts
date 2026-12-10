@@ -1,13 +1,14 @@
 import * as T from 'three';
 export type Sample={point:T.Vector3,targets:{zone:string,center:T.Vector3,radius:number}[]};
 export function sweptContact(before:Sample,after:Sample,radius:number){
- let best:{zone:string,distance:number}|null=null;
+ let best:{zone:string,distance:number,time:number}|null=null;
  for(const target of after.targets){
   const old=before.targets.find(t=>t.zone===target.zone);if(!old)continue;
   const a=before.point.clone().sub(old.center),b=after.point.clone().sub(target.center),v=b.clone().sub(a);
   const t=v.lengthSq()>1e-9?T.MathUtils.clamp(-a.dot(v)/v.lengthSq(),0,1):0;
   const distance=a.addScaledVector(v,t).length();
-  if(distance<=target.radius+radius&&(!best||distance<best.distance))best={zone:target.zone,distance};
+  const R=target.radius+radius,A=v.lengthSq(),B=before.point.clone().sub(old.center).dot(v),C=before.point.distanceToSquared(old.center)-R*R,disc=B*B-A*C;const entry=C<=0?0:A>1e-9&&disc>=0?(-B-Math.sqrt(disc))/A:Infinity;
+  if(distance<=R&&entry<=1&&entry>=0&&(!best||distance<best.distance))best={zone:target.zone,distance,time:entry};
  }return best;
 }
 export const REGEN_DELAY=2,REGEN_RATE=24,DOWN_REGEN_RATE=100/3;
