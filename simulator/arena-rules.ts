@@ -31,7 +31,7 @@ export class RefereePolicy {
   if(this.target<0){let best=Infinity;for(let i=0;i<down.length;i++)if(down[i]&&!this.served.has(i)){const d=recent.length?-(recent[i]??-1):this.position.distanceToSquared(positions[i]);if(d<best){best=d;this.target=i;}}}
   const vulnerable=health.reduce((best,v,i)=>!down[i]&&v<=20&&(best<0||v<health[best])?i:best,-1);const goal=this.target>=0?positions[this.target].clone().setY(0).add(new T.Vector3(.65,0,.45)):vulnerable>=0?positions[vulnerable].clone().setY(0).add(new T.Vector3(1.2,0,.9)):this.observe(positions,down,radius);
   if(goal.length()>radius-.25)goal.setLength(radius-.25);
-  const v=goal.sub(this.position),d=v.length();if(d>.001)this.position.addScaledVector(v,Math.min(1,dt*2.8/d));
+  const v=goal.sub(this.position),d=v.length();if(d>.001)this.position.addScaledVector(v,Math.min(1,dt*2.1/d));
   this.waving=this.target>=0&&this.position.distanceTo(positions[this.target].clone().setY(0))<1.1;
   if(this.waving){this.served.add(this.target);this.arrivalTime+=dt;}
  }
