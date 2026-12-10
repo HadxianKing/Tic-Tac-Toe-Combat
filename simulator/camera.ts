@@ -13,7 +13,7 @@ export function screenMovement(input:{x:number,z:number},azimuth:number){
  return {x:input.x*c+input.z*s,z:-input.x*s+input.z*c};
 }
 
-export type CameraMode='arcade'|'cinematic'|'fixed'|'orbit';
+export type CameraMode='arcade'|'cinematic'|'fixed'|'orbit'|'referee';
 export function angleDelta(from:number,to:number){return Math.atan2(Math.sin(to-from),Math.cos(to-from));}
 export function sideForView(pairYaw:number,viewYaw:number):1|-1{return Math.cos(pairYaw-viewYaw)>=0?1:-1;}
 export function followGoal(pairYaw:number,mode:'arcade'|'cinematic',locked:boolean,side:1|-1,anchor:number){
