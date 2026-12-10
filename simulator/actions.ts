@@ -1,13 +1,13 @@
-export type Strike='jab'|'cross'|'leadElbow'|'rearElbow'|'hook'|'uppercut'|'shortPunch'|'knee'|'leadKnee'|'rearKnee'|'leadKick'|'rearKick'|'leadUppercut'|'rearUppercut'|'leadBodyPunch'|'rearBodyPunch'|'leadHighKick'|'rearHighKick'|'leadLowKick'|'rearLowKick'|'leadHook'|'rearHook'|'leadBodyHook'|'rearBodyHook';
+export type Strike='jab'|'cross'|'leadElbow'|'rearElbow'|'hook'|'uppercut'|'shortPunch'|'knee'|'leadKnee'|'rearKnee'|'leadKick'|'rearKick'|'leadUppercut'|'rearUppercut'|'leadBodyPunch'|'rearBodyPunch'|'leadHighKick'|'rearHighKick'|'leadLowKick'|'rearLowKick'|'leadHook'|'rearHook'|'leadBodyHook'|'rearBodyHook'|'leadExtended'|'rearExtended';
 export type Action='jab'|'cross'|'clinch'|'leadHook'|'rearHook'|'leadKick'|'rearKick';
 export function stickVector(x:number,y:number,dead=.10){
  const n=Math.hypot(x,y);if(!Number.isFinite(n)||n<=dead)return {x:0,z:0};
  const scale=(Math.min(1,n)-dead)/(1-dead);return {x:x/n*scale,z:y/n*scale};
 }
-export const strikeLabels:Record<Strike,string>={jab:'Jab',cross:'Cross',leadElbow:'Lead elbow',rearElbow:'Rear elbow',hook:'Hook',uppercut:'Uppercut',shortPunch:'Short punch',knee:'Knee',leadKnee:'Lead knee',rearKnee:'Rear knee',leadKick:'Lead kick',rearKick:'Rear kick',leadUppercut:'Lead uppercut',rearUppercut:'Rear uppercut',leadBodyPunch:'Lead body punch',rearBodyPunch:'Rear body punch',leadHighKick:'Lead high kick',rearHighKick:'Rear high kick',leadLowKick:'Lead low kick',rearLowKick:'Rear low kick',leadHook:'Lead hook',rearHook:'Rear hook',leadBodyHook:'Lead body hook',rearBodyHook:'Rear body hook'};
+export const strikeLabels:Record<Strike,string>={jab:'Jab',cross:'Cross',leadElbow:'Lead elbow',rearElbow:'Rear elbow',hook:'Hook',uppercut:'Uppercut',shortPunch:'Short punch',knee:'Knee',leadKnee:'Lead knee',rearKnee:'Rear knee',leadKick:'Lead kick',rearKick:'Rear kick',leadUppercut:'Lead uppercut',rearUppercut:'Rear uppercut',leadBodyPunch:'Lead body punch',rearBodyPunch:'Rear body punch',leadHighKick:'Lead high kick',rearHighKick:'Rear high kick',leadLowKick:'Lead low kick',rearLowKick:'Rear low kick',leadHook:'Lead hook',rearHook:'Rear hook',leadBodyHook:'Lead body hook',rearBodyHook:'Rear body hook',leadExtended:'Extended jab',rearExtended:'Extended cross'};
 export type Gesture='neutral'|'up'|'down'|'guard';
 export function stickGesture(x:number,z:number):Gesture{if(z>.38&&Math.abs(x)>.28&&Math.abs(x)/z>.48&&Math.abs(x)/z<1.9)return 'guard';if(z<-.38&&Math.abs(x)<-z*.7)return 'up';if(z>.38&&Math.abs(x)<z*.7)return 'down';return 'neutral';}
-export function contextualStrike(a:Exclude<Action,'clinch'>,close:boolean,clinch:boolean,gesture:Gesture='neutral'):Strike{
+export function contextualStrike(a:Exclude<Action,'clinch'>,close:boolean,clinch:boolean,gesture:Gesture='neutral',held=false):Strike{
  if(clinch){
   if(a==='jab')return 'leadElbow';
   if(a==='cross')return 'rearElbow';
@@ -20,12 +20,14 @@ export function contextualStrike(a:Exclude<Action,'clinch'>,close:boolean,clinch
  if(a==='jab'||a==='cross'){if(gesture==='up')return a==='jab'?'leadUppercut':'rearUppercut';if(gesture==='down')return a==='jab'?'leadBodyPunch':'rearBodyPunch';}
  if(!close&&(a==='leadKick'||a==='rearKick')){if(gesture==='up')return a==='leadKick'?'leadHighKick':'rearHighKick';if(gesture==='down')return a==='leadKick'?'leadLowKick':'rearLowKick';}
  if(close){if(a==='jab')return 'leadElbow';if(a==='cross')return 'rearElbow';if(a==='leadKick')return 'leadKnee';if(a==='rearKick')return 'rearKnee';}
+ if(held&&(a==='jab'||a==='cross'))return a==='jab'?'leadExtended':'rearExtended';
  return a;
 }
+export const HOLD_MS=220;
 export class Actions {
  mode:'free'|'entering'|'clinch'|'exiting'='free';
  punch:Strike|null=null;queued:Strike|null=null;time=0;modeTime=0;close=false;clinchRange:'close'|'extended'='extended';extending=false;last='Ready';count=0;
- press(a:Action,gesture:Gesture='neutral'){
+ press(a:Action,gesture:Gesture='neutral',held=false){
   if(a==='clinch'){
    this.punch=null;this.queued=null;this.time=0;
    if(this.mode==='free'){this.mode='entering';this.modeTime=0;this.extending=false;this.last='Clinch entry';}
@@ -37,7 +39,7 @@ export class Actions {
    return;
   }
   if(this.mode!=='free'&&this.mode!=='clinch'){this.last='Wait for clinch transition';return;}
-  const strike=contextualStrike(a,this.mode==='clinch'?this.clinchRange==='close':this.close,this.mode==='clinch',gesture);
+  const strike=contextualStrike(a,this.mode==='clinch'?this.clinchRange==='close':this.close,this.mode==='clinch',gesture,held);
   if(this.punch)this.queued=strike;else this.start(strike);
  }
  start(a:Strike){this.punch=a;this.time=0;this.count++;this.last=strikeLabels[a];}
