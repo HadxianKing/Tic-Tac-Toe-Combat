@@ -30,11 +30,11 @@ for(const engine of ['cannon','rapier'] as const)test(engine+' controlled moveme
 
 import {Actions,stickVector} from './actions';
 test('joystick dead zone, proportional input and radial clamp',()=>{assert.deepEqual(stickVector(.01,.02),{x:0,z:0});assert.ok(stickVector(0,-.5).z<0);assert.ok(Math.abs(Math.hypot(...Object.values(stickVector(2,-2)))-1)<1e-6);});
-test('action sequence queue and clinch enter / exit',()=>{const a=new Actions();a.press('jab');a.press('cross');a.update(.5,2,true);assert.equal(a.punch,'cross');a.press('clinch');assert.equal(a.mode,'entering');a.update(.1,1,true);assert.equal(a.mode,'clinch');a.press('clinch');assert.equal(a.mode,'exiting');a.update(.1,1.7,true);assert.equal(a.mode,'free');});
+test('action sequence queue and clinch enter / exit',()=>{const a=new Actions();a.press('jab');a.press('cross');a.update(.5,2,true);assert.equal(a.punch,'cross');a.press('clinch');assert.equal(a.mode,'entering');a.update(.1,1.2,true);assert.equal(a.mode,'clinch');a.press('clinch');assert.equal(a.mode,'exiting');a.update(.1,1.7,true);assert.equal(a.mode,'free');});
 for(const engine of ['cannon','rapier'] as const)test(engine+' jab cross and clinch pose toggle',async()=>{const l=await createLab(engine);try{
  const tick=(seconds:number)=>{for(let i=0;i<Math.round(seconds/l.fixed);i++)l.step();};
  tick(.5);const old=l.metrics().hands[0][0];l.action('jab');tick(.2);assert.equal(l.metrics().action.punch,'jab');assert.ok(Math.hypot(...l.metrics().hands[0][0].map((v:number,i:number)=>v-old[i]))>.025,'jab hand moves');
- tick(.5);l.action('cross');tick(.2);assert.equal(l.metrics().action.punch,'cross');tick(.6);l.action('clinch');tick(7.5);assert.equal(l.metrics().action.mode,'clinch',JSON.stringify(l.metrics()));l.action('clinch');tick(2.1);assert.equal(l.metrics().action.mode,'free');assert.ok(l.metrics().finite);
+ tick(.5);l.action('cross');tick(.2);assert.equal(l.metrics().action.punch,'cross');tick(.6);l.action('clinch');tick(7.5);assert.equal(l.metrics().action.mode,'clinch',JSON.stringify(l.metrics()));releaseTie(l);assert.equal(l.metrics().action.mode,'free');assert.ok(l.metrics().finite);
  }finally{l.dispose();}
 });
 
@@ -49,12 +49,12 @@ test('screen movement and follow camera at cardinal angles',()=>{
  }
  assert.ok(Math.abs(smoothAzimuth(Math.PI-.01,-Math.PI+.01,.1)-(Math.PI-.01))<.03);
 });
-test('clinch buttons map to elbows, exit restores punches',()=>{const a=new Actions();a.press('clinch');a.update(.1,1,true);a.press('jab');assert.equal(a.punch,'leadElbow');a.press('cross');a.update(.6,1,true);assert.equal(a.punch,'rearElbow');a.press('clinch');a.update(.1,1.7,true);a.press('jab');assert.equal(a.punch,'jab');});
+test('close clinch buttons map to elbows, extended release restores punches',()=>{const a=new Actions();a.press('clinch');a.update(.1,1.2,true);a.update(.1,.8,true);a.press('jab');assert.equal(a.punch,'leadElbow');a.press('cross');a.update(.6,.8,true);assert.equal(a.punch,'rearElbow');a.press('clinch');assert.ok(a.extending);a.update(.5,1.18,true);assert.equal(a.mode,'clinch');a.press('clinch');a.update(.1,1.7,true);a.press('jab');assert.equal(a.punch,'jab');});
 for(const engine of ['cannon','rapier'] as const)test(engine+' move with attack and contextual elbow animation',async()=>{const l=await createLab(engine);try{
  const tick=(seconds:number,x=0,z=0)=>{for(let i=0;i<Math.round(seconds/l.fixed);i++)l.step({x,z});};
  tick(.5);const start=l.position(0);l.action('jab');tick(.25,0,-1);assert.equal(l.metrics().action.punch,'jab');assert.ok(l.position(0).z<start.z-.015,'move during jab');
  tick(.6);l.action('clinch');tick(7.5);assert.equal(l.metrics().action.mode,'clinch');
- const h=l.metrics().hands[0][0];l.action('jab');tick(.25);assert.equal(l.metrics().action.punch,'leadElbow');assert.ok(Math.hypot(...l.metrics().hands[0][0].map((v:number,i:number)=>v-h[i]))>.015,'lead elbow animation');
+ approachTie(l);const h=l.metrics().hands[0][0];l.action('jab');tick(.25);assert.equal(l.metrics().action.punch,'leadElbow');assert.ok(Math.hypot(...l.metrics().hands[0][0].map((v:number,i:number)=>v-h[i]))>.015,'lead elbow animation');
  tick(.5);l.action('cross');tick(.25);assert.equal(l.metrics().action.punch,'rearElbow');assert.ok(l.metrics().finite);
  l.action('clinch');tick(2.1);assert.equal(l.metrics().action.mode,'free');
  }finally{l.dispose();}
@@ -78,7 +78,7 @@ test('side lock preserves chosen ordering; unlocked arena view permits exchange 
 });
 
 import {PracticeHealth,sweptContact} from './impact';
-test('practice hit deduplication, recovery delay and knockdown',()=>{const h=new PracticeHealth();assert.ok(h.land(0,1,'body',20));assert.equal(h.health[1],80);assert.equal(h.land(0,1,'body',20),false);h.tick(1.9);assert.equal(h.health[1],80);h.tick(.2);assert.ok(h.health[1]>80);for(let i=2;i<8;i++)h.land(0,i,'body',20);assert.equal(h.health[1],0);assert.equal(h.knockdowns[1],1);h.tick(2);assert.equal(h.health[1],0);h.tick(2);assert.ok(h.health[1]>0);assert.equal(h.canRise(1),false);h.tick(3);assert.ok(h.canRise(1));assert.equal(h.land(0,99,'body',20),false);h.ready(1);assert.ok(h.land(0,99,'body',20));});
+test('practice hit deduplication, recovery delay and knockdown',()=>{const h=new PracticeHealth();assert.ok(h.land(0,1,'body',20));assert.equal(h.health[1],80);assert.equal(h.land(0,1,'body',20),false);h.tick(1.9);assert.equal(h.health[1],80);h.tick(.2);assert.ok(h.health[1]>80);for(let i=2;i<8;i++)h.land(0,i,'body',20);assert.equal(h.health[1],0);assert.equal(h.knockdowns[1],1);h.tick(1.9);assert.equal(h.health[1],0);assert.equal(h.canRise(1),false);h.tick(.2);assert.ok(h.health[1]>0&&h.health[1]<100);assert.ok(h.canRise(1));h.tick(3);assert.equal(h.health[1],100);assert.equal(h.land(0,99,'body',20),false);h.ready(1);assert.ok(h.land(0,99,'body',20));});
 test('swept proxy checks contact and misses',()=>{const t=[{zone:'body',center:new T.Vector3(),radius:.2}];assert.ok(sweptContact({point:new T.Vector3(-1,0,0),targets:t},{point:new T.Vector3(1,0,0),targets:t},.1));assert.equal(sweptContact({point:new T.Vector3(-1,1,0),targets:t},{point:new T.Vector3(1,1,0),targets:t},.1),null);});
 for(const engine of ['cannon','rapier'] as const)test(engine+' practice miss, approach, hit and push recovery',async()=>{const l=await createLab(engine);try{
  const tick=(s:number,x=0)=>{for(let i=0;i<Math.round(s/l.fixed);i++)l.step({x,z:0});};
@@ -97,7 +97,7 @@ test('Cannon repeated recovery restores visual and physical feet and stays stand
   tick(.5);const base=l.metrics(),baseFeet=base.feet[1].map((f:number[])=>f[1]);
   for(let round=0;round<3;round++){
    l.perturb();tick(.7);assert.ok(l.metrics().recovering[1]);
-   tick(5.7);assert.ok(l.metrics().gettingUp[1]);
+   tick(1.7);assert.ok(l.metrics().gettingUp[1]);
    const blend=l.metrics();for(let j=0;j<2;j++)assert.ok(new T.Vector3(...blend.feet[1][j]).distanceTo(new T.Vector3(...blend.visualFeet![1][j]))<.03,'get-up mesh follows body');
    tick(3);assert.equal(l.metrics().recovering[1],false);
    for(let j=0;j<8;j++){tick(.25);const m=l.metrics();assert.ok(m.heights[1]>.60);assert.ok(m.finite);
@@ -123,7 +123,7 @@ test('clinch context exposes short punch and knee without changing free strikes'
 test('Cannon clinch lead and rear elbows must register real contact and damage',async()=>{
  const l=await createLab('cannon');try{
   const tick=(s:number)=>{for(let i=0;i<Math.round(s/l.fixed);i++)l.step();};
-  tick(.5);l.action('clinch');tick(9);assert.equal(l.metrics().action.mode,'clinch');
+  tick(.5);l.action('clinch');tick(9);assert.equal(l.metrics().action.mode,'clinch');approachTie(l);
   for(const action of ['jab','cross'] as const){const before=l.metrics().practice.hits[0];l.action(action);tick(.6);const m=l.metrics();assert.ok(m.practice.hits[0]>before,action+' failed to land '+JSON.stringify(m));assert.ok(m.practice.health[1]<100);}
  }finally{l.dispose();}
 });
@@ -167,7 +167,7 @@ test('Cannon close free range elbows land without clinch button',async()=>{
 });
 test('Cannon mutual collar tie closes distance and both knees register contact',async()=>{
  const l=await createLab('cannon');try{
-  l.action('clinch');for(let n=0;n<600;n++)l.step();const m=l.metrics();
+  l.action('clinch');for(let n=0;n<600;n++)l.step();approachTie(l);const m=l.metrics();
   assert.equal(m.clinchGrip,'mutual right collar tie / left elbow control');assert.ok(l.position(0).distanceTo(l.position(1))>.68&&l.position(0).distanceTo(l.position(1))<.91);
   for(const action of ['leadKick','rearKick'] as const){const hits=l.metrics().practice.hits[0];l.action(action);for(let n=0;n<46;n++)l.step();assert.ok(l.metrics().practice.hits[0]>hits,action+' knee missed '+JSON.stringify(l.metrics()));}
  }finally{l.dispose();}
@@ -186,17 +186,16 @@ test('Cannon lead and rear kicks miss at long distance and land at kick range',a
  }
 });
 
-for(const engine of ['cannon','rapier'] as const)test(engine+' full health before phased get-up; no premature attacks; stable return',async()=>{
+for(const engine of ['cannon','rapier'] as const)test(engine+' health regenerates during phased get-up; no premature attacks; stable return',async()=>{
  const l=await createLab(engine);try{
   const tick=(s:number)=>{for(let n=0;n<Math.round(s/l.fixed);n++){l.step();l.sync();}};
   l.perturb();tick(1.8);assert.equal(l.metrics().practice.health[1],0);assert.equal(l.metrics().gettingUp[1],false);
-  tick(2);assert.ok(l.metrics().practice.health[1]>0&&l.metrics().practice.health[1]<100);assert.equal(l.metrics().gettingUp[1],false);
-  tick(2.5);assert.equal(l.metrics().practice.health[1],100);assert.equal(l.metrics().gettingUp[1],true);
+  tick(.35);assert.ok(l.metrics().practice.health[1]>0&&l.metrics().practice.health[1]<100);assert.equal(l.metrics().gettingUp[1],true);
   const count=l.metrics().action.count;l.action('jab');assert.equal(l.metrics().action.count,count);
   const phases=new Set<string>();let previous=l.position(1);
   for(let n=0;n<Math.round(3.2/l.fixed);n++){l.step();l.sync();const m=l.metrics(),p=l.position(1);phases.add(m.recoveryPhase[1]);assert.ok(p.distanceTo(previous)<.25,'no pelvis teleport');previous=p;assert.ok(m.finite);}
   assert.ok(phases.has('Post hand & lift hips')&&phases.has('Withdraw leg & plant feet')&&phases.has('Rise into guard'));
-  assert.equal(l.metrics().recovering[1],false);tick(1);assert.ok(l.position(1).y>.60,'stable after rise');
+  assert.equal(l.metrics().recovering[1],false);assert.equal(l.metrics().practice.health[1],100);tick(1);assert.ok(l.position(1).y>.60,'stable after rise');
  }finally{l.dispose();}
 });
 
@@ -210,8 +209,30 @@ test('joystick modifiers preserve hand and leg selection and close knees',()=>{
 });
 test('fence stops outward movement and prevents timer-only escape when pinned',()=>{
  const p=constrainArena(new T.Vector3(5,0,0));assert.equal(p.x,ARENA_RADIUS);assert.ok(fenceBehind(p,new T.Vector3(1,0,0)));
- const a=new Actions();a.press('clinch');a.update(.1,1,true);a.press('clinch');a.update(2.1,.85,true,false);assert.equal(a.mode,'clinch');a.press('clinch');a.update(.2,1.6,true,false);assert.equal(a.mode,'free');
+ const a=new Actions();a.press('clinch');a.update(.1,1.2,true);a.press('clinch');a.update(2.1,.85,true,false);assert.equal(a.mode,'clinch');a.update(.1,1.18,true,false);a.press('clinch');a.update(.2,1.6,true,false);assert.equal(a.mode,'free');
 });
 test('Cannon approach opponent initiates collar tie automatically and push off separates',async()=>{
- const l=await createLab('cannon');try{for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step({x:0,z:0},'seek');assert.equal(l.metrics().action.mode,'clinch');l.action('clinch');for(let n=0;n<100;n++)l.step();assert.equal(l.metrics().action.mode,'free');assert.ok(l.position(0).distanceTo(l.position(1))>1.3);l.step({x:0,z:0},'idle',.6,'guard');assert.ok(l.metrics().guarding);}finally{l.dispose();}
+ const l=await createLab('cannon');try{for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step({x:0,z:0},'seek');assert.equal(l.metrics().action.mode,'clinch');releaseTie(l);assert.equal(l.metrics().action.mode,'free');assert.ok(l.position(0).distanceTo(l.position(1))>1.3);l.step({x:0,z:0},'idle',.6,'guard');assert.ok(l.metrics().guarding);}finally{l.dispose();}
+});
+
+function approachTie(l:Awaited<ReturnType<typeof createLab>>){
+ for(let n=0;n<600&&l.metrics().arenaGap>.79;n++){const d=l.position(1).sub(l.position(0));d.y=0;d.normalize();l.step({x:d.x,z:d.z});}
+ for(let n=0;n<24;n++)l.step();
+ assert.equal(l.metrics().action.clinchRange,'close',JSON.stringify(l.metrics()));
+}
+function releaseTie(l:Awaited<ReturnType<typeof createLab>>){
+ if(l.metrics().action.clinchRange==='close'){l.action('clinch');for(let n=0;n<160&&l.metrics().action.extending;n++)l.step();assert.equal(l.metrics().action.mode,'clinch');assert.equal(l.metrics().action.clinchRange,'extended',JSON.stringify(l.metrics()));}
+ l.action('clinch');for(let n=0;n<160&&l.metrics().action.mode==='exiting';n++)l.step();
+}
+test('release is conditional: frame first, pressure can reclose, extended release succeeds only at separation',()=>{
+ const a=new Actions();a.press('clinch');a.update(.1,1.2,true);assert.equal(a.clinchRange,'extended');a.update(.1,.80,true);a.press('clinch');assert.ok(a.extending);assert.equal(a.mode,'clinch');a.update(.5,1.15,true);a.press('clinch');assert.equal(a.mode,'exiting');a.update(.1,.97,true,true,true);assert.equal(a.mode,'clinch');a.update(.1,1.18,true);a.press('clinch');a.update(.1,1.45,true);assert.equal(a.mode,'free');
+});
+for(const engine of ['cannon','rapier'] as const)test(engine+' independent free arena movement, extended tie, close and retreat',async()=>{
+ const l=await createLab(engine);try{
+  for(let n=0;n<600;n++)l.step({x:-1,z:0},'idle');const first=l.metrics();assert.ok(first.positions[0][0]<-3.0);assert.ok(first.arenaGap>4.2);assert.ok(Math.abs(first.positions[1][0]-1.35)<.25);
+  for(let n=0;n<600;n++)l.step({x:-1,z:0},'retreat');const wide=l.metrics();assert.ok(wide.arenaGap>6.2,JSON.stringify(wide));assert.equal(wide.action.mode,'free');
+  for(let n=0;n<1200&&l.metrics().arenaGap>1.6;n++){const d=l.position(1).sub(l.position(0));d.y=0;d.normalize();l.step({x:d.x,z:d.z});}
+  l.action('clinch');for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();assert.equal(l.metrics().action.clinchRange,'extended');assert.equal(l.metrics().action.mode,'clinch');
+  approachTie(l);for(let n=0;n<450;n++){const d=l.position(0).sub(l.position(1));d.y=0;d.normalize();l.step({x:d.x,z:d.z});}assert.equal(l.metrics().action.mode,'clinch');assert.equal(l.metrics().action.clinchRange,'extended');assert.ok(l.metrics().arenaGap<1.40);
+ }finally{l.dispose();}
 });
