@@ -130,6 +130,19 @@ try{
  assert.ok((await state()).cameraDistance>wideBase);
  await page.screenshot({path:'arena-full-separation.png'});
  await wideTouch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await wideTouch.detach();await page.locator('#stop').click();await page.selectOption('#ai','idle');
+ // Verify real mobile controls exercise both new pressure outcomes.
+ await page.locator('#load').click();await page.waitForFunction(()=>window.__TTTC_STATE__().ready);
+ await page.selectOption('#ai','pressure');await page.locator('#play').click();
+ await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.mode==='clinch',{},{timeout:20000});
+ const pt=await page.context().newCDPSession(page),pb=await page.locator('#joystick').boundingBox();
+ await pt.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:pb.x+pb.width*.92,y:pb.y+pb.height*.5,id:10}]});
+ await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.clinchInteraction==='stalemate',{},{timeout:12000});
+ await page.waitForFunction(()=>document.querySelector('#rangeStatus').textContent==='Pressure stalemate');
+ await pt.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ await page.selectOption('#ai','retreat');
+ await pt.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:pb.x+pb.width*.08,y:pb.y+pb.height*.5,id:11}]});
+ await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.mode==='free'&&window.__TTTC_STATE__().metrics.action.last.includes('Mutual retreat'),{},{timeout:15000});
+ await pt.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await pt.detach();await page.locator('#stop').click();await page.selectOption('#ai','idle');
  await page.locator('#motionPanel').evaluate(e=>e.open=true);
  await page.waitForFunction(()=>document.querySelector('#motionStatus').textContent.includes('mapped joints'),{},{timeout:15000});
  await page.selectOption('#motionSelect','punch');await page.waitForFunction(()=>document.querySelector('#motionStatus').textContent.includes('mapped joints'),{},{timeout:15000});
