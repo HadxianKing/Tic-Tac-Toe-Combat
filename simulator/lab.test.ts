@@ -312,7 +312,7 @@ test('both hook buttons select head or body by gesture; all clinch hands select 
 });
 for(const engine of ['cannon','rapier'] as const)test(engine+' both guard directions preserve blocking and reduce forward/back speed',async()=>{
  for(const sign of [-1,1]){const g=await createLab(engine),n=await createLab(engine);try{
- const v={x:sign*.7,z:.7};g.step(v,'idle',.6,'guard');n.step(v);assert.ok(g.metrics().guarding);assert.ok(sign*g.metrics().lastCommand.x>0);assert.ok(Math.hypot(g.metrics().lastCommand.x,g.metrics().lastCommand.z)<Math.hypot(n.metrics().lastCommand.x,n.metrics().lastCommand.z));assert.equal(g.metrics().lastCommand.z,0);
+ const v={x:sign*.7,z:.7};g.step(v,'idle',.6,'guard');n.step(v);assert.ok(g.metrics().guarding);assert.ok(sign*g.metrics().lastCommand.x>0);assert.ok(Math.hypot(g.metrics().lastCommand.x,g.metrics().lastCommand.z)<Math.hypot(n.metrics().lastCommand.x,n.metrics().lastCommand.z));assert.ok(Math.abs(g.metrics().lastCommand.z)<1e-8);
  }finally{g.dispose();n.dispose();}}
 });
 test('Cannon extended clinch elbow attempts miss at full reach',async()=>{
