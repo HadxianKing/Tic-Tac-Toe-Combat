@@ -52,10 +52,10 @@ export function createCrowd(scene:T.Scene,count:number,skin:string,playerSkin:st
   if(match.done)return;ticks++;const now=ticks*fixed;rotating.fill(0);
   for(let i=0;i<n;i++){if(match.eliminated[i])continue;tieCooldown[i]=Math.max(0,tieCooldown[i]-fixed);if(ties[i]>=0)tieAge[i]+=fixed;if(down[i]>0){down[i]=Math.max(0,down[i]-fixed);health[i]=Math.min(100,health[i]+(down[i]<=3?fixed*33.34:0));if(down[i]===0){health[i]=100;fighters[i].reset(pos(i).x,pos(i).z);}continue;}if(now-lastHit[i]>2)health[i]=Math.min(100,health[i]+24*fixed);cooldown[i]-=fixed;}
   const live=alive(),positions=fighters.map((_,i)=>pos(i));for(let i=0;i<n;i++)targets[i]=ties[i]>=0?ties[i]:actions[i].punch&&targets[i]>=0&&eligibleEnemy(i,targets[i],live,match.teams)?targets[i]:nearestTarget(i,positions,live,mode,match.teams);playerTarget=targets[0]>=0?targets[0]:1;
-  guarding=(gesture==='guard'||gesture==='down')&&!actions[0].punch&&ties[0]<0;ref?.update(fixed,positions,down.map((v,i)=>v>0||match.eliminated[i]&&!ref.served.has(i)),limit);
+  guarding=(gesture==='guard'||gesture==='down')&&!actions[0].punch&&ties[0]<0;ref?.update(fixed,positions,down.map(v=>v>0),limit,match.eliminated);
   const velocities=positions.map(()=>new T.Vector3());
   for(let i=0;i<n;i++){
-   if(!live[i])continue;const j=targets[i];if(j<0)continue;const f=fighters[i],d=direction(i,j),gap=positions[i].distanceTo(positions[j]),a=actions[i];f.setOpponent(fighters[j]);f.setLockTarget(fighters[j]);const entering=a.mode==='entering';a.update(fixed,gap,true);if(entering&&ties[i]<0&&gap<=1.22){if(!link(i,j))a.mode='free';}
+   if(!live[i])continue;const j=targets[i];if(j<0){if(i===0){const v=boundedInput(input.x,input.z);velocities[i].set(v.x,0,v.z); }continue;}const f=fighters[i],d=direction(i,j),gap=positions[i].distanceTo(positions[j]),a=actions[i];f.setOpponent(fighters[j]);f.setLockTarget(fighters[j]);const entering=a.mode==='entering';a.update(fixed,gap,true);if(entering&&ties[i]<0&&gap<=1.22){if(!link(i,j))a.mode='free';}
    if(i===0){const v=boundedInput(input.x,input.z);velocities[i].set(v.x,0,v.z).multiplyScalar(guarding?.45:1);if(gesture==='down'&&ties[0]<0)velocities[i].set(0,0,0);if(a.mode==='entering'){velocities[i].copy(d);if(gap<=1.22){if(!link(i,j))a.mode='free';}}}
    else if(mode!=='idle'){
     const profile=profiles[i],beat=Math.floor(now/1.6),defensive=health[i]<35&&profile.clinch<.2,style=mode==='nearest',wantTie=mode==='clinch'||style&&(defensive||choice(beat,i+41)<profile.clinch);
