@@ -410,9 +410,11 @@ test('20-fighter large arena keeps targets enemy-only and clears stale ties when
 test('crowd switching from nearest to hunt removes previous strike targets',()=>{const l=createCrowd(new T.Scene(),6,'all','classic',SKINS.map(s=>s.id),'nearest');try{for(let n=0;n<90;n++)l.step();l.setMode('hunt');l.step();assert.ok(l.metrics().targets.slice(1).every(t=>t===0||t===-1));}finally{l.dispose();}});
 
 test('Cannon measures teep reach against jab and leaping attacks at controlled gaps',async()=>{
- const reach:Record<string,number>={};for(const a of ['jab','leadKick','rearKick','leadLeap'] as const){reach[a]=0;for(const desired of [1.0,1.1,1.2,1.3,1.4,1.5,1.6]){
+ const reach:Record<string,number>={};for(const a of ['jab','leadKick','rearKick','leadLeap'] as const){reach[a]=0;for(const desired of Array.from({length:17},(_,i)=>1.0+i*.05)){
  const l=await createLab('cannon');try{for(let n=0;n<900&&l.metrics().arenaGap>desired;n++)l.step({x:1,z:0});for(let n=0;n<24;n++)l.step();const actual=l.metrics().arenaGap;
  l.action(a==='leadLeap'?'jab':a,a==='leadLeap'?'up':'neutral');for(let n=0;n<55;n++)l.step();if(l.metrics().practice.hits[0]>0)reach[a]=Math.max(reach[a],actual);
  }finally{l.dispose();}}}
- console.log('Measured strike reach',JSON.stringify(reach));assert.ok(reach.jab>0);assert.ok(reach.leadKick>=reach.jab-.12,JSON.stringify(reach));assert.ok(reach.rearKick>=reach.jab+.04,JSON.stringify(reach));assert.ok(reach.leadLeap>reach.jab+.10,JSON.stringify(reach));
+ console.log('Measured strike reach',JSON.stringify(reach));assert.ok(reach.jab>0);assert.ok(Math.abs(reach.leadKick-reach.jab)<=.12,JSON.stringify(reach));assert.ok(reach.rearKick>=reach.jab+.04&&reach.rearKick>=reach.leadKick+.04,JSON.stringify(reach));assert.ok(reach.leadLeap>reach.jab+.10,JSON.stringify(reach));
 });
+
+test('style-aware crowd wrestler can take passive player down, bottom rise contested',()=>{const l=createCrowd(new T.Scene(),1,'wrestler','classic',['wrestler'],'nearest');try{let ground=false;for(let n=0;n<1500;n++){l.step();if(l.metrics().groundPairs>0){ground=true;break;}}assert.ok(ground,JSON.stringify(l.metrics()));assert.ok(l.metrics().grapple?.active);assert.equal(l.metrics().grapple?.top,1);assert.equal(l.metrics().grapple?.bottom,0);l.setMode('idle');assert.equal(l.metrics().groundPairs,0);}finally{l.dispose();}});
