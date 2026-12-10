@@ -26,8 +26,8 @@ export function grapplePose(base:BodyPose,anchor:T.Vector3,forward:T.Vector3,sta
   const [a,b,e,th,sh,ft]=c?['UpperArm','Forearm','Glove','Thigh','Shin','Foot'].map(n=>s+n):[' upper arm',' forearm',' hand',' thigh',' shin',' foot'].map(n=>s+n);
   const l=c?[.35,.31,.42,.40]:[.36,.34,.51,.50];
   const legStart=hip.clone().addScaledVector(R,sign*.14).addScaledVector(U,-.05);
-  const foot=stage===0&&!top?point(.64,.09,sign*.25):stage===1?point(x-.50,.07,sign*.23):stage===2&&j===1?point(x-.38,.07,sign*.23):point(x+.15,.07,sign*.20);
-  limb(th,sh,ft,legStart,foot,l[2],l[3],stage===0&&!top?U:F);
+  const foot=stage===0&&!top?point(-.26,.13,j===0?-.19:.32):stage===1?point(x-.50,.07,sign*.23):stage===2&&j===1?point(x-.38,.07,sign*.23):point(x+.15,.07,sign*.20);
+  limb(th,sh,ft,legStart,foot,l[2],l[3],stage===0&&!top?U.clone().addScaledVector(R,sign*.35):F);
   p[ft].q.copy(base[ft].q).premultiply(yaw);
   const shoulder=p[a].p.clone().add(p[a].p.clone().sub(p[b].p).normalize().multiplyScalar(l[0]/2));
   let goal=top?point(stage===0?.17:.13,stage===0?.40:stage===1?.55:stage===2?.84:1.03,sign*.18):stage===1?point(.43,.10,sign*.26):stage===0?point(.06,.46,sign*.24):point(.27,stage===2?.86:1.34,sign*.21);
