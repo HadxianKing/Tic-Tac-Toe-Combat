@@ -340,7 +340,8 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene()){
     if(done){finishGround(grapple.last==='Turn into close clinch');return;}
     if(oldStage!==grapple.stage)groundStart=oldPose;
     const before=[red.punch?strikeSample(0,red.punch):null,blue.punch?strikeSample(1,blue.punch):null];
-    for(let i=0;i<2;i++){const a=attackState(i),strike=a.punch&&grapple.canStrike(i)?a.envelope:0,p=grapplePose(groundBase[i],groundAnchor,groundForward,grapple.stage,i===top,engine,strike,a.punch?sideIndex(i,a.punch):0);applyRise(i,blendPose(groundStart[i],p,grapple.transition));}
+    const goals=[0,1].map(i=>grapplePose(groundBase[i],groundAnchor,groundForward,grapple.stage,i===top,engine));
+    for(let i=0;i<2;i++){const a=attackState(i),strike=a.punch&&grapple.canStrike(i)?a.envelope:0,p=grapplePose(groundBase[i],groundAnchor,groundForward,grapple.stage,i===top,engine,strike,a.punch?sideIndex(i,a.punch):0,goals[1-i]);applyRise(i,blendPose(groundStart[i],p,grapple.transition));}
     for(let i=0;i<2;i++){const a=attackState(i);if(!grapple.active)break;if(a.punch&&before[i]&&grapple.canStrike(i)&&a.time/a.duration>.25&&a.time/a.duration<.78)impact(i,i===0?a.count:1000000+a.count,a.punch,before[i]!,strikeSample(i,a.punch));}
     ticks++;
   }
