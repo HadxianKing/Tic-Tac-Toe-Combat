@@ -112,7 +112,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene()){
   function handPositions(i:number){const f=fighters[i];return engine==='cannon'?sides.map(s=>vec(f[s+'Glove'].position)):sides.map(s=>vec(f.parts.get(s+' hand').body.translation()));}
   function targetPair(i:number){
     const other=fighters[1-i],dir=toward(i),lateral=new T.Vector3(-dir.z,0,dir.x);
-    const neck=bodyAt(1-i,'neck'),head=bodyAt(1-i,'head');
+    const head=bodyAt(1-i,'head'),neck=engine==='cannon'?bodyAt(1-i,'neck'):bodyAt(1-i,'chest').lerp(head,.72);
     // Both fighters use anatomical right at the nape, anatomical left on the
     // other fighter's right elbow/forearm. Use the actual right arm transforms.
     const elbow=engine==='cannon'?vec(other.rightUpperArm.position).add(new T.Vector3(0,-.175,0).applyQuaternion(other.rightUpperArm.quaternion)):bodyAt(1-i,'right upper arm').lerp(bodyAt(1-i,'right forearm'),.5);
