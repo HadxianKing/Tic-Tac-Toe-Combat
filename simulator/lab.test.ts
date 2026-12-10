@@ -106,3 +106,33 @@ test('Cannon repeated recovery restores visual and physical feet and stays stand
   }
  }finally{l.dispose();}
 });
+
+import {combatFrame,cameraDirection} from './camera';
+test('close camera zooms in with full-body margin at both screen orientations',()=>{
+ const pair=(gap:number)=>[-gap/2,gap/2].flatMap(x=>[new T.Vector3(x,.06,0),new T.Vector3(x,1.85,0),new T.Vector3(x+.2,.9,.15)]);
+ for(const aspect of [.9,1.8]){
+  const dir=cameraDirection(0),wide=combatFrame(pair(3),aspect,48,dir),close=combatFrame(pair(.72),aspect,48,dir);
+  assert.ok(close.distance<wide.distance);
+  const camera=new T.PerspectiveCamera(48,aspect,.05,50);camera.position.copy(close.center).addScaledVector(dir,close.distance);camera.lookAt(close.center);camera.updateMatrixWorld();
+  for(const p of pair(.72)){const v=p.clone().project(camera);assert.ok(Math.abs(v.x)<.90&&Math.abs(v.y)<.90);}
+ }
+});
+test('clinch context exposes short punch and knee without changing free strikes',()=>{
+ const a=new Actions();a.press('clinch');a.update(.1,1,true);a.press('hook');assert.equal(a.punch,'shortPunch');a.update(.6,1,true);a.press('uppercut');assert.equal(a.punch,'knee');a.press('clinch');a.update(.1,1.7,true);a.press('hook');assert.equal(a.punch,'hook');
+});
+test('Cannon clinch lead and rear elbows must register real contact and damage',async()=>{
+ const l=await createLab('cannon');try{
+  const tick=(s:number)=>{for(let i=0;i<Math.round(s/l.fixed);i++)l.step();};
+  tick(.5);l.action('clinch');tick(9);assert.equal(l.metrics().action.mode,'clinch');
+  for(const action of ['jab','cross'] as const){const before=l.metrics().practice.hits[0];l.action(action);tick(.6);const m=l.metrics();assert.ok(m.practice.hits[0]>before,action+' failed to land '+JSON.stringify(m));assert.ok(m.practice.health[1]<100);}
+ }finally{l.dispose();}
+});
+test('Cannon active clinch cycles opposing punches, knees and elbows and lands damage',async()=>{
+ const l=await createLab('cannon');try{
+  const tick=(s:number,mode:'idle'|'active'='idle')=>{for(let i=0;i<Math.round(s/l.fixed);i++)l.step({x:0,z:0},mode);};
+  tick(.5);l.action('clinch');tick(9);assert.equal(l.metrics().opponentAction.count,0);
+  const seen=new Set<string>();for(let i=0;i<Math.round(5.0/l.fixed);i++){l.step({x:0,z:0},'active');const m=l.metrics();if(m.opponentAction.punch)seen.add(m.opponentAction.punch);}
+  assert.ok(seen.has('shortPunch')&&seen.has('knee')&&seen.has('leadElbow'),JSON.stringify([...seen]));
+  assert.ok(l.metrics().practice.hits[1]>0,'opponent contact');assert.ok(l.metrics().finite);
+ }finally{l.dispose();}
+});
