@@ -3,8 +3,8 @@ export function defensiveMove(self:T.Vector3,other:T.Vector3,radius:number,clock
  const away=self.clone().sub(other).setY(0),gap=away.length();if(gap<.001)away.set(1,0,0);else away.normalize();
  const tangent=new T.Vector3(-away.z,0,away.x),edge=self.clone().setY(0),near=edge.length()>radius-.8;
  const a=tangent.clone(),b=tangent.clone().negate();const cost=(v:T.Vector3)=>self.clone().addScaledVector(v,.85).length();
- const side=near?(cost(a)<cost(b)?a:b):Math.floor(clock/2.3)%2?a:b;
- const move=side.multiplyScalar(gap<1.4?.8:.48).addScaledVector(away,gap<1.65?.65:gap>2.2?-.18:0);
+ const side=near?(cost(a)<cost(b)?a:b):Math.floor(clock/3.6)%2?a:b;
+ const move=side.multiplyScalar(gap<1.4?.95:.70).addScaledVector(away,gap<1.65?.85:gap>2.2?-.12:0);
  if(near){const normal=edge.normalize(),out=move.dot(normal);if(out>0)move.addScaledVector(normal,-out);move.addScaledVector(normal,-.32);}
  if(move.length()>1)move.normalize();return {x:move.x,z:move.z};
 }
