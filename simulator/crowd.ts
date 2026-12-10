@@ -53,7 +53,7 @@ export function createCrowd(scene:T.Scene,count:number,skin:string,playerSkin:st
   for(let i=0;i<n;i++){
    if(!live[i])continue;const j=targets[i];if(j<0)continue;const f=fighters[i],d=direction(i,j),gap=positions[i].distanceTo(positions[j]),a=actions[i];f.setOpponent(fighters[j]);f.setLockTarget(fighters[j]);const entering=a.mode==='entering';a.update(fixed,gap,true);if(entering&&ties[i]<0&&gap<=1.22){if(!link(i,j))a.mode='free';}
    if(i===0){const v=boundedInput(input.x,input.z);velocities[i].set(v.x,0,v.z).multiplyScalar(guarding?.45:1);if(a.mode==='entering'){velocities[i].copy(d);if(gap<=1.22){if(!link(i,j))a.mode='free';}}}
-   else if(mode!=='idle'){const wantTie=mode==='clinch';if(ties[i]<0&&gap>(wantTie?1.05: .92))velocities[i].copy(d).multiplyScalar(.68);if(wantTie&&gap<1.25)link(i,j);if(cooldown[i]<=0&&!a.punch&&gap<1.36){const seq:Strike[]=ties[i]>=0?['leadElbow','rearHook','leadKnee','rearElbow']:['jab','cross','leadHook','rearHook','leadKick'];begin(i,seq[(i+Math.floor(now*2))%seq.length]);cooldown[i]=.65+(i%4)*.12;}}
+   else if(mode!=='idle'){const wantTie=mode==='clinch';if(ties[i]<0&&gap>(wantTie?1.05: .92))velocities[i].copy(d).multiplyScalar(.68);if(wantTie&&gap<1.25)link(i,j);if(wantTie&&ties[i]===j&&gap>.81)velocities[i].copy(d).multiplyScalar(.85);if(cooldown[i]<=0&&!a.punch&&gap<1.36){const seq:Strike[]=ties[i]>=0?['leadElbow','rearHook','leadHook','rearElbow']:['jab','cross','leadHook','rearHook','leadKick'];begin(i,seq[(i+Math.floor(now*2))%seq.length]);cooldown[i]=.65+(i%4)*.12;}}
    if(ties[i]>=0){velocities[i].multiplyScalar(.50);if(gap>1.48)unlink(i);}
    if(/HighKick/.test(a.punch??''))velocities[i].set(0,0,0);
    f.setBlocking(i===0&&guarding);
