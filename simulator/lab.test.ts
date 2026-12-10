@@ -326,3 +326,32 @@ test('Cannon lead and rear hooks register the intended head and body targets',as
  l.action(a,g);for(let n=0;n<38;n++)l.step();const m=l.metrics();assert.ok(m.practice.hits[0]>0,a+' '+g+' missed '+JSON.stringify(m));assert.ok(g==='down'?/body|abdomen/.test(m.practice.last):m.practice.last.includes('head'),m.practice.last);
  }finally{l.dispose();}}
 });
+
+test('clinch axial commands distinguish opposing pressure, yielding drive and mutual retreat',()=>{
+ const d=new T.Vector3(1,0,0),right={x:1,z:0},left={x:-1,z:0};
+ const still=coupleClinch(right,left,d);assert.equal(still.interaction,'stalemate');assert.equal(Math.abs(still.red.x)+Math.abs(still.blue.x),0);
+ const rd=coupleClinch(right,right,d);assert.equal(rd.interaction,'red-drives');assert.ok(rd.red.x>.5&&rd.blue.x>.5);assert.equal(rd.red.x,rd.blue.x);
+ const bd=coupleClinch(left,left,d);assert.equal(bd.interaction,'blue-drives');assert.ok(bd.red.x<-.5&&bd.blue.x<-.5);assert.equal(bd.red.x,bd.blue.x);
+ const exit=coupleClinch(left,right,d);assert.equal(exit.interaction,'mutual-retreat');assert.ok(exit.red.x<0&&exit.blue.x>0);
+ const turn=coupleClinch({x:.6,z:.5},{x:-.6,z:-.5},d);assert.equal(turn.interaction,'stalemate');assert.ok(Math.abs(turn.rotation)>.5);
+});
+for(const engine of ['cannon','rapier'] as const)test(engine+' contested pressure holds; yielding drive moves both; bilateral retreat releases without a button',async()=>{
+ const l=await createLab(engine);try{
+ l.action('clinch');for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();approachTie(l);
+ const tickPair=(rn:number,bn:number,n:number)=>{for(let k=0;k<n;k++){const d=l.position(1).sub(l.position(0)).setY(0).normalize();l.step({x:d.x*rn,z:d.z*rn},'idle',.6,'neutral',{x:d.x*bn,z:d.z*bn});}};
+ const mid=()=>l.position(0).add(l.position(1)).multiplyScalar(.5),start=mid(),gap=l.metrics().arenaGap;
+ tickPair(1,-1,90);let m=l.metrics();assert.equal(m.clinchInteraction,'stalemate');assert.equal(m.action.mode,'clinch');assert.ok(mid().distanceTo(start)<.25);assert.ok(Math.abs(m.arenaGap-gap)<.16);
+ const before=mid();tickPair(1,1,100);m=l.metrics();assert.equal(m.clinchInteraction,'red-drives');assert.ok(mid().distanceTo(before)>.30,JSON.stringify(m));assert.equal(m.action.mode,'clinch');
+ const driven=mid();tickPair(-1,-1,100);m=l.metrics();assert.equal(m.clinchInteraction,'blue-drives');assert.ok(mid().distanceTo(driven)>.30);assert.equal(m.action.mode,'clinch');
+ tickPair(-1,1,240);m=l.metrics();assert.equal(m.action.mode,'free',JSON.stringify(m));assert.ok(m.arenaGap>1.40);assert.ok(m.action.last.includes('Mutual retreat'));
+ }finally{l.dispose();}
+});
+test('Cannon passive retreat remains tied; retreat opponent permits automatic release',async()=>{
+ const l=await createLab('cannon');try{
+ l.action('clinch');for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();approachTie(l);
+ for(let n=0;n<180;n++){const d=l.position(0).sub(l.position(1)).setY(0).normalize();l.step({x:d.x,z:d.z});}
+ assert.equal(l.metrics().action.mode,'clinch');assert.equal(l.metrics().action.clinchRange,'extended');
+ for(let n=0;n<300&&l.metrics().action.mode==='clinch';n++){const d=l.position(0).sub(l.position(1)).setY(0).normalize();l.step({x:d.x,z:d.z},'retreat');}
+ assert.equal(l.metrics().action.mode,'free');assert.ok(l.metrics().arenaGap>=1.40);
+ }finally{l.dispose();}
+});
