@@ -900,7 +900,7 @@ export class RagdollFighter {
 
     // Strict Octagon 8-Sided Wall Collision & Sliding Constraint (Full 30ft UFC Cage: Radius = 4.57m, inradius = 4.22m)
     // Safe torso radius kept at 3.96m so outer body surfaces (torso width ~0.20m) never penetrate the static barrier
-    const maxSafeRadius = 3.96;
+    const maxSafeRadius = this.arenaRadius ?? 3.96;
     const nextDist = Math.hypot(nextX, nextZ);
     if (nextDist > maxSafeRadius) {
       // Clamp position strictly inside the Octagon fence
