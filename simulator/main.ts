@@ -26,8 +26,12 @@ function syncCameraUI(){
  $('lockSides').disabled=mode==='fixed'||mode==='orbit'||mode==='referee';
  $('cameraHint').textContent=mode==='arcade'?'Fast, responsive tracking':mode==='cinematic'?'Smooth, angled tracking':mode==='fixed'?'Fixed arena angle':mode==='referee'?'Referee eye-level viewpoint · screen-relative movement':'Drag arena to orbit';
 }
+let preRefCamera:null|{position:T.Vector3,target:T.Vector3,azimuth:number,anchor:number,side:1|-1,distance:number}=null;
 function setCameraMode(next:CameraMode,snap=false){
- const old=mode,view=visibleAzimuth();mode=next;orbit=next==='orbit';controls.enabled=orbit;
+ const old=mode;
+ if(next==='referee'&&old!=='referee')preRefCamera={position:camera.position.clone(),target:controls.target.clone(),azimuth,anchor,side:lockedSide,distance:followDistance};
+ if(old==='referee'&&next!=='referee'&&preRefCamera){camera.position.copy(preRefCamera.position);controls.target.copy(preRefCamera.target);azimuth=preRefCamera.azimuth;anchor=preRefCamera.anchor;lockedSide=preRefCamera.side;followDistance=preRefCamera.distance;camera.lookAt(controls.target);preRefCamera=null;snap=true;}
+ const view=visibleAzimuth();mode=next;orbit=next==='orbit';controls.enabled=orbit;
  azimuth=view;followDistance=camera.position.distanceTo(controls.target);
  if(old==='orbit'||old==='fixed'){anchor=view;if(lab&&lockSides)lockedSide=sideForView(combatAzimuth(lab.position(0),lab.position(1),view),view);}
  lab?.setRefereeView?.(mode==='referee');syncCameraUI();if(!orbit)fitCamera(0,snap||mode==='fixed'||mode==='referee');
