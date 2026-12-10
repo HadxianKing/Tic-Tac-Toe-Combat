@@ -24,10 +24,10 @@ export class FootPlanner {
   }
   get swinging(){return this.swing;}
 }
-export function clampWalk(input:{x:number,z:number},self:T.Vector3,other:T.Vector3,minGap=1.18){
+export function clampWalk(input:{x:number,z:number},self:T.Vector3,other:T.Vector3,minGap=1.18,arena=ARENA_RADIUS){
  const v=new T.Vector3(input.x,0,input.z);const delta=other.clone().sub(self);delta.y=0;
  const d=delta.length();if(d>1e-6){delta.divideScalar(d);const closing=v.dot(delta);if(closing>0){const scale=T.MathUtils.clamp((d-minGap)/.33,0,1);v.addScaledVector(delta,-closing*(1-scale));}}
- const outward=new T.Vector3(self.x,0,self.z);const radius=outward.length();if(radius>3.0){outward.normalize();const c=v.dot(outward);if(c>0)v.addScaledVector(outward,-c*(1-T.MathUtils.clamp((ARENA_RADIUS-radius)/.32,0,1)));}
+ const outward=new T.Vector3(self.x,0,self.z);const radius=outward.length();if(radius>arena-.5){outward.normalize();const c=v.dot(outward);if(c>0)v.addScaledVector(outward,-c*(1-T.MathUtils.clamp((arena-radius)/.32,0,1)));}
  return {x:v.x,z:v.z};
 }
 export function cameraFit(points:T.Vector3[],aspect:number,fov:number){
@@ -38,8 +38,8 @@ export function cameraFit(points:T.Vector3[],aspect:number,fov:number){
 }
 
 export const ARENA_RADIUS=3.5;
-export function constrainArena(p:T.Vector3){const d=Math.hypot(p.x,p.z);if(d>ARENA_RADIUS){p.x*=ARENA_RADIUS/d;p.z*=ARENA_RADIUS/d;}return p;}
-export function fenceBehind(p:T.Vector3,away:T.Vector3){return Math.hypot(p.x+away.x*.42,p.z+away.z*.42)>ARENA_RADIUS;}
+export function constrainArena(p:T.Vector3,arena=ARENA_RADIUS){const d=Math.hypot(p.x,p.z);if(d>arena){p.x*=arena/d;p.z*=arena/d;}return p;}
+export function fenceBehind(p:T.Vector3,away:T.Vector3,arena=ARENA_RADIUS){return Math.hypot(p.x+away.x*.42,p.z+away.z*.42)>arena;}
 
 // A clinch restrains relative separation only while the tie is maintained; free
 // movement has no opponent-dependent maximum distance. At the limit, remove
