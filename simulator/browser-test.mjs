@@ -116,7 +116,7 @@ try{
  await page.locator('#perturb').click();
  await page.locator('#physicsPanel').evaluate(e=>e.open=false);
  await page.locator('#play').click();
- await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.recovering[1]&&window.__TTTC_STATE__().metrics.practice.health[1]===0&&document.querySelector('#jab').disabled);
+ await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.recovering[1]&&window.__TTTC_STATE__().metrics.practice.health[1]===0&&!document.querySelector('#jab').disabled);
  await page.waitForFunction(()=>{const m=window.__TTTC_STATE__().metrics;return m.gettingUp[1]&&m.practice.health[1]>0&&m.practice.health[1]<100;},{},{timeout:30000});
  await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.recoveryPhase[1]==='Post hand & lift hips');
  await page.screenshot({path:'landscape-technical-getup.png'});
