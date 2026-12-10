@@ -27,7 +27,10 @@ try{
   await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await page.waitForFunction(()=>window.__TTTC_STATE__().input.z===0);
   await page.locator('#cross').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.count===2);
+  const wideDistance=(await state()).cameraDistance;
   await page.locator('#clinch').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.mode==='clinch',{},{timeout:30000});
+  await page.waitForFunction(d=>window.__TTTC_STATE__().cameraDistance<d&&window.__TTTC_STATE__().framed,wideDistance,{timeout:15000});
+  assert.equal(await page.locator('#hook').textContent(),'Short punch');assert.equal(await page.locator('#uppercut').textContent(),'Knee');
   await page.waitForFunction(()=>document.querySelector('#jab').textContent==='Lead elbow');
   await page.locator('#jab').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch==='leadElbow');
   await page.locator('#cross').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch==='rearElbow');
