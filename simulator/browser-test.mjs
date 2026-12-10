@@ -31,6 +31,8 @@ try{
   await page.locator('#clinch').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.mode==='clinch',{},{timeout:30000});
   await page.waitForFunction(d=>window.__TTTC_STATE__().cameraDistance<d&&window.__TTTC_STATE__().framed,wideDistance,{timeout:15000});
   await page.waitForFunction(()=>document.querySelector('#hook').textContent==='Short punch'&&document.querySelector('#uppercut').textContent==='Knee');
+  await page.waitForFunction(()=>document.querySelector('#leadKick').textContent==='Lead knee'&&document.querySelector('#rearKick').textContent==='Rear knee'&&window.__TTTC_STATE__().metrics.clinchGrip.includes('mutual right collar tie'));
+  await page.screenshot({path:'landscape-collar-tie.png'});
   await page.waitForFunction(()=>document.querySelector('#jab').textContent==='Lead elbow');
   await page.locator('#jab').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch==='leadElbow');
   await page.locator('#cross').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch==='rearElbow');
