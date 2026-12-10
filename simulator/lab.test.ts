@@ -297,3 +297,8 @@ test('Cannon lead and rear high kicks require head contact and halt travel',asyn
  assert.ok(m.practice.hits[0]>0&&m.practice.last.includes('head'),a+' must land head '+JSON.stringify(m));
  }finally{l.dispose();}}
 });
+
+import {clinchScreenMovement} from './camera';
+test('held clinch down input remains tangent through full rotation',()=>{
+ const p=new T.Vector3();for(let k=0;k<360;k+=10){const q=new T.Vector3(Math.cos(k*Math.PI/180),0,Math.sin(k*Math.PI/180));const v=clinchScreenMovement({x:0,z:1},p,q,1);assert.ok(Math.abs(v.x*q.x+v.z*q.z)<1e-6);assert.ok(Math.abs(Math.hypot(v.x,v.z)-1)<1e-6);}
+});
