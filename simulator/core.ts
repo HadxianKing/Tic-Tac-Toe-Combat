@@ -44,7 +44,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene()){
   let ticks=0,collisionStarts=0,elapsedMs=0;
   const actions=new Actions(),practice=new PracticeHealth();const recovering=[false,false],gettingUp=[false,false],rise:[null|{start:BodyPose;frames:BodyPose[];elapsed:number},null|{start:BodyPose;frames:BodyPose[];elapsed:number}]=[null,null];let blueSerial=0,blueStrikeActive=false;const blueClinch=new Actions();let blueWait=.65,blueIndex=0,autoClinchCooldown=0,pushIssued=false;let guarding=false;let dispatched=0;const gaitStates:any[]=[];let lastCommand={x:0,z:0};
   const skinIds=['classic','classic'];
-  function setSkin(i:number,id:string){if(i!==0&&i!==1)return;const s=skinById(id);if(skinIds[i]===s.id)return;if(engine==='cannon')applyCannonSkin(fighters[i],s.id,i);else applyRapierSkin(meshes[i],s.id,i);skinIds[i]=s.id;}
+  function setSkin(i:number,id:string){if(i!==0&&i!==1)return;const s=skinById(id);if(skinIds[i]===s.id&&!s.id.startsWith('custom-'))return;if(engine==='cannon')applyCannonSkin(fighters[i],s.id,i);else applyRapierSkin(meshes[i],s.id,i);skinIds[i]=s.id;}
   const fixed=engine==='cannon'?1/60:STEP;
   if(engine==='cannon'){
     world=new C.World({gravity:new C.Vec3(0,-9.81,0)});
