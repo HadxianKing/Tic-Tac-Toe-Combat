@@ -143,6 +143,22 @@ try{
  await pt.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:pb.x+pb.width*.08,y:pb.y+pb.height*.5,id:11}]});
  await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.mode==='free'&&window.__TTTC_STATE__().metrics.action.last.includes('Mutual retreat'),{},{timeout:15000});
  await pt.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await pt.detach();await page.locator('#stop').click();await page.selectOption('#ai','idle');
+ // Tap and long press are mutually exclusive, with cancellation and no duplicate strike.
+ await page.locator('#load').click();await page.waitForFunction(()=>window.__TTTC_STATE__().ready);
+ const ht=await page.context().newCDPSession(page);
+ for(const [button,expected] of [['jab','leadExtended'],['cross','rearExtended']]){
+  const b=await page.locator('#'+button).boundingBox(),before=(await state()).metrics.action.count;
+  await ht.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2,id:12}]});
+  await page.waitForFunction(s=>window.__TTTC_STATE__().metrics.action.punch===s,expected,{timeout:15000});
+  await ht.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch===null);
+  assert.equal((await state()).metrics.action.count,before+1);
+ }
+ const b=await page.locator('#jab').boundingBox(),before=(await state()).metrics.action.count;
+ await ht.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2,id:13}]});
+ await ht.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
+ await page.waitForTimeout(350);assert.equal((await state()).metrics.action.count,before);
+ await page.locator('#jab').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch==='jab');await ht.detach();await page.locator('#stop').click();
  // Separate crowd mode must use all character meshes and preserve the duel lab.
  await page.selectOption('#crowdCount','12');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.count===13,{},{timeout:30000});
  await page.selectOption('#ai','nearest');await page.locator('#play').click();
