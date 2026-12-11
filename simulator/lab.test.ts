@@ -509,3 +509,5 @@ test('sequence requires distinct directions and final held chord; mirrors defaul
 
 import {overlappingTrigger} from './combinations';
 test('relative and screen triggers cannot silently shadow each other',()=>{assert.ok(overlappingTrigger(DEFAULT_SEQUENCE,{...DEFAULT_SEQUENCE,relative:false}));assert.ok(overlappingTrigger(DEFAULT_SEQUENCE,{...DEFAULT_SEQUENCE,relative:false,directions:['R','D','L']}));assert.equal(overlappingTrigger(DEFAULT_SEQUENCE,{...DEFAULT_SEQUENCE,relative:true,directions:['R','D','L']}),false);});
+
+test('slow capture is allowed but runtime-speed confirmation rejects an expired first edge',()=>{const h=new GestureHistory(15000);h.update(-1,0,0);h.update(0,1,2000);h.update(1,0,4000);const c=h.capture(4010);assert.deepEqual(c.directions,['L','D','R']);assert.equal(c.chord,true);assert.equal(c.withinRuntime,false);});
