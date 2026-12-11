@@ -21,7 +21,8 @@ import {gripTargets,gripLabels,GripBook,styleGrip,retreatWindow,GRIP_SWITCH_COOL
 import {Grapple,type AdvancedGround,type GrappleIntent} from './grapple';
 import {grapplePose,blendPose} from './grapple-poses';
 import {profileFor,choice} from './profiles';
-import {Actions,leapingStrike,type Action,type Strike,type Gesture} from './actions';
+import {Actions,type Action,type Strike,type Gesture} from './actions';
+import {attackDrive,strikeContactRadius} from './combat-shared';
 const YUKA = (Y as any).Vehicle ? Y : (Y as any).default;
 export const DT=1/120;
 export const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
@@ -328,7 +329,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
     if(recovering[i]||refBreak||refBack>0)return;
     if(refVisible&&ordinaryOfficial.vulnerable&&officialSerial[i]!==serial&&officialContact(before.point,after.point,refPosition)&&ordinaryOfficial.hit(i,baseStrikeDamage(strike))){officialSerial[i]=serial;refHits++;return;}
     if(recovering[1-i])return;
-    const hit=sweptContact(before,after,strike.toLowerCase().includes('elbow')?.095:/knee|kick/i.test(strike)?.12:.105);
+    const hit=sweptContact(before,after,strikeContactRadius(strike));
     const defender=1-i,handGuard=defender===0?guardHands:sides.map((_,j)=>blueGuard&&(!blueClinch.punch||legStrike(blueClinch.punch)||sideIndex(1,blueClinch.punch)!==j)),armBlocked=handGuard.some((raised,j)=>{if(!raised)return false;const hand=handPositions(defender)[j],fore=bodyAt(defender,engine==='cannon'?sides[j]+'Forearm':sides[j]+' forearm');const targets=[{zone:'guard',center:hand,radius:.13},{zone:'forearm',center:fore,radius:.12}];return targets.some(target=>{const intercept=sweptContact({point:before.point,targets:[target]},{point:after.point,targets:[target]},.105);return !!intercept&&(!hit||intercept.time<=hit.time+.025);});});
     const j=checkLeg[defender],checkBlocked=j>=0&&/LowKick/.test(strike)&&(()=>{const center=bodyAt(defender,engine==='cannon'?sides[j]+'Shin':sides[j]+' shin'),target={zone:'check',center,radius:.13};const contact=sweptContact({point:before.point,targets:[target]},{point:after.point,targets:[target]},.12);return !!contact&&(!hit||contact.time<=hit.time+.025);})();const blocked=armBlocked||checkBlocked;
     if(!hit&&!blocked)return;const zone=hit?.zone??(checkBlocked?'check':'guard');
@@ -431,13 +432,8 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
     let driveWinner=-1;if(actions.mode==='clinch'&&!actions.extending&&grapple.shot.every(t=>t===0)){const e=contest.step(fixed,command,blueCommand,delta,actions.clinchRange==='extended',pinned&&input.x*delta.x+input.z*delta.z<-.25);if(e.release){actions.mode='free';actions.modeTime=0;actions.last='Angle / retreat — clinch released';autoClinchCooldown=2;grapple.resetShots();contest.reset();}else driveWinner=e.drive;}else contest.reset();
     clinchInteraction='neutral';turnIntent=[0,0];
     if(actions.mode==='clinch'&&!actions.extending){const tangent=new T.Vector3(-delta.z,0,delta.x);turnIntent=[command.x*tangent.x+command.z*tangent.z,blueCommand.x*tangent.x+blueCommand.z*tangent.z];const pair=coupleClinch(command,blueCommand,delta);if(Math.abs(pair.rotation)<.25)turnIntent=[0,0];const leverage=rotationLeverage(limit-Math.max(roots[0].length(),roots[1].length()));turnIntent=turnIntent.map(v=>v*leverage);command={x:pair.red.x*leverage,z:pair.red.z*leverage};blueCommand={x:pair.blue.x*leverage,z:pair.blue.z*leverage};clinchInteraction=pair.interaction;if(driveWinner===0){command={x:delta.x,z:delta.z};blueCommand={x:blueCommand.x*.15,z:blueCommand.z*.15};}else if(driveWinner===1){blueCommand={x:-delta.x,z:-delta.z};command={x:command.x*.15,z:command.z*.15};}}
-    if(leapingStrike(actions.punch)&&actions.mode==='free'&&actions.time<.36)command={x:delta.x*1.8,z:delta.z*1.8};
-    if(actions.punch==='rearExtended'&&actions.mode==='free'&&actions.time<.32&&!guarding){command={x:command.x+delta.x*.78,z:command.z+delta.z*.78};}
-    // Teeps use a short supporting-foot step and weight transfer, not stretched legs.
-    if(actions.mode==='free'&&/^(lead|rear)Kick$/.test(actions.punch??'')&&actions.time<.38){const drive=actions.punch==='leadKick'?.53:1.25;command={x:delta.x*drive,z:delta.z*drive};}
-    if(actions.mode==='free'&&/^(lead|rear)Kick$/.test(blueClinch.punch??'')&&blueClinch.time<.38){const drive=blueClinch.punch==='leadKick'?.53:1.25;blueCommand={x:-delta.x*drive,z:-delta.z*drive};}if(leapingStrike(blueClinch.punch)&&actions.mode==='free'&&blueClinch.time<.36)blueCommand={x:-delta.x*1.8,z:-delta.z*1.8};
-    if(/HighKick|BodyKick/.test(actions.punch??''))command={x:0,z:0};
-    if(/HighKick|BodyKick/.test(blueClinch.punch??''))blueCommand={x:0,z:0};
+    command=attackDrive(command,actions.punch,actions.time,actions.mode==='free',delta,!guarding);
+    blueCommand=attackDrive(blueCommand,blueClinch.punch,blueClinch.time,actions.mode==='free',{x:-delta.x,z:-delta.z},false);
     if(refBack>0){const away=clearanceDirection(roots[refTop],roots[1-refTop],refPosition,limit);command=refTop===0?{x:away.x*1.45,z:away.z*1.45}:{x:0,z:0};blueCommand=refTop===1?{x:away.x*1.45,z:away.z*1.45}:{x:0,z:0};}else if(refereeEnabled&&ordinaryOfficial.down<=0&&refPolicy.waving){const rr=refPolicy.retreat(0,roots,recovering.map(v=>!v),limit),rb=refPolicy.retreat(1,roots,recovering.map(v=>!v),limit);if(rr)command={x:rr.x*1.3,z:rr.z*1.3};if(rb)blueCommand={x:rb.x*1.3,z:rb.z*1.3};}
     if(refVisible&&ordinaryOfficial.down<=0&&actions.mode==='free'){const a=officialSpacing(roots[0],refPosition),b=officialSpacing(roots[1],refPosition);command={x:command.x+a.x,z:command.z+a.z};blueCommand={x:blueCommand.x+b.x,z:blueCommand.z+b.z};}
     let p=clampWalk(command,roots[0],roots[1],.72,limit),q=clampWalk(blueCommand,roots[1],roots[0],.72,limit);

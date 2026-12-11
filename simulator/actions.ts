@@ -42,8 +42,10 @@ export class Actions {
   }
   if(this.mode!=='free'&&this.mode!=='clinch'){this.last='Wait for clinch transition';return;}
   const strike=(this.mode==='free'&&!this.close&&override)||contextualStrike(a,this.mode==='clinch'?this.clinchRange==='close':this.close,this.mode==='clinch',gesture,held);
-  if(this.punch)this.queued=strike;else this.start(strike);
+  this.requestStrike(strike);
  }
+ // Preserve the reference single buffered slot (latest eligible input wins).
+ requestStrike(a:Strike){if(this.punch){this.queued=a;return false;}this.start(a);return true;}
  start(a:Strike){this.punch=a;this.time=0;this.count++;this.last=strikeLabels[a];}
  update(dt:number,gap:number,standing:boolean,canSeparate=true,pressure=false){
   this.modeTime+=dt;
