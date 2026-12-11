@@ -19,3 +19,13 @@ export function validateCombo(raw:unknown):Combo|null{if(!raw||typeof raw!=='obj
 export type ComboContext={ground:boolean,top:boolean,tied:boolean,close:boolean,gap:number};
 export function planComboStep(s:ComboStep,c:ComboContext):'approach'|'enter'|'close'|'shot'|'rise'|'hold'|'strike'|'skip'{if(s==='get-up')return c.ground&&!c.top?'rise':'skip';if(s==='takedown'){if(c.ground)return c.top?'hold':'skip';if(c.tied)return c.close?'shot':'close';return c.gap<=1.25?'enter':'approach';}if(s==='clinch-entry')return c.ground||c.tied?'skip':c.gap<=1.25?'enter':'approach';if(s==='close-clinch')return c.tied&&!c.ground?'close':c.ground?'skip':c.gap<=1.25?'enter':'approach';return c.ground?'skip':'strike';}
 export function comboName(steps:ComboStep[]){return steps.map(s=>COMBO_STEPS[s]).join(' → ');}
+
+// A sequence requests the actual universal technique, independent of button assignments.
+// Existing paired-position restrictions remain; no silent technique substitution.
+export function sequenceStrikeAllowed(s:Strike,mode:string,ground:boolean,canGroundStrike:boolean){
+ if(!Object.prototype.hasOwnProperty.call(strikeLabels,s))return false;
+ if(ground)return canGroundStrike&&(s==='leadHook'||s==='rearHook');
+ if(mode==='free')return true;
+ if(mode==='clinch')return ['leadElbow','rearElbow','leadKnee','rearKnee','leadHook','rearHook','leadBodyHook','rearBodyHook'].includes(s);
+ return false;
+}
