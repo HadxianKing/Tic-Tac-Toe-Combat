@@ -37,3 +37,6 @@ export function sequenceStrikeAllowed(s:Strike,mode:string,ground:boolean,canGro
 }
 
 export function sameTrigger(a:Pick<Combo,'directions'|'button'|'relative'>,b:Pick<Combo,'directions'|'button'|'relative'>){return a.button===b.button&&!!a.relative===!!b.relative&&a.directions.join()===b.directions.join();}
+
+// A relative and an absolute binding can overlap when the opponent changes sides.
+export function overlappingTrigger(a:Pick<Combo,'directions'|'button'|'relative'>,b:Pick<Combo,'directions'|'button'|'relative'>){if(a.button!==b.button)return false;if(a.directions.join()===b.directions.join())return true;return !!a.relative!==!!b.relative&&a.directions.map(mirrorSector).join()===b.directions.join();}
