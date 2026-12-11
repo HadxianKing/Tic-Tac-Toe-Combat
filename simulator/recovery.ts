@@ -1,3 +1,4 @@
+import {RIG_LENGTHS} from './rig-schema';
 import * as T from 'three';
 import {solve2BoneIK} from './vendor/rfc/src/fighter/kinematics/LimbKinematics.js';
 export type JointPose={p:T.Vector3,q:T.Quaternion};
@@ -24,7 +25,7 @@ export function recoveryFrames(standing:BodyPose,forward:T.Vector3,engine:'canno
   // Infer segment endpoint directions from standing geometry; preserve each rig's own bone orientations.
   for(const [j,side] of ['left','right'].entries()){
    const [upper,fore,hand,thigh,shin,foot]=names(side),sign=j===0?-1:1;
-   const lengths=engine==='cannon'?[.35,.31,.42,.40]:[.36,.34,.51,.50];
+   const lengths=RIG_LENGTHS[engine];
    function segmentPair(a:string,b:string,endName:string,base:T.Vector3,goal:T.Vector3,l1:number,l2:number,hint:T.Vector3){
     const off=goal.clone().sub(base);if(off.length()>l1+l2-.008)goal=base.clone().add(off.setLength(l1+l2-.008));
     if(off.length()<.09)goal=base.clone().addScaledVector(F,.09);

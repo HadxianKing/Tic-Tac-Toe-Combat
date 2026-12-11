@@ -1,3 +1,4 @@
+import {RIG_LENGTHS} from './rig-schema';
 import * as T from 'three';
 import {blendPose,type BodyPose} from './recovery';
 import {solve2BoneIK,safeLimbQuat} from './vendor/rfc/src/fighter/kinematics/LimbKinematics.js';
@@ -25,7 +26,7 @@ export function grapplePose(base:BodyPose,anchor:T.Vector3,forward:T.Vector3,sta
  for(let j=0;j<2;j++){
   const s=j===0?'left':'right',sign=j===0?-1:1;
   const [a,b,e,th,sh,ft]=c?['UpperArm','Forearm','Glove','Thigh','Shin','Foot'].map(n=>s+n):[' upper arm',' forearm',' hand',' thigh',' shin',' foot'].map(n=>s+n);
-  const l=c?[.35,.31,.42,.40]:[.36,.34,.51,.50];
+  const l=RIG_LENGTHS[engine];
   const legAxis=kneeBelly&&top?F:R;const legStart=hip.clone().addScaledVector(legAxis,sign*.14).addScaledVector(U,-.05);
   const foot=kneeBelly&&top?j===0?point(-.02,.24,-.04):point(-.48,.07,.57):stage===4?top?point(-.15,.08,sign*.40):point(-.57,.09,sign*.22):stage===5?top?point(.14,.23,sign*.20):point(-.15,.08,sign*.25):stage===0&&!top?point(-.26,.13,j===0?-.19:.32):stage===1?point(x-.50+(!top&&crawlPhase?Math.sin(crawlPhase+j*Math.PI)*.10:0),.07,sign*.23):stage===2&&j===1?point(x-.38,.07,sign*.23):point(x+.15,.07,sign*.20);
   limb(th,sh,ft,legStart,foot,l[2],l[3],(stage===0||stage===4)&&!top?U.clone().addScaledVector(R,sign*.35):F);
