@@ -1,3 +1,4 @@
+import {enhanceTechniqueSelect} from './technique-favorites';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {canonicalBone,rigAudit,mapImportedFullBody,canonicalPosePoints,type JointFrame,type OrientationFrame} from './rig-retarget';
@@ -26,7 +27,7 @@ export function initMotionViewer(getRigPose?:()=>BodyPose|undefined){
    $('motionStatus').textContent=clip.duration.toFixed(2)+'s · '+bones.size+' mapped joints · actual imported CC0 animation · '+(rigAudit(bones.keys()).missing.length?'mapping incomplete':'core joints mapped');
   }catch(e){if(seq===version)$('motionStatus').textContent='Clip error: '+String(e);}
  }
- async function populate(){if($('motionSelect').options.length)return;const r=await fetch(base+'manifest.json');if(!r.ok)throw Error('Manifest unavailable');const m=await r.json();entries=m.clips;for(const c of m.clips){const o=document.createElement('option');o.value=c.id;o.textContent=c.label;$('motionSelect').append(o);}await load();}
+ async function populate(){if($('motionSelect').options.length)return;const r=await fetch(base+'manifest.json');if(!r.ok)throw Error('Manifest unavailable');const m=await r.json();entries=m.clips;for(const c of m.clips){const o=document.createElement('option');o.value=c.id;o.textContent=c.label;$('motionSelect').append(o);}enhanceTechniqueSelect($('motionSelect'),'clip');await load();}
  panel.addEventListener('toggle',()=>{if(panel.open){populate().catch(e=>$('motionStatus').textContent=String(e));}});$('motionSelect').onchange=load;$('motionReplay').onclick=()=>{if(mixer&&clip)mixer.clipAction(clip).reset().play();};
  let last=performance.now();const project=(v:T.Vector3)=>[v.x*.88-v.z*.48,v.y+.10*(v.x+v.z)];
  function frame(now:number){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;if(!panel.open||!loaded||!root||!mixer)return;mixer.update(dt);root.updateMatrixWorld(true);
