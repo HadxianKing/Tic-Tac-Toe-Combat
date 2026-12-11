@@ -9,3 +9,6 @@ export function attackDrive(command:CombatVector,strike:string|null,time:number,
  return command;
 }
 export function strikeContactRadius(strike:string):number {return /elbow/i.test(strike)?.095:/knee|kick/i.test(strike)?.12:.105;}
+
+// Anatomical point on RFC collider/pose, using the reference duel offsets.
+export function strikeContactSpec(strike:string):{part:'UpperArm'|'Shin'|'Foot'|'Glove',offsetY:number}{if(/elbow/i.test(strike))return {part:'UpperArm',offsetY:-.175};if(/knee/i.test(strike))return {part:'Shin',offsetY:.20};if(/HighKick|BodyKick/.test(strike))return {part:'Shin',offsetY:-.16};if(/kick/i.test(strike))return {part:'Foot',offsetY:0};return {part:'Glove',offsetY:0};}

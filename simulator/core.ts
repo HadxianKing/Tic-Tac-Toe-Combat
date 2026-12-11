@@ -23,7 +23,7 @@ import {Grapple,type AdvancedGround,type GrappleIntent} from './grapple';
 import {grapplePose,blendPose} from './grapple-poses';
 import {profileFor,choice} from './profiles';
 import {Actions,type Action,type Strike,type Gesture} from './actions';
-import {attackDrive,strikeContactRadius} from './combat-shared';
+import {attackDrive,strikeContactRadius,strikeContactSpec} from './combat-shared';
 const YUKA = (Y as any).Vehicle ? Y : (Y as any).default;
 export const DT=1/120;
 export const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
@@ -269,7 +269,8 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
     const f=fighters[i],elbow=strike.toLowerCase().includes('elbow'),knee=/knee/i.test(strike),kick=/kick/i.test(strike);
     const s=sides[sideIndex(i,strike)];
     let point:T.Vector3;
-    if(kick&&/HighKick|BodyKick/.test(strike)){if(engine==='cannon'){const b=f[s+'Shin'];point=vec(b.position).add(new T.Vector3(0,-.16,0).applyQuaternion(b.quaternion));}else point=bodyAt(i,s+' shin').lerp(bodyAt(i,s+' foot'),.8);}
+    if(engine==='cannon'){const spec=strikeContactSpec(strike);if(spec.part==='Foot')point=footPositions(i)[s==='left'?0:1];else if(spec.part==='Glove')point=handPositions(i)[s==='left'?0:1];else{const b=f[s+spec.part];point=vec(b.position).add(new T.Vector3(0,spec.offsetY,0).applyQuaternion(b.quaternion));}}
+    else if(kick&&/HighKick|BodyKick/.test(strike)){if(engine==='cannon'){const b=f[s+'Shin'];point=vec(b.position).add(new T.Vector3(0,-.16,0).applyQuaternion(b.quaternion));}else point=bodyAt(i,s+' shin').lerp(bodyAt(i,s+' foot'),.8);}
     else if(kick)point=footPositions(i)[s==='left'?0:1];
     else if(knee){if(engine==='cannon'){const b=f[s+'Shin'];point=vec(b.position).add(new T.Vector3(0,.20,0).applyQuaternion(b.quaternion));}else point=vec(f.parts.get(s+' thigh').body.translation()).lerp(vec(f.parts.get(s+' shin').body.translation()),.5);}
     else if(!elbow)point=handPositions(i)[s==='left'?0:1];
