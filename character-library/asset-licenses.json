@@ -1,0 +1,40 @@
+{
+  "version": "1.0.0",
+  "generated": "2026-12-12",
+  "disclaimer": "Licensing below is INFERRED from file metadata (generators, material names) and the project's documented asset sources. It is NOT legal confirmation. The owner must verify redistribution rights before any PUBLIC distribution.",
+  "repositoryVisibilityWarning": "Redistribution status assumes a PRIVATE repository used by the owner. If HadxianKing/Tic-Tac-Toe-Combat is or becomes PUBLIC, re-review every item below — Mixamo and Tripo3D terms restrict standalone public redistribution.",
+  "entries": [
+    {
+      "assets": ["characters/vanguard/models/fighter.glb"],
+      "inferredOrigin": "Mixamo / Adobe (character 'Vanguard', mixamorig skeleton, blendergltf export)",
+      "inferredLicense": "Mixamo Standard License (Adobe)",
+      "permittedUse": "Royalty-free use of characters/animations in personal and commercial projects by the licensed Adobe account holder.",
+      "restrictions": "Standalone redistribution / resale of the raw Mixamo asset is NOT permitted. Acceptable to include inside a project. Public standalone asset hosting is a gray area.",
+      "redistributionStatus": "review_required_if_public",
+      "attribution": "Character 'Vanguard' and animations via Adobe Mixamo."
+    },
+    {
+      "assets": [
+        "experimental-skins/ai-skin-01/mesh.glb",
+        "experimental-skins/ai-skin-02/mesh.glb",
+        "experimental-skins/ai-skin-03/mesh.glb",
+        "experimental-skins/ai-skin-04/mesh.glb"
+      ],
+      "inferredOrigin": "Tripo3D (https://tripo3d.ai) AI generation",
+      "inferredLicense": "Tripo3D output license (depends on the generating account's plan/tier)",
+      "permittedUse": "Ownership/commercial rights depend on the Tripo3D subscription tier active when generated. Free-tier outputs often carry restrictions.",
+      "restrictions": "Verify the Tripo3D account tier and output license before public redistribution. AI-generated model IP terms vary.",
+      "redistributionStatus": "review_required",
+      "attribution": "Generated with Tripo3D."
+    },
+    {
+      "assets": ["shared/sources/Standing_Walk_Forward_1761550654441.fbx"],
+      "inferredOrigin": "Mixamo / Adobe (animation 'Standing Walk Forward')",
+      "inferredLicense": "Mixamo Standard License (Adobe)",
+      "permittedUse": "Royalty-free use in projects by the licensed account holder.",
+      "restrictions": "No standalone redistribution of raw Mixamo files.",
+      "redistributionStatus": "review_required_if_public",
+      "attribution": "Animation via Adobe Mixamo."
+    }
+  ]
+}

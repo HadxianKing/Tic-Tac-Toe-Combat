@@ -1,0 +1,25 @@
+{
+  "id": "ai-skin-02",
+  "classification": "standalone-ai-mesh",
+  "status": "experimental-incompatible",
+  "origin": "Tripo3D (https://tripo3d.ai)",
+  "mesh": { "path": "mesh.glb", "format": "GLB (glTF 2.0)", "bytes": 12376272, "sha256": "89b74bed027e05c0330729cf02fa2db68d70b47952fdfefac9b652717d87cb04" },
+  "originalPath": "client/public/animations/jab.glb",
+  "originalFilenameMisleading": true,
+  "geometry": { "vertices": 217255, "triangles": 417486 },
+  "rig": { "skeleton": null, "bones": 0, "skins": 0 },
+  "animations": [],
+  "materials": ["tripo_material_1d214973-5e99-416a-b3cb-a231c9855faf"],
+  "textures": { "embedded": 3, "mime": "image/jpeg", "external": "none" },
+  "compatibility": {
+    "gameReady": false,
+    "reasons": [
+      "No skeleton / not rigged (0 bones) — cannot be driven by the Mixamo animation system.",
+      "Very high poly (217255 verts) — unsuitable for real-time use without decimation.",
+      "Was stored under client/public/animations/ with a misleading move name; contains no animation."
+    ],
+    "pathToGameUse": "Would require retopology/decimation + rigging to the mixamo-standard-49 skeleton + skin weighting."
+  }
+,
+  "license": "See asset-licenses.json (inferred Tripo3D; redistribution review_required)."
+}
