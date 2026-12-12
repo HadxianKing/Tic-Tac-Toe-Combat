@@ -132,7 +132,7 @@ export function pairedGroundStep(state,input,dt){
  if(state.transitionActive)return {sweep:0,dominance:state.dominance||0,sweepPosition:null,event:"transition-active"};
  if(t.up)return {...reset,event:"release-top",standing:top,grounded:bottom,posture:state.position==="turtle"||state.position==="back-control"?"turtle":"supine"};
  const dominance=state.position==="back-control"?(state.dominance||0)+dt:0;
- if(state.position==="back-control"&&dominance>=BACK_CONTROL_SECONDS-1e-8)return {...reset,event:"referee-reset"};
+ if(!state.passiveOpponent&&state.position==="back-control"&&dominance>=BACK_CONTROL_SECONDS-1e-8)return {...reset,event:"referee-reset"};
  const reversal=REVERSALS[state.position];
  if(reversal&&b.down){
   // A changed position resets the old attempt. Prior adapters must supply sweepPosition.
@@ -147,3 +147,25 @@ export function pairedGroundStep(state,input,dt){
 }
 export function soloGroundStep(posture,input){if(posture!=="turtle"&&posture!=="supine")return {event:"delegate"};if(input.up)return {event:"voluntary-rise",damageImmune:false};if(posture==="turtle"&&input.down)return {event:"roll-supine",posture:"supine"};if(input.move)return {event:"scoot",posture};return {event:"stay",posture};}
 export function reentryRule(attacker,target,contactEligible){if(attacker!=="standing"||!contactEligible)return {event:"reject"};if(target==="supine"||target==="turtle")return {event:"reenter",position:target==="turtle"?"turtle":"half-guard"};return {event:"reject"};}
+
+// Independent per-fighter posture lifecycle. Review-only adapter contract, not live physics.
+// Time begins after a pair is released. Registered contact resets idle time; recovery is vulnerable.
+export class SoloGroundBook {
+ constructor({idleSeconds=3,riseSeconds=3}={}){if(!(idleSeconds>0&&riseSeconds>0))throw RangeError('invalid timer');this.idleSeconds=idleSeconds;this.riseSeconds=riseSeconds;this.states=new Map();}
+ detach(id,posture){if(!['supine','turtle'].includes(posture))throw RangeError('invalid solo posture');this.cancelAttacker(id);this.states.set(id,{posture,idle:0,rise:0,pending:null});return this.snapshot(id);}
+ snapshot(id){const s=this.states.get(id);return s?{...s,pending:s.pending?{...s.pending}:null,damageImmune:false}:{posture:'standing',idle:0,rise:0,pending:null,damageImmune:false};}
+ cancelAttacker(attacker){for(const s of this.states.values())if(s.pending?.attacker===attacker)s.pending=null;}
+ cancelTarget(id){const s=this.states.get(id);if(s)s.pending=null;}
+ request(attacker,target,eligible){const s=this.states.get(target);if(!eligible||attacker===target||this.states.has(attacker)||!s||s.pending||[...this.states.values()].some(x=>x.pending?.attacker===attacker))return {event:'reject'};if(s.posture==='rising'){s.pending={attacker,kind:'extended-clinch'};return {event:'queue-extended-clinch',attacker,target};}if(s.posture==='supine'||s.posture==='turtle'){s.pending={attacker,kind:'reentry',position:s.posture==='turtle'?'turtle':'half-guard'};return {event:'reserve-reentry',attacker,target,position:s.pending.position};}return {event:'reject'};}
+ commitReentry(attacker,target,eligible){const s=this.states.get(target);if(!s||s.pending?.attacker!==attacker||s.pending.kind!=='reentry')return {event:'reject'};if(!eligible){s.pending=null;return {event:'cancel'};}const position=s.pending.position;this.states.delete(target);return {event:'reenter',attacker,target,position};}
+ step(id,dt,{passive=false,touched=false,up=false,down=false,move=false,ko=false,animationComplete=false,pendingEligible=false}={}){
+ if(!Number.isFinite(dt)||dt<0)throw RangeError('invalid simulation step');const s=this.states.get(id);if(!s)return {event:'standing',damageImmune:false};
+ if(ko){this.states.delete(id);this.cancelAttacker(id);return {event:'knockout',damageImmune:false};}
+ if(s.pending?.kind==='reentry')return {event:'reentry-reserved',...this.snapshot(id)};
+ if(s.posture==='rising'){s.rise=Math.min(this.riseSeconds,s.rise+dt);if(s.rise>=this.riseSeconds-1e-8&&animationComplete){const p=s.pending;this.states.delete(id);return p?.kind==='extended-clinch'&&pendingEligible?{event:'attach-extended-clinch',attacker:p.attacker,target:id,range:'extended',damageImmune:false}:{event:'standing',damageImmune:false};}return {event:'rising',...this.snapshot(id),progress:s.rise/this.riseSeconds};}
+ if(touched||move||up||down)s.idle=0;else s.idle+=dt;
+ if(up||passive&&s.idle>=this.idleSeconds-1e-8){s.posture='rising';s.rise=0;return {event:'begin-rise',...this.snapshot(id)};}
+ if(s.posture==='turtle'&&down){s.posture='supine';return {event:'roll-supine',...this.snapshot(id)};}
+ return {event:move?'scoot':'stay',...this.snapshot(id)};
+ }
+}

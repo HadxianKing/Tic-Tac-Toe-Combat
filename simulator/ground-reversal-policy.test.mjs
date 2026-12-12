@@ -48,3 +48,9 @@ function runPolicyTests(){
  return cases;
 }
 for(const [name,passed] of runPolicyTests())test(name,()=>assert.equal(passed,true));
+
+
+import {SoloGroundBook} from './ground-reversal-policy.mjs';
+test('independent passive recovery waits three untouched seconds; contact resets timer; rising stays vulnerable',()=>{const b=new SoloGroundBook();b.detach(1,'supine');assert.equal(b.step(1,2.9,{passive:true}).event,'stay');assert.equal(b.step(1,.2,{passive:true,touched:true}).idle,0);assert.equal(b.step(1,3,{passive:true}).event,'begin-rise');assert.equal(b.snapshot(1).damageImmune,false);assert.equal(b.step(1,1,{ko:true}).event,'knockout');});
+test('clinch during rise reserves extended tie and waits for actual upright animation commit',()=>{const b=new SoloGroundBook();b.detach(1,'supine');b.step(1,3,{passive:true});assert.equal(b.request(0,1,true).event,'queue-extended-clinch');assert.equal(b.step(1,2.99,{animationComplete:true,pendingEligible:true}).event,'rising');assert.equal(b.step(1,.01,{animationComplete:false,pendingEligible:true}).event,'rising');assert.deepEqual(b.step(1,0,{animationComplete:true,pendingEligible:true}),{event:'attach-extended-clinch',attacker:0,target:1,range:'extended',damageImmune:false});});
+test('solo reentry uses posture and reserves single opponent; invalid range cancels',()=>{const b=new SoloGroundBook();b.detach(1,'turtle');assert.equal(b.request(0,1,true).position,'turtle');assert.equal(b.request(2,1,true).event,'reject');assert.equal(b.commitReentry(0,1,true).position,'turtle');b.detach(1,'supine');assert.equal(b.request(0,1,true).position,'half-guard');assert.equal(b.commitReentry(0,1,false).event,'cancel');assert.equal(b.step(1,20,{}).event,'stay');assert.equal(b.step(1,0,{up:true}).damageImmune,false);});
