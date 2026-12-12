@@ -14,7 +14,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,6 +44,39 @@ jobs:
           done
           cp package-lock.json dist/licenses/
           test -f dist/index.html
+      - name: Checkout isolated Avatar 001 test build
+        uses: actions/checkout@v4
+        with:
+          ref: 3f7898aa8a2169ae4bdb8ff2c92693e42bcd50ea
+          path: avatar-candidate
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build and test Avatar 001 separately from the reviewed release
+        working-directory: avatar-candidate/simulator
+        run: |
+          python -m pip install numpy scipy scikit-image vtk trimesh
+          python build-avatar001.py
+          npm install --ignore-scripts --no-audit --no-fund
+          npm test
+          npm run build -- --base=./
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          npm run preview -- --port 4173 >/tmp/avatar-preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node avatar-record-test.mjs
+          npm run test:browser
+          mkdir -p ../../simulator/dist/avatar001
+          cp -a dist/. ../../simulator/dist/avatar001/
+          cp -a ../../simulator/dist/licenses ../../simulator/dist/avatar001/
+          test -f ../../simulator/dist/avatar001/index.html
+          test -f ../../simulator/dist/avatar001/models/avatar001-default.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: avatar001-gameplay-evidence
+          path: avatar-candidate/simulator/avatar-evidence
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
           name: physics-lab-browser-build
