@@ -11,3 +11,6 @@ export class ClinchDownIntent{held=0;latched=false;reset(){this.held=0;this.latc
 export type SoloPosture='supine'|'turtle'|'rising'|'standing';
 // Pure policy, not yet attached to the existing paired-only runtime.
 export function soloPassiveStep(state:{posture:SoloPosture,untouched:number},dt:number,touched:boolean,passive:boolean){if(state.posture==='standing'||state.posture==='rising')return state;const untouched=touched?0:state.untouched+dt;return {posture:passive&&untouched>=GRAPPLE_TIMING.soloPassiveRiseDelay?'rising' as const:state.posture,untouched};}
+
+export type TrainingMode='grappler'|'clinch-attacker'|'ground-pound';
+export function trainingBehavior(mode:string){return {special:mode==='grappler'||mode==='clinch-attacker'||mode==='ground-pound',seekClinch:mode==='grappler'||mode==='clinch-attacker'||mode==='ground-pound',seekShot:mode==='grappler'||mode==='ground-pound',standingStrike:mode!=='grappler'&&mode!=='ground-pound',groundStrike:mode!=='grappler'&&mode!=='clinch-attacker',forceGroundStrike:mode==='ground-pound'};}
