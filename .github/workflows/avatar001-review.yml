@@ -1,0 +1,43 @@
+name: Avatar 001 candidate and gameplay evidence
+on:
+  push:
+    branches: ['review/avatar001-skin-bridge']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: simulator
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install numpy scipy scikit-image vtk trimesh
+      - run: python build-avatar001.py
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - run: npm run build -- --base=./
+      - name: Record real game and check default player
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          npm run preview -- --port 4173 >/tmp/avatar-preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node avatar-record-test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: avatar001-gameplay-evidence
+          path: simulator/avatar-evidence
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: avatar001-playable-build
+          path: simulator/dist

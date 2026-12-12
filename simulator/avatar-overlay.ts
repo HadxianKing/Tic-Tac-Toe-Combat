@@ -15,11 +15,11 @@ type Entry={fighter:any,sync:()=>boolean,dispose:()=>void};
 async function sha(data:Uint8Array){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data as BufferSource)),b=>b.toString(16).padStart(2,'0')).join('');}
 function bytes(s:unknown){if(typeof s!=='string'||s.length>800000)throw Error('Invalid package field');return Uint8Array.from(atob(s),c=>c.charCodeAt(0));}
 function releaseTemplate(t:Template){const g=new Set<T.BufferGeometry>(),m=new Set<T.Material>(),s=new Set<T.Skeleton>();t.root.traverse(o=>{if(o instanceof T.Mesh){g.add(o.geometry);for(const a of Array.isArray(o.material)?o.material:[o.material])m.add(a);}if(o instanceof T.SkinnedMesh)s.add(o.skeleton);});s.forEach(v=>v.dispose());g.forEach(v=>v.dispose());m.forEach(v=>v.dispose());}
-async function readPackage(file:File):Promise<Template>{
+async function readPackage(file:File,bundled=false):Promise<Template>{
  if(file.size>900000)throw Error('Package exceeds prototype limit');
- const p=JSON.parse(await file.text());if(p.format!=='TTTC-avatar-package-v1'||p.id!=='avatar001-v03')throw Error('Unsupported avatar package');
+ const p=JSON.parse(await file.text());if(p.format!=='TTTC-avatar-package-v1'||p.id!==(bundled?'avatar001-bundled':'avatar001-v03'))throw Error('Unsupported avatar package');
  const model=bytes(p.model),data=bytes(p.calibration);
- if(await sha(model)!==MODEL||await sha(data)!==CAL)throw Error('Avatar package checksum mismatch');
+ if(await sha(model)!==(bundled?p.modelSha256:MODEL)||await sha(data)!==(bundled?p.calibrationSha256:CAL))throw Error('Avatar package checksum mismatch');
  const cal:Cal=JSON.parse(new TextDecoder().decode(data));
  if(cal.joints.length!==53||cal.parts.length!==17||parts.some(v=>!cal.parts.includes(v)))throw Error('Invalid calibration');
  const gltf=await new GLTFLoader().parseAsync(model.buffer as ArrayBuffer,'');
@@ -55,8 +55,9 @@ export class AvatarOverlay{
  private template:Template|null=null;private entries:Entry[]=[];private scope='off';private token=0;private failed=new Set<any>();
  constructor(private status:HTMLElement){}
  detach(){this.entries.forEach(e=>e.dispose());this.entries=[];this.failed.clear();}
+ async loadDefault(){try{const r=await fetch(import.meta.env.BASE_URL+'models/avatar001-default.json',{credentials:'same-origin'});if(!r.ok)throw Error('Bundled avatar missing');return await this.load(new File([await r.blob()],'avatar001-default.json'),true);}catch(e){this.status.textContent='Default avatar unavailable — original skin active';return false;}}
  setScope(value:string){this.detach();this.scope=value==='all'?'all':value==='player'?'player':'off';if(this.scope==='off')this.status.textContent='Classic / athletic appearance active';}
- async load(file:File){const token=++this.token;this.status.textContent='Checking local Avatar 001 package…';try{const t=await readPackage(file);if(token!==this.token){releaseTemplate(t);return false;}this.detach();if(this.template)releaseTemplate(this.template);this.template=t;this.scope='player';this.status.textContent='Avatar 001 ready — player only';return true;}catch(e){if(token===this.token)this.status.textContent='Avatar rejected: '+String(e);return false;}}
+ async load(file:File,bundled=false){const token=++this.token;this.status.textContent='Checking local Avatar 001 package…';try{const t=await readPackage(file,bundled);if(token!==this.token){releaseTemplate(t);return false;}this.detach();if(this.template)releaseTemplate(this.template);this.template=t;this.scope='player';this.status.textContent='Avatar 001 ready — player only';return true;}catch(e){if(token===this.token)this.status.textContent='Avatar rejected: '+String(e);return false;}}
  sync(fighters:any[]){
   if(!this.template||this.scope==='off')return;
   const wanted=this.scope==='all'?fighters:fighters.slice(0,1);
@@ -64,6 +65,6 @@ export class AvatarOverlay{
   this.entries=this.entries.filter(e=>wanted.includes(e.fighter));
   for(const f of wanted){if(this.failed.has(f)||this.entries.some(e=>e.fighter===f))continue;try{this.entries.push(attach(f,this.template));}catch{this.failed.add(f);}}
   let ok=0;for(const e of this.entries)if(e.sync())ok++;
-  this.status.textContent=wanted.length?('Avatar 001: '+ok+'/'+wanted.length+' visible · '+(ok===wanted.length?'experimental, same combat rig':'fallback active')):'Avatar 001 requires Cannon combat mode';
+  const message=wanted.length?('Avatar 001: '+ok+'/'+wanted.length+' visible · '+(ok===wanted.length?'experimental, same combat rig':'fallback active')):'Avatar 001 requires Cannon combat mode';if(this.status.textContent!==message)this.status.textContent=message;
  }
 }
