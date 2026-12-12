@@ -1,0 +1,34 @@
+{
+  "id": "vanguard",
+  "gameId": "soldier",
+  "displayName": "Soldier (Vanguard)",
+  "classification": "complete-playable-character",
+  "status": "playable",
+  "style": "All-Rounder",
+  "model": { "path": "models/fighter.glb", "format": "GLB (glTF 2.0)", "bytes": 2160468,
+    "sha256": "dfb230fc1f942f259dd00281a1186953ad602fc5d69067ce63e24b2aa439736b" },
+  "geometry": { "vertices": 7434, "triangles": 11376, "meshes": 2 },
+  "rig": { "skeleton": "mixamo-standard-49", "bonePrefix": "mixamorig:", "bones": 49, "root": "mixamorig:Hips", "skins": 2 },
+  "embeddedAnimations": [
+    { "name": "Idle", "duration_s": 1.97 },
+    { "name": "Run", "duration_s": 0.70 },
+    { "name": "Walk", "duration_s": 1.03 },
+    { "name": "TPose", "duration_s": 0.03 }
+  ],
+  "materials": ["Vanguard_VisorMat", "VanguardBodyMat"],
+  "textures": { "embedded": 2, "mime": "image/jpeg", "external": "none" },
+  "dimensions": { "scaleInGame": 1.0, "collider": "sphere radius 0.35, mass 85, spawn y=1, fixedRotation" },
+  "compatibility": {
+    "skeleton": "Standard Mixamo humanoid — compatible with any mixamorig-rigged animation/character.",
+    "animationSystem": "Driven by embedded clips via THREE AnimationMixer (client/src/components/Fighter.jsx). External per-move animation GLBs are NOT used (clipLoader expects animations[0]; the separate GLBs contain none).",
+    "selfContained": true
+  },
+  "gameIntegration": {
+    "registeredIn": "client/src/data/characters.js",
+    "entry": { "id": "soldier", "name": "Soldier", "modelUrl": "/models/fighter.glb", "style": "All-Rounder", "thumb": null },
+    "component": "client/src/components/Fighter.jsx"
+  },
+  "references": [],
+  "thumbnails": [],
+  "license": "See asset-licenses.json (inferred Mixamo/Adobe)."
+}

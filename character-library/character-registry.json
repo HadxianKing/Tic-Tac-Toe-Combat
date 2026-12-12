@@ -1,0 +1,99 @@
+{
+  "registryVersion": "1.0.0",
+  "generated": "2026-12-12",
+  "sourceWorkspace": "Replit TTTC / Fight Master (3D combat game)",
+  "sourceCommit": "be47639",
+  "description": "Portable character asset registry recovered from the Replit TTTC combat game. Stable IDs assigned during recovery.",
+  "sharedSkeleton": {
+    "id": "mixamo-standard-49",
+    "type": "Mixamo humanoid",
+    "bonePrefix": "mixamorig:",
+    "boneCount": 49,
+    "root": "mixamorig:Hips",
+    "doc": "shared/skeletons/SKELETON.md"
+  },
+  "characters": [
+    {
+      "id": "vanguard",
+      "gameId": "soldier",
+      "displayName": "Soldier (Vanguard)",
+      "style": "All-Rounder",
+      "status": "playable",
+      "classification": "complete-playable-character",
+      "rigged": true,
+      "skeleton": "mixamo-standard-49",
+      "model": "characters/vanguard/models/fighter.glb",
+      "embeddedAnimations": ["Idle", "Run", "Walk", "TPose"],
+      "gameIntegration": {
+        "charactersJs": "client/src/data/characters.js (id: 'soldier', modelUrl: '/models/fighter.glb')",
+        "component": "client/src/components/Fighter.jsx",
+        "defaultScale": 1.0,
+        "physicsCollider": "sphere r=0.35, mass=85, spawn y=1 (fixedRotation)"
+      },
+      "thumbnail": null,
+      "manifest": "characters/vanguard/manifest.json"
+    }
+  ],
+  "experimentalSkins": [
+    {
+      "id": "ai-skin-01",
+      "status": "experimental-incompatible",
+      "classification": "standalone-ai-mesh",
+      "origin": "Tripo3D (https://tripo3d.ai)",
+      "rigged": false,
+      "mesh": "experimental-skins/ai-skin-01/mesh.glb",
+      "originalPath": "client/public/animations/idle.glb",
+      "note": "Byte-identical copy also existed at client/public/animations/walk.glb (exact duplicate). High-poly unrigged sculpt; not wired as a playable character.",
+      "manifest": "experimental-skins/ai-skin-01/manifest.json"
+    },
+    {
+      "id": "ai-skin-02",
+      "status": "experimental-incompatible",
+      "classification": "standalone-ai-mesh",
+      "origin": "Tripo3D (https://tripo3d.ai)",
+      "rigged": false,
+      "mesh": "experimental-skins/ai-skin-02/mesh.glb",
+      "originalPath": "client/public/animations/jab.glb",
+      "manifest": "experimental-skins/ai-skin-02/manifest.json"
+    },
+    {
+      "id": "ai-skin-03",
+      "status": "experimental-incompatible",
+      "classification": "standalone-ai-mesh",
+      "origin": "Tripo3D (https://tripo3d.ai)",
+      "rigged": false,
+      "mesh": "experimental-skins/ai-skin-03/mesh.glb",
+      "originalPath": "client/public/animations/cross.glb",
+      "manifest": "experimental-skins/ai-skin-03/manifest.json"
+    },
+    {
+      "id": "ai-skin-04",
+      "status": "experimental-incompatible",
+      "classification": "standalone-ai-mesh",
+      "origin": "Tripo3D (https://tripo3d.ai)",
+      "rigged": false,
+      "mesh": "experimental-skins/ai-skin-04/mesh.glb",
+      "originalPath": "client/public/animations/low_kick.glb",
+      "manifest": "experimental-skins/ai-skin-04/manifest.json"
+    }
+  ],
+  "sources": [
+    {
+      "id": "src-standing-walk-forward",
+      "type": "animation-source",
+      "format": "FBX",
+      "origin": "Mixamo (presumed)",
+      "file": "shared/sources/Standing_Walk_Forward_1761550654441.fbx",
+      "originalPath": "attached_assets/Standing Walk Forward_1761550654441.fbx"
+    }
+  ],
+  "excludedFromLibrary": {
+    "reason": "Environment / UI assets, not character assets",
+    "items": [
+      "client/public/textures/{asphalt,grass,sand,sky,wood}.* (scene textures)",
+      "client/public/geometries/heart.gltf (UI heart geometry)",
+      "attached_assets/IMG_1291_*.png (screenshot of Replit task UI, not a character reference)",
+      "client/public/sounds/* , client/public/fonts/* (non-character)"
+    ]
+  }
+}

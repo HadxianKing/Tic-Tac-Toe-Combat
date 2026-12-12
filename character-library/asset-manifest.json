@@ -1,0 +1,107 @@
+{
+  "manifestVersion": "1.0.0",
+  "generated": "2026-12-12",
+  "hashAlgorithm": "SHA-256",
+  "note": "Hashes computed on original workspace files; exported copies verified byte-identical (see VERIFICATION.md). Sizes in bytes.",
+  "assets": [
+    {
+      "libraryPath": "characters/vanguard/models/fighter.glb",
+      "originalPath": "client/public/models/fighter.glb",
+      "bytes": 2160468,
+      "sha256": "dfb230fc1f942f259dd00281a1186953ad602fc5d69067ce63e24b2aa439736b",
+      "format": "GLB (glTF 2.0)",
+      "generator": "blendergltf v1.2.0",
+      "geometry": { "vertices": 7434, "triangles": 11376 },
+      "rig": { "skeleton": "mixamo-standard-49", "bones": 49, "skins": 2 },
+      "animations": [
+        { "name": "Idle", "duration_s": 1.97 },
+        { "name": "Run", "duration_s": 0.70 },
+        { "name": "Walk", "duration_s": 1.03 },
+        { "name": "TPose", "duration_s": 0.03 }
+      ],
+      "materials": ["Vanguard_VisorMat", "VanguardBodyMat"],
+      "embeddedTextures": [ { "mime": "image/jpeg" }, { "mime": "image/jpeg" } ],
+      "externalDependencies": "none (self-contained)"
+    },
+    {
+      "libraryPath": "experimental-skins/ai-skin-01/mesh.glb",
+      "originalPath": "client/public/animations/idle.glb",
+      "bytes": 15054048,
+      "sha256": "3bf90bd41681a4445d39642e972a4c3eabf2beb5ebc7f60c3e933337d60b3620",
+      "format": "GLB (glTF 2.0)",
+      "generator": "https://tripo3d.ai",
+      "geometry": { "vertices": 267891, "triangles": 501194 },
+      "rig": { "skeleton": null, "bones": 0, "skins": 0 },
+      "animations": [],
+      "materials": ["tripo_material_6b1dfb26-44b8-42ef-838a-7a6d282e8359"],
+      "embeddedTextures": [ { "mime": "image/jpeg" }, { "mime": "image/jpeg" }, { "mime": "image/jpeg" } ],
+      "externalDependencies": "none (self-contained)"
+    },
+    {
+      "libraryPath": "experimental-skins/ai-skin-02/mesh.glb",
+      "originalPath": "client/public/animations/jab.glb",
+      "bytes": 12376272,
+      "sha256": "89b74bed027e05c0330729cf02fa2db68d70b47952fdfefac9b652717d87cb04",
+      "format": "GLB (glTF 2.0)",
+      "generator": "https://tripo3d.ai",
+      "geometry": { "vertices": 217255, "triangles": 417486 },
+      "rig": { "skeleton": null, "bones": 0, "skins": 0 },
+      "animations": [],
+      "materials": ["tripo_material_1d214973-5e99-416a-b3cb-a231c9855faf"],
+      "embeddedTextures": [ { "mime": "image/jpeg" }, { "mime": "image/jpeg" }, { "mime": "image/jpeg" } ],
+      "externalDependencies": "none (self-contained)"
+    },
+    {
+      "libraryPath": "experimental-skins/ai-skin-03/mesh.glb",
+      "originalPath": "client/public/animations/cross.glb",
+      "bytes": 14261340,
+      "sha256": "eeea05e4346e6ec5144474104515e6ccf9f9f2fbae70d9c5dbed9aa307908183",
+      "format": "GLB (glTF 2.0)",
+      "generator": "https://tripo3d.ai",
+      "geometry": { "vertices": 251782, "triangles": 483980 },
+      "rig": { "skeleton": null, "bones": 0, "skins": 0 },
+      "animations": [],
+      "materials": ["tripo_material_e8571218-6366-4079-ae5f-b4b5cfcb6150"],
+      "embeddedTextures": [ { "mime": "image/jpeg" }, { "mime": "image/jpeg" }, { "mime": "image/jpeg" } ],
+      "externalDependencies": "none (self-contained)"
+    },
+    {
+      "libraryPath": "experimental-skins/ai-skin-04/mesh.glb",
+      "originalPath": "client/public/animations/low_kick.glb",
+      "bytes": 14975872,
+      "sha256": "1cd4f000f9c23d925758a8fd0bff03cbe249bf8312ad47748c5e32e27e4d3b6c",
+      "format": "GLB (glTF 2.0)",
+      "generator": "https://tripo3d.ai",
+      "geometry": { "vertices": 266009, "triangles": 501186 },
+      "rig": { "skeleton": null, "bones": 0, "skins": 0 },
+      "animations": [],
+      "materials": ["tripo_material_d8fa62fb-0527-4486-880c-0eecd147c60c"],
+      "embeddedTextures": [ { "mime": "image/jpeg" }, { "mime": "image/jpeg" }, { "mime": "image/jpeg" } ],
+      "externalDependencies": "none (self-contained)"
+    },
+    {
+      "libraryPath": "shared/sources/Standing_Walk_Forward_1761550654441.fbx",
+      "originalPath": "attached_assets/Standing Walk Forward_1761550654441.fbx",
+      "bytes": 390576,
+      "sha256": "a802ba8f547a2529f325cb04e75f77c94bf05e657487ca22f7c7d6a161b62dca",
+      "format": "FBX",
+      "origin": "Mixamo (presumed)",
+      "note": "Source animation clip; not loaded by the running game."
+    }
+  ],
+  "duplicates": [
+    {
+      "sha256": "3bf90bd41681a4445d39642e972a4c3eabf2beb5ebc7f60c3e933337d60b3620",
+      "canonical": "experimental-skins/ai-skin-01/mesh.glb (from client/public/animations/idle.glb)",
+      "exactCopies": ["client/public/animations/walk.glb"],
+      "bytesSaved": 15054048,
+      "action": "Stored once in library; both originals left intact in the workspace (not deleted)."
+    }
+  ],
+  "totals": {
+    "uniqueAssetsStored": 6,
+    "exactDuplicatesFound": 1,
+    "libraryBytes": 59268576,
+    "libraryBytesHuman": "~57 MB"
+  }
+}
