@@ -25,7 +25,7 @@ import {Grapple,type AdvancedGround,type GrappleIntent} from './grapple';
 import {grapplePose,blendPose} from './grapple-poses';
 import {profileFor,choice} from './profiles';
 import {Actions,contextualStrike,type Action,type Strike,type Gesture} from './actions';
-import {attackDrive,strikeContactRadius,strikeContactSpec} from './combat-shared';
+import {attackDrive,strikeContactRadius,strikeContactSpec,kneeTrajectory} from './combat-shared';
 const YUKA = (Y as any).Vehicle ? Y : (Y as any).default;
 export const DT=1/120;
 export const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
@@ -245,9 +245,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
         ankle=rest.lerp(hip.clone().add(v),w);const off=ankle.clone().sub(hip);if(off.length()>.815)ankle.copy(hip).add(off.setLength(.815));
         knee=solve2BoneIK(hip,ankle,.42,.40,new T.Vector3(0,1,0).addScaledVector(dir,.2));
       }else{
-        const goal=bodyAt(1-i,'abdomen').sub(hip);goal.setLength(Math.min(.42,goal.length()));
-        knee=old.lerp(hip.clone().add(goal),w).sub(hip).setLength(.42).add(hip);
-        ankle=knee.clone().addScaledVector(dir,-.22*w).add(new T.Vector3(0,-.40+.07*w,0));ankle.sub(knee).setLength(.40).add(knee);
+        ({knee,ankle}=kneeTrajectory(hip,old,bodyAt(1-i,'abdomen'),dir,w));
       }
       p[s+'Thigh']={p:hip.clone().lerp(knee,.5),q:safeLimbQuat(hip,knee,forward,up)};
       p[s+'Shin']={p:knee.clone().lerp(ankle,.5),q:safeLimbQuat(knee,ankle,forward,up)};
