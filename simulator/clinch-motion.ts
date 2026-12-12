@@ -1,3 +1,4 @@
+import {GRAPPLE_TIMING} from './grapple-policy';
 import * as T from 'three';
 export type Motion={x:number,z:number};
 export type RadialInteraction='neutral'|'single-pressure'|'stalemate'|'red-drives'|'blue-drives'|'mutual-retreat';
@@ -29,7 +30,7 @@ export const CLINCH_ENTRY_RANGE=1.25;
 export class ClinchContest {
  retreat=0;follow=0;angle=0;leader=-1;previous=new T.Vector3();changed=false;drive=0;
  reset(){this.retreat=this.follow=this.angle=this.drive=0;this.leader=-1;this.previous.set(0,0,0);this.changed=false;}
- step(dt:number,red:Motion,blue:Motion,axis:T.Vector3,extended:boolean,blocked:boolean){
+ step(dt:number,red:Motion,blue:Motion,axis:T.Vector3,extended:boolean,blocked:boolean,exitWindows:readonly number[]=[2/3,2/3]){
   const d=axis.clone().setY(0).normalize(),v=[new T.Vector3(red.x,0,red.z),new T.Vector3(blue.x,0,blue.z)],out=[-v[0].dot(d),v[1].dot(d)],leader=out[0]>.16&&out[0]>=out[1]?0:out[1]>.16?1:-1;
   this.drive=Math.max(0,this.drive-dt);
   if(leader<0){this.reset();return {release:false,drive:-1};}
@@ -37,8 +38,8 @@ export class ClinchContest {
   if(this.leader!==leader){this.reset();this.leader=leader;}
   const turned=this.previous.lengthSq()>.1&&moving.dot(this.previous)<.82;if(turned){this.drive=0;this.changed=this.follow>.08;this.angle=0;this.follow=0;this.retreat=0;}
   this.previous.copy(moving);
-  if(matching){this.follow+=dt;this.retreat=0;this.changed=false;this.angle=0;if(this.follow>=2.5-1e-8){this.drive=.65;this.follow=0;}}
+  if(matching){this.follow+=dt;this.retreat=0;this.changed=false;this.angle=0;if(this.follow>=GRAPPLE_TIMING.follow-1e-8){this.drive=.65;this.follow=0;}}
   else{this.follow=0;this.retreat=extended?this.retreat+dt:0;if(this.changed)this.angle=extended?this.angle+dt:0;}
-  return {release:extended&&!blocked&&(this.retreat>=2/3-1e-8||this.changed&&this.angle>=1/3-1e-8),drive:this.drive>0?1-leader:-1};
+  return {release:extended&&!blocked&&(this.retreat>=(exitWindows[leader]??2/3)-1e-8||this.changed&&this.angle>=1/3-1e-8),drive:this.drive>0?1-leader:-1};
  }
 }

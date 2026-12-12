@@ -1,7 +1,8 @@
+import {GRAPPLE_TIMING,type GroundDefense} from './grapple-policy';
 // Shared standing wrestling arbitration. A shot must begin in close range;
 // it may finish through brief range drift while a genuine tie remains.
-export const SHOT_TIME=1;
-export type WrestlingIntent={down:boolean,up:boolean,striking:boolean,away?:boolean};
+export const SHOT_TIME=GRAPPLE_TIMING.shot;
+export type WrestlingIntent={down:boolean,up:boolean,striking:boolean,away?:boolean,groundDefense?:GroundDefense};
 export function wrestlingStep(dt:number,previous:readonly number[],tied:boolean,close:boolean,intents:readonly WrestlingIntent[],windows:readonly number[]=[2/3,2/3],allowed=true){
  const next=[0,0];if(!tied||!allowed)return {shot:next,winner:-1,stalemate:false};
  const wants=intents.map(x=>x.down&&!x.striking),defends=intents.map(x=>!x.striking&&(x.up||x.down||!!x.away));

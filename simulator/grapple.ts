@@ -1,3 +1,4 @@
+import {GRAPPLE_TIMING,groundStalled,groundDefenseFactor,type GroundDefense} from './grapple-policy';
 // Original TTTC grappling state machine; all timings in simulated seconds.
 import {wrestlingStep,type WrestlingIntent} from './wrestling-intent';
 export type AdvancedGround='mount'|'knee-on-belly';
@@ -5,16 +6,16 @@ export const ADVANCED_GROUND=['knee-on-belly','mount'] as const;
 export const groundLabels:Record<AdvancedGround,string>={'knee-on-belly':'Knee on belly',mount:'Mount'};
 export type GroundStage='knee-on-belly'|'half-guard'|'turtle'|'one-knee'|'rear-body-lock'|'mount'|'back-control';
 export const GROUND_STAGES:GroundStage[]=['half-guard','turtle','one-knee','rear-body-lock','mount','back-control'];
-export const TAKEDOWN_SECONDS=1,ESCAPE_SECONDS=.85,IDLE_RESET_SECONDS=10,CONTESTED_ESCAPE_SECONDS=2,RETURN_ESCAPE_WINDOW=.5;
+export const TAKEDOWN_SECONDS=1,ESCAPE_SECONDS=.85,IDLE_RESET_SECONDS=GRAPPLE_TIMING.contestedReset,CONTESTED_ESCAPE_SECONDS=2,RETURN_ESCAPE_WINDOW=.5;
 export type GrappleIntent=WrestlingIntent;
 export const groundTopScale=(stage:number)=>stage===4?.85:stage===5?.45:stage===0?.45:stage===1?.30:.35;
 export class Grapple {
  advanced:AdvancedGround='mount';
- top=-1;stage=-1;progress=0;shot=[0,0];quiet=0;last='Ready';lastStage=-1;transition=0;cooldown=0;passive=0;contested=0;hitOpening=false;
+ top=-1;stage=-1;progress=0;shot=[0,0];quiet=0;last='Ready';lastStage=-1;transition=0;cooldown=0;passive=0;contested=0;hitOpening=false;defense:GroundDefense='none';
  get active(){return this.top>=0;}
  get bottom(){return this.active?1-this.top:-1;}
  get position(){return this.active?(this.stage===4?this.advanced:GROUND_STAGES[this.stage]):null;}
- reset(){this.top=-1;this.stage=-1;this.progress=0;this.shot=[0,0];this.quiet=0;this.cooldown=RETURN_ESCAPE_WINDOW;this.passive=0;this.lastStage=-1;this.transition=0;this.contested=0;this.hitOpening=false;}
+ reset(){this.top=-1;this.stage=-1;this.progress=0;this.shot=[0,0];this.quiet=0;this.cooldown=RETURN_ESCAPE_WINDOW;this.passive=0;this.lastStage=-1;this.transition=0;this.contested=0;this.hitOpening=false;this.defense='none';}
  resetShots(){this.shot=[0,0];}
  updateStanding(dt:number,close:boolean,intents:GrappleIntent[],tied=close,windows:readonly number[]=[2/3,2/3]){
   this.cooldown=Math.max(0,this.cooldown-dt);if(this.active)return false;
@@ -24,18 +25,18 @@ export class Grapple {
  setAdvanced(position:AdvancedGround){if(!ADVANCED_GROUND.includes(position))return false;if(this.advanced===position)return true;this.advanced=position;return true;}
  startRear(top:number){this.forceTakedown(top);this.stage=3;this.last='Rear body lock';}
  matReturn(){if(this.active&&this.stage===3)this.move(1);}
- forceTakedown(top:number){this.top=top;this.stage=0;this.passive=0;this.lastStage=-1;this.transition=0;this.progress=0;this.quiet=0;this.contested=0;this.hitOpening=false;this.shot=[0,0];this.last='Counter takedown';}
+ forceTakedown(top:number){this.top=top;this.stage=0;this.passive=0;this.lastStage=-1;this.transition=0;this.progress=0;this.quiet=0;this.contested=0;this.hitOpening=false;this.defense='none';this.shot=[0,0];this.last='Counter takedown';}
  // Only registered hits against the bottom create a free escape opening.
  noteBottomHit(){if(this.active)this.hitOpening=true;}
  private move(stage:number){this.lastStage=this.stage;this.stage=stage;this.progress=0;this.quiet=0;this.passive=0;this.contested=0;this.hitOpening=false;this.transition=0;this.last=stage===4?this.advanced:GROUND_STAGES[stage];}
  private escape(timed:boolean){const s=this.stage;if(s===3){this.last='Turn into close clinch';this.reset();return true;}this.move(s===4||s===5?1:s===1&&timed?3:s+1);return false;}
- updateGround(dt:number,intents:GrappleIntent[],damage:boolean,wallMultiplier=1){
+ updateGround(dt:number,intents:GrappleIntent[],damage:boolean,wallMultiplier=1,passiveOpponent=false){
   if(!this.active)return false;this.transition=Math.min(1,this.transition+dt/.42);
-  this.quiet=damage?0:this.quiet+dt;
   const t=intents[this.top],b=intents[this.bottom],hold=t.down&&!t.striking,rise=b.up&&!b.striking;
-  if(this.stage===0&&this.quiet>=IDLE_RESET_SECONDS-1e-8){this.last='Inactivity reset to standing';this.reset();return true;}
+  this.defense=b.striking?'none':b.groundDefense??'none';this.quiet=groundStalled(t,b,damage,passiveOpponent)?this.quiet+dt:0;
+  if(this.quiet>=IDLE_RESET_SECONDS-1e-8){this.last='Inactivity reset to standing';this.reset();return true;}
   // Bottom attacks are not escape defense; top can advance if bottom stops rising.
-  if((this.stage===0||this.stage===1||this.stage===3)&&hold&&!rise&&!damage)this.passive+=dt;else this.passive=0;
+  if((this.stage===0||this.stage===1||this.stage===3)&&hold&&!rise&&this.defense!=='hold'&&!damage)this.passive+=dt;else this.passive=0;
   if(this.passive>=1-1e-8&&this.transition>=1){this.move(this.stage===0?4:this.stage===1?5:1);return false;}
   if(this.stage!==0&&hold&&rise)this.contested+=dt;else this.contested=0;
   if(rise&&!hold)this.progress+=dt*wallMultiplier;else if(!rise)this.progress=Math.max(0,this.progress-dt*.6);
@@ -45,6 +46,6 @@ export class Grapple {
   return false;
  }
  canStrike(i:number){return this.active&&(i===this.top||this.stage!==1&&this.stage!==5);}
- damageScale(i:number){return i===this.top?groundTopScale(this.stage):.22;}
- snapshot(){return {active:this.active,top:this.top,bottom:this.bottom,stage:this.position,advanced:this.advanced,progress:this.progress/ESCAPE_SECONDS,takedown:this.shot.map(v=>v/TAKEDOWN_SECONDS),quiet:this.quiet,contested:this.contested,stageLimit:this.stage===0?IDLE_RESET_SECONDS:CONTESTED_ESCAPE_SECONDS,hitOpening:this.hitOpening,last:this.last};}
+ damageScale(i:number){return i===this.top?groundTopScale(this.stage)*groundDefenseFactor(this.defense,this.position):.22;}
+ snapshot(){return {active:this.active,top:this.top,bottom:this.bottom,stage:this.position,advanced:this.advanced,progress:this.progress/ESCAPE_SECONDS,takedown:this.shot.map(v=>v/TAKEDOWN_SECONDS),quiet:this.quiet,defense:this.defense,contested:this.contested,contestedProgress:this.stage!==0?this.contested/CONTESTED_ESCAPE_SECONDS:0,stageLimit:this.stage===0?IDLE_RESET_SECONDS:CONTESTED_ESCAPE_SECONDS,hitOpening:this.hitOpening,last:this.last};}
 }
