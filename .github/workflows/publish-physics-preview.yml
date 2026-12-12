@@ -64,6 +64,7 @@ jobs:
           export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
           npm run preview -- --port 4173 >/tmp/avatar-preview.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          npx playwright-core install ffmpeg
           node avatar-record-test.mjs
           npm run test:browser
           mkdir -p ../../simulator/dist/avatar001
