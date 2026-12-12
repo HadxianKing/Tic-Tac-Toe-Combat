@@ -1,3 +1,4 @@
+import * as T from 'three';
 // Shared attack movement and contact radius; values copied from the two-fighter reference.
 export type CombatVector={x:number,z:number};
 export function attackDrive(command:CombatVector,strike:string|null,time:number,free:boolean,toward:CombatVector,allowStiff=true):CombatVector {
@@ -12,3 +13,11 @@ export function strikeContactRadius(strike:string):number {return /elbow/i.test(
 
 // Anatomical point on RFC collider/pose, using the reference duel offsets.
 export function strikeContactSpec(strike:string):{part:'UpperArm'|'Shin'|'Foot'|'Glove',offsetY:number}{if(/elbow/i.test(strike))return {part:'UpperArm',offsetY:-.175};if(/knee/i.test(strike))return {part:'Shin',offsetY:.20};if(/HighKick|BodyKick/.test(strike))return {part:'Shin',offsetY:-.16};if(/kick/i.test(strike))return {part:'Foot',offsetY:0};return {part:'Glove',offsetY:0};}
+
+// Anatomical knee trajectory copied from the duel reference. No added reach or hit authority.
+export function kneeTrajectory(hip:T.Vector3,oldKnee:T.Vector3,target:T.Vector3,dir:T.Vector3,w:number){
+ const goal=target.clone().sub(hip);goal.setLength(Math.min(.42,goal.length()));
+ const knee=oldKnee.clone().lerp(hip.clone().add(goal),w).sub(hip).setLength(.42).add(hip);
+ const ankle=knee.clone().addScaledVector(dir,-.22*w).add(new T.Vector3(0,-.40+.07*w,0));ankle.sub(knee).setLength(.40).add(knee);
+ return {knee,ankle};
+}
