@@ -1,3 +1,4 @@
+import {buildAthleticParts} from './original-athletic';
 import * as T from 'three';
 import {HumanFighterMesh} from './vendor/rfc/src/fighter/HumanFighterMesh.js';
 
@@ -14,20 +15,22 @@ export const SKINS=[
  {id:'chinstrap',label:'Chinstrap',skin:0xc18d6b,shorts:0x3a4a69,hair:0x241c18,style:'SLICK_FADE',beard:'DAGESTANI_CHINSTRAP'},
  {id:'mustache',label:'Mustache',skin:0x704732,shorts:0x715329,hair:0x181513,style:'SHAVED',beard:'MUSTACHE_STUBBLE'},
 ] as const;
+export type VisualStyle='arcade'|'athletic';
 export type SkinId=typeof SKINS[number]['id'];
 export type Appearance={id:string,label:string,skin:number,shorts:number,hair:number,style:string,beard:string};
 const custom=new Map<string,Appearance>();
 export function registerSkin(i:number,options:Omit<Appearance,'id'|'label'>){const id='custom-'+i;const s={...options,id,label:'Custom fighter'};custom.set(id,s);return id;}
 export function skinById(id:string):Appearance{return custom.get(id)??SKINS.find(s=>s.id===id)??SKINS[0];}
 export function disposeVisual(obj:T.Object3D){const materials=new Set<T.Material>(),geometries=new Set<T.BufferGeometry>();obj.traverse(o=>{if(o instanceof T.Mesh){geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m);}});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());}
-export function applyCannonSkin(f:any,id:string,i:number){
+export function applyCannonSkin(f:any,id:string,i:number,visual:VisualStyle='arcade'){
  const s=skinById(id),corner=i===0?'RED':'BLUE',base=i===0?0xb74b45:0x457bb7;
  const next=new HumanFighterMesh({isPlayer:i===0,corner,skinColor:s.skin,pantsColor:s.id==='classic'?base:s.shorts,trunksTrimColor:base,hairColor:s.hair,hairStyle:s.style,beardStyle:s.beard,tattooType:'NONE'});
- const parts:Record<string,T.Group>={pelvis:next.buildPelvisMesh(),abdomen:next.buildAbdomenMesh(),chest:next.buildChestMesh(),neck:next.buildNeckMesh(),head:next.buildHeadMesh()};
- for(const side of ['left','right']){parts[side+'UpperArm']=next.buildUpperArmMesh(side);parts[side+'Forearm']=next.buildForearmMesh(side);parts[side+'Glove']=next.buildGloveMesh(side);parts[side+'Thigh']=next.buildThighMesh();parts[side+'Shin']=next.buildShinMesh();parts[side+'Foot']=next.buildFootMesh();}
+ const parts:Record<string,T.Group>=visual==='athletic'?buildAthleticParts(s,base):{pelvis:next.buildPelvisMesh(),abdomen:next.buildAbdomenMesh(),chest:next.buildChestMesh(),neck:next.buildNeckMesh(),head:next.buildHeadMesh()};
+ if(visual==='arcade')for(const side of ['left','right']){parts[side+'UpperArm']=next.buildUpperArmMesh(side);parts[side+'Forearm']=next.buildForearmMesh(side);parts[side+'Glove']=next.buildGloveMesh(side);parts[side+'Thigh']=next.buildThighMesh();parts[side+'Shin']=next.buildShinMesh();parts[side+'Foot']=next.buildFootMesh();}
+ const templates=visual==='athletic'?Object.values(parts).flatMap(p=>p.children.filter(c=>c instanceof T.Mesh).map(c=>(c as T.Mesh).material as T.Material)):[];
  for(const [name,newPart] of Object.entries(parts)){const group=f[name+'Mesh'] as T.Group;for(const child of [...group.children]){group.remove(child);disposeVisual(child);}for(const child of [...newPart.children])group.add(child);}
  // Damage registration clones materials; dispose the unused template materials.
- const previous=f.humanMesh;f.humanMesh=next;f.initDamageVisuals();
+ const previous=f.humanMesh;f.humanMesh=next;f.initDamageVisuals();templates.forEach(m=>m.dispose());
  for(const template of [previous,next])if(template)for(const v of Object.values(template))if(v instanceof T.Material)v.dispose();
 }
 export function applyRapierSkin(meshes:any[],id:string,i:number){
