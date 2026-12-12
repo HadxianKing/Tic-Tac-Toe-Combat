@@ -51,3 +51,7 @@ Motion intake follow-up: dance VRMA and KayKit simulation GLB acquired, exact bl
 
 ## Owner override — 2026-12-11, grappling & Academy
 See GRAPPLE-ACADEMY-ROADMAP.md. Supersedes passive ten-second reset, forced grip preference reset and 2.5s follow timing above. Passive paired practice has no inactivity referee; actual resisting stalemate timer may restart on meaningful position change. Independent unpaired 3s passive recovery is required, not yet implemented. Teaching order striking → clinch → grappling. All exact numerical grip/guard modifiers are provisional game balance, not research measurements.
+
+
+## Arena atmosphere and parity owner directive — 2026-12-11
+See ARENA-PARITY-REGISTER.md. MMA chain-link cage with padded vertices and continuous padded top rail, tiered animated audience, ambient crowd sound and escalation on actual takedown/low-health/KO. Presentation only: preserve collision boundaries, fighter scale, camera framing, shared combat rules and mobile performance. Future cage-climb celebrations require animation/contact acceptance. Every discovered discrepancy stays tracked until implementation, automated checks, device/visual signoff and published build verification. Never claim all duel features ported until explicit parity matrix passes.
