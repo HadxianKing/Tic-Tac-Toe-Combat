@@ -69,11 +69,11 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `0bf5e119a7
 | S01 | Jab, cross, stiff jab/cross and long reach | P | P | P0 | Shared drive; compare reach/damage/timing, stiff cross >= jab, preserve long variants. |
 | S02 | Lead/rear hooks, body hooks, gazelle, overhand | P | P | P0 | Restore approved long hooks and exact trajectory; both sides and ranges. |
 | S03 | Uppercuts, leaping punches, downward body punches | P | P | P0 | All existing exact IDs and alternate binding access; compare movement/contact. |
-| S04 | Lead/rear teep, low kick, rotational body/high kick | P | P | P0 | Lead teep jab reach, rear longer, support pivot/high hip and head/shin contact; same timing. |
-| S05 | Contextual close elbows and knees; hook row retained | P | P | P0 | Shared knee trajectory now exists; exact range, both sides, support foot and hit verification. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial. |
+| S04 | Lead/rear teep, low kick, rotational body/high kick | P | P | P0 | Lead teep jab reach, rear longer, support pivot/high hip and head/shin contact; same timing. Shared full reference Cannon leg trajectory, support foot and hip rotation, nearest low-kick target, target eligibility and radii; sampling frequency/physical pose and measured effective range remain open. |
+| S05 | Contextual close elbows and knees; hook row retained | P | P | P0 | Shared knee trajectory now exists; exact range, both sides, support foot and hit verification. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial. Shared full reference Cannon leg trajectory, support foot and hip rotation, nearest low-kick target, target eligibility and radii; sampling frequency/physical pose and measured effective range remain open. |
 | S06 | True flying knee, flying kick and held-up roundhouse | O | O | P1 | No fake alias; actual air phase, root travel, landing, physical hit. |
 | S07 | Striking into clinch / third-party hits | N | P | P0 | Multi-victim real contact, no auto-unlink, correct angles and team filters. |
-| S08 | Spatial swept contact and per-victim deduplication | P | P | P0 | Duel collider samples vs crowd pose proxies; same target zones and first contact, no invisible hits. |
+| S08 | Spatial swept contact and per-victim deduplication | P | P | P0 | Duel collider samples vs crowd pose proxies; same target zones and first contact, no invisible hits. Shared full reference Cannon leg trajectory, support foot and hip rotation, nearest low-kick target, target eligibility and radii; sampling frequency/physical pose and measured effective range remain open. |
 | S09 | Damage registry, toughness, contact vs miss | I | I | P0 | Common base damage, equal abilities, abs damage at 100–500% HP; compare clean/blocked. |
 | S10 | Geometric guard / forearm interception and leg checks | P | P | P0 | Duel interception and low check vs crowd facing/chip; same ordering and leg response. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial. |
 | S11 | Stationary guard bonus, angle and rotation mitigation | P | P | P0 | Guard chip 2.5/5 candidate; no damage for miss; compare both adapters. |
@@ -310,9 +310,9 @@ These identifiers are present in source, not proof of actual contact, animation,
 
 ### Code dependency and adapter inventory
 
-- Shared local imports (19): `./actions`, `./arena-rules`, `./clinch-motion`, `./combat-shared`, `./combinations`, `./defense`, `./grapple`, `./grapple-policy`, `./grapple-poses`, `./grips`, `./impact`, `./official`, `./official-contact`, `./profiles`, `./recovery`, `./skins`, `./vendor/rfc/src/fighter/RagdollFighter.js`, `./vendor/rfc/src/fighter/kinematics/LimbKinematics.js`, `./wrestling-intent`.
+- Shared local imports (20): `./actions`, `./arena-rules`, `./clinch-motion`, `./combat-shared`, `./combinations`, `./defense`, `./grapple`, `./grapple-policy`, `./grapple-poses`, `./grips`, `./impact`, `./melee-contact`, `./official`, `./official-contact`, `./profiles`, `./recovery`, `./skins`, `./vendor/rfc/src/fighter/RagdollFighter.js`, `./vendor/rfc/src/fighter/kinematics/LimbKinematics.js`, `./wrestling-intent`.
 - Duel-only local imports: `./gait`, `./vendor/rfc/src/ai/FighterAI.js`, `./vendor/stick-steel/lib/rig/physics`.
-- Crowd-only local imports: `./celebrations`, `./core`, `./melee-contact`, `./referee-blast`, `./roster`.
+- Crowd-only local imports: `./celebrations`, `./core`, `./referee-blast`, `./roster`.
 - Duel named functions (47): boundedInput, relativeInput, seekInput, createLab, setSkin, setVisualStyle, rootRotation, rootPoint, initGait, gaitFeet, cannonGait, bodyPoints, footPositions, sync, handPositions, targetPair, attackState, sideIndex, toward, kickGoal, cannonClinch, cannonPush, rapierHands, bodyAt, strikeSample, fall, capturePose, applyRise, recover, advanceRise, checkPose, impact, sequenceTargetValid, sequenceStrike, action, beginGround, finishGround, refereeGround, startRefBreak, stepRefBreak, groundStep, step, release, perturb, pose, metrics, dispose.
 - Crowd named functions (27): crowdRoster, nearestTarget, bound, createCrowd, knockDown, unlink, link, direction, resetStrikeContacts, gripAllows, begin, startGround, rearEntry, sequenceTargetValid, beginSequence, endSequence, sequenceStrike, action, poseStrike, step, sync, faceBars, metrics, setVisualStyle, setSkin, bodyPoints, dispose.
 
@@ -324,7 +324,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (135 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (136 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -461,4 +461,5 @@ Source-derived literal-name extraction (135 simulator literals, 1 asset literals
 - AUD-G08 reversal landings use existing positions; mount does not fake full guard
 - AUD-G07 live duel reversal flips top and preserves health while transitioning
 - AUD-G07 live crowd reversal from bottom reserves pair and swaps actual actor IDs
+- AUD-S08 reference strike lanes are identical across pose and body adapters
 - all 17 registered CC0 clips match source manifest and contain humanoid animation

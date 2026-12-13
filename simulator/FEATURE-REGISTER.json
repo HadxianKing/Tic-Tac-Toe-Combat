@@ -1117,10 +1117,11 @@
         "actions.ts",
         "combat-shared.ts",
         "core.ts",
-        "crowd.ts"
+        "crowd.ts",
+        "melee-contact.ts"
       ],
-      "acceptance": "Lead teep jab reach, rear longer, support pivot/high hip and head/shin contact; same timing.",
-      "verification": "Open for complete acceptance",
+      "acceptance": "Lead teep jab reach, rear longer, support pivot/high hip and head/shin contact; same timing. Shared full reference Cannon leg trajectory, support foot and hip rotation, nearest low-kick target, target eligibility and radii; sampling frequency/physical pose and measured effective range remain open.",
+      "verification": "Common leg geometry and reference contact lanes candidate; CI pending",
       "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -1148,10 +1149,11 @@
         "actions.ts",
         "combat-shared.ts",
         "core.ts",
-        "crowd.ts"
+        "crowd.ts",
+        "melee-contact.ts"
       ],
-      "acceptance": "Shared knee trajectory now exists; exact range, both sides, support foot and hit verification. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial.",
-      "verification": "Shared-rule candidate; CI and matched gameplay review required",
+      "acceptance": "Shared knee trajectory now exists; exact range, both sides, support foot and hit verification. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial. Shared full reference Cannon leg trajectory, support foot and hip rotation, nearest low-kick target, target eligibility and radii; sampling frequency/physical pose and measured effective range remain open.",
+      "verification": "Common leg geometry and reference contact lanes candidate; CI pending",
       "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -1239,8 +1241,8 @@
         "core.ts",
         "crowd.ts"
       ],
-      "acceptance": "Duel collider samples vs crowd pose proxies; same target zones and first contact, no invisible hits.",
-      "verification": "Open for complete acceptance",
+      "acceptance": "Duel collider samples vs crowd pose proxies; same target zones and first contact, no invisible hits. Shared full reference Cannon leg trajectory, support foot and hip rotation, nearest low-kick target, target eligibility and radii; sampling frequency/physical pose and measured effective range remain open.",
+      "verification": "Common leg geometry and reference contact lanes candidate; CI pending",
       "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -4267,6 +4269,7 @@
       "./grapple-poses",
       "./grips",
       "./impact",
+      "./melee-contact",
       "./official",
       "./official-contact",
       "./profiles",
@@ -4284,7 +4287,6 @@
     "crowdOnlyImports": [
       "./celebrations",
       "./core",
-      "./melee-contact",
       "./referee-blast",
       "./roster"
     ],
@@ -4501,7 +4503,8 @@
       "AUD-G07 reversal pilot takes two uninterrupted seconds despite top strikes, cancels on top up, swaps roles once",
       "AUD-G08 reversal landings use existing positions; mount does not fake full guard",
       "AUD-G07 live duel reversal flips top and preserves health while transitioning",
-      "AUD-G07 live crowd reversal from bottom reserves pair and swaps actual actor IDs"
+      "AUD-G07 live crowd reversal from bottom reserves pair and swaps actual actor IDs",
+      "AUD-S08 reference strike lanes are identical across pose and body adapters"
     ],
     "assetTestNames": [
       "all 17 registered CC0 clips match source manifest and contain humanoid animation"
@@ -4634,6 +4637,11 @@
       "date": "2026-12-12",
       "summary": "Live limited paired reversal pilot and ring: role swap in existing half/turtle/knee/back poses, no top-hit reset; top UP cancels pending sweep but independent release remains outstanding. Not universal or video-verified technique. Keep unsupported mount, full guard, side, north-south disabled.",
       "prior": "3d5327e16b03d25edd7d82f9466f89db4afe9e03"
+    },
+    {
+      "date": "2026-12-12",
+      "summary": "Previous full combined build CI 49073898119 passed. Extracted original duel Cannon leg geometry for both engines and canonical contact target lanes; no added limb reach or damage. Actual all-strike range and timing tests still required.",
+      "prior": "8dd214862d30636579570794422c7b845b88810a"
     }
   ]
 }

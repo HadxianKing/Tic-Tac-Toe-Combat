@@ -1,3 +1,4 @@
+import {strikeBodyTargets} from './melee-contact';
 import {GRAPPLE_TIMING,ClinchDownIntent,groundDefenseIntent,standingFeedback,emptyFeedback,trainingBehavior,type TrainingMode} from './grapple-policy';
 import {maintainedGripStrikeAllowed,holderExitWindow} from './grips';
 import {sequenceStrikeAllowed} from './combinations';
@@ -25,7 +26,7 @@ import {Grapple,type AdvancedGround,type GrappleIntent} from './grapple';
 import {grapplePose,blendPose} from './grapple-poses';
 import {profileFor,choice} from './profiles';
 import {Actions,contextualStrike,type Action,type Strike,type Gesture} from './actions';
-import {attackDrive,strikeContactRadius,strikeContactSpec,kneeTrajectory,strikeSideIndex} from './combat-shared';
+import {attackDrive,strikeContactRadius,strikeContactSpec,applyLegStrikePose,nearestLegTarget,strikeSideIndex} from './combat-shared';
 const YUKA = (Y as any).Vehicle ? Y : (Y as any).default;
 export const DT=1/120;
 export const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
@@ -151,7 +152,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
   const legStrike=(s:string|null)=>!!s&&/knee|kick/i.test(s);
   const gesturePunch=(s:string|null)=>!!s&&/^(lead|rear)(Uppercut|BodyPunch|Hook|BodyHook|Extended|Leap|GazelleHook|Overhand)$/.test(s);
   const abdomen=(i:number)=>bodyAt(i,engine==='cannon'?'abdomen':'pelvis');
-  function kickGoal(i:number,strike:string){if(/HighKick/.test(strike))return bodyAt(1-i,'head');if(!/LowKick/.test(strike))return abdomen(1-i);const names=engine==='cannon'?['leftThigh','rightThigh','leftShin','rightShin']:['left thigh','right thigh','left shin','right shin'];const low=/LowKick/.test(strike),a=bodyAt(1-i,names[low?2:0]),b=bodyAt(1-i,names[low?3:1]);return a.distanceTo(position(i))<b.distanceTo(position(i))?a:b;}
+  function kickGoal(i:number,strike:string){if(/HighKick/.test(strike))return bodyAt(1-i,'head');if(!/LowKick/.test(strike))return abdomen(1-i);const names=engine==='cannon'?['leftThigh','rightThigh','leftShin','rightShin']:['left thigh','right thigh','left shin','right shin'];const low=/LowKick/.test(strike),a=bodyAt(1-i,names[low?2:0]),b=bodyAt(1-i,names[low?3:1]);return nearestLegTarget(a,b,position(i));}
   function cannonClinch(i:number,tied:boolean){
     const f=fighters[i],p=f.currentPoseTarget;if(!p||f.ragdollMode!=='HYBRID'||f.limp)return;
     const targets=tied?targetPair(i):sides.map(s=>p[s+'Glove'].p.clone()),forward=new T.Vector3(1,0,0).applyQuaternion(rootRotation(i));
@@ -205,54 +206,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
       p[s+'Forearm']={p:elbow.clone().lerp(end,.5),q:safeLimbQuat(elbow,end,forward,up)};
       p[s+'Glove']={p:end.clone(),q:glove.q};
     });
-    if(strike&&legStrike(strike)){
-      const j=sideIndex(i,strike),s=sides[j];
-      if(/knee/i.test(strike)){
-        const drive=.17*w;for(const n of ['pelvis','abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove'])p[n].p.addScaledVector(dir,drive);
-        const support=sides[1-j],supportHip=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?.15:-.15).applyQuaternion(p.pelvis.q)),supportAnkle=p[support+'Shin'].p.clone().add(new T.Vector3(0,-.20,0).applyQuaternion(p[support+'Shin'].q));
-        const sk=solve2BoneIK(supportHip,supportAnkle,.42,.40,forward);p[support+'Thigh']={p:supportHip.clone().lerp(sk,.5),q:safeLimbQuat(supportHip,sk,forward,up)};p[support+'Shin']={p:sk.clone().lerp(supportAnkle,.5),q:safeLimbQuat(sk,supportAnkle,forward,up)};
-      }
-      const high=/HighKick/.test(strike);
-      const round=/BodyKick/.test(strike)||high, lift=high?1:.55;
-      if(round){
-        // Pivot over the planted foot, elevate the kicking hip by rolling the pelvis,
-        // and counter-lean the upper body. No artificial leg length increase.
-        const support=sides[1-j],supportAnkle=p[support+'Shin'].p.clone().add(new T.Vector3(0,-.20,0).applyQuaternion(p[support+'Shin'].q));
-        supportAnkle.y+=.125*w*lift; // rise onto the ball of the supporting foot
-        const sideAxis=new T.Vector3(0,0,j===0?-1:1).applyQuaternion(p.pelvis.q).setY(0).normalize();
-        const rollAxis=new T.Vector3().crossVectors(sideAxis,up).normalize(),pivot=p.pelvis.p.clone();
-        const roll=new T.Quaternion().setFromAxisAngle(rollAxis,.96*w*lift),yaw=new T.Quaternion().setFromAxisAngle(up,(j===0?-1:1)*1.36*w);
-        const twist=yaw.clone().multiply(roll);
-        p.pelvis.q.premultiply(twist);p.pelvis.p.addScaledVector(dir,.14*w).addScaledVector(up,.175*w*lift);
-        const sh=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?.15:-.15).applyQuaternion(p.pelvis.q));
-        const reach=sh.clone().sub(supportAnkle);if(reach.length()>.817)p.pelvis.p.add(supportAnkle.clone().add(reach.setLength(.817)).sub(sh));
-        // Find a feasible small hip correction toward head height, respecting both leg lengths.
-        const supportOffset=new T.Vector3(0,-.06,j===0?.15:-.15).applyQuaternion(p.pelvis.q),kickOffset=new T.Vector3(0,-.06,j===0?-.15:.15).applyQuaternion(p.pelvis.q),headGoal=kickGoal(i,strike),baseHip=p.pelvis.p.clone();let best=baseHip.clone(),cost=Math.max(0,baseHip.clone().add(kickOffset).distanceTo(headGoal)-.80);
-        if(cost>.005&&w>.20){for(const dx of [0,.045,.09,.135,.18])for(const dy of [0,.045,.09,.135]){const candidate=baseHip.clone().addScaledVector(dir,dx*w).addScaledVector(up,dy*w);const sh=candidate.clone().add(supportOffset),reach=sh.clone().sub(supportAnkle);if(reach.length()>.817)candidate.add(supportAnkle.clone().add(reach.setLength(.817)).sub(sh));const error=Math.max(0,candidate.clone().add(kickOffset).distanceTo(headGoal)-.80)+candidate.distanceTo(baseHip)*.035;if(error<cost&&candidate.distanceTo(baseHip)<.23){cost=error;best=candidate;}}p.pelvis.p.copy(best);}
-        const actualHip=p.pelvis.p.clone().add(supportOffset);
-        const sk=solve2BoneIK(actualHip,supportAnkle,.42,.40,forward);
-        p[support+'Thigh']={p:actualHip.clone().lerp(sk,.5),q:safeLimbQuat(actualHip,sk,forward,up)};p[support+'Shin']={p:sk.clone().lerp(supportAnkle,.5),q:safeLimbQuat(sk,supportAnkle,forward,up)};
-        const supportFoot=p[support+'Foot'],toeDir=forward.clone().applyQuaternion(yaw).setY(0).normalize(),heelAxis=new T.Vector3().crossVectors(up,toeDir).normalize();supportFoot.p.addScaledVector(up,.06*w);supportFoot.q.premultiply(yaw).premultiply(new T.Quaternion().setFromAxisAngle(heelAxis,.60*w));
-        const counter=new T.Quaternion().setFromAxisAngle(new T.Vector3().crossVectors(up,dir).normalize(),-.66*w*lift).multiply(yaw);
-        for(const n of ['abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove']){p[n].p.sub(pivot).applyQuaternion(counter).add(p.pelvis.p);p[n].q.premultiply(counter);}
-      }
-      if(!round&&!/LowKick|knee/i.test(strike)){const drive=(j===0?.13:.24)*w;for(const n of ['pelvis','abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove'])p[n].p.addScaledVector(dir,drive);const support=sides[1-j],sh=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?.15:-.15).applyQuaternion(p.pelvis.q)),ank=p[support+'Shin'].p.clone().add(new T.Vector3(0,-.20,0).applyQuaternion(p[support+'Shin'].q));const offset=sh.clone().sub(ank);if(offset.length()>.817){const fix=ank.clone().add(offset.setLength(.817)).sub(sh);for(const n of ['pelvis','abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove'])p[n].p.add(fix);}const h=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?.15:-.15).applyQuaternion(p.pelvis.q)),k=solve2BoneIK(h,ank,.42,.40,forward);p[support+'Thigh']={p:h.clone().lerp(k,.5),q:safeLimbQuat(h,k,forward,up)};p[support+'Shin']={p:k.clone().lerp(ank,.5),q:safeLimbQuat(k,ank,forward,up)};}
-      const hip=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?-.15:.15).applyQuaternion(p.pelvis.q));
-      const old=p[s+'Shin'].p.clone().add(new T.Vector3(0,.20,0).applyQuaternion(p[s+'Shin'].q));
-      let knee:T.Vector3,ankle:T.Vector3;
-      if(/kick/i.test(strike)){
-        const rest=p[s+'Shin'].p.clone().add(new T.Vector3(0,-.20,0).applyQuaternion(p[s+'Shin'].q));
-        const goal=kickGoal(i,strike).addScaledVector(dir,-.025);if(round){const lateral=new T.Vector3(-dir.z,0,dir.x);goal.addScaledVector(lateral,(j===0?-1:1)*(.5-a.time/a.duration)*.45);goal.y+=.045;}const v=goal.sub(hip);v.setLength(Math.min(.80,v.length()));
-        ankle=rest.lerp(hip.clone().add(v),w);const off=ankle.clone().sub(hip);if(off.length()>.815)ankle.copy(hip).add(off.setLength(.815));
-        knee=solve2BoneIK(hip,ankle,.42,.40,new T.Vector3(0,1,0).addScaledVector(dir,.2));
-      }else{
-        ({knee,ankle}=kneeTrajectory(hip,old,bodyAt(1-i,'abdomen'),dir,w));
-      }
-      p[s+'Thigh']={p:hip.clone().lerp(knee,.5),q:safeLimbQuat(hip,knee,forward,up)};
-      p[s+'Shin']={p:knee.clone().lerp(ankle,.5),q:safeLimbQuat(knee,ankle,forward,up)};
-      p[s+'Foot']={p:ankle.clone().addScaledVector(dir,/kick/i.test(strike)?.08*w:0).add(new T.Vector3(0,-.035,0)),q:p[s+'Foot'].q};
-      gaitStates[i].suspended=true;
-    }
+    if(strike&&legStrike(strike)){applyLegStrikePose(p,strike,sideIndex(i,strike),w,a.time/a.duration,dir,forward,()=>kickGoal(i,strike));gaitStates[i].suspended=true;}
   }
   function cannonPush(i:number){const f=fighters[i],p=f.currentPoseTarget;if(!p||f.ragdollMode!=='HYBRID')return;const forward=toward(i),w=Math.sin(Math.PI*Math.min(1,actions.modeTime/.45));for(const [j,s] of sides.entries()){const upper=p[s+'UpperArm'],shoulder=upper.p.clone().add(new T.Vector3(0,.175,0).applyQuaternion(upper.q)),goal=p[s+'Glove'].p.clone().lerp(bodyAt(1-i,'chest').addScaledVector(forward,-.08),w);const d=goal.clone().sub(shoulder);if(d.length()>.64)goal.copy(shoulder).add(d.setLength(.64));const elbow=solve2BoneIK(shoulder,goal,.35,.31,new T.Vector3(0,-1,j===0?-.3:.3));p[s+'UpperArm']={p:shoulder.clone().lerp(elbow,.5),q:safeLimbQuat(shoulder,elbow,forward,up)};p[s+'Forearm']={p:elbow.clone().lerp(goal,.5),q:safeLimbQuat(elbow,goal,forward,up)};p[s+'Glove'].p.copy(goal);}}
   function rapierHands(i:number){
@@ -277,7 +231,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
     else if(!elbow)point=handPositions(i)[s==='left'?0:1];
     else if(engine==='cannon'){const b=f[s+'UpperArm'];point=vec(b.position).add(new T.Vector3(0,-.175,0).applyQuaternion(b.quaternion));}
     else {const arm=f.parts.get(s+' upper arm'),fore=f.parts.get(s+' forearm');point=vec(arm.body.translation()).lerp(vec(fore.body.translation()),.52);}
-    const targets=[{zone:'head',center:bodyAt(1-i,'head'),radius:.145},{zone:'body',center:bodyAt(1-i,'chest'),radius:.205},{zone:'abdomen',center:abdomen(1-i),radius:.18}];if(!grapple.active&&(/HighKick|Gazelle|Overhand|Leap/.test(strike)||/^(lead|rear)(Hook|Extended)$/.test(strike)))return {point,targets:targets.filter(t=>t.zone==='head')};if(/BodyHook|BodyKick/.test(strike))return {point,targets:targets.filter(t=>t.zone!=='head')};if(kick){for(const side of sides){for(const part of ['Thigh','Shin'])targets.push({zone:side+' '+part.toLowerCase(),center:bodyAt(1-i,engine==='cannon'?side+part:side+' '+part.toLowerCase()),radius:.13});}}return {point,targets};
+    const targets=strikeBodyTargets(name=>name==='abdomen'?abdomen(1-i):bodyAt(1-i,engine==='cannon'?name:name.replace(/(Thigh|Shin)$/,(s)=>' '+s.toLowerCase())),strike,grapple.active);return {point,targets};
   }
   function fall(i:number){
     const f=fighters[i];if(recovering[i])return;if(i===1)aiGripChosen=false;resolveGrip();contest.reset();practice.down(i);recovering[i]=true;gettingUp[i]=false;rise[i]=null;gaitStates[i].suspended=true;
