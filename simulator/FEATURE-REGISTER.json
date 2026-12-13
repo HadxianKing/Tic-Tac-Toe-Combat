@@ -2901,7 +2901,7 @@
         "build-avatar001-personal.py",
         "character-studio.ts"
       ],
-      "acceptance": "Original or cleared CC0, rest/bone map, physical pose adapter; same skeleton all avatars. Original 53-joint weighted procedural reconstruction available; render transforms only, independent finger/toe motion, textures and physical constraints pending. Personal v1 model stored and validated on prior branch; unified candidate must verify exact model hash and active skin. Likeness, mobile and full combat acceptance remain open. Hero v2 requires new sculpt, surface materials and deformation review; v1 remains rejected visual baseline.",
+      "acceptance": "Original or cleared CC0, rest/bone map, physical pose adapter; same skeleton all avatars. Original 53-joint weighted procedural reconstruction available; render transforms only, independent finger/toe motion, textures and physical constraints pending. Personal v1 model stored and validated on prior branch; unified candidate must verify exact model hash and active skin. Likeness, mobile and full combat acceptance remain open. Hero v2 requires new sculpt, surface materials and deformation review; v1 remains rejected visual baseline. CC0 anatomical review candidate generated with native rig; identity and canonical retarget not accepted.",
       "verification": "Personal asset and prior branch smoke passed CI 49094955015; unified candidate pending",
       "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner",
       "modeEvidence": {
@@ -3049,7 +3049,7 @@
         "character-studio.html",
         "character-studio.ts"
       ],
-      "acceptance": "Multi-view mesh/textures, optimization, consent, not talking avatar only. Local reference and replacement GLB comparison implemented; photo-to-mesh reconstruction still open.",
+      "acceptance": "Multi-view mesh/textures, optimization, consent, not talking avatar only. Local reference and replacement GLB comparison implemented; photo-to-mesh reconstruction still open. CC0 anatomical review candidate generated with native rig; identity and canonical retarget not accepted.",
       "verification": "Open for complete acceptance",
       "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner",
       "modeEvidence": {
