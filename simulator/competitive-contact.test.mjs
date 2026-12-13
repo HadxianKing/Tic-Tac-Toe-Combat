@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DivisionRankings,roundClock} from './competitive-policy.mjs';
+import {resolveGuardContact,rearEligible,entryRoute,nextBackDestination} from './contact-routing-policy.mjs';
+test('round ends after 180 simulated seconds',()=>{assert.equal(roundClock(179).ended,false);assert.equal(roundClock(180).remaining,0);});
+test('ranked result updates records once and title separate from rank',()=>{const d=new DivisionRankings({league:'men',division:'lightweight'});d.register('a');d.register('b');const m={id:'1',a:'a',b:'b',winner:'a',method:'decision',ranked:true,title:true};d.record(m);assert.equal(d.standings().champion,'a');assert.equal(d.standings().contenders[0].id,'b');assert.throws(()=>d.record(m));});
+test('guard input alone cannot block target contact',()=>{assert.equal(resolveGuardContact({targetTime:.5}).outcome,'landed');assert.equal(resolveGuardContact({guardTime:.3,targetTime:.5}).outcome,'landed-through-guard');assert.equal(resolveGuardContact({guardTime:.3,targetTime:.5,guardRedirected:true}).outcome,'blocked');assert.equal(resolveGuardContact({guardTime:.7,targetTime:.5}).outcome,'landed');});
+test('rear entry requires physical angle and range and bypasses side control',()=>{const f={forward:{x:1,z:0},distance:1,maxRange:1.2};assert.equal(rearEligible({...f,offset:{x:-1,z:0}}),true);assert.equal(rearEligible({...f,offset:{x:1,z:0}}),false);assert.equal(rearEligible({...f,offset:{x:-1,z:0},distance:2}),false);assert.equal(entryRoute(true).to,'turtle');assert.equal(entryRoute(false).to,'side-control');});
+test('back to mount selected or forced by opponent turn',()=>{assert.equal(nextBackDestination([]),null);assert.equal(nextBackDestination(['mount']).to,'mount');assert.equal(nextBackDestination([],true).forced,true);});
