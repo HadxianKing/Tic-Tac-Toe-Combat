@@ -16,3 +16,5 @@ export const baseStrikeDamage=(s:string)=>s==='jab'||s==='leadLeap'?14:s==='cros
 export type DefenseProxy={zone:string,center:T.Vector3,radius:number};
 export function guardInterception(before:Sample,after:Sample,hit:{time:number}|null,proxies:DefenseProxy[],radius=.105){return proxies.some(target=>{const intercept=sweptContact({point:before.point,targets:[target]},{point:after.point,targets:[target]},radius);return !!intercept&&(!hit||intercept.time<=hit.time+.025);});}
 export const HIT_REACTION_SECONDS=.30;
+
+export function guardGoal(head:T.Vector3,abdomen:T.Vector3,dir:T.Vector3,side:number,incoming:string|null){const bodyKick=!!incoming&&/^(lead|rear)(Body)?Kick$/.test(incoming);return (bodyKick?abdomen:head).clone().addScaledVector(dir,bodyKick?.24:.13).addScaledVector(new T.Vector3(-dir.z,0,dir.x),side===0?-.18:.18).add(new T.Vector3(0,bodyKick?.10:-.08,0));}

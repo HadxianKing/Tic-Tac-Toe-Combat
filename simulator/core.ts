@@ -18,7 +18,7 @@ import {applyCannonSkin,applyRapierSkin,skinById,type VisualStyle} from './skins
 import {wrestlingConsumesMovement} from './wrestling-intent';
 import {coupleClinch,ClinchContest,CLINCH_ENTRY_RANGE,RELEASE_GAP,type RadialInteraction} from './clinch-motion';
 import {createOfficial} from './official';
-import {defensiveMove,guardChip,rotationLeverage,baseStrikeDamage,guardInterception,HIT_REACTION_SECONDS} from './defense';
+import {defensiveMove,guardChip,rotationLeverage,baseStrikeDamage,guardInterception,HIT_REACTION_SECONDS,guardGoal} from './defense';
 import {officialContact,officialSpacing} from './official-contact';
 import {arenaRadius,turnDamageScale,ArcadeOfficial,RefereePolicy,clearanceDirection,type ArenaSize} from './arena-rules';
 import {gripTargets,gripLabels,GripBook,styleGrip,retreatWindow,GRIP_SWITCH_COOLDOWN,type Grip} from './grips';
@@ -26,7 +26,7 @@ import {Grapple,type AdvancedGround,type GrappleIntent} from './grapple';
 import {grapplePose,blendPose} from './grapple-poses';
 import {profileFor,choice} from './profiles';
 import {Actions,contextualStrike,type Action,type Strike,type Gesture} from './actions';
-import {attackDrive,strikeContactRadius,strikeContactSpec,applyLegStrikePose,nearestLegTarget,strikeSideIndex} from './combat-shared';
+import {attackDrive,strikeContactRadius,strikeContactSpec,applyLegStrikePose,nearestLegTarget,strikeSideIndex,armStrikeTrajectory,handStrikeTarget} from './combat-shared';
 const YUKA = (Y as any).Vehicle ? Y : (Y as any).default;
 export const DT=1/120;
 export const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
@@ -169,39 +169,10 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
       if(!tied&&(!strike||legStrike(strike)||j!==sideIndex(i,strike))&&!(i===0&&guardHands[j])&&!(i===1&&blueGuard))return;
       const upper=p[s+'UpperArm'],glove=p[s+'Glove'];
       const shoulder=upper.p.clone().add(new T.Vector3(0,.175,0).applyQuaternion(upper.q));
-      const end=targets[j].clone();if(!tied&&((i===0&&guardHands[j])||(i===1&&blueGuard&&(!strike||legStrike(strike)||j!==sideIndex(i,strike))))){const incoming=attackState(1-i).punch,bodyKick=!!incoming&&/^(lead|rear)(Body)?Kick$/.test(incoming);end.copy(bodyKick?p.abdomen.p:p.head.p).addScaledVector(dir,bodyKick?.24:.13).addScaledVector(new T.Vector3(-dir.z,0,dir.x),j===0?-.18:.18).add(new T.Vector3(0,bodyKick?.10:-.08,0));}const off=end.clone().sub(shoulder);
+      const end=targets[j].clone();if(!tied&&((i===0&&guardHands[j])||(i===1&&blueGuard&&(!strike||legStrike(strike)||j!==sideIndex(i,strike))))){end.copy(guardGoal(p.head.p,p.abdomen.p,dir,j,attackState(1-i).punch));}const off=end.clone().sub(shoulder);
       if(off.length()>.635)end.copy(shoulder).add(off.setLength(.635));
       let elbow=solve2BoneIK(shoulder,end,.35,.31,tied&&activeGrip==='crossface'&&i===gripOwner&&j===0?new T.Vector3(-dir.z,0,dir.x).multiplyScalar(-1):new T.Vector3(0,-1,j===0?-.3:.3));
-      if(strike&&!legStrike(strike)&&j===sideIndex(i,strike)){
-        const target=/Body(Punch|Hook)/.test(strike)?abdomen(1-i):bodyAt(1-i,strike.includes('Elbow')||/Uppercut|Hook|Extended|Leap|Overhand/.test(strike)?'head':'chest');
-        if(strike.includes('Elbow')){
-          // Drive the actual upper-arm endpoint toward the target, within bone reach.
-          const lateral=new T.Vector3(-dir.z,0,dir.x),sign=j===0?-1:1;
-          const reach=target.clone().sub(shoulder),apex=shoulder.clone().add(reach.setLength(Math.min(.35,reach.length())));
-          // Face-height side-to-side arc: chamber outside, cross the target,
-          // then recover. Keep the glove folded toward the opposite shoulder.
-          const phase=T.MathUtils.clamp(a.time/a.duration,0,1),arc=(.5-phase)*.52;
-          const sweep=apex.clone().addScaledVector(lateral,sign*arc);sweep.y=apex.y;
-          const direction=sweep.sub(shoulder).normalize();elbow.lerp(shoulder.clone().addScaledVector(direction,.35),w);elbow.sub(shoulder).setLength(.35).add(shoulder);
-          const folded=shoulder.clone().sub(elbow).addScaledVector(lateral,-sign*.18).add(new T.Vector3(0,.015,0)).normalize();
-          end.copy(elbow).addScaledVector(folded,.31);
-        }else if(/Hook$/.test(strike)){
-          // Vendor hook-inspired outside-in arc. Keep a bent elbow instead of
-          // reaching for the target with a nearly straight arm. Both hands mirror.
-          const phase=T.MathUtils.clamp(a.time/a.duration,0,1),side=new T.Vector3(-dir.z,0,dir.x),sign=j===0?-1:1;
-          const theta=T.MathUtils.lerp(1.32,-.74,T.MathUtils.smoothstep(phase,.12,.78));
-          const arc=dir.clone().multiplyScalar(Math.cos(theta)).addScaledVector(side,sign*Math.sin(theta));
-          const goal=shoulder.clone().addScaledVector(arc,.49);goal.y=target.y;
-          const wanted=target.clone().addScaledVector(dir,-.06).addScaledVector(side,sign*(.5-phase)*.65);
-          goal.lerp(wanted,.40);end.lerp(goal,w);
-          const reach=end.clone().sub(shoulder);if(reach.length()>.535)end.copy(shoulder).add(reach.setLength(.535));
-          elbow=solve2BoneIK(shoulder,end,.35,.31,side.clone().multiplyScalar(sign).addScaledVector(up,.30));
-        }else{
-          const goal=target.clone().addScaledVector(dir,-.06);if(/Uppercut/.test(strike))goal.y-=.28*(1-w);if(strike==='rearOverhand')goal.y+=.35*Math.sin(Math.PI*Math.min(1,a.time/a.duration*1.6));if(/Extended$/.test(strike)){const side=new T.Vector3(-dir.z,0,dir.x),sign=j===0?-1:1,phase=a.time/a.duration;goal.addScaledVector(side,sign*(.5-phase)*.85);}end.lerp(goal,w);
-          const v=end.clone().sub(shoulder);if(v.length()>.65)end.copy(shoulder).add(v.setLength(.65));
-          elbow=solve2BoneIK(shoulder,end,.35,.31,/Extended$/.test(strike)?new T.Vector3(-dir.z,0,dir.x).multiplyScalar(j===0?-1:1).add(new T.Vector3(0,-.15,0)):new T.Vector3(0,-1,j===0?-.3:.3));
-        }
-      }
+      if(strike&&!legStrike(strike)&&j===sideIndex(i,strike)){const target=handStrikeTarget(strike)==='abdomen'?abdomen(1-i):bodyAt(1-i,handStrikeTarget(strike));({elbow}=armStrikeTrajectory(strike,j,w,a.time/a.duration,dir,shoulder,end,elbow,target));}
       p[s+'UpperArm']={p:shoulder.clone().lerp(elbow,.5),q:safeLimbQuat(shoulder,elbow,forward,up)};
       p[s+'Forearm']={p:elbow.clone().lerp(end,.5),q:safeLimbQuat(elbow,end,forward,up)};
       p[s+'Glove']={p:end.clone(),q:glove.q};

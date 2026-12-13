@@ -1026,10 +1026,11 @@
         "actions.ts",
         "combat-shared.ts",
         "core.ts",
-        "crowd.ts"
+        "crowd.ts",
+        "defense.ts"
       ],
-      "acceptance": "Shared drive; compare reach/damage/timing, stiff cross >= jab, preserve long variants.",
-      "verification": "Open for complete acceptance",
+      "acceptance": "Shared drive; compare reach/damage/timing, stiff cross >= jab, preserve long variants. Shared elbow/hook/extended/uppercut geometry and reference guard destinations; native duel straight punches, contact sample cadence, leg checks and measured physical parity remain open.",
+      "verification": "Common upper-limb path and guard target candidate; CI pending",
       "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -1056,10 +1057,12 @@
       "files": [
         "actions.ts",
         "core.ts",
-        "crowd.ts"
+        "crowd.ts",
+        "combat-shared.ts",
+        "defense.ts"
       ],
-      "acceptance": "Restore approved long hooks and exact trajectory; both sides and ranges.",
-      "verification": "Open for complete acceptance",
+      "acceptance": "Restore approved long hooks and exact trajectory; both sides and ranges. Shared elbow/hook/extended/uppercut geometry and reference guard destinations; native duel straight punches, contact sample cadence, leg checks and measured physical parity remain open.",
+      "verification": "Common upper-limb path and guard target candidate; CI pending",
       "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -1086,10 +1089,12 @@
       "files": [
         "actions.ts",
         "core.ts",
-        "crowd.ts"
+        "crowd.ts",
+        "combat-shared.ts",
+        "defense.ts"
       ],
-      "acceptance": "All existing exact IDs and alternate binding access; compare movement/contact.",
-      "verification": "Open for complete acceptance",
+      "acceptance": "All existing exact IDs and alternate binding access; compare movement/contact. Shared elbow/hook/extended/uppercut geometry and reference guard destinations; native duel straight punches, contact sample cadence, leg checks and measured physical parity remain open.",
+      "verification": "Common upper-limb path and guard target candidate; CI pending",
       "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -1150,10 +1155,11 @@
         "combat-shared.ts",
         "core.ts",
         "crowd.ts",
-        "melee-contact.ts"
+        "melee-contact.ts",
+        "defense.ts"
       ],
-      "acceptance": "Shared knee trajectory now exists; exact range, both sides, support foot and hit verification. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial. Shared full reference Cannon leg trajectory, support foot and hip rotation, nearest low-kick target, target eligibility and radii; sampling frequency/physical pose and measured effective range remain open.",
-      "verification": "Common leg geometry and reference contact lanes candidate; CI pending",
+      "acceptance": "Shared knee trajectory now exists; exact range, both sides, support foot and hit verification. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial. Shared full reference Cannon leg trajectory, support foot and hip rotation, nearest low-kick target, target eligibility and radii; sampling frequency/physical pose and measured effective range remain open. Shared elbow/hook/extended/uppercut geometry and reference guard destinations; native duel straight punches, contact sample cadence, leg checks and measured physical parity remain open.",
+      "verification": "Common upper-limb path and guard target candidate; CI pending",
       "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -1301,10 +1307,11 @@
         "core.ts",
         "crowd.ts",
         "defense.ts",
-        "impact.ts"
+        "impact.ts",
+        "combat-shared.ts"
       ],
-      "acceptance": "Duel interception and low check vs crowd facing/chip; same ordering and leg response. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial.",
-      "verification": "Shared-rule candidate; CI and matched gameplay review required",
+      "acceptance": "Duel interception and low check vs crowd facing/chip; same ordering and leg response. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial. Shared elbow/hook/extended/uppercut geometry and reference guard destinations; native duel straight punches, contact sample cadence, leg checks and measured physical parity remain open.",
+      "verification": "Common upper-limb path and guard target candidate; CI pending",
       "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -4504,7 +4511,9 @@
       "AUD-G08 reversal landings use existing positions; mount does not fake full guard",
       "AUD-G07 live duel reversal flips top and preserves health while transitioning",
       "AUD-G07 live crowd reversal from bottom reserves pair and swaps actual actor IDs",
-      "AUD-S08 reference strike lanes are identical across pose and body adapters"
+      "AUD-S08 reference strike lanes are identical across pose and body adapters",
+      "AUD-S02 shared arm paths keep original limb lengths and intended target lanes",
+      "AUD-S10 shared guard goal moves to body only for body/straight kicks"
     ],
     "assetTestNames": [
       "all 17 registered CC0 clips match source manifest and contain humanoid animation"
@@ -4642,6 +4651,11 @@
       "date": "2026-12-12",
       "summary": "Previous full combined build CI 49073898119 passed. Extracted original duel Cannon leg geometry for both engines and canonical contact target lanes; no added limb reach or damage. Actual all-strike range and timing tests still required.",
       "prior": "8dd214862d30636579570794422c7b845b88810a"
+    },
+    {
+      "date": "2026-12-12",
+      "summary": "Extract upper limb path and guard target from reference duel; crowd uses same anatomical hook, elbow, uppercut and extended path and off-hand guard; native straight punch remains adapter-specific.",
+      "prior": "a6356414c57fb09c42063b17ff0d2acf23a4b26f"
     }
   ]
 }

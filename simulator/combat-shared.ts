@@ -77,3 +77,37 @@ export function applyLegStrikePose(p:BodyPose,strike:string,j:0|1,w:number,phase
 
 }
 export function nearestLegTarget(a:T.Vector3,b:T.Vector3,attacker:T.Vector3){return (a.distanceToSquared(attacker)<b.distanceToSquared(attacker)?a:b).clone();}
+
+// Reference elbow, bent hook, extended punch and uppercut limb paths.
+export function armStrikeTrajectory(strike:string,j:number,w:number,progress:number,dir:T.Vector3,shoulder:T.Vector3,end:T.Vector3,elbow:T.Vector3,target:T.Vector3){const up=new T.Vector3(0,1,0);
+        if(strike.includes('Elbow')){
+          // Drive the actual upper-arm endpoint toward the target, within bone reach.
+          const lateral=new T.Vector3(-dir.z,0,dir.x),sign=j===0?-1:1;
+          const reach=target.clone().sub(shoulder),apex=shoulder.clone().add(reach.setLength(Math.min(.35,reach.length())));
+          // Face-height side-to-side arc: chamber outside, cross the target,
+          // then recover. Keep the glove folded toward the opposite shoulder.
+          const phase=T.MathUtils.clamp(progress,0,1),arc=(.5-phase)*.52;
+          const sweep=apex.clone().addScaledVector(lateral,sign*arc);sweep.y=apex.y;
+          const direction=sweep.sub(shoulder).normalize();elbow.lerp(shoulder.clone().addScaledVector(direction,.35),w);elbow.sub(shoulder).setLength(.35).add(shoulder);
+          const folded=shoulder.clone().sub(elbow).addScaledVector(lateral,-sign*.18).add(new T.Vector3(0,.015,0)).normalize();
+          end.copy(elbow).addScaledVector(folded,.31);
+        }else if(/Hook$/.test(strike)){
+          // Vendor hook-inspired outside-in arc. Keep a bent elbow instead of
+          // reaching for the target with a nearly straight arm. Both hands mirror.
+          const phase=T.MathUtils.clamp(progress,0,1),side=new T.Vector3(-dir.z,0,dir.x),sign=j===0?-1:1;
+          const theta=T.MathUtils.lerp(1.32,-.74,T.MathUtils.smoothstep(phase,.12,.78));
+          const arc=dir.clone().multiplyScalar(Math.cos(theta)).addScaledVector(side,sign*Math.sin(theta));
+          const goal=shoulder.clone().addScaledVector(arc,.49);goal.y=target.y;
+          const wanted=target.clone().addScaledVector(dir,-.06).addScaledVector(side,sign*(.5-phase)*.65);
+          goal.lerp(wanted,.40);end.lerp(goal,w);
+          const reach=end.clone().sub(shoulder);if(reach.length()>.535)end.copy(shoulder).add(reach.setLength(.535));
+          elbow=solve2BoneIK(shoulder,end,.35,.31,side.clone().multiplyScalar(sign).addScaledVector(up,.30));
+        }else{
+          const goal=target.clone().addScaledVector(dir,-.06);if(/Uppercut/.test(strike))goal.y-=.28*(1-w);if(strike==='rearOverhand')goal.y+=.35*Math.sin(Math.PI*Math.min(1,progress*1.6));if(/Extended$/.test(strike)){const side=new T.Vector3(-dir.z,0,dir.x),sign=j===0?-1:1,phase=progress;goal.addScaledVector(side,sign*(.5-phase)*.85);}end.lerp(goal,w);
+          const v=end.clone().sub(shoulder);if(v.length()>.65)end.copy(shoulder).add(v.setLength(.65));
+          elbow=solve2BoneIK(shoulder,end,.35,.31,/Extended$/.test(strike)?new T.Vector3(-dir.z,0,dir.x).multiplyScalar(j===0?-1:1).add(new T.Vector3(0,-.15,0)):new T.Vector3(0,-1,j===0?-.3:.3));
+        }
+
+ return {end,elbow};
+}
+export function handStrikeTarget(strike:string){return /Body(Punch|Hook)/.test(strike)?'abdomen':strike.includes('Elbow')||/Uppercut|Hook|Extended|Leap|Overhand/.test(strike)?'head':'chest';}
