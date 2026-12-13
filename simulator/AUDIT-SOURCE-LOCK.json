@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "618f14901b9d9ebfc8f9118f89e0b0d86d3f1d72",
+  "registerBlob": "25c3bf11b50c05b57cdbbb79be24ad5094947567",
   "files": [
     {
       "path": "academy.ts",
@@ -171,7 +171,7 @@
     },
     {
       "path": "core.ts",
-      "blob": "06c93fd4a126f2e143126356d9b91d5829d79573",
+      "blob": "cd23a855ea39351c07a7061c9f9dd4583ea93e22",
       "features": [
         "A01",
         "A02",
@@ -194,6 +194,7 @@
         "K04",
         "K05",
         "K06",
+        "K10",
         "K11",
         "L01",
         "L02",
@@ -226,7 +227,7 @@
     },
     {
       "path": "crowd.ts",
-      "blob": "fc3c8e4c2bae6fb33e66a2fa29a0f9db121e7b71",
+      "blob": "ca696dac015eb938ceba9d7997e57b6996219109",
       "features": [
         "A01",
         "A02",
@@ -250,6 +251,7 @@
         "K04",
         "K05",
         "K06",
+        "K10",
         "K11",
         "L01",
         "L02",
@@ -304,7 +306,7 @@
     },
     {
       "path": "gait.ts",
-      "blob": "10bdc01c81eb7eff4202453ac021a20f029b3ab0",
+      "blob": "f90ef4a932c19498728897884200d2a941c2ec0e",
       "features": [
         "L01",
         "L04",
@@ -368,9 +370,10 @@
     },
     {
       "path": "grips.ts",
-      "blob": "aeb0fbe9a5e9a714f844bc1404571cdd1eef7c8d",
+      "blob": "23de8da522f0b16e6dadcd4c48512537e118d68b",
       "features": [
         "A05",
+        "K01",
         "K05",
         "K06",
         "K07",
@@ -405,7 +408,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "cfc92f93db81d82d0d75c1d44409fcb1e9f57d89",
+      "blob": "f89062138ac5614aa121a094784207fc7c4f27a6",
       "features": [
         "Q01",
         "Q03",

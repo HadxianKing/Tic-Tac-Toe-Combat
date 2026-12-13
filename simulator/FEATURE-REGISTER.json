@@ -2,9 +2,9 @@
   "schema": 1,
   "auditDate": "2026-12-12",
   "sourceBaseline": "05e35f1d7e61c50f76562c0c5f2705feff63f7ec",
-  "publishedGeneric": "0bf5e119a7e218992082992346fd4df08ecd6a1e",
-  "publishedAvatar": "3dcfad629d63bf662dce1c08a0b72a9532096908",
-  "publishedWorkflow": "dd60bf28751af54504b72dcf32b620d1492b9ae6",
+  "publishedGeneric": "a6356414c57fb09c42063b17ff0d2acf23a4b26f",
+  "publishedAvatar": "a6356414c57fb09c42063b17ff0d2acf23a4b26f",
+  "publishedWorkflow": "fb728069f5d41700e0378c1a5e4dbc550e5ccfc1",
   "sourceCI": "48954755390 (success)",
   "statusLegend": {
     "I": "Implemented (candidate)",
@@ -842,8 +842,8 @@
         "core.ts",
         "crowd.ts"
       ],
-      "acceptance": "Duel cannonGait/clampWalk vs crowd planReferencePose; compare displacement, steps, feet.",
-      "verification": "Open for complete acceptance",
+      "acceptance": "Duel cannonGait/clampWalk vs crowd planReferencePose; compare displacement, steps, feet. Common Cannon foot planner/leg IK or range-dependent grip targets as applicable; root movement, physical constraints and actual visual parity remain open.",
+      "verification": "Shared reference geometry candidate; CI pending",
       "evidence": "COMBAT-v0.19; ROADMAP; V021; issue #2",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -967,8 +967,8 @@
         "core.ts",
         "crowd.ts"
       ],
-      "acceptance": "Procedural approximations only; actual physical balance, joint bounds and collision.",
-      "verification": "Open for complete acceptance",
+      "acceptance": "Procedural approximations only; actual physical balance, joint bounds and collision. Common Cannon foot planner/leg IK or range-dependent grip targets as applicable; root movement, physical constraints and actual visual parity remain open.",
+      "verification": "Shared reference geometry candidate; CI pending",
       "evidence": "COMBAT-v0.19; ROADMAP; V021; issue #2",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -1427,10 +1427,11 @@
         "actions.ts",
         "clinch-motion.ts",
         "core.ts",
-        "crowd.ts"
+        "crowd.ts",
+        "grips.ts"
       ],
-      "acceptance": "Manual crowd entry, frame and release now use shared Actions state; no immediate unlink on button press. Actual pressure/fence timing, AI and rear entry parity remain open.",
-      "verification": "New candidate; CI and actual pair motion review pending",
+      "acceptance": "Manual crowd entry, frame and release now use shared Actions state; no immediate unlink on button press. Actual pressure/fence timing, AI and rear entry parity remain open. Common Cannon foot planner/leg IK or range-dependent grip targets as applicable; root movement, physical constraints and actual visual parity remain open.",
+      "verification": "Shared reference geometry candidate; CI pending",
       "evidence": "V023/V024; GRAPPLE-ACADEMY-ROADMAP; issue #2",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -1692,10 +1693,12 @@
       "files": [
         "grips.ts",
         "technique-favorites.ts",
-        "academy.ts"
+        "academy.ts",
+        "core.ts",
+        "crowd.ts"
       ],
-      "acceptance": "Text exists; paired previews, exact limb usage, research and conditional selection.",
-      "verification": "Open for complete acceptance",
+      "acceptance": "Text exists; paired previews, exact limb usage, research and conditional selection. Common Cannon foot planner/leg IK or range-dependent grip targets as applicable; root movement, physical constraints and actual visual parity remain open.",
+      "verification": "Shared reference geometry candidate; CI pending",
       "evidence": "V023/V024; GRAPPLE-ACADEMY-ROADMAP; issue #2",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -4273,6 +4276,7 @@
       "./combat-shared",
       "./combinations",
       "./defense",
+      "./gait",
       "./grapple",
       "./grapple-policy",
       "./grapple-poses",
@@ -4289,7 +4293,6 @@
       "./wrestling-intent"
     ],
     "duelOnlyImports": [
-      "./gait",
       "./vendor/rfc/src/ai/FighterAI.js",
       "./vendor/stick-steel/lib/rig/physics"
     ],
@@ -4517,7 +4520,9 @@
       "AUD-S08 reference strike lanes are identical across pose and body adapters",
       "AUD-S02 shared arm paths keep original limb lengths and intended target lanes",
       "AUD-S10 shared guard goal moves to body only for body/straight kicks",
-      "AUD-S10 reference leg check uses bounded shin geometry and no automatic hit flag"
+      "AUD-S10 reference leg check uses bounded shin geometry and no automatic hit flag",
+      "AUD-K01 reference grip shifts from nape to shoulder frame with distance",
+      "AUD-L01 common foot planner moves actual crowd steps "
     ],
     "assetTestNames": [
       "all 17 registered CC0 clips match source manifest and contain humanoid animation"
@@ -4670,6 +4675,11 @@
       "date": "2026-12-12",
       "summary": "CI 49074463172 full success. CI 49074581682 and 49074745908 single existing crowd checkpoint failed because new arm trajectory lands enough strikes to KO player before 6s. Preserve target/tie/hit assertion at 6s with explicit 5x player durability, and separate ordinary-HP KO lifecycle test (must observe tie, knockout, rise and ready; no stale pair/target). New contact pacing remains an open measured discrepancy, not certified.",
       "prior": "6b48b976b294f724f9d909152fa878ba4fc6d3d5"
+    },
+    {
+      "date": "2026-12-12",
+      "summary": "Baseline 8bb7d2d CI 49074899718 full success: 170/170 tests, 197 replay rows, zero errors, 133 comparable comparisons, 8 contact disagreements. Unified public pin a6356414 deployment 49074978908 success. Shared Cannon foot planning and close-to-extended grip target geometry candidate.",
+      "prior": "8bb7d2d5d19fd8dc273349010007eb5c445f480b"
     }
   ]
 }

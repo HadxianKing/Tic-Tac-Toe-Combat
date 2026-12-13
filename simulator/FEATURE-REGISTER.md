@@ -2,7 +2,7 @@
 
 Generated from FEATURE-REGISTER.json. Update JSON then run `node audit-register.mjs --refresh` after reviewing changes. Do not hand-edit this view.
 
-Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `0bf5e119a7e218992082992346fd4df08ecd6a1e`; Avatar test `3dcfad629d63bf662dce1c08a0b72a9532096908`. Active simulator + published generic and isolated Avatar branch + review policies + Studio/legacy boundary. Not exhaustive historical chat access; unknowns stay open. I is code presence, not proof of parity.
+Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c57fb09c42063b17ff0d2acf23a4b26f`; Avatar test `a6356414c57fb09c42063b17ff0d2acf23a4b26f`. Active simulator + published generic and isolated Avatar branch + review policies + Studio/legacy boundary. Not exhaustive historical chat access; unknowns stay open. I is code presence, not proof of parity.
 
 **135 feature groups** (not a count of individual tests). I: 27 · mixed: 11 · O: 32 · P: 57 · R: 6 · X: 2. No full parity signoff claimed.
 
@@ -55,11 +55,11 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `0bf5e119a7
 
 | ID | Feature | Duel | Crowd | Priority | Acceptance / next action |
 |---|---|---|---|---|---|
-| L01 | Directional stepping vs spinning/sliding | P | P | P0 | Duel cannonGait/clampWalk vs crowd planReferencePose; compare displacement, steps, feet. |
+| L01 | Directional stepping vs spinning/sliding | P | P | P0 | Duel cannonGait/clampWalk vs crowd planReferencePose; compare displacement, steps, feet. Common Cannon foot planner/leg IK or range-dependent grip targets as applicable; root movement, physical constraints and actual visual parity remain open. |
 | L02 | Forward/back/lateral circling and angle exits | P | P | P0 | Actual opponent-relative directions in all views; preserve approved small-fight feel. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial. |
 | L03 | Level change, down guard, diagonal slow movement | P | P | P0 | Compare pelvis, speed, guard stance, directional response. |
 | L04 | Fence radius, no walk-through, wall rotation/pressure | P | P | P0 | Circle collision unchanged; fence contact, no pin or teleport. |
-| L05 | Foot planting, COM/off-balance, limb/torso constraints | P | P | P0 | Procedural approximations only; actual physical balance, joint bounds and collision. |
+| L05 | Foot planting, COM/off-balance, limb/torso constraints | P | P | P0 | Procedural approximations only; actual physical balance, joint bounds and collision. Common Cannon foot planner/leg IK or range-dependent grip targets as applicable; root movement, physical constraints and actual visual parity remain open. |
 | L06 | Same simulated timing at all counts and frame rates | P | P | P0 | Cannon 60Hz, crowd 30Hz; equivalent seconds/contact tolerance, dropped-step checks. |
 
 ## Strikes
@@ -84,7 +84,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `0bf5e119a7
 
 | ID | Feature | Duel | Crowd | Priority | Acceptance / next action |
 |---|---|---|---|---|---|
-| K01 | Range-gated entry extended→close, frame and release | P | P | P0 | Manual crowd entry, frame and release now use shared Actions state; no immediate unlink on button press. Actual pressure/fence timing, AI and rear entry parity remain open. |
+| K01 | Range-gated entry extended→close, frame and release | P | P | P0 | Manual crowd entry, frame and release now use shared Actions state; no immediate unlink on button press. Actual pressure/fence timing, AI and rear entry parity remain open. Common Cannon foot planner/leg IK or range-dependent grip targets as applicable; root movement, physical constraints and actual visual parity remain open. |
 | K02 | Matched follow 2/3s, unilateral angle and mutual retreat | P | P | P0 | Shared contest, Rapier diagnostic exception; actual reclose/angle behavior. |
 | K03 | Persistent DOWN, UP defense, committed 1s shot | P | P | P0 | Latched intent across drift; valid defense resets; both down standing stall. |
 | K04 | Counter shot, opponent vs self entry, fence restraint | P | P | P0 | Prior crouch entry and counter behavior; no free takedown on own entry. |
@@ -93,7 +93,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `0bf5e119a7
 | K07 | Replace first-selection priority with matchup resolution | P | P | P0 | Selection-order priority removed for contested choices; single custom vs classic retains custom, unresolved/same dual custom choices neutral classic visual, crossface/underhooks separate timing cancellation. Conservative provisional gameplay fallback, not researched physical coexistence or dominance. Full matchup/limb solver remains open. |
 | K08 | Independent hand ownership, release/strike/regrip | O | O | P0 | Actual occupied limbs, opponent block lanes, pair geometry constraints; no overlap. |
 | K09 | Distinct body lock, overtie, extended crossface, Russian tie, overhook crank | O | O | P1 | Use verified taxonomy, distinguish HQ and stance; no unverified effect or universal counter. |
-| K10 | Grip visual gallery, pros/cons, per-side metadata | P | P | P1 | Text exists; paired previews, exact limb usage, research and conditional selection. |
+| K10 | Grip visual gallery, pros/cons, per-side metadata | P | P | P1 | Text exists; paired previews, exact limb usage, research and conditional selection. Common Cannon foot planner/leg IK or range-dependent grip targets as applicable; root movement, physical constraints and actual visual parity remain open. |
 | K11 | Rear entry / takeover / mat return | P | P | P0 | Third-party rear takeover specific crowd; legal angle and reach, staged return, no teleport. |
 
 ## Ground
@@ -310,8 +310,8 @@ These identifiers are present in source, not proof of actual contact, animation,
 
 ### Code dependency and adapter inventory
 
-- Shared local imports (20): `./actions`, `./arena-rules`, `./clinch-motion`, `./combat-shared`, `./combinations`, `./defense`, `./grapple`, `./grapple-policy`, `./grapple-poses`, `./grips`, `./impact`, `./melee-contact`, `./official`, `./official-contact`, `./profiles`, `./recovery`, `./skins`, `./vendor/rfc/src/fighter/RagdollFighter.js`, `./vendor/rfc/src/fighter/kinematics/LimbKinematics.js`, `./wrestling-intent`.
-- Duel-only local imports: `./gait`, `./vendor/rfc/src/ai/FighterAI.js`, `./vendor/stick-steel/lib/rig/physics`.
+- Shared local imports (21): `./actions`, `./arena-rules`, `./clinch-motion`, `./combat-shared`, `./combinations`, `./defense`, `./gait`, `./grapple`, `./grapple-policy`, `./grapple-poses`, `./grips`, `./impact`, `./melee-contact`, `./official`, `./official-contact`, `./profiles`, `./recovery`, `./skins`, `./vendor/rfc/src/fighter/RagdollFighter.js`, `./vendor/rfc/src/fighter/kinematics/LimbKinematics.js`, `./wrestling-intent`.
+- Duel-only local imports: `./vendor/rfc/src/ai/FighterAI.js`, `./vendor/stick-steel/lib/rig/physics`.
 - Crowd-only local imports: `./celebrations`, `./core`, `./referee-blast`, `./roster`.
 - Duel named functions (47): boundedInput, relativeInput, seekInput, createLab, setSkin, setVisualStyle, rootRotation, rootPoint, initGait, gaitFeet, cannonGait, bodyPoints, footPositions, sync, handPositions, targetPair, attackState, sideIndex, toward, kickGoal, cannonClinch, cannonPush, rapierHands, bodyAt, strikeSample, fall, capturePose, applyRise, recover, advanceRise, checkPose, impact, sequenceTargetValid, sequenceStrike, action, beginGround, finishGround, refereeGround, startRefBreak, stepRefBreak, groundStep, step, release, perturb, pose, metrics, dispose.
 - Crowd named functions (27): crowdRoster, nearestTarget, bound, createCrowd, knockDown, unlink, link, direction, resetStrikeContacts, gripAllows, begin, startGround, rearEntry, sequenceTargetValid, beginSequence, endSequence, sequenceStrike, action, poseStrike, step, sync, faceBars, metrics, setVisualStyle, setSkin, bodyPoints, dispose.
@@ -324,7 +324,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (140 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (142 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -466,4 +466,6 @@ Source-derived literal-name extraction (140 simulator literals, 1 asset literals
 - AUD-S02 shared arm paths keep original limb lengths and intended target lanes
 - AUD-S10 shared guard goal moves to body only for body/straight kicks
 - AUD-S10 reference leg check uses bounded shin geometry and no automatic hit flag
+- AUD-K01 reference grip shifts from nape to shoulder frame with distance
+- AUD-L01 common foot planner moves actual crowd steps 
 - all 17 registered CC0 clips match source manifest and contain humanoid animation

@@ -1,3 +1,5 @@
+import {solve2BoneIK,safeLimbQuat} from './vendor/rfc/src/fighter/kinematics/LimbKinematics.js';
+import type {BodyPose} from './recovery';
 import * as T from 'three';
 import {swingArc} from './vendor/locomotion/src/locomotion/FootTarget.ts';
 export const STEP_LIFT=.075;
@@ -45,3 +47,8 @@ export function fenceBehind(p:T.Vector3,away:T.Vector3,arena=ARENA_RADIUS){retur
 // movement has no opponent-dependent maximum distance. At the limit, remove
 // only the separating component, leaving tangent movement and inward movement.
 export function limitTie(v:{x:number,z:number},otherV:{x:number,z:number},self:T.Vector3,other:T.Vector3,maxGap=1.23){const d=other.clone().sub(self);d.y=0;const gap=d.length();if(gap<1e-6)return v;d.normalize();const sep=(otherV.x-v.x)*d.x+(otherV.z-v.z)*d.z;if(sep<=0)return v;const allowed=sep*T.MathUtils.clamp((maxGap-gap)/.15,0,1);const fix=(sep-allowed);return {x:v.x+d.x*fix,z:v.z+d.z*fix};}
+
+// Shared reference Cannon foot planting. Diagnostic Rapier retains its own offsets.
+export type CannonGaitState={plan:FootPlanner,offsets:T.Vector3[],footOffsets:T.Vector3[],footRot:T.Quaternion[],suspended?:boolean};
+export function initCannonGait(p:BodyPose,root:T.Vector3,r:T.Quaternion):CannonGaitState{const inv=r.clone().invert(),sides=['left','right'],feet=sides.map(s=>{const shin=p[s+'Shin'];return shin.p.clone().add(new T.Vector3(0,-.20,0).applyQuaternion(shin.q));});return {plan:new FootPlanner(feet),offsets:feet.map(x=>x.clone().sub(root).applyQuaternion(inv)),footOffsets:sides.map((s,j)=>p[s+'Foot'].p.clone().sub(feet[j]).applyQuaternion(inv)),footRot:sides.map(s=>inv.clone().multiply(p[s+'Foot'].q))};}
+export function applyCannonGait(p:BodyPose,g:CannonGaitState,root:T.Vector3,r:T.Quaternion,velocity:T.Vector3,dt:number){const feet=g.plan.advance(g.offsets.map(x=>x.clone().applyQuaternion(r).add(root)),velocity,dt),forward=new T.Vector3(1,0,0).applyQuaternion(r),up=new T.Vector3(0,1,0);for(const [j,s] of ['left','right'].entries()){const hip=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?-.15:.15).applyQuaternion(p.pelvis.q)),ankle=feet[j].clone(),difference=ankle.clone().sub(hip);if(difference.length()>.815)ankle.copy(hip).add(difference.setLength(.815));const knee=solve2BoneIK(hip,ankle,.42,.40,forward);p[s+'Thigh']={p:hip.clone().lerp(knee,.5),q:safeLimbQuat(hip,knee,forward,up)};p[s+'Shin']={p:knee.clone().lerp(ankle,.5),q:safeLimbQuat(knee,ankle,forward,up)};p[s+'Foot']={p:ankle.clone().add(g.footOffsets[j].clone().applyQuaternion(r)),q:r.clone().multiply(g.footRot[j])};}}

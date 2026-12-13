@@ -10,7 +10,7 @@ import * as Y from 'yuka';
 import { RagdollFighter } from './vendor/rfc/src/fighter/RagdollFighter.js';
 import { FighterAI } from './vendor/rfc/src/ai/FighterAI.js';
 import { RigSimulation, initPhysics, STEP } from './vendor/stick-steel/lib/rig/physics';
-import {FootPlanner,clampWalk,constrainArena,fenceBehind,ARENA_RADIUS} from './gait';
+import {FootPlanner,clampWalk,constrainArena,fenceBehind,ARENA_RADIUS,initCannonGait,applyCannonGait} from './gait';
 import {solve2BoneIK,safeLimbQuat} from './vendor/rfc/src/fighter/kinematics/LimbKinematics.js';
 import {GET_UP_DURATION,recoveryFrames,recoveryPose,recoveryStage,type BodyPose} from './recovery';
 import {PracticeHealth,sweptContact,type Sample} from './impact';
@@ -21,7 +21,7 @@ import {createOfficial} from './official';
 import {defensiveMove,guardChip,rotationLeverage,baseStrikeDamage,guardInterception,HIT_REACTION_SECONDS,guardGoal} from './defense';
 import {officialContact,officialSpacing} from './official-contact';
 import {arenaRadius,turnDamageScale,ArcadeOfficial,RefereePolicy,clearanceDirection,type ArenaSize} from './arena-rules';
-import {gripTargets,gripLabels,GripBook,styleGrip,retreatWindow,GRIP_SWITCH_COOLDOWN,type Grip} from './grips';
+import {rangedGripTargets,gripLabels,GripBook,styleGrip,retreatWindow,GRIP_SWITCH_COOLDOWN,type Grip} from './grips';
 import {Grapple,type AdvancedGround,type GrappleIntent} from './grapple';
 import {grapplePose,blendPose} from './grapple-poses';
 import {profileFor,choice} from './profiles';
@@ -94,7 +94,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
   function rootRotation(i:number){const f=fighters[i];return new T.Quaternion().setFromAxisAngle(up,engine==='cannon'?f.facingAngle:f.heading);}
   function rootPoint(i:number){return engine==='cannon'?fighters[i].rootPosition.clone():fighters[i].origin.clone();}
   function initGait(i:number){
-    const f=fighters[i],r=rootRotation(i),root=rootPoint(i),inv=r.clone().invert();
+    const f=fighters[i],r=rootRotation(i),root=rootPoint(i),inv=r.clone().invert();if(engine==='cannon'){gaitStates[i]=initCannonGait(f.currentPoseTarget,root,r);return;}
     const feet=engine==='cannon'?sides.map(s=>{const shin=f.currentPoseTarget[s+'Shin'];return shin.p.clone().add(new T.Vector3(0,-.20,0).applyQuaternion(shin.q));}):sides.map(s=>f.targets[s+'Foot'].clone().applyQuaternion(r).add(root));
     const offsets=feet.map(p=>p.clone().sub(root).applyQuaternion(inv));
     const footOffsets=engine==='cannon'?sides.map((s,j)=>f.currentPoseTarget[s+'Foot'].p.clone().sub(feet[j]).applyQuaternion(inv)):[];
@@ -112,16 +112,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
     if(!p||f.limp||f.ragdollMode!=='HYBRID'||f.getUpTimer>0||(f.state==='STRIKING'&&!['JAB','CROSS'].includes(f.strikeType))||f.jumpState!=='GROUNDED'||f.isRocked){gaitStates[i].suspended=true;return;}
     if(gaitStates[i].suspended)initGait(i);
     if(i===0&&level>0){for(const n of ['pelvis','abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove'])p[n].p.y-=level;}
-    const feet=gaitFeet(i,f.rootVelocity),r=rootRotation(i),g=gaitStates[i],forward=new T.Vector3(1,0,0).applyQuaternion(r);
-    sides.forEach((s,j)=>{
-      const hip=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?-.15:.15).applyQuaternion(p.pelvis.q));
-      const ankle=feet[j].clone(),difference=ankle.clone().sub(hip);
-      if(difference.length()>.815)ankle.copy(hip).add(difference.setLength(.815));
-      const knee=solve2BoneIK(hip,ankle,.42,.40,forward);
-      p[s+'Thigh']={p:hip.clone().lerp(knee,.5),q:safeLimbQuat(hip,knee,forward,up)};
-      p[s+'Shin']={p:knee.clone().lerp(ankle,.5),q:safeLimbQuat(knee,ankle,forward,up)};
-      p[s+'Foot']={p:ankle.clone().add(g.footOffsets[j].clone().applyQuaternion(r)),q:r.clone().multiply(g.footRot[j])};
-    });
+    applyCannonGait(p,gaitStates[i],rootPoint(i),rootRotation(i),f.rootVelocity,fixed);
   }
   function bodyPoints(){const pts=fighters.flatMap(f=>engine==='cannon'?f.bodies.map((b:any)=>vec(b.position)):[...f.parts.values()].map((p:any)=>vec(p.body.translation())));return refVisible&&refMessage&&!refereeView?[...pts,...official.points()]:pts;}
   function footPositions(i:number){const f=fighters[i];return engine==='cannon'?sides.map(s=>vec(f[s+'Foot'].position)):sides.map(s=>vec(f.parts.get(s+' foot').body.translation()));}
@@ -138,13 +129,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
     // other fighter's right elbow/forearm. Use the actual right arm transforms.
     const elbow=engine==='cannon'?vec(other.rightUpperArm.position).add(new T.Vector3(0,-.175,0).applyQuaternion(other.rightUpperArm.quaternion)):bodyAt(1-i,'right upper arm').lerp(bodyAt(1-i,'right forearm'),.5);
     const fore=bodyAt(1-i,engine==='cannon'?'rightForearm':'right forearm');
-    const closeTargets=[elbow.lerp(fore,.28).addScaledVector(dir,-.025),neck.lerp(head,.28).addScaledVector(dir,.075).addScaledVector(lateral,.085)];
-    // At arm's length transition to a bent-arm shoulder/forearm frame;
-    // do not pretend a distant hand is still wrapped around the nape.
-    const chest=bodyAt(1-i,'chest'),gap=rootPoint(i).distanceTo(rootPoint(1-i)),w=T.MathUtils.smoothstep(gap,.88,1.18);
-    const extended=[fore.clone().addScaledVector(dir,-.08),chest.clone().addScaledVector(dir,-.12).addScaledVector(lateral,.16).add(new T.Vector3(0,.10,0))];
-    if(activeGrip!=='classic'){const l=(s:string,n:string)=>bodyAt(1-i,engine==='cannon'?s+n:s+(n==='Glove'?' hand':' upper arm'));const pts=gripTargets(activeGrip,i===gripOwner,{head,neck,chest,abdomen:abdomen(1-i),leftWrist:l('left','Glove'),rightWrist:l('right','Glove'),leftBiceps:l('left','UpperArm'),rightBiceps:l('right','UpperArm')},dir,sideIndex(i,'jab'));return pts.map((v,j)=>v.lerp(extended[j],activeGrip==='crossface'?Math.max(.25,w):w*.65));}
-    return closeTargets.map((v,j)=>v.lerp(extended[j],w));
+    const chest=bodyAt(1-i,'chest'),gap=rootPoint(i).distanceTo(rootPoint(1-i)),l=(s:string,n:string)=>bodyAt(1-i,engine==='cannon'?s+n:s+(n==='Glove'?' hand':' upper arm'));return rangedGripTargets(activeGrip,i===gripOwner,{head,neck,chest,abdomen:abdomen(1-i),leftWrist:l('left','Glove'),rightWrist:l('right','Glove'),leftBiceps:l('left','UpperArm'),rightBiceps:l('right','UpperArm')},elbow,fore,dir,gap,sideIndex(i,'jab'));
   }
   function attackState(i:number){return i===0?actions:blueClinch;}
   function sideIndex(i:number,strike:string){return strikeSideIndex(strike,engine==='cannon'&&fighters[i].stance==='SOUTHPAW');}
