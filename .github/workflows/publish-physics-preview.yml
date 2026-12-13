@@ -14,7 +14,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -67,6 +67,40 @@ jobs:
           cp -a dist avatar-compat
           mv avatar-compat dist/avatar001
           cmp dist/index.html dist/avatar001/index.html
+      - name: Checkout personal-avatar review candidate
+        uses: actions/checkout@v4
+        with:
+          ref: 6d421613538d6241d8d4b9dfb70dcb21a70f8851
+          path: personal-candidate
+          persist-credentials: false
+      - name: Validate and build personal-avatar test route
+        working-directory: personal-candidate/simulator
+        run: |
+          python build-avatar001.py
+          echo "f61f4be4b2ed111be185168a5e033e4677196724fb7a081addd27b7efbae40bd  public/models/avatar001-personal/avatar001.glb" | sha256sum -c -
+          npm install --ignore-scripts --no-audit --no-fund
+          node audit-register.mjs --check
+          npm test
+          npm run build -- --base=./
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          # Existing browser runners use port 4173; stop the reviewed build's preview and run candidate there instead.
+          # Use isolated processes and explicitly verify the candidate package is served.
+          fuser -k 4173/tcp || true
+          npm run preview -- --port 4173 --strictPort >/tmp/tttc-personal-test.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/models/avatar001-personal/validation.json >/tmp/personal-validation.json && break; sleep 1; done
+          node -e "if(require('/tmp/personal-validation.json').modelSha256!=='f61f4be4b2ed111be185168a5e033e4677196724fb7a081addd27b7efbae40bd')process.exit(1)"
+          node avatar-record-test.mjs
+          npm run test:browser
+          mkdir -p ../../simulator/dist/personal
+          cp -a dist/. ../../simulator/dist/personal/
+          cp -a ../../simulator/dist/licenses ../../simulator/dist/personal/
+          test -f ../../simulator/dist/personal/models/avatar001-personal/avatar001.glb
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: personal-avatar-gameplay-evidence
+          path: personal-candidate/simulator/avatar-evidence
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
         with:
