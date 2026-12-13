@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "79ff8d5aabca6c94ec8ab9fa7eb044695f39584c",
+  "registerBlob": "ebbe70a119deab7db901dda9fe04270997bd0cb1",
   "files": [
     {
       "path": "academy.ts",
@@ -82,11 +82,34 @@
       ]
     },
     {
+      "path": "avatar-overlay.ts",
+      "blob": "9b9bec8adf67834f0460c47f786b2a48d512d7e9",
+      "features": [
+        "V03",
+        "V05"
+      ]
+    },
+    {
+      "path": "avatar-record-test.mjs",
+      "blob": "4dab464c6f3b276c20ce519c6dc6f761537118aa",
+      "features": [
+        "Q04"
+      ]
+    },
+    {
       "path": "browser-test.mjs",
       "blob": "b72b136e616923dba81d2243d605423ea5b93c4d",
       "features": [
         "Q01",
         "Q06"
+      ]
+    },
+    {
+      "path": "build-avatar001.py",
+      "blob": "40a12badc4e84fa28acedf15df3e34bb48683b87",
+      "features": [
+        "V03",
+        "V05"
       ]
     },
     {
@@ -145,7 +168,7 @@
     },
     {
       "path": "core.ts",
-      "blob": "6124947b4f3b6ab176f657208912bcbef5cefa7c",
+      "blob": "940ab063c19f8f7a490d0c7c0dd9708bcb0dd381",
       "features": [
         "A01",
         "A02",
@@ -191,12 +214,13 @@
         "S12",
         "U05",
         "V02",
+        "V03",
         "V07"
       ]
     },
     {
       "path": "crowd.ts",
-      "blob": "5ffe0ac4280d59c0fd28afed4805dc12da58bba1",
+      "blob": "e5d3a933507fffccb7e2448dbf84309d6ebb2bfd",
       "features": [
         "A01",
         "A02",
@@ -249,6 +273,7 @@
         "S12",
         "U05",
         "V02",
+        "V03",
         "V07",
         "V08",
         "V14"
@@ -278,6 +303,13 @@
       "blob": "01afb4f5975083ca8d89d1ec0b32a166008fe3b7",
       "features": [
         "C04"
+      ]
+    },
+    {
+      "path": "gameplay-recorder.ts",
+      "blob": "b06e0b188a9271993bbf754eb7c682735ed6baec",
+      "features": [
+        "Q04"
       ]
     },
     {
@@ -343,14 +375,16 @@
     },
     {
       "path": "index.html",
-      "blob": "1f05f83f9354a2b135ee4be5ab2f5b36ae6f9aa2",
+      "blob": "b02439f2da672a2d85cb3b4cd192ee4ff5d5dc76",
       "features": [
         "C03",
         "C08",
         "C14",
         "G17",
         "M01",
-        "U01"
+        "Q04",
+        "U01",
+        "V03"
       ]
     },
     {
@@ -376,7 +410,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "0d88ac03f36335fe1992d1a516ddf6e356dc6e0d",
+      "blob": "3b06dca54f81b70f23094ea8ef004e3e2c90e7ef",
       "features": [
         "A03",
         "A05",
@@ -404,9 +438,11 @@
         "M04",
         "M05",
         "M09",
+        "Q04",
         "U01",
         "U02",
         "V01",
+        "V03",
         "V08"
       ]
     },
@@ -518,7 +554,8 @@
       "features": [
         "K08",
         "L05",
-        "V04"
+        "V04",
+        "V05"
       ]
     },
     {

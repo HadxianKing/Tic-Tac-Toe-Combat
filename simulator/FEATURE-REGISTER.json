@@ -2783,12 +2783,19 @@
       "id": "V03",
       "domain": "Characters",
       "title": "Avatar 001 playable original detailed skin",
-      "duel": "R",
-      "crowd": "R",
+      "duel": "I",
+      "crowd": "I",
       "priority": "P0",
-      "files": [],
-      "acceptance": "Separate published review branch overlay; visible default player not yet independently visually approved. Merge appearance adapter not separate combat.",
-      "verification": "Open for complete acceptance",
+      "files": [
+        "avatar-overlay.ts",
+        "build-avatar001.py",
+        "main.ts",
+        "core.ts",
+        "crowd.ts",
+        "index.html"
+      ],
+      "acceptance": "Avatar 001 default player on common build when generated package is available; off/player/all; detach before style/load; no combat writes. Visual contact, deformation and performance not accepted.",
+      "verification": "Integrated candidate, CI pending",
       "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -2839,11 +2846,15 @@
       "id": "V05",
       "domain": "Characters",
       "title": "Actual weighted humanoid, textures, twist, finger/toe joints",
-      "duel": "O",
-      "crowd": "O",
+      "duel": "P",
+      "crowd": "P",
       "priority": "P0",
-      "files": [],
-      "acceptance": "Original or cleared CC0, rest/bone map, physical pose adapter; same skeleton all avatars.",
+      "files": [
+        "avatar-overlay.ts",
+        "build-avatar001.py",
+        "rig-schema.ts"
+      ],
+      "acceptance": "Original or cleared CC0, rest/bone map, physical pose adapter; same skeleton all avatars. Original 53-joint weighted procedural reconstruction available; render transforms only, independent finger/toe motion, textures and physical constraints pending.",
       "verification": "Open for complete acceptance",
       "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner",
       "modeEvidence": {
@@ -3653,12 +3664,17 @@
       "id": "Q04",
       "domain": "QA",
       "title": "Gameplay recording with actions, telemetry and screenshots",
-      "duel": "R",
-      "crowd": "R",
+      "duel": "I",
+      "crowd": "I",
       "priority": "P0",
-      "files": [],
-      "acceptance": "Avatar branch recorder and browser artifact evidence; integrate into common build, verify frame sync.",
-      "verification": "Open for complete acceptance",
+      "files": [
+        "gameplay-recorder.ts",
+        "avatar-record-test.mjs",
+        "main.ts",
+        "index.html"
+      ],
+      "acceptance": "Manual silent canvas recording max 120s plus sampled timestamped telemetry; browser runner captures full page and action trace in duel/crowd. No auto upload. Mobile MediaRecorder, exact event synchronization and more scenarios pending.",
+      "verification": "Integrated candidate, CI pending",
       "evidence": "issue #2; ARENA-PARITY-REGISTER; Dec 12 gameplay-recording owner request",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -4124,6 +4140,14 @@
         ]
       },
       {
+        "id": "avatarScope",
+        "staticOptions": [
+          "off",
+          "player",
+          "all"
+        ]
+      },
+      {
         "id": "lessonSelect",
         "staticOptions": []
       },
@@ -4577,6 +4601,11 @@
       "date": "2026-12-12",
       "summary": "Shared clinch input transform, anatomical side, geometric guard arbitration and crowd KO get-up rendering. No new reach/damage; full gait, contact lanes, guard pose, checks, physical reaction and solo-ground recovery still open.",
       "prior": "4e7929e7fb10ae176fa517ddf12c732f2052971c"
+    },
+    {
+      "date": "2026-12-12",
+      "summary": "Bring Avatar001 and gameplay evidence into shared development branch, preserving current routing and rules. Generator copied from reviewed source, no restricted asset. CI generates asset and records duel/crowd browser runs; production pin unchanged.",
+      "prior": "9a47697c30138874057ae5e8111eab3fa343ab57"
     }
   ]
 }

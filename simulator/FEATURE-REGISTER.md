@@ -4,7 +4,7 @@ Generated from FEATURE-REGISTER.json. Update JSON then run `node audit-register.
 
 Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `0bf5e119a7e218992082992346fd4df08ecd6a1e`; Avatar test `3dcfad629d63bf662dce1c08a0b72a9532096908`. Active simulator + published generic and isolated Avatar branch + review policies + Studio/legacy boundary. Not exhaustive historical chat access; unknowns stay open. I is code presence, not proof of parity.
 
-**135 feature groups** (not a count of individual tests). I: 25 · mixed: 11 · O: 34 · P: 53 · R: 10 · X: 2. No full parity signoff claimed.
+**135 feature groups** (not a count of individual tests). I: 27 · mixed: 11 · O: 33 · P: 54 · R: 8 · X: 2. No full parity signoff claimed.
 
 - I = Implemented (candidate)
 - P = Partial / discrepancy
@@ -156,9 +156,9 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `0bf5e119a7
 |---|---|---|---|---|---|
 | V01 | Ten skins, color/hair/beard customization | I | I | P1 | Preserve original art; no altered physical ability; live crowd skin swap currently rebuilds. |
 | V02 | Original athletic smooth segmented prototype | I | I | P1 | 17 parts; automated swaps preserve state; visual and mobile signoff pending. |
-| V03 | Avatar 001 playable original detailed skin | R | R | P0 | Separate published review branch overlay; visible default player not yet independently visually approved. Merge appearance adapter not separate combat. |
+| V03 | Avatar 001 playable original detailed skin | I | I | P0 | Avatar 001 default player on common build when generated package is available; off/player/all; detach before style/load; no combat writes. Visual contact, deformation and performance not accepted. |
 | V04 | Canonical 17-part physical rig and full-body preview | P | P | P0 | Common segment dimensions; preview only, continuous weighted skin/hierarchy pending. |
-| V05 | Actual weighted humanoid, textures, twist, finger/toe joints | O | O | P0 | Original or cleared CC0, rest/bone map, physical pose adapter; same skeleton all avatars. |
+| V05 | Actual weighted humanoid, textures, twist, finger/toe joints | P | P | P0 | Original or cleared CC0, rest/bone map, physical pose adapter; same skeleton all avatars. Original 53-joint weighted procedural reconstruction available; render transforms only, independent finger/toe motion, textures and physical constraints pending. |
 | V06 | Licensed imported animation viewer, actual track audit | I | I | P1 | 17 manifest entries audited separately; no static mesh treated as animation. |
 | V07 | Live full-body animation retarget, blend, locomotion | P | P | P0 | Most imported clips viewer only; procedural combat, arm-only celebration; foot lock. |
 | V08 | Celebration selection max3, per-profile and paired parity | P | P | P1 | Crowd actual playback partial; duel not equivalent, safe root/no immunity. |
@@ -207,7 +207,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `0bf5e119a7
 | Q01 | Existing automated simulation and browser test suites | I | I | P0 | Existing tests cover subsets, not full parity; require measured replay. |
 | Q02 | Canonical inventory and audit gate | I | I | P0 | Unique IDs, source inventory hashes, generated view, review updates; no false parity promotion. |
 | Q03 | Matched deterministic replay and metric comparison matrix | P | P | P0 | Initial common command fixture; same initial states, ticks, targets and all moves still to implement. |
-| Q04 | Gameplay recording with actions, telemetry and screenshots | R | R | P0 | Avatar branch recorder and browser artifact evidence; integrate into common build, verify frame sync. |
+| Q04 | Gameplay recording with actions, telemetry and screenshots | I | I | P0 | Manual silent canvas recording max 120s plus sampled timestamped telemetry; browser runner captures full page and action trace in duel/crowd. No auto upload. Mobile MediaRecorder, exact event synchronization and more scenarios pending. |
 | Q05 | Approved good/bad Gameplay Reference Library and regression video | O | O | P0 | Versioned clips, frame-by-frame review, exact inputs/settings and expected outcomes; preserve reference. |
 | Q06 | Automated crawler-style play, scripted scenarios, replay suite | P | P | P1 | Existing browser scripts; complete scenario recorder, actual event assertions and repeatable captures. |
 | Q07 | Mobile/iPhone physical controller, FPS and visual signoff | O | O | P0 | Real hardware; no claim from mocked Chromium tests. |
@@ -289,6 +289,7 @@ These identifiers are present in source, not proof of actual contact, animation,
 | `camera` | arcade, cinematic, fixed, orbit, referee |
 | `toughness` | 1, 2, 3, 4, 5 |
 | `fighterVisual` | arcade, athletic |
+| `avatarScope` | off, player, all |
 | `lessonSelect` | Generated at runtime |
 | `fighterPreset` | Generated at runtime |
 | `preGrip` | Generated at runtime |
