@@ -29,8 +29,22 @@
         "index.html"
       ],
       "acceptance": "One resolver for count, watch, teams, lives, AI, backend; retain current routing until mechanics pass parity.",
-      "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "verification": "AUD-M01 route-selection unit test passed CI 49069405999; browser pending at review",
+      "evidence": "MASTER-REQUIREMENTS; ROADMAP; V022; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "M02",
@@ -46,7 +60,21 @@
       ],
       "acceptance": "Same player commands and health semantics; compare matched fixtures.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; ROADMAP; V022; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "M03",
@@ -62,7 +90,21 @@
       ],
       "acceptance": "All 2–21 total; preserve smaller player team and no friendly fire.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; ROADMAP; V022; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "M04",
@@ -78,7 +120,21 @@
       ],
       "acceptance": "No human combat inputs; selectable focus and ref camera; same combat rules.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; ROADMAP; V022; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "M05",
@@ -93,7 +149,21 @@
       ],
       "acceptance": "Sequential opponents; retain selection; later campaign progression.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; ROADMAP; V022; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "M06",
@@ -108,7 +178,21 @@
       ],
       "acceptance": "Correct final hitter, tie and team victory; no death wording.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; ROADMAP; V022; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "M07",
@@ -120,7 +204,21 @@
       "files": [],
       "acceptance": "3 strikers vs 10 wrestlers, unequal teams; independent of mechanics.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; ROADMAP; V022; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "M08",
@@ -132,7 +230,21 @@
       "files": [],
       "acceptance": "Server authoritative, private codes, public match, reconnect/latency/anti-cheat, identity, moderation.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; ROADMAP; V022; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "M09",
@@ -148,7 +260,21 @@
       ],
       "acceptance": "Shared engine, no separate mechanical fork; adjustable lab rules and product navigation.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; ROADMAP; V022; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "M10",
@@ -160,7 +286,21 @@
       "files": [],
       "acceptance": "Historical owner concept above techniques; board/game variants exploratory, not mandatory redesign.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; ROADMAP; V022; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "C01",
@@ -176,8 +316,22 @@
         "crowd.ts"
       ],
       "acceptance": "Same accepted/queued command IDs; new cross-adapter invariant test; timing comparison still needed.",
-      "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "verification": "Partial automated invariant; not contact or timing parity",
+      "evidence": "MASTER-REQUIREMENTS; FAVORITES-SEQUENCE-TRAINING; V024; issue #2 comments 7634495969/7638725153",
+      "modeEvidence": {
+        "duel-1v1": "AUD-C01 command/queue invariant: simulation step passed CI 49069405999",
+        "crowd-1v1": "AUD-C01 command/queue invariant: simulation step passed CI 49069405999",
+        "crowd-1v2": "AUD-C01 command/queue invariant: simulation step passed CI 49069405999",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "AUD-C01 command/queue invariant: simulation step passed CI 49069405999",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "C02",
@@ -193,7 +347,21 @@
       ],
       "acceptance": "Exact 24-slot matrix, contextual overrides, hold durations and input replay.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; FAVORITES-SEQUENCE-TRAINING; V024; issue #2 comments 7634495969/7638725153",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "C03",
@@ -209,7 +377,21 @@
       ],
       "acceptance": "Portrait and landscape touch; no control loss in crowd.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; FAVORITES-SEQUENCE-TRAINING; V024; issue #2 comments 7634495969/7638725153",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "C04",
@@ -224,7 +406,21 @@
       ],
       "acceptance": "Browser mock evidence; physical iPhone controllers pending, Xbox360 not Bluetooth.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; FAVORITES-SEQUENCE-TRAINING; V024; issue #2 comments 7634495969/7638725153",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "C05",
@@ -239,7 +435,21 @@
       ],
       "acceptance": "Lead flying knee, rear flying kick distinct from straight up; currently upForward maps to up.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; FAVORITES-SEQUENCE-TRAINING; V024; issue #2 comments 7634495969/7638725153",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "C06",
@@ -255,7 +465,21 @@
       ],
       "acceptance": "Shared mirrored role mapping, side controls and stance-independent HQ.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; FAVORITES-SEQUENCE-TRAINING; V024; issue #2 comments 7634495969/7638725153",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "C07",
@@ -270,7 +494,21 @@
       ],
       "acceptance": "None stays none in free context; contextual controls explicit.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; FAVORITES-SEQUENCE-TRAINING; V024; issue #2 comments 7634495969/7638725153",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "C08",
@@ -285,7 +523,21 @@
       ],
       "acceptance": "Correct labels and contextual availability; no extra physical buttons.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; FAVORITES-SEQUENCE-TRAINING; V024; issue #2 comments 7634495969/7638725153",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "C09",
@@ -302,7 +554,21 @@
       ],
       "acceptance": "settings uses clinchScreenMovement only in duel; crowd uses screenMovement; identical replay needed.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; FAVORITES-SEQUENCE-TRAINING; V024; issue #2 comments 7634495969/7638725153",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "C10",
@@ -318,7 +584,21 @@
       ],
       "acceptance": "Human local profiles exist; per-slot AI assignments and full persistence not equivalent.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; FAVORITES-SEQUENCE-TRAINING; V024; issue #2 comments 7634495969/7638725153",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "C11",
@@ -330,7 +610,21 @@
       "files": [],
       "acceptance": "Standard, Mix, Customize, Clear/None, defensive fallback; no hidden stats.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; FAVORITES-SEQUENCE-TRAINING; V024; issue #2 comments 7634495969/7638725153",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "C12",
@@ -346,7 +640,21 @@
       ],
       "acceptance": "Separate clip/position namespaces, searchable starred items; verify every selector, anatomical alias.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; FAVORITES-SEQUENCE-TRAINING; V024; issue #2 comments 7634495969/7638725153",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "C13",
@@ -361,7 +669,21 @@
       ],
       "acceptance": "Two distinct directions minimum, final chord, 3s runtime; max three moves, default Back Down Forward+jab.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; FAVORITES-SEQUENCE-TRAINING; V024; issue #2 comments 7634495969/7638725153",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "C14",
@@ -377,7 +699,21 @@
       ],
       "acceptance": "Compare traces; no other fighter HUD; exact input and cancel/retry.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; FAVORITES-SEQUENCE-TRAINING; V024; issue #2 comments 7634495969/7638725153",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "C15",
@@ -392,7 +728,21 @@
       ],
       "acceptance": "Passive arena practice exists; add opponents and isolated practice snapshots outstanding.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; FAVORITES-SEQUENCE-TRAINING; V024; issue #2 comments 7634495969/7638725153",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "C16",
@@ -409,7 +759,21 @@
       ],
       "acceptance": "Target lock and exact strike independent of manual bindings; invalid target/cancel parity, no auto-hit.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; FAVORITES-SEQUENCE-TRAINING; V024; issue #2 comments 7634495969/7638725153",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "C17",
@@ -424,7 +788,21 @@
       ],
       "acceptance": "Current timed intents not guaranteed actual transitions; validate entry, reclose, shot, stand.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; FAVORITES-SEQUENCE-TRAINING; V024; issue #2 comments 7634495969/7638725153",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "C18",
@@ -436,7 +814,21 @@
       "files": [],
       "acceptance": "Beyond 3 by approved design; joystick incidental diagonals and conflict policy.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; FAVORITES-SEQUENCE-TRAINING; V024; issue #2 comments 7634495969/7638725153",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "L01",
@@ -452,7 +844,21 @@
       ],
       "acceptance": "Duel cannonGait/clampWalk vs crowd planReferencePose; compare displacement, steps, feet.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "COMBAT-v0.19; ROADMAP; V021; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "L02",
@@ -469,7 +875,21 @@
       ],
       "acceptance": "Actual opponent-relative directions in all views; preserve approved small-fight feel.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "COMBAT-v0.19; ROADMAP; V021; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "L03",
@@ -486,7 +906,21 @@
       ],
       "acceptance": "Compare pelvis, speed, guard stance, directional response.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "COMBAT-v0.19; ROADMAP; V021; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "L04",
@@ -504,7 +938,21 @@
       ],
       "acceptance": "Circle collision unchanged; fence contact, no pin or teleport.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "COMBAT-v0.19; ROADMAP; V021; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "L05",
@@ -521,7 +969,21 @@
       ],
       "acceptance": "Procedural approximations only; actual physical balance, joint bounds and collision.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "COMBAT-v0.19; ROADMAP; V021; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "L06",
@@ -537,7 +999,21 @@
       ],
       "acceptance": "Cannon 60Hz, crowd 30Hz; equivalent seconds/contact tolerance, dropped-step checks.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "COMBAT-v0.19; ROADMAP; V021; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "S01",
@@ -554,7 +1030,21 @@
       ],
       "acceptance": "Shared drive; compare reach/damage/timing, stiff cross >= jab, preserve long variants.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "S02",
@@ -570,7 +1060,21 @@
       ],
       "acceptance": "Restore approved long hooks and exact trajectory; both sides and ranges.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "S03",
@@ -586,7 +1090,21 @@
       ],
       "acceptance": "All existing exact IDs and alternate binding access; compare movement/contact.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "S04",
@@ -603,7 +1121,21 @@
       ],
       "acceptance": "Lead teep jab reach, rear longer, support pivot/high hip and head/shin contact; same timing.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "S05",
@@ -620,7 +1152,21 @@
       ],
       "acceptance": "Shared knee trajectory now exists; exact range, both sides, support foot and hit verification.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "S06",
@@ -634,7 +1180,21 @@
       ],
       "acceptance": "No fake alias; actual air phase, root travel, landing, physical hit.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "S07",
@@ -649,7 +1209,21 @@
       ],
       "acceptance": "Multi-victim real contact, no auto-unlink, correct angles and team filters.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "S08",
@@ -667,7 +1241,21 @@
       ],
       "acceptance": "Duel collider samples vs crowd pose proxies; same target zones and first contact, no invisible hits.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "S09",
@@ -684,7 +1272,21 @@
       ],
       "acceptance": "Common base damage, equal abilities, abs damage at 100–500% HP; compare clean/blocked.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "S10",
@@ -701,7 +1303,21 @@
       ],
       "acceptance": "Duel interception and low check vs crowd facing/chip; same ordering and leg response.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "S11",
@@ -718,7 +1334,21 @@
       ],
       "acceptance": "Guard chip 2.5/5 candidate; no damage for miss; compare both adapters.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "S12",
@@ -735,7 +1365,21 @@
       ],
       "acceptance": "Duel physical impulse vs crowd render recoil; common reaction state/strength, no intersection.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "S13",
@@ -747,7 +1391,21 @@
       "files": [],
       "acceptance": "Contact-only strength/zone cues; device support; no damage rule change.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "K01",
@@ -764,7 +1422,21 @@
       ],
       "acceptance": "Crowd immediate links/unlinks vs duel transitions; explicit timing/pressure and distance.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "V023/V024; GRAPPLE-ACADEMY-ROADMAP; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "K02",
@@ -780,7 +1452,21 @@
       ],
       "acceptance": "Shared contest, Rapier diagnostic exception; actual reclose/angle behavior.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "V023/V024; GRAPPLE-ACADEMY-ROADMAP; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "K03",
@@ -797,7 +1483,21 @@
       ],
       "acceptance": "Latched intent across drift; valid defense resets; both down standing stall.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "V023/V024; GRAPPLE-ACADEMY-ROADMAP; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "K04",
@@ -813,7 +1513,21 @@
       ],
       "acceptance": "Prior crouch entry and counter behavior; no free takedown on own entry.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "V023/V024; GRAPPLE-ACADEMY-ROADMAP; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "K05",
@@ -830,7 +1544,21 @@
       ],
       "acceptance": "Neutral, wrist, collar/biceps, double collar, crossface, underhooks; knees and hand restrictions.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "V023/V024; GRAPPLE-ACADEMY-ROADMAP; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "K06",
@@ -846,7 +1574,21 @@
       ],
       "acceptance": "Crossface 1, underhooks .5, cancellation 2/3; provisional .5/.85 holder; persist preference, reset active timers.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "V023/V024; GRAPPLE-ACADEMY-ROADMAP; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "K07",
@@ -860,7 +1602,21 @@
       ],
       "acceptance": "Both choices, override/coexist/mutual/conditional/neutral, unknown research flag; no selection-order advantage.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "V023/V024; GRAPPLE-ACADEMY-ROADMAP; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "K08",
@@ -875,7 +1631,21 @@
       ],
       "acceptance": "Actual occupied limbs, opponent block lanes, pair geometry constraints; no overlap.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "V023/V024; GRAPPLE-ACADEMY-ROADMAP; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "K09",
@@ -887,7 +1657,21 @@
       "files": [],
       "acceptance": "Use verified taxonomy, distinguish HQ and stance; no unverified effect or universal counter.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "V023/V024; GRAPPLE-ACADEMY-ROADMAP; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "K10",
@@ -903,7 +1687,21 @@
       ],
       "acceptance": "Text exists; paired previews, exact limb usage, research and conditional selection.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "V023/V024; GRAPPLE-ACADEMY-ROADMAP; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "K11",
@@ -920,7 +1718,21 @@
       ],
       "acceptance": "Third-party rear takeover specific crowd; legal angle and reach, staged return, no teleport.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "V023/V024; GRAPPLE-ACADEMY-ROADMAP; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "G01",
@@ -935,7 +1747,21 @@
       ],
       "acceptance": "Supported position choices only; same state, duration and physical pose.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "GRAPPLE-ACADEMY-ROADMAP; issue #2 comments 7615722398/7616039313/7646918991; Dec 12 owner follow-up",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "G02",
@@ -952,7 +1778,21 @@
       ],
       "acceptance": "Escape/advance graph and pair animation; preserve mount→turtle.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "GRAPPLE-ACADEMY-ROADMAP; issue #2 comments 7615722398/7616039313/7646918991; Dec 12 owner follow-up",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "G03",
@@ -968,7 +1808,21 @@
       ],
       "acceptance": "Top attack interrupts holding; ground kick restrictions and bottom turtle; actual contact.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "GRAPPLE-ACADEMY-ROADMAP; issue #2 comments 7615722398/7616039313/7646918991; Dec 12 owner follow-up",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "G04",
@@ -985,7 +1839,21 @@
       ],
       "acceptance": "Latest owner override; actual 10s opposing control, progress/damage resets, no passive referee.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "GRAPPLE-ACADEMY-ROADMAP; issue #2 comments 7615722398/7616039313/7646918991; Dec 12 owner follow-up",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "G05",
@@ -1001,7 +1869,21 @@
       ],
       "acceptance": "Compare wall direction and speed ratio, no impossible shortcuts.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "GRAPPLE-ACADEMY-ROADMAP; issue #2 comments 7615722398/7616039313/7646918991; Dec 12 owner follow-up",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "G06",
@@ -1018,7 +1900,21 @@
       ],
       "acceptance": "Provisional reduced damage; side-relative, position-specific visual/physical block.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "GRAPPLE-ACADEMY-ROADMAP; issue #2 comments 7615722398/7616039313/7646918991; Dec 12 owner follow-up",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "G07",
@@ -1030,7 +1926,21 @@
       "files": [],
       "acceptance": "Review ground-reversal-policy branch only; ordinary top hits do not cancel, top UP before commit cancels.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "GRAPPLE-ACADEMY-ROADMAP; issue #2 comments 7615722398/7616039313/7646918991; Dec 12 owner follow-up",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "G08",
@@ -1042,7 +1952,21 @@
       "files": [],
       "acceptance": "Position-specific landing and compatible path, no forced turtle→mount; review branch only.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "GRAPPLE-ACADEMY-ROADMAP; issue #2 comments 7615722398/7616039313/7646918991; Dec 12 owner follow-up",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "G09",
@@ -1054,7 +1978,21 @@
       "files": [],
       "acceptance": "Keep bottom grounded, voluntary UP vulnerable rise, solo scoot and turtle roll; review policy only.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "GRAPPLE-ACADEMY-ROADMAP; issue #2 comments 7615722398/7616039313/7646918991; Dec 12 owner follow-up",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "G10",
@@ -1068,7 +2006,21 @@
       ],
       "acceptance": "Policy only, no KO immunity or refill; actual standing/ground transitions.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "GRAPPLE-ACADEMY-ROADMAP; issue #2 comments 7615722398/7616039313/7646918991; Dec 12 owner follow-up",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "G11",
@@ -1080,7 +2032,21 @@
       "files": [],
       "acceptance": "Reentry top half/turtle, queued extended tie only after upright animation and range recheck.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "GRAPPLE-ACADEMY-ROADMAP; issue #2 comments 7615722398/7616039313/7646918991; Dec 12 owner follow-up",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "G12",
@@ -1092,7 +2058,21 @@
       "files": [],
       "acceptance": "Actual contact during prone/rising; no damage to genuine KO.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "GRAPPLE-ACADEMY-ROADMAP; issue #2 comments 7615722398/7616039313/7646918991; Dec 12 owner follow-up",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "G13",
@@ -1104,7 +2084,21 @@
       "files": [],
       "acceptance": "Only enable after legal transition, geometry, control attributes and source research.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "GRAPPLE-ACADEMY-ROADMAP; issue #2 comments 7615722398/7616039313/7646918991; Dec 12 owner follow-up",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "G14",
@@ -1116,7 +2110,21 @@
       "files": [],
       "acceptance": "Review reversal candidate; position-relative input, no unsupported animations.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "GRAPPLE-ACADEMY-ROADMAP; issue #2 comments 7615722398/7616039313/7646918991; Dec 12 owner follow-up",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "G15",
@@ -1131,7 +2139,21 @@
       ],
       "acceptance": "10s competitive cap separate from passive drills; owner suggested limited strikes; research.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "GRAPPLE-ACADEMY-ROADMAP; issue #2 comments 7615722398/7616039313/7646918991; Dec 12 owner follow-up",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "G16",
@@ -1143,7 +2165,21 @@
       "files": [],
       "acceptance": "Owner latest multiplayer directive; legal pair takeover, actual contact, role reservation.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "GRAPPLE-ACADEMY-ROADMAP; issue #2 comments 7615722398/7616039313/7646918991; Dec 12 owner follow-up",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "G17",
@@ -1159,7 +2195,21 @@
       ],
       "acceptance": "Shot/rise current; sweep and other transitions future; real timers, local only.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "GRAPPLE-ACADEMY-ROADMAP; issue #2 comments 7615722398/7616039313/7646918991; Dec 12 owner follow-up",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "G18",
@@ -1173,7 +2223,21 @@
       ],
       "acceptance": "One validated rules config, defaults freeze in match, lab only; no scattered overrides.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "GRAPPLE-ACADEMY-ROADMAP; issue #2 comments 7615722398/7616039313/7646918991; Dec 12 owner follow-up",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "R01",
@@ -1190,7 +2254,21 @@
       ],
       "acceptance": "Duel phased getup vs crowd fall/reset; attacker can continue, no damage or re-clinch until eligible.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "V021–V025; MASTER-REQUIREMENTS; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "R02",
@@ -1206,7 +2284,21 @@
       ],
       "acceptance": "Duel ordinary KO stages; crowd referee break uses frames, ordinary KO not equivalent.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "V021–V025; MASTER-REQUIREMENTS; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "R03",
@@ -1224,7 +2316,21 @@
       ],
       "acceptance": "No reset; actual viewpoint and exclusion, local movement.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "V021–V025; MASTER-REQUIREMENTS; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "R04",
@@ -1240,7 +2346,21 @@
       ],
       "acceptance": "Most recent vs distance priority, speed ratio, 4 steps, actual clearance after arrival.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "V021–V025; MASTER-REQUIREMENTS; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "R05",
@@ -1257,7 +2377,21 @@
       ],
       "acceptance": "Genuine resistance only, correct warning and state, no passive reset.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "V021–V025; MASTER-REQUIREMENTS; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "R06",
@@ -1274,7 +2408,21 @@
       ],
       "acceptance": "Physical contact all relevant modes; normal referee distinct from chaos.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "V021–V025; MASTER-REQUIREMENTS; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "R07",
@@ -1290,7 +2438,21 @@
       ],
       "acceptance": "Current blastHealth .5 vs owner 70% reduction; near-KO rule clarify; no ordinary blast.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "V021–V025; MASTER-REQUIREMENTS; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "R08",
@@ -1305,7 +2467,21 @@
       ],
       "acceptance": "Avoid downed ref pursuit; repeat loop, random respawn targets; crawl/mat return.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "V021–V025; MASTER-REQUIREMENTS; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "A01",
@@ -1321,7 +2497,21 @@
       ],
       "acceptance": "Skin-linked profiles provisional; boxer defensive clinch, wrestler shot; compare decisions.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; V022; GRAPPLE-ACADEMY-ROADMAP; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "A02",
@@ -1338,7 +2528,21 @@
       ],
       "acceptance": "Intent policies shared; AI algorithms differ; no forbidden actions, all counts.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; V022; GRAPPLE-ACADEMY-ROADMAP; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "A03",
@@ -1355,7 +2559,21 @@
       ],
       "acceptance": "Explicit diagnostic exclusions, no silent substitution; supported setting visibility.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; V022; GRAPPLE-ACADEMY-ROADMAP; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "A04",
@@ -1371,7 +2589,21 @@
       ],
       "acceptance": "Independent of appearance, user frequencies and defensive fallback; no hidden damage.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; V022; GRAPPLE-ACADEMY-ROADMAP; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "A05",
@@ -1388,7 +2620,21 @@
       ],
       "acceptance": "Human preferences exist, AI actual selected repertoire/route pending.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; V022; GRAPPLE-ACADEMY-ROADMAP; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "A06",
@@ -1404,7 +2650,21 @@
       ],
       "acceptance": "5s/5–7 steps, interrupt on contact, same two-fighter support when applicable.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; V022; GRAPPLE-ACADEMY-ROADMAP; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "A07",
@@ -1416,7 +2676,21 @@
       "files": [],
       "acceptance": "100s repeats, sample counts, control/strikes, no real-fight prediction.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; V022; GRAPPLE-ACADEMY-ROADMAP; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "A08",
@@ -1428,7 +2702,21 @@
       "files": [],
       "acceptance": "Verified technique frequency and confidence, distinguish simulation from evidence.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; V022; GRAPPLE-ACADEMY-ROADMAP; issue #2",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "V01",
@@ -1444,7 +2732,21 @@
       ],
       "acceptance": "Preserve original art; no altered physical ability; live crowd skin swap currently rebuilds.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "V02",
@@ -1461,7 +2763,21 @@
       ],
       "acceptance": "17 parts; automated swaps preserve state; visual and mobile signoff pending.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "V03",
@@ -1473,7 +2789,21 @@
       "files": [],
       "acceptance": "Separate published review branch overlay; visible default player not yet independently visually approved. Merge appearance adapter not separate combat.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "V04",
@@ -1489,7 +2819,21 @@
       ],
       "acceptance": "Common segment dimensions; preview only, continuous weighted skin/hierarchy pending.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "V05",
@@ -1501,7 +2845,21 @@
       "files": [],
       "acceptance": "Original or cleared CC0, rest/bone map, physical pose adapter; same skeleton all avatars.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "V06",
@@ -1518,7 +2876,21 @@
       ],
       "acceptance": "17 manifest entries audited separately; no static mesh treated as animation.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "V07",
@@ -1535,7 +2907,21 @@
       ],
       "acceptance": "Most imported clips viewer only; procedural combat, arm-only celebration; foot lock.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "V08",
@@ -1552,7 +2938,21 @@
       ],
       "acceptance": "Crowd actual playback partial; duel not equivalent, safe root/no immunity.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "V09",
@@ -1564,7 +2964,21 @@
       "files": [],
       "acceptance": "Actual clips and contact, no compulsory celebration during attacks.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "V10",
@@ -1576,7 +2990,21 @@
       "files": [],
       "acceptance": "Multi-view mesh/textures, optimization, consent, not talking avatar only.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "V11",
@@ -1588,7 +3016,21 @@
       "files": [],
       "acceptance": "Capture, reconstruct, validate root/contacts, original motion rights; coaching.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "V12",
@@ -1604,7 +3046,21 @@
       ],
       "acceptance": "CC0 clip hashes present; full allowlist/raw rights gate missing; PR3 hold, owner remediation.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "V13",
@@ -1616,7 +3072,21 @@
       "files": [],
       "acceptance": "Agent reports local verified archive, no remote legacy source; private backup/readback pending.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "V14",
@@ -1632,7 +3102,21 @@
       ],
       "acceptance": "Instancing/segmented budget, device profiling not established.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "U01",
@@ -1648,7 +3132,21 @@
       ],
       "acceptance": "Framing and directional consistency; no camera effect on mechanics.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "ARENA-PARITY-REGISTER; V022; historical TTTC logo/controls",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "U02",
@@ -1663,7 +3161,21 @@
       ],
       "acceptance": "All views common; fit distance and no clipping.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "ARENA-PARITY-REGISTER; V022; historical TTTC logo/controls",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "U03",
@@ -1677,7 +3189,21 @@
       ],
       "acceptance": "Play/Watch POV, awareness and accessibility; not Ref Cam.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "ARENA-PARITY-REGISTER; V022; historical TTTC logo/controls",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "U04",
@@ -1692,7 +3218,21 @@
       ],
       "acceptance": "No changed physics boundary; fade camera side, physical visual approval pending.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "ARENA-PARITY-REGISTER; V022; historical TTTC logo/controls",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "U05",
@@ -1709,7 +3249,21 @@
       ],
       "acceptance": "480 instanced audience, event counters; audio gesture/volume/mute.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "ARENA-PARITY-REGISTER; V022; historical TTTC logo/controls",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "U06",
@@ -1721,7 +3275,21 @@
       "files": [],
       "acceptance": "Synthesized ambience only currently; mobile audio mix.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "ARENA-PARITY-REGISTER; V022; historical TTTC logo/controls",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "U07",
@@ -1733,7 +3301,21 @@
       "files": [],
       "acceptance": "Historical image drafts; final approved files/version and app integration not verified.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "ARENA-PARITY-REGISTER; V022; historical TTTC logo/controls",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "E01",
@@ -1748,7 +3330,21 @@
       ],
       "acceptance": "Read actual mapping, grip/ground, previous/next/repeat/stop, text fallback.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "GRAPPLE-ACADEMY-ROADMAP; FAVORITES-SEQUENCE-TRAINING; MASTER-REQUIREMENTS",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "E02",
@@ -1763,7 +3359,21 @@
       ],
       "acceptance": "Fighter contact not ref, clinch and top state; not timer-only.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "GRAPPLE-ACADEMY-ROADMAP; FAVORITES-SEQUENCE-TRAINING; MASTER-REQUIREMENTS",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "E03",
@@ -1775,7 +3385,21 @@
       "files": [],
       "acceptance": "Distance, guard, combos, grip, reversals, positional challenges, state-driven feedback.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "GRAPPLE-ACADEMY-ROADMAP; FAVORITES-SEQUENCE-TRAINING; MASTER-REQUIREMENTS",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "E04",
@@ -1791,7 +3415,21 @@
       ],
       "acceptance": "Search exists, physical paired demo, metadata and source evidence linkage pending.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "GRAPPLE-ACADEMY-ROADMAP; FAVORITES-SEQUENCE-TRAINING; MASTER-REQUIREMENTS",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "E05",
@@ -1803,7 +3441,21 @@
       "files": [],
       "acceptance": "Video-verified events, HQ and actual source times; simulated output separate.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "GRAPPLE-ACADEMY-ROADMAP; FAVORITES-SEQUENCE-TRAINING; MASTER-REQUIREMENTS",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "T01",
@@ -1815,7 +3467,21 @@
       "files": [],
       "acceptance": "Main branch pilot separately; hosted real data not verified; source-clock anchors, capture, dictation, exports.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "Studio main README; Fighting project study discussions",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "T02",
@@ -1827,7 +3493,21 @@
       "files": [],
       "acceptance": "Integrate Fighting project taxonomy; raw narration, timestamp/source version, entry/exit and confidence.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "Studio main README; Fighting project study discussions",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "T03",
@@ -1839,7 +3519,21 @@
       "files": [],
       "acceptance": "Record opponent response, timing/outcomes and uncertainty; not simulated evidence.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "Studio main README; Fighting project study discussions",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "T04",
@@ -1851,7 +3545,21 @@
       "files": [],
       "acceptance": "Studio auth, storage, moderation; consent and footage rights.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "Studio main README; Fighting project study discussions",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "Q01",
@@ -1867,7 +3575,21 @@
       ],
       "acceptance": "Existing tests cover subsets, not full parity; require measured replay.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "issue #2; ARENA-PARITY-REGISTER; Dec 12 gameplay-recording owner request",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "Q02",
@@ -1881,8 +3603,22 @@
         "FEATURE-REGISTER.json"
       ],
       "acceptance": "Unique IDs, source inventory hashes, generated view, review updates; no false parity promotion.",
-      "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "verification": "Source-lock and generated-view check passed CI 49069405999",
+      "evidence": "issue #2; ARENA-PARITY-REGISTER; Dec 12 gameplay-recording owner request",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "Q03",
@@ -1897,7 +3633,21 @@
       ],
       "acceptance": "Initial common command fixture; same initial states, ticks, targets and all moves still to implement.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "issue #2; ARENA-PARITY-REGISTER; Dec 12 gameplay-recording owner request",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "Q04",
@@ -1909,7 +3659,21 @@
       "files": [],
       "acceptance": "Avatar branch recorder and browser artifact evidence; integrate into common build, verify frame sync.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "issue #2; ARENA-PARITY-REGISTER; Dec 12 gameplay-recording owner request",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "Q05",
@@ -1921,7 +3685,21 @@
       "files": [],
       "acceptance": "Versioned clips, frame-by-frame review, exact inputs/settings and expected outcomes; preserve reference.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "issue #2; ARENA-PARITY-REGISTER; Dec 12 gameplay-recording owner request",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "Q06",
@@ -1936,7 +3714,21 @@
       ],
       "acceptance": "Existing browser scripts; complete scenario recorder, actual event assertions and repeatable captures.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "issue #2; ARENA-PARITY-REGISTER; Dec 12 gameplay-recording owner request",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "Q07",
@@ -1948,7 +3740,21 @@
       "files": [],
       "acceptance": "Real hardware; no claim from mocked Chromium tests.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "issue #2; ARENA-PARITY-REGISTER; Dec 12 gameplay-recording owner request",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "Q08",
@@ -1960,7 +3766,21 @@
       "files": [],
       "acceptance": "Main workflow pin generic and Avatar001 separately; release gating and single build later.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "issue #2; ARENA-PARITY-REGISTER; Dec 12 gameplay-recording owner request",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "Q09",
@@ -1972,7 +3792,21 @@
       "files": [],
       "acceptance": "Preserve reference feel; separate match policy, rendering, AI targeting; incremental parity, no wholesale substitution.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "issue #2; ARENA-PARITY-REGISTER; Dec 12 gameplay-recording owner request",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "Q10",
@@ -1988,7 +3822,21 @@
       ],
       "acceptance": "Vite/tests exist; no full strict tsc gate, normalized metrics API pending.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "issue #2; ARENA-PARITY-REGISTER; Dec 12 gameplay-recording owner request",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "P01",
@@ -2000,7 +3848,21 @@
       "files": [],
       "acceptance": "Classic first, licenses, disclosures, moderation, device QA; not submitted.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; ROADMAP; legacy migration handoff",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "P02",
@@ -2012,7 +3874,21 @@
       "files": [],
       "acceptance": "Private preferences, authenticated storage, export/import, privacy.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; ROADMAP; legacy migration handoff",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     },
     {
       "id": "P03",
@@ -2024,7 +3900,675 @@
       "files": [],
       "acceptance": "Preserve legacy code, don't switch engine or Godot without approval; current GitHub is authoritative.",
       "verification": "Open for complete acceptance",
-      "evidence": "Source audit / historical owner registers; see domain provenance"
+      "evidence": "MASTER-REQUIREMENTS; ROADMAP; legacy migration handoff",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "not certified",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
+    }
+  ],
+  "sourceCatalog": {
+    "strikes": [
+      "jab",
+      "cross",
+      "leadElbow",
+      "rearElbow",
+      "hook",
+      "uppercut",
+      "shortPunch",
+      "knee",
+      "leadKnee",
+      "rearKnee",
+      "leadKick",
+      "rearKick",
+      "leadUppercut",
+      "rearUppercut",
+      "leadBodyPunch",
+      "rearBodyPunch",
+      "leadHighKick",
+      "rearHighKick",
+      "leadBodyKick",
+      "rearBodyKick",
+      "leadLowKick",
+      "rearLowKick",
+      "leadHook",
+      "rearHook",
+      "leadBodyHook",
+      "rearBodyHook",
+      "leadExtended",
+      "rearExtended",
+      "leadLeap",
+      "rearLeap",
+      "leadGazelleHook",
+      "rearOverhand"
+    ],
+    "buttons": [
+      "jab",
+      "cross",
+      "clinch",
+      "leadHook",
+      "rearHook",
+      "leadKick",
+      "rearKick"
+    ],
+    "bindings": [
+      "jab:tap",
+      "jab:hold",
+      "jab:up",
+      "jab:down",
+      "cross:tap",
+      "cross:hold",
+      "cross:up",
+      "cross:down",
+      "leadHook:tap",
+      "leadHook:hold",
+      "leadHook:up",
+      "leadHook:down",
+      "rearHook:tap",
+      "rearHook:hold",
+      "rearHook:up",
+      "rearHook:down",
+      "leadKick:tap",
+      "leadKick:hold",
+      "leadKick:up",
+      "leadKick:down",
+      "rearKick:tap",
+      "rearKick:hold",
+      "rearKick:up",
+      "rearKick:down"
+    ],
+    "grips": [
+      "classic",
+      "double-wrist",
+      "lead-collar-biceps",
+      "double-collar",
+      "crossface",
+      "double-underhooks"
+    ],
+    "ground": [
+      "knee-on-belly",
+      "half-guard",
+      "turtle",
+      "one-knee",
+      "rear-body-lock",
+      "mount",
+      "back-control"
+    ],
+    "advanced": [
+      "knee-on-belly",
+      "mount"
+    ],
+    "skins": [
+      "classic",
+      "boxer",
+      "muay-thai",
+      "kickboxer",
+      "bjj",
+      "wrestler",
+      "topknot",
+      "undercut",
+      "chinstrap",
+      "mustache"
+    ],
+    "selectors": [
+      {
+        "id": "gameMode",
+        "staticOptions": [
+          "play",
+          "watch",
+          "mma"
+        ]
+      },
+      {
+        "id": "engine",
+        "staticOptions": [
+          "cannon",
+          "rapier"
+        ]
+      },
+      {
+        "id": "crowdCount",
+        "staticOptions": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20",
+          "all"
+        ]
+      },
+      {
+        "id": "arenaSize",
+        "staticOptions": [
+          "small",
+          "medium",
+          "large"
+        ]
+      },
+      {
+        "id": "matchLives",
+        "staticOptions": [
+          "0",
+          "3"
+        ]
+      },
+      {
+        "id": "ai",
+        "staticOptions": [
+          "idle",
+          "profile",
+          "defensive",
+          "grappler",
+          "clinch-attacker",
+          "ground-pound",
+          "retreat",
+          "pressure",
+          "hunt",
+          "nearest",
+          "refhunt",
+          "active",
+          "seek",
+          "vendor"
+        ]
+      },
+      {
+        "id": "camera",
+        "staticOptions": [
+          "arcade",
+          "cinematic",
+          "fixed",
+          "orbit",
+          "referee"
+        ]
+      },
+      {
+        "id": "toughness",
+        "staticOptions": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ]
+      },
+      {
+        "id": "fighterVisual",
+        "staticOptions": [
+          "arcade",
+          "athletic"
+        ]
+      },
+      {
+        "id": "lessonSelect",
+        "staticOptions": []
+      },
+      {
+        "id": "fighterPreset",
+        "staticOptions": []
+      },
+      {
+        "id": "preGrip",
+        "staticOptions": []
+      },
+      {
+        "id": "preGround",
+        "staticOptions": []
+      },
+      {
+        "id": "comboList",
+        "staticOptions": []
+      },
+      {
+        "id": "comboButton",
+        "staticOptions": []
+      },
+      {
+        "id": "comboStep1",
+        "staticOptions": []
+      },
+      {
+        "id": "comboStep2",
+        "staticOptions": []
+      },
+      {
+        "id": "comboStep3",
+        "staticOptions": []
+      },
+      {
+        "id": "redSkin",
+        "staticOptions": []
+      },
+      {
+        "id": "blueSkin",
+        "staticOptions": []
+      },
+      {
+        "id": "customSide",
+        "staticOptions": [
+          "0",
+          "1"
+        ]
+      },
+      {
+        "id": "customStyle",
+        "staticOptions": [
+          "SLICK_FADE",
+          "SHAVED",
+          "SLICK_UNDERCUT",
+          "BLEACHED_BLONDE",
+          "SAMURAI_TOPKNOT"
+        ]
+      },
+      {
+        "id": "customBeard",
+        "staticOptions": [
+          "CLEAN_SHAVEN",
+          "LEAN_GOATEE",
+          "TRIMMED_GOATEE",
+          "RUGGED_TRIMMED",
+          "FULL_GINGER_BEARD",
+          "DAGESTANI_CHINSTRAP",
+          "MUSTACHE_STUBBLE",
+          "SAMURAI_TUFT"
+        ]
+      },
+      {
+        "id": "motionSelect",
+        "staticOptions": []
+      },
+      {
+        "id": "speed",
+        "staticOptions": [
+          "1",
+          ".5",
+          ".25"
+        ]
+      },
+      {
+        "id": "pose",
+        "staticOptions": [
+          "ready",
+          "guard",
+          "reach"
+        ]
+      }
+    ],
+    "sharedImports": [
+      "./actions",
+      "./arena-rules",
+      "./clinch-motion",
+      "./combat-shared",
+      "./combinations",
+      "./defense",
+      "./grapple",
+      "./grapple-policy",
+      "./grapple-poses",
+      "./grips",
+      "./impact",
+      "./official",
+      "./official-contact",
+      "./profiles",
+      "./recovery",
+      "./skins",
+      "./vendor/rfc/src/fighter/RagdollFighter.js",
+      "./vendor/rfc/src/fighter/kinematics/LimbKinematics.js",
+      "./wrestling-intent"
+    ],
+    "duelOnlyImports": [
+      "./gait",
+      "./vendor/rfc/src/ai/FighterAI.js",
+      "./vendor/stick-steel/lib/rig/physics"
+    ],
+    "crowdOnlyImports": [
+      "./celebrations",
+      "./core",
+      "./melee-contact",
+      "./referee-blast",
+      "./roster"
+    ],
+    "duelFunctions": [
+      "boundedInput",
+      "relativeInput",
+      "seekInput",
+      "createLab",
+      "setSkin",
+      "setVisualStyle",
+      "rootRotation",
+      "rootPoint",
+      "initGait",
+      "gaitFeet",
+      "cannonGait",
+      "bodyPoints",
+      "footPositions",
+      "sync",
+      "handPositions",
+      "targetPair",
+      "attackState",
+      "sideIndex",
+      "toward",
+      "kickGoal",
+      "cannonClinch",
+      "cannonPush",
+      "rapierHands",
+      "bodyAt",
+      "strikeSample",
+      "fall",
+      "capturePose",
+      "applyRise",
+      "recover",
+      "advanceRise",
+      "checkPose",
+      "impact",
+      "sequenceTargetValid",
+      "sequenceStrike",
+      "action",
+      "beginGround",
+      "finishGround",
+      "refereeGround",
+      "startRefBreak",
+      "stepRefBreak",
+      "groundStep",
+      "step",
+      "release",
+      "perturb",
+      "pose",
+      "metrics",
+      "dispose"
+    ],
+    "crowdFunctions": [
+      "crowdRoster",
+      "nearestTarget",
+      "bound",
+      "createCrowd",
+      "knockDown",
+      "unlink",
+      "link",
+      "direction",
+      "resetStrikeContacts",
+      "gripAllows",
+      "begin",
+      "startGround",
+      "rearEntry",
+      "sequenceTargetValid",
+      "beginSequence",
+      "endSequence",
+      "sequenceStrike",
+      "action",
+      "poseStrike",
+      "step",
+      "sync",
+      "faceBars",
+      "metrics",
+      "setVisualStyle",
+      "setSkin",
+      "bodyPoints",
+      "dispose"
+    ],
+    "testNames": [
+      "input bounded and invalid values rejected",
+      "actual Yuka seek direction and stop radius",
+      "opponent relative movement commands",
+      "alternating foot targets keep the other foot planted and lift a swing foot",
+      "approach is blocked at minimum gap, retreat is available",
+      "portrait and landscape camera fit body-center points",
+      "joystick dead zone, proportional input and radial clamp",
+      "action sequence queue and clinch enter / exit",
+      "screen movement and follow camera at cardinal angles",
+      "close clinch buttons map to elbows, extended release restores punches",
+      "Arcade responds faster than Cinematic, shortest arc and bounded rotation",
+      "side lock preserves chosen ordering; unlocked arena view permits exchange without discontinuity",
+      "practice hit deduplication, recovery delay and knockdown",
+      "swept proxy checks contact and misses",
+      "Cannon repeated recovery restores visual and physical feet and stays standing",
+      "close camera zooms in with full-body margin at both screen orientations",
+      "clinch context preserves both hook buttons before and after release",
+      "Cannon clinch lead and rear elbows must register real contact and damage",
+      "Cannon active clinch cycles opposing punches, knees and elbows and lands damage",
+      "automatic range switches elbow and knee actions with hysteresis, without entering clinch",
+      "Cannon close free range elbows land without clinch button",
+      "Cannon mutual collar tie closes distance and both knees register contact",
+      "Cannon lead and rear kicks miss at long distance and land at kick range",
+      "joystick modifiers preserve hand and leg selection and close knees",
+      "fence stops outward movement and prevents timer-only escape when pinned",
+      "Cannon approach opponent initiates collar tie automatically and push off separates",
+      "release is conditional: frame first, pressure can reclose, extended release succeeds only at separation",
+      "Cannon fence frame maintains tie before second release and displaces opponent",
+      "wide arena camera frame preserves both fighters at raised angle in portrait and landscape",
+      "Cannon angular footwork can remove directional fence pin without dropping the tie",
+      "clinch lateral differential rotates; matched input translates; inward pressure is reduced",
+      "Cannon unilateral clinch turn changes pair angle while matched inputs translate",
+      "Cannon lead and rear high kicks require head contact and halt travel",
+      "held clinch down input remains tangent through full rotation",
+      "both hook buttons select head or body by gesture; only jab and cross select elbows in clinch",
+      "Cannon extended clinch elbow attempts miss at full reach",
+      "Cannon lead and rear hooks register the intended head and body targets",
+      "clinch axial commands distinguish opposing pressure, yielding drive and mutual retreat",
+      "Cannon uncontested retreat automatically releases the extended tie",
+      "Cannon close clinch hook buttons use head and body strike trajectories",
+      "crowd roster sizes and independent nearest-target selection",
+      "crowd 12 opponents spawn, choose nearest targets, attack each other and remain in bounds",
+      "crowd hunt and clinch modes target player, exclusive pairs and active hits",
+      "held straight punches reuse long-extension types, tap and modifiers retain existing action",
+      "Cannon held jab/cross preserve preexisting hook trajectory contact",
+      "grapple contested takedown, interrupted hold, all four escape stages and inactivity",
+      "profiles distinguish tactics without modifying damage stats",
+      "straight up and down allow opposing circle movement on both duel engines; only diagonals guard",
+      "body punch still changes level without activating stationary guard; diagonal guard retains off-hand",
+      "crowd straight down moves in the opposite circle direction without guarding",
+      "Cannon contested grapple enters and returns via staged rise, health not zeroed",
+      "Cannon can move and strike while opponent recovers without damaging them",
+      "Cannon wrestler and boxer behavior differs under the same standing controls",
+      "Cannon head kick posture raises support foot and pelvis and leans rearward",
+      "Cannon top ground punches make real contact without requiring a knockout",
+      "upwards and forward diagonal select leaping attacks while neutral retains extensions",
+      "three-life match, teams, enemy eligibility and positive standings",
+      "referee travels before clearing fighters; queued downed fighter is next",
+      "wall-assisted escape doubles progress without overriding a held-down top",
+      "20-fighter large arena keeps targets enemy-only and clears stale ties when mode changes",
+      "crowd switching from nearest to hunt removes previous strike targets",
+      "Cannon measures teep reach against jab and leaping attacks at controlled gaps",
+      "style-aware crowd wrestler can take passive player down, bottom rise contested",
+      "one-second shot, uninterrupted attempt, per-position ten-second inactivity",
+      "stiff damage, stationary guard and defensive fence avoidance",
+      "Cannon resisting stalemate referee warns, animates both standing and preserves health",
+      "arcade official 50 health, five second down, blast and protection, score attribution",
+      "post-KO roam chooses only eligible opponent, optional referee sentinel",
+      "Cannon stiff cross preserves its 25 damage and tested contact range",
+      "Cannon defensive mode avoids fence pressure and exposes guard",
+      "mount and back control escape to turtle, rear lock can return to turtle",
+      "referee toggle preserves duel state in both engines",
+      "clearance at the fence chooses a legal lateral or inward path",
+      "watch arena computer controls the central fighter without user button input",
+      "landed ground strikes create escape openings only with bottom rise; mount is strongest",
+      "grip targets are finite and distinct and live grip switch resets takedown",
+      "new tap hold and directional attack bindings",
+      "toughness expands health without reducing actual strike damage",
+      "mixed rosters use unique skins before repeats and player is on smaller team",
+      "custom grips override classic; earlier active choice wins; KO reset loses priority",
+      "clinch contest unopposed retreat, matched pressure, angled release",
+      "far clinch press does not walk the player across the cage",
+      "referee target has four weighted slots and five minute match expiry",
+      "get referee mode initially targets official, has three lives and a match clock",
+      "local shockwave drains its marked HP gradually and ignores fighters beyond radius",
+      "player can explicitly target and land on the arcade referee; ordinary fighters are untouched",
+      "controller edges, deadzone, no phantom press on reconnection",
+      "crossface and opponent underhooks cancel independently of visual priority",
+      "saved standing technique bindings do not override contextual clinch actions",
+      "rear entry geometry requires reaching distance and behind the target",
+      "knee on belly shares the advanced tier and returns to turtle; rear return starts at turtle timer",
+      "multi-body contact checks actual limb locations, not locked opponent",
+      "shared wrestling arbitration: open rotation, counter-shot stalemate, early defense and latched range drift",
+      "official contact is geometric without needing target selection, spacing is local",
+      "custom gesture requires button, matches longest valid direction sequence, expires, and rejects invalid steps",
+      "contextual takedown combinations do not skip range or positional steps",
+      "canonical rig mapping recognizes KayKit and assigns celebration to each existing skin",
+      "shared reference strike drive preserves exact duel coefficients and context",
+      "crowd ",
+      "unassigned manual slots preserve independent universal sequence IDs",
+      "crowd ",
+      "duel sequence invokes exact universal strike and does not register a hit at issuance",
+      "canonical full-body preview maps both limb chains, torso and root without stretching segments",
+      "anatomical contact point uses elbow, knee, shin, foot and glove rather than one generic limb point",
+      "favorites persist as stable IDs independent of fighter and search matches aliases",
+      "sequence requires distinct directions and final held chord; mirrors default on opposite side",
+      "relative and screen triggers cannot silently shadow each other",
+      "slow capture is allowed but runtime-speed confirmation rejects an expired first edge",
+      "passive paired ground never triggers referee; resisting neutral stalemate does",
+      "ground cover and hold reduce top damage without triggering rise, turtle protection weaker",
+      "occupied grip holder trades hand strikes for knees, voluntary exit modifiers distinct",
+      "down intent preserves brief initial rotation, then recloses until released; feedback uses actual shot",
+      "solo passive recovery policy waits three untouched seconds and resets on contact",
+      "training behavior intent separates grappler, clinch striker and ground-and-pound",
+      "control guide reflects all 24 assigned or unassigned slots and enabled exact sequences",
+      "academy requires observed game events, not elapsed time or initial posture",
+      "duel dedicated training mode ",
+      "crowd dedicated training mode ",
+      "fighter-only contact metric excludes referee and other actors for lesson completion",
+      "MMA cage panels align with original collision plane for all sizes; diamond segments clipped",
+      "audience reacts to completed takedown and knockout once; resets safely; low health stays lower than KO",
+      "shared knee path preserves anatomical thigh and shin lengths for both lead and rear targets",
+      "original athletic skin has all 17 parts, finite geometry, no external dependencies and bounded draw count",
+      "appearance switch preserves authoritative duel physics and action state",
+      "appearance switch shares same renderer and preserves crowd state with ",
+      "AUD-M01 canonical match routing preserves duel, diagnostic and crowd configurations",
+      "AUD-C01 exact common attack identifiers and buffering survive 1v1 and 1v2/1v20 adapters"
+    ],
+    "assetTestNames": [
+      "all 17 registered CC0 clips match source manifest and contain humanoid animation"
+    ],
+    "motions": [
+      {
+        "id": "idle",
+        "source": "Idle_Loop",
+        "license": "CC0-1.0"
+      },
+      {
+        "id": "walk",
+        "source": "Walk_Loop",
+        "license": "CC0-1.0"
+      },
+      {
+        "id": "run",
+        "source": "Sprint_Loop",
+        "license": "CC0-1.0"
+      },
+      {
+        "id": "jog",
+        "source": "Jog_Fwd_Loop",
+        "license": "CC0-1.0"
+      },
+      {
+        "id": "punch",
+        "source": "Punch_Cross",
+        "license": "CC0-1.0"
+      },
+      {
+        "id": "hit",
+        "source": "Hit_Chest",
+        "license": "CC0-1.0"
+      },
+      {
+        "id": "death",
+        "source": "Death01",
+        "license": "CC0-1.0"
+      },
+      {
+        "id": "jump-start",
+        "source": "Jump_Start",
+        "license": "CC0-1.0"
+      },
+      {
+        "id": "jump-loop",
+        "source": "Jump_Loop",
+        "license": "CC0-1.0"
+      },
+      {
+        "id": "jump-land",
+        "source": "Jump_Land",
+        "license": "CC0-1.0"
+      },
+      {
+        "id": "dance",
+        "source": "Dance_Loop",
+        "license": "CC0-1.0"
+      },
+      {
+        "id": "cheer",
+        "source": "Cheering",
+        "license": "CC0-1.0"
+      },
+      {
+        "id": "wave",
+        "source": "Waving",
+        "license": "CC0-1.0"
+      },
+      {
+        "id": "lie-down",
+        "source": "Lie_Down",
+        "license": "CC0-1.0"
+      },
+      {
+        "id": "lie-stand",
+        "source": "Lie_StandUp",
+        "license": "CC0-1.0"
+      },
+      {
+        "id": "floor-sit",
+        "source": "Sit_Floor_Down",
+        "license": "CC0-1.0"
+      },
+      {
+        "id": "floor-rise",
+        "source": "Sit_Floor_StandUp",
+        "license": "CC0-1.0"
+      }
+    ]
+  },
+  "modeMatrix": [
+    "duel-1v1",
+    "crowd-1v1",
+    "crowd-1v2",
+    "teams-3v3",
+    "teams-10v10",
+    "crowd-1v20",
+    "watch",
+    "lives/chaos",
+    "training",
+    "avatar001",
+    "rapier-diagnostic",
+    "physical-mobile"
+  ],
+  "reviewNotes": [
+    {
+      "date": "2026-12-12",
+      "summary": "Initial feature inventory and source lock; centralized match routing without changing behavior; exact source catalog and per-mode evidence matrix",
+      "prior": "97a2c4317830bd961be292186cd4ffe3ae81ac40",
+      "testRun": "49069405999 (audit, simulation, compile success; browser pending at review)"
     }
   ]
 }

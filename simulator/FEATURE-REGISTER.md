@@ -222,3 +222,234 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `0bf5e119a7
 | P01 | iOS app packaging, TestFlight, review/privacy/age rating | O | O | P1 | Classic first, licenses, disclosures, moderation, device QA; not submitted. |
 | P02 | Accounts, saved configuration sync and data portability | O | O | P2 | Private preferences, authenticated storage, export/import, privacy. |
 | P03 | Original React/R3F/Replit recovery vs current Three.js | X | X | P2 | Preserve legacy code, don't switch engine or Godot without approval; current GitHub is authoritative. |
+
+## Exact source inventory — subfeature checklist
+
+These identifiers are present in source, not proof of actual contact, animation, or all-mode availability. All physical acceptance remains open unless the feature's mode evidence says otherwise.
+
+### Strike identifiers (32)
+
+| Exact technique ID | Duel command / pose / contact | Crowd command / pose / contact | Physical parity |
+|---|---|---|---|
+| `jab` | Registered; verify | Registered; verify | Open |
+| `cross` | Registered; verify | Registered; verify | Open |
+| `leadElbow` | Registered; verify | Registered; verify | Open |
+| `rearElbow` | Registered; verify | Registered; verify | Open |
+| `hook` | Registered; verify | Registered; verify | Open |
+| `uppercut` | Registered; verify | Registered; verify | Open |
+| `shortPunch` | Registered; verify | Registered; verify | Open |
+| `knee` | Registered; verify | Registered; verify | Open |
+| `leadKnee` | Registered; verify | Registered; verify | Open |
+| `rearKnee` | Registered; verify | Registered; verify | Open |
+| `leadKick` | Registered; verify | Registered; verify | Open |
+| `rearKick` | Registered; verify | Registered; verify | Open |
+| `leadUppercut` | Registered; verify | Registered; verify | Open |
+| `rearUppercut` | Registered; verify | Registered; verify | Open |
+| `leadBodyPunch` | Registered; verify | Registered; verify | Open |
+| `rearBodyPunch` | Registered; verify | Registered; verify | Open |
+| `leadHighKick` | Registered; verify | Registered; verify | Open |
+| `rearHighKick` | Registered; verify | Registered; verify | Open |
+| `leadBodyKick` | Registered; verify | Registered; verify | Open |
+| `rearBodyKick` | Registered; verify | Registered; verify | Open |
+| `leadLowKick` | Registered; verify | Registered; verify | Open |
+| `rearLowKick` | Registered; verify | Registered; verify | Open |
+| `leadHook` | Registered; verify | Registered; verify | Open |
+| `rearHook` | Registered; verify | Registered; verify | Open |
+| `leadBodyHook` | Registered; verify | Registered; verify | Open |
+| `rearBodyHook` | Registered; verify | Registered; verify | Open |
+| `leadExtended` | Registered; verify | Registered; verify | Open |
+| `rearExtended` | Registered; verify | Registered; verify | Open |
+| `leadLeap` | Registered; verify | Registered; verify | Open |
+| `rearLeap` | Registered; verify | Registered; verify | Open |
+| `leadGazelleHook` | Registered; verify | Registered; verify | Open |
+| `rearOverhand` | Registered; verify | Registered; verify | Open |
+
+**Attack/control IDs:** `jab`, `cross`, `clinch`, `leadHook`, `rearHook`, `leadKick`, `rearKick`.
+
+**24 manual binding slots:** `jab:tap`, `jab:hold`, `jab:up`, `jab:down`, `cross:tap`, `cross:hold`, `cross:up`, `cross:down`, `leadHook:tap`, `leadHook:hold`, `leadHook:up`, `leadHook:down`, `rearHook:tap`, `rearHook:hold`, `rearHook:up`, `rearHook:down`, `leadKick:tap`, `leadKick:hold`, `leadKick:up`, `leadKick:down`, `rearKick:tap`, `rearKick:hold`, `rearKick:up`, `rearKick:down`.
+
+**Grip IDs:** classic, double-wrist, lead-collar-biceps, double-collar, crossface, double-underhooks.
+
+**Ground position IDs:** knee-on-belly, half-guard, turtle, one-knee, rear-body-lock, mount, back-control. **Selectable advanced branches:** knee-on-belly, mount.
+
+**Appearance IDs:** classic, boxer, muay-thai, kickboxer, bjj, wrestler, topknot, undercut, chinstrap, mustache.
+
+**Registered motion clips (17):** idle (CC0-1.0), walk (CC0-1.0), run (CC0-1.0), jog (CC0-1.0), punch (CC0-1.0), hit (CC0-1.0), death (CC0-1.0), jump-start (CC0-1.0), jump-loop (CC0-1.0), jump-land (CC0-1.0), dance (CC0-1.0), cheer (CC0-1.0), wave (CC0-1.0), lie-down (CC0-1.0), lie-stand (CC0-1.0), floor-sit (CC0-1.0), floor-rise (CC0-1.0). Viewer registration does not establish combat use.
+
+### Actual settings inventory
+
+| Setting ID | Static options (dynamic selectors marked separately) |
+|---|---|
+| `gameMode` | play, watch, mma |
+| `engine` | cannon, rapier |
+| `crowdCount` | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, all |
+| `arenaSize` | small, medium, large |
+| `matchLives` | 0, 3 |
+| `ai` | idle, profile, defensive, grappler, clinch-attacker, ground-pound, retreat, pressure, hunt, nearest, refhunt, active, seek, vendor |
+| `camera` | arcade, cinematic, fixed, orbit, referee |
+| `toughness` | 1, 2, 3, 4, 5 |
+| `fighterVisual` | arcade, athletic |
+| `lessonSelect` | Generated at runtime |
+| `fighterPreset` | Generated at runtime |
+| `preGrip` | Generated at runtime |
+| `preGround` | Generated at runtime |
+| `comboList` | Generated at runtime |
+| `comboButton` | Generated at runtime |
+| `comboStep1` | Generated at runtime |
+| `comboStep2` | Generated at runtime |
+| `comboStep3` | Generated at runtime |
+| `redSkin` | Generated at runtime |
+| `blueSkin` | Generated at runtime |
+| `customSide` | 0, 1 |
+| `customStyle` | SLICK_FADE, SHAVED, SLICK_UNDERCUT, BLEACHED_BLONDE, SAMURAI_TOPKNOT |
+| `customBeard` | CLEAN_SHAVEN, LEAN_GOATEE, TRIMMED_GOATEE, RUGGED_TRIMMED, FULL_GINGER_BEARD, DAGESTANI_CHINSTRAP, MUSTACHE_STUBBLE, SAMURAI_TUFT |
+| `motionSelect` | Generated at runtime |
+| `speed` | 1, .5, .25 |
+| `pose` | ready, guard, reach |
+
+### Code dependency and adapter inventory
+
+- Shared local imports (19): `./actions`, `./arena-rules`, `./clinch-motion`, `./combat-shared`, `./combinations`, `./defense`, `./grapple`, `./grapple-policy`, `./grapple-poses`, `./grips`, `./impact`, `./official`, `./official-contact`, `./profiles`, `./recovery`, `./skins`, `./vendor/rfc/src/fighter/RagdollFighter.js`, `./vendor/rfc/src/fighter/kinematics/LimbKinematics.js`, `./wrestling-intent`.
+- Duel-only local imports: `./gait`, `./vendor/rfc/src/ai/FighterAI.js`, `./vendor/stick-steel/lib/rig/physics`.
+- Crowd-only local imports: `./celebrations`, `./core`, `./melee-contact`, `./referee-blast`, `./roster`.
+- Duel named functions (47): boundedInput, relativeInput, seekInput, createLab, setSkin, setVisualStyle, rootRotation, rootPoint, initGait, gaitFeet, cannonGait, bodyPoints, footPositions, sync, handPositions, targetPair, attackState, sideIndex, toward, kickGoal, cannonClinch, cannonPush, rapierHands, bodyAt, strikeSample, fall, capturePose, applyRise, recover, advanceRise, checkPose, impact, sequenceTargetValid, sequenceStrike, action, beginGround, finishGround, refereeGround, startRefBreak, stepRefBreak, groundStep, step, release, perturb, pose, metrics, dispose.
+- Crowd named functions (27): crowdRoster, nearestTarget, bound, createCrowd, knockDown, unlink, link, direction, resetStrikeContacts, gripAllows, begin, startGround, rearEntry, sequenceTargetValid, beginSequence, endSequence, sequenceStrike, action, poseStrike, step, sync, faceBars, metrics, setVisualStyle, setSkin, bodyPoints, dispose.
+
+### Per-mode acceptance matrix
+
+Every feature has an explicit modeEvidence object in the canonical JSON for duel-1v1, crowd-1v1, crowd-1v2, teams-3v3, teams-10v10, crowd-1v20, watch, lives/chaos, training, avatar001, rapier-diagnostic, physical-mobile. Absence of a verified scenario remains **not certified**, not a passing checkbox. Current evidence entries:
+
+- C01: duel-1v1 — AUD-C01 command/queue invariant: simulation step passed CI 49069405999; crowd-1v1 — AUD-C01 command/queue invariant: simulation step passed CI 49069405999; crowd-1v2 — AUD-C01 command/queue invariant: simulation step passed CI 49069405999; crowd-1v20 — AUD-C01 command/queue invariant: simulation step passed CI 49069405999.
+
+### Existing named test definitions
+
+Source-derived literal-name extraction (127 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+
+- input bounded and invalid values rejected
+- actual Yuka seek direction and stop radius
+- opponent relative movement commands
+- alternating foot targets keep the other foot planted and lift a swing foot
+- approach is blocked at minimum gap, retreat is available
+- portrait and landscape camera fit body-center points
+- joystick dead zone, proportional input and radial clamp
+- action sequence queue and clinch enter / exit
+- screen movement and follow camera at cardinal angles
+- close clinch buttons map to elbows, extended release restores punches
+- Arcade responds faster than Cinematic, shortest arc and bounded rotation
+- side lock preserves chosen ordering; unlocked arena view permits exchange without discontinuity
+- practice hit deduplication, recovery delay and knockdown
+- swept proxy checks contact and misses
+- Cannon repeated recovery restores visual and physical feet and stays standing
+- close camera zooms in with full-body margin at both screen orientations
+- clinch context preserves both hook buttons before and after release
+- Cannon clinch lead and rear elbows must register real contact and damage
+- Cannon active clinch cycles opposing punches, knees and elbows and lands damage
+- automatic range switches elbow and knee actions with hysteresis, without entering clinch
+- Cannon close free range elbows land without clinch button
+- Cannon mutual collar tie closes distance and both knees register contact
+- Cannon lead and rear kicks miss at long distance and land at kick range
+- joystick modifiers preserve hand and leg selection and close knees
+- fence stops outward movement and prevents timer-only escape when pinned
+- Cannon approach opponent initiates collar tie automatically and push off separates
+- release is conditional: frame first, pressure can reclose, extended release succeeds only at separation
+- Cannon fence frame maintains tie before second release and displaces opponent
+- wide arena camera frame preserves both fighters at raised angle in portrait and landscape
+- Cannon angular footwork can remove directional fence pin without dropping the tie
+- clinch lateral differential rotates; matched input translates; inward pressure is reduced
+- Cannon unilateral clinch turn changes pair angle while matched inputs translate
+- Cannon lead and rear high kicks require head contact and halt travel
+- held clinch down input remains tangent through full rotation
+- both hook buttons select head or body by gesture; only jab and cross select elbows in clinch
+- Cannon extended clinch elbow attempts miss at full reach
+- Cannon lead and rear hooks register the intended head and body targets
+- clinch axial commands distinguish opposing pressure, yielding drive and mutual retreat
+- Cannon uncontested retreat automatically releases the extended tie
+- Cannon close clinch hook buttons use head and body strike trajectories
+- crowd roster sizes and independent nearest-target selection
+- crowd 12 opponents spawn, choose nearest targets, attack each other and remain in bounds
+- crowd hunt and clinch modes target player, exclusive pairs and active hits
+- held straight punches reuse long-extension types, tap and modifiers retain existing action
+- Cannon held jab/cross preserve preexisting hook trajectory contact
+- grapple contested takedown, interrupted hold, all four escape stages and inactivity
+- profiles distinguish tactics without modifying damage stats
+- straight up and down allow opposing circle movement on both duel engines; only diagonals guard
+- body punch still changes level without activating stationary guard; diagonal guard retains off-hand
+- crowd straight down moves in the opposite circle direction without guarding
+- Cannon contested grapple enters and returns via staged rise, health not zeroed
+- Cannon can move and strike while opponent recovers without damaging them
+- Cannon wrestler and boxer behavior differs under the same standing controls
+- Cannon head kick posture raises support foot and pelvis and leans rearward
+- Cannon top ground punches make real contact without requiring a knockout
+- upwards and forward diagonal select leaping attacks while neutral retains extensions
+- three-life match, teams, enemy eligibility and positive standings
+- referee travels before clearing fighters; queued downed fighter is next
+- wall-assisted escape doubles progress without overriding a held-down top
+- 20-fighter large arena keeps targets enemy-only and clears stale ties when mode changes
+- crowd switching from nearest to hunt removes previous strike targets
+- Cannon measures teep reach against jab and leaping attacks at controlled gaps
+- style-aware crowd wrestler can take passive player down, bottom rise contested
+- one-second shot, uninterrupted attempt, per-position ten-second inactivity
+- stiff damage, stationary guard and defensive fence avoidance
+- Cannon resisting stalemate referee warns, animates both standing and preserves health
+- arcade official 50 health, five second down, blast and protection, score attribution
+- post-KO roam chooses only eligible opponent, optional referee sentinel
+- Cannon stiff cross preserves its 25 damage and tested contact range
+- Cannon defensive mode avoids fence pressure and exposes guard
+- mount and back control escape to turtle, rear lock can return to turtle
+- referee toggle preserves duel state in both engines
+- clearance at the fence chooses a legal lateral or inward path
+- watch arena computer controls the central fighter without user button input
+- landed ground strikes create escape openings only with bottom rise; mount is strongest
+- grip targets are finite and distinct and live grip switch resets takedown
+- new tap hold and directional attack bindings
+- toughness expands health without reducing actual strike damage
+- mixed rosters use unique skins before repeats and player is on smaller team
+- custom grips override classic; earlier active choice wins; KO reset loses priority
+- clinch contest unopposed retreat, matched pressure, angled release
+- far clinch press does not walk the player across the cage
+- referee target has four weighted slots and five minute match expiry
+- get referee mode initially targets official, has three lives and a match clock
+- local shockwave drains its marked HP gradually and ignores fighters beyond radius
+- player can explicitly target and land on the arcade referee; ordinary fighters are untouched
+- controller edges, deadzone, no phantom press on reconnection
+- crossface and opponent underhooks cancel independently of visual priority
+- saved standing technique bindings do not override contextual clinch actions
+- rear entry geometry requires reaching distance and behind the target
+- knee on belly shares the advanced tier and returns to turtle; rear return starts at turtle timer
+- multi-body contact checks actual limb locations, not locked opponent
+- shared wrestling arbitration: open rotation, counter-shot stalemate, early defense and latched range drift
+- official contact is geometric without needing target selection, spacing is local
+- custom gesture requires button, matches longest valid direction sequence, expires, and rejects invalid steps
+- contextual takedown combinations do not skip range or positional steps
+- canonical rig mapping recognizes KayKit and assigns celebration to each existing skin
+- shared reference strike drive preserves exact duel coefficients and context
+- crowd 
+- unassigned manual slots preserve independent universal sequence IDs
+- crowd 
+- duel sequence invokes exact universal strike and does not register a hit at issuance
+- canonical full-body preview maps both limb chains, torso and root without stretching segments
+- anatomical contact point uses elbow, knee, shin, foot and glove rather than one generic limb point
+- favorites persist as stable IDs independent of fighter and search matches aliases
+- sequence requires distinct directions and final held chord; mirrors default on opposite side
+- relative and screen triggers cannot silently shadow each other
+- slow capture is allowed but runtime-speed confirmation rejects an expired first edge
+- passive paired ground never triggers referee; resisting neutral stalemate does
+- ground cover and hold reduce top damage without triggering rise, turtle protection weaker
+- occupied grip holder trades hand strikes for knees, voluntary exit modifiers distinct
+- down intent preserves brief initial rotation, then recloses until released; feedback uses actual shot
+- solo passive recovery policy waits three untouched seconds and resets on contact
+- training behavior intent separates grappler, clinch striker and ground-and-pound
+- control guide reflects all 24 assigned or unassigned slots and enabled exact sequences
+- academy requires observed game events, not elapsed time or initial posture
+- duel dedicated training mode 
+- crowd dedicated training mode 
+- fighter-only contact metric excludes referee and other actors for lesson completion
+- MMA cage panels align with original collision plane for all sizes; diamond segments clipped
+- audience reacts to completed takedown and knockout once; resets safely; low health stays lower than KO
+- shared knee path preserves anatomical thigh and shin lengths for both lead and rear targets
+- original athletic skin has all 17 parts, finite geometry, no external dependencies and bounded draw count
+- appearance switch preserves authoritative duel physics and action state
+- appearance switch shares same renderer and preserves crowd state with 
+- AUD-M01 canonical match routing preserves duel, diagnostic and crowd configurations
+- AUD-C01 exact common attack identifiers and buffering survive 1v1 and 1v2/1v20 adapters
+- all 17 registered CC0 clips match source manifest and contain humanoid animation

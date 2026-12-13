@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "42432d948931d30c3fee24828a475b1ca87b3e0d",
+  "registerBlob": "10d2e5a929fc02587ee8b189902850fb7f4e049a",
   "files": [
     {
       "path": "academy.ts",
@@ -76,7 +76,7 @@
     },
     {
       "path": "audit-register.mjs",
-      "blob": "74194916d5257e9d4c3bb240c7f1e98d0be1493b",
+      "blob": "b9f76e5ff434796115ffd65f9f148ac0ef8ba3a8",
       "features": [
         "Q02"
       ]
