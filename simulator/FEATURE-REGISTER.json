@@ -2832,10 +2832,11 @@
         "main.ts",
         "core.ts",
         "crowd.ts",
-        "index.html"
+        "index.html",
+        "build-avatar001-personal.py"
       ],
-      "acceptance": "Avatar 001 default player on common build when generated package is available; off/player/all; detach before style/load; no combat writes. Visual contact, deformation and performance not accepted.",
-      "verification": "Integrated candidate, CI pending",
+      "acceptance": "Avatar 001 default player on common build when generated package is available; off/player/all; detach before style/load; no combat writes. Visual contact, deformation and performance not accepted. Personal v1 model stored and validated on prior branch; unified candidate must verify exact model hash and active skin. Likeness, mobile and full combat acceptance remain open.",
+      "verification": "Personal asset and prior branch smoke passed CI 49094955015; unified candidate pending",
       "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -2892,10 +2893,11 @@
       "files": [
         "avatar-overlay.ts",
         "build-avatar001.py",
-        "rig-schema.ts"
+        "rig-schema.ts",
+        "build-avatar001-personal.py"
       ],
-      "acceptance": "Original or cleared CC0, rest/bone map, physical pose adapter; same skeleton all avatars. Original 53-joint weighted procedural reconstruction available; render transforms only, independent finger/toe motion, textures and physical constraints pending.",
-      "verification": "Open for complete acceptance",
+      "acceptance": "Original or cleared CC0, rest/bone map, physical pose adapter; same skeleton all avatars. Original 53-joint weighted procedural reconstruction available; render transforms only, independent finger/toe motion, textures and physical constraints pending. Personal v1 model stored and validated on prior branch; unified candidate must verify exact model hash and active skin. Likeness, mobile and full combat acceptance remain open.",
+      "verification": "Personal asset and prior branch smoke passed CI 49094955015; unified candidate pending",
       "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner",
       "modeEvidence": {
         "duel-1v1": "not certified",

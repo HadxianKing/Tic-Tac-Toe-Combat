@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "27d66e7e7464d24f2b916667932813edd191d351",
+  "registerBlob": "802e2515894fff15132717d1b23f7663dd48f889",
   "files": [
     {
       "path": "academy.ts",
@@ -83,7 +83,7 @@
     },
     {
       "path": "avatar-overlay.ts",
-      "blob": "9b9bec8adf67834f0460c47f786b2a48d512d7e9",
+      "blob": "1cee6af9c6107490630e671d8dbb3f8634ef071c",
       "features": [
         "V03",
         "V05"
@@ -91,7 +91,7 @@
     },
     {
       "path": "avatar-record-test.mjs",
-      "blob": "4dab464c6f3b276c20ce519c6dc6f761537118aa",
+      "blob": "6172454af39158fbb188528c08ca5b4dcbbd7e28",
       "features": [
         "Q04"
       ]
@@ -102,6 +102,14 @@
       "features": [
         "Q01",
         "Q06"
+      ]
+    },
+    {
+      "path": "build-avatar001-personal.py",
+      "blob": "5adfec3bf8ab71c2455be65345f6ec93df4e8a92",
+      "features": [
+        "V03",
+        "V05"
       ]
     },
     {
@@ -402,7 +410,7 @@
     },
     {
       "path": "index.html",
-      "blob": "b02439f2da672a2d85cb3b4cd192ee4ff5d5dc76",
+      "blob": "8cd6d6216a47a7efee32ca6e9c4ba45a0776223f",
       "features": [
         "C03",
         "C08",
