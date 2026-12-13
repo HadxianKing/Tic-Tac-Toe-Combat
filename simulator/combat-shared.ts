@@ -21,3 +21,6 @@ export function kneeTrajectory(hip:T.Vector3,oldKnee:T.Vector3,target:T.Vector3,
  const ankle=knee.clone().addScaledVector(dir,-.22*w).add(new T.Vector3(0,-.40+.07*w,0));ankle.sub(knee).setLength(.40).add(knee);
  return {knee,ankle};
 }
+
+// Anatomical side mapping is independent of camera and shared across adapters.
+export function strikeSideIndex(strike:string,southpaw=false):0|1{return (((strike.startsWith('lead')||['jab','hook','shortPunch'].includes(strike))?0:1)^(southpaw?1:0)) as 0|1;}

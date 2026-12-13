@@ -552,8 +552,8 @@
         "core.ts",
         "crowd.ts"
       ],
-      "acceptance": "settings uses clinchScreenMovement only in duel; crowd uses screenMovement; identical replay needed.",
-      "verification": "Open for complete acceptance",
+      "acceptance": "settings uses clinchScreenMovement only in duel; crowd uses screenMovement; identical replay needed. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial.",
+      "verification": "Shared-rule candidate; CI and matched gameplay review required",
       "evidence": "MASTER-REQUIREMENTS; FAVORITES-SEQUENCE-TRAINING; V024; issue #2 comments 7634495969/7638725153",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -873,8 +873,8 @@
         "core.ts",
         "crowd.ts"
       ],
-      "acceptance": "Actual opponent-relative directions in all views; preserve approved small-fight feel.",
-      "verification": "Open for complete acceptance",
+      "acceptance": "Actual opponent-relative directions in all views; preserve approved small-fight feel. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial.",
+      "verification": "Shared-rule candidate; CI and matched gameplay review required",
       "evidence": "COMBAT-v0.19; ROADMAP; V021; issue #2",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -1150,8 +1150,8 @@
         "core.ts",
         "crowd.ts"
       ],
-      "acceptance": "Shared knee trajectory now exists; exact range, both sides, support foot and hit verification.",
-      "verification": "Open for complete acceptance",
+      "acceptance": "Shared knee trajectory now exists; exact range, both sides, support foot and hit verification. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial.",
+      "verification": "Shared-rule candidate; CI and matched gameplay review required",
       "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -1301,8 +1301,8 @@
         "defense.ts",
         "impact.ts"
       ],
-      "acceptance": "Duel interception and low check vs crowd facing/chip; same ordering and leg response.",
-      "verification": "Open for complete acceptance",
+      "acceptance": "Duel interception and low check vs crowd facing/chip; same ordering and leg response. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial.",
+      "verification": "Shared-rule candidate; CI and matched gameplay review required",
       "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -1363,8 +1363,8 @@
         "crowd.ts",
         "recovery.ts"
       ],
-      "acceptance": "Duel physical impulse vs crowd render recoil; common reaction state/strength, no intersection.",
-      "verification": "Open for complete acceptance",
+      "acceptance": "Duel physical impulse vs crowd render recoil; common reaction state/strength, no intersection. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial.",
+      "verification": "Shared-rule candidate; CI and matched gameplay review required",
       "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -2252,8 +2252,8 @@
         "core.ts",
         "crowd.ts"
       ],
-      "acceptance": "Duel phased getup vs crowd fall/reset; attacker can continue, no damage or re-clinch until eligible.",
-      "verification": "Open for complete acceptance",
+      "acceptance": "Duel phased getup vs crowd fall/reset; attacker can continue, no damage or re-clinch until eligible. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial.",
+      "verification": "Shared-rule candidate; CI and matched gameplay review required",
       "evidence": "V021–V025; MASTER-REQUIREMENTS; issue #2",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -2282,8 +2282,8 @@
         "core.ts",
         "crowd.ts"
       ],
-      "acceptance": "Duel ordinary KO stages; crowd referee break uses frames, ordinary KO not equivalent.",
-      "verification": "Open for complete acceptance",
+      "acceptance": "Duel ordinary KO stages; crowd referee break uses frames, ordinary KO not equivalent. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial.",
+      "verification": "Shared-rule candidate; CI and matched gameplay review required",
       "evidence": "V021–V025; MASTER-REQUIREMENTS; issue #2",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -4456,7 +4456,10 @@
       "appearance switch preserves authoritative duel physics and action state",
       "appearance switch shares same renderer and preserves crowd state with ",
       "AUD-M01 canonical match routing preserves duel, diagnostic and crowd configurations",
-      "AUD-C01 exact common attack identifiers and buffering survive 1v1 and 1v2/1v20 adapters"
+      "AUD-C01 exact common attack identifiers and buffering survive 1v1 and 1v2/1v20 adapters",
+      "AUD-C09 maintained tie movement stays tangent at every camera heading",
+      "AUD-S05 anatomical lead and rear side mapping mirrors stance",
+      "AUD-S10 guard requires swept geometric interception before body contact"
     ],
     "assetTestNames": [
       "all 17 registered CC0 clips match source manifest and contain humanoid animation"
@@ -4569,6 +4572,11 @@
       "summary": "Initial feature inventory and source lock; centralized match routing without changing behavior; exact source catalog and per-mode evidence matrix",
       "prior": "97a2c4317830bd961be292186cd4ffe3ae81ac40",
       "testRun": "49069405999 (audit, simulation, compile success; browser pending at review)"
+    },
+    {
+      "date": "2026-12-12",
+      "summary": "Shared clinch input transform, anatomical side, geometric guard arbitration and crowd KO get-up rendering. No new reach/damage; full gait, contact lanes, guard pose, checks, physical reaction and solo-ground recovery still open.",
+      "prior": "4e7929e7fb10ae176fa517ddf12c732f2052971c"
     }
   ]
 }

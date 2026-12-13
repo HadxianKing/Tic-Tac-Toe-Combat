@@ -1,3 +1,4 @@
+import {sweptContact,type Sample} from './impact';
 import * as T from 'three';
 export function defensiveMove(self:T.Vector3,other:T.Vector3,radius:number,clock:number){
  const away=self.clone().sub(other).setY(0),gap=away.length();if(gap<.001)away.set(1,0,0);else away.normalize();
@@ -11,3 +12,7 @@ export function defensiveMove(self:T.Vector3,other:T.Vector3,radius:number,clock
 export const guardChip=(stationary:boolean)=>stationary?2.5:5;
 export const rotationLeverage=(gapToFence:number)=>gapToFence<.5?.55:1;
 export const baseStrikeDamage=(s:string)=>s==='jab'||s==='leadLeap'?14:s==='cross'||s==='rearLeap'?18:s==='rearExtended'?25:s==='shortPunch'?10:20;
+
+export type DefenseProxy={zone:string,center:T.Vector3,radius:number};
+export function guardInterception(before:Sample,after:Sample,hit:{time:number}|null,proxies:DefenseProxy[],radius=.105){return proxies.some(target=>{const intercept=sweptContact({point:before.point,targets:[target]},{point:after.point,targets:[target]},radius);return !!intercept&&(!hit||intercept.time<=hit.time+.025);});}
+export const HIT_REACTION_SECONDS=.30;

@@ -17,7 +17,7 @@ import {applyCannonSkin,applyRapierSkin,skinById,type VisualStyle} from './skins
 import {wrestlingConsumesMovement} from './wrestling-intent';
 import {coupleClinch,ClinchContest,CLINCH_ENTRY_RANGE,RELEASE_GAP,type RadialInteraction} from './clinch-motion';
 import {createOfficial} from './official';
-import {defensiveMove,guardChip,rotationLeverage,baseStrikeDamage} from './defense';
+import {defensiveMove,guardChip,rotationLeverage,baseStrikeDamage,guardInterception,HIT_REACTION_SECONDS} from './defense';
 import {officialContact,officialSpacing} from './official-contact';
 import {arenaRadius,turnDamageScale,ArcadeOfficial,RefereePolicy,clearanceDirection,type ArenaSize} from './arena-rules';
 import {gripTargets,gripLabels,GripBook,styleGrip,retreatWindow,GRIP_SWITCH_COOLDOWN,type Grip} from './grips';
@@ -25,7 +25,7 @@ import {Grapple,type AdvancedGround,type GrappleIntent} from './grapple';
 import {grapplePose,blendPose} from './grapple-poses';
 import {profileFor,choice} from './profiles';
 import {Actions,contextualStrike,type Action,type Strike,type Gesture} from './actions';
-import {attackDrive,strikeContactRadius,strikeContactSpec,kneeTrajectory} from './combat-shared';
+import {attackDrive,strikeContactRadius,strikeContactSpec,kneeTrajectory,strikeSideIndex} from './combat-shared';
 const YUKA = (Y as any).Vehicle ? Y : (Y as any).default;
 export const DT=1/120;
 export const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
@@ -146,7 +146,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
     return closeTargets.map((v,j)=>v.lerp(extended[j],w));
   }
   function attackState(i:number){return i===0?actions:blueClinch;}
-  function sideIndex(i:number,strike:string){return (((strike.startsWith('lead')||['jab','hook','shortPunch'].includes(strike))?0:1)^(engine==='cannon'&&fighters[i].stance==='SOUTHPAW'?1:0));}
+  function sideIndex(i:number,strike:string){return strikeSideIndex(strike,engine==='cannon'&&fighters[i].stance==='SOUTHPAW');}
   function toward(i:number){const v=position(1-i).sub(position(i));v.y=0;return v.normalize();}
   const legStrike=(s:string|null)=>!!s&&/knee|kick/i.test(s);
   const gesturePunch=(s:string|null)=>!!s&&/^(lead|rear)(Uppercut|BodyPunch|Hook|BodyHook|Extended|Leap|GazelleHook|Overhand)$/.test(s);
@@ -333,15 +333,15 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
     if(refVisible&&ordinaryOfficial.vulnerable&&officialSerial[i]!==serial&&officialContact(before.point,after.point,refPosition)&&ordinaryOfficial.hit(i,baseStrikeDamage(strike))){officialSerial[i]=serial;refHits++;return;}
     if(recovering[1-i])return;
     const hit=sweptContact(before,after,strikeContactRadius(strike));
-    const defender=1-i,handGuard=defender===0?guardHands:sides.map((_,j)=>blueGuard&&(!blueClinch.punch||legStrike(blueClinch.punch)||sideIndex(1,blueClinch.punch)!==j)),armBlocked=handGuard.some((raised,j)=>{if(!raised)return false;const hand=handPositions(defender)[j],fore=bodyAt(defender,engine==='cannon'?sides[j]+'Forearm':sides[j]+' forearm');const targets=[{zone:'guard',center:hand,radius:.13},{zone:'forearm',center:fore,radius:.12}];return targets.some(target=>{const intercept=sweptContact({point:before.point,targets:[target]},{point:after.point,targets:[target]},.105);return !!intercept&&(!hit||intercept.time<=hit.time+.025);});});
-    const j=checkLeg[defender],checkBlocked=j>=0&&/LowKick/.test(strike)&&(()=>{const center=bodyAt(defender,engine==='cannon'?sides[j]+'Shin':sides[j]+' shin'),target={zone:'check',center,radius:.13};const contact=sweptContact({point:before.point,targets:[target]},{point:after.point,targets:[target]},.12);return !!contact&&(!hit||contact.time<=hit.time+.025);})();const blocked=armBlocked||checkBlocked;
+    const defender=1-i,handGuard=defender===0?guardHands:sides.map((_,j)=>blueGuard&&(!blueClinch.punch||legStrike(blueClinch.punch)||sideIndex(1,blueClinch.punch)!==j)),armBlocked=handGuard.some((raised,j)=>{if(!raised)return false;const hand=handPositions(defender)[j],fore=bodyAt(defender,engine==='cannon'?sides[j]+'Forearm':sides[j]+' forearm');const targets=[{zone:'guard',center:hand,radius:.13},{zone:'forearm',center:fore,radius:.12}];return guardInterception(before,after,hit,targets);});
+    const j=checkLeg[defender],checkBlocked=j>=0&&/LowKick/.test(strike)&&(()=>{const center=bodyAt(defender,engine==='cannon'?sides[j]+'Shin':sides[j]+' shin'),target={zone:'check',center,radius:.13};return guardInterception(before,after,hit,[target],.12);})();const blocked=armBlocked||checkBlocked;
     if(!hit&&!blocked)return;const zone=hit?.zone??(checkBlocked?'check':'guard');
     if(!practice.land(i,serial,blocked?'blocked '+zone:zone,(blocked?guardChip(false):baseStrikeDamage(strike))*(grapple.active?grapple.damageScale(i):actions.mode==='clinch'?turnDamageScale(turnIntent[defender]):1)))return;
     if(grapple.active){groundDamage=true;if(defender===grapple.bottom)grapple.noteBottomHit();}
     const f=fighters[1-i],d=position(1-i).sub(position(i));d.y=0;d.normalize();
     if(practice.health[1-i]<=0){if(grapple.active)finishGround(false);fall(1-i);return;}
     if(grapple.active||blocked)return;
-    if(engine==='cannon'){f.flinchTimer=.30;f.flinchIntensity=.65;f.flinchIsHead=zone==='head';f.rootVelocity.x+=d.x*.28;f.rootVelocity.z+=d.z*.28;}
+    if(engine==='cannon'){f.flinchTimer=HIT_REACTION_SECONDS;f.flinchIntensity=.65;f.flinchIsHead=zone==='head';f.rootVelocity.x+=d.x*.28;f.rootVelocity.z+=d.z*.28;}
     else f.parts.get(zone==='head'?'head':'chest').body.applyImpulse({x:d.x*.20,y:0,z:d.z*.20},true);
   }
   function sequenceTargetValid(){return !recovering.some(Boolean)&&!refBreak&&refBack<=0;}

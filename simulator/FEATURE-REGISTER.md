@@ -40,7 +40,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `0bf5e119a7
 | C06 | Stance switch, anatomical vs lead/rear semantics | O | O | P1 | Shared mirrored role mapping, side controls and stance-independent HQ. |
 | C07 | Unassigned commands, reset defaults, local persistence | I | I | P1 | None stays none in free context; contextual controls explicit. |
 | C08 | Live menu labels, grip/ground hold menu and dismissal | I | I | P1 | Correct labels and contextual availability; no extra physical buttons. |
-| C09 | Input dead zone, proportional movement, screen alignment | P | P | P0 | settings uses clinchScreenMovement only in duel; crowd uses screenMovement; identical replay needed. |
+| C09 | Input dead zone, proportional movement, screen alignment | P | P | P0 | settings uses clinchScreenMovement only in duel; crowd uses screenMovement; identical replay needed. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial. |
 | C10 | Named fighter presets and skin/toughness/preferences | I | P | P1 | Human local profiles exist; per-slot AI assignments and full persistence not equivalent. |
 | C11 | Preset categories, share/import/export, cloud sync | O | O | P2 | Standard, Mix, Customize, Clear/None, defensive fallback; no hidden stats. |
 | C12 | Global favorites and searchable technique selectors | I | I | P1 | Separate clip/position namespaces, searchable starred items; verify every selector, anatomical alias. |
@@ -56,7 +56,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `0bf5e119a7
 | ID | Feature | Duel | Crowd | Priority | Acceptance / next action |
 |---|---|---|---|---|---|
 | L01 | Directional stepping vs spinning/sliding | P | P | P0 | Duel cannonGait/clampWalk vs crowd planReferencePose; compare displacement, steps, feet. |
-| L02 | Forward/back/lateral circling and angle exits | P | P | P0 | Actual opponent-relative directions in all views; preserve approved small-fight feel. |
+| L02 | Forward/back/lateral circling and angle exits | P | P | P0 | Actual opponent-relative directions in all views; preserve approved small-fight feel. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial. |
 | L03 | Level change, down guard, diagonal slow movement | P | P | P0 | Compare pelvis, speed, guard stance, directional response. |
 | L04 | Fence radius, no walk-through, wall rotation/pressure | P | P | P0 | Circle collision unchanged; fence contact, no pin or teleport. |
 | L05 | Foot planting, COM/off-balance, limb/torso constraints | P | P | P0 | Procedural approximations only; actual physical balance, joint bounds and collision. |
@@ -70,14 +70,14 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `0bf5e119a7
 | S02 | Lead/rear hooks, body hooks, gazelle, overhand | P | P | P0 | Restore approved long hooks and exact trajectory; both sides and ranges. |
 | S03 | Uppercuts, leaping punches, downward body punches | P | P | P0 | All existing exact IDs and alternate binding access; compare movement/contact. |
 | S04 | Lead/rear teep, low kick, rotational body/high kick | P | P | P0 | Lead teep jab reach, rear longer, support pivot/high hip and head/shin contact; same timing. |
-| S05 | Contextual close elbows and knees; hook row retained | P | P | P0 | Shared knee trajectory now exists; exact range, both sides, support foot and hit verification. |
+| S05 | Contextual close elbows and knees; hook row retained | P | P | P0 | Shared knee trajectory now exists; exact range, both sides, support foot and hit verification. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial. |
 | S06 | True flying knee, flying kick and held-up roundhouse | O | O | P1 | No fake alias; actual air phase, root travel, landing, physical hit. |
 | S07 | Striking into clinch / third-party hits | N | P | P0 | Multi-victim real contact, no auto-unlink, correct angles and team filters. |
 | S08 | Spatial swept contact and per-victim deduplication | P | P | P0 | Duel collider samples vs crowd pose proxies; same target zones and first contact, no invisible hits. |
 | S09 | Damage registry, toughness, contact vs miss | I | I | P0 | Common base damage, equal abilities, abs damage at 100–500% HP; compare clean/blocked. |
-| S10 | Geometric guard / forearm interception and leg checks | P | P | P0 | Duel interception and low check vs crowd facing/chip; same ordering and leg response. |
+| S10 | Geometric guard / forearm interception and leg checks | P | P | P0 | Duel interception and low check vs crowd facing/chip; same ordering and leg response. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial. |
 | S11 | Stationary guard bonus, angle and rotation mitigation | P | P | P0 | Guard chip 2.5/5 candidate; no damage for miss; compare both adapters. |
-| S12 | Directional hit reactions, clean/block/stumble/KO | P | P | P0 | Duel physical impulse vs crowd render recoil; common reaction state/strength, no intersection. |
+| S12 | Directional hit reactions, clean/block/stumble/KO | P | P | P0 | Duel physical impulse vs crowd render recoil; common reaction state/strength, no intersection. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial. |
 | S13 | Controller rumble and striking audiovisual feedback | O | O | P2 | Contact-only strength/zone cues; device support; no damage rule change. |
 
 ## Clinch
@@ -123,8 +123,8 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `0bf5e119a7
 
 | ID | Feature | Duel | Crowd | Priority | Acceptance / next action |
 |---|---|---|---|---|---|
-| R01 | KO immunity, recovery and health replenishment | P | P | P0 | Duel phased getup vs crowd fall/reset; attacker can continue, no damage or re-clinch until eligible. |
-| R02 | Original technical stand-up and visible staged recovery | P | P | P0 | Duel ordinary KO stages; crowd referee break uses frames, ordinary KO not equivalent. |
+| R01 | KO immunity, recovery and health replenishment | P | P | P0 | Duel phased getup vs crowd fall/reset; attacker can continue, no damage or re-clinch until eligible. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial. |
+| R02 | Original technical stand-up and visible staged recovery | P | P | P0 | Duel ordinary KO stages; crowd referee break uses frames, ordinary KO not equivalent. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial. |
 
 ## Referee
 
@@ -323,7 +323,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (127 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (130 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -452,4 +452,7 @@ Source-derived literal-name extraction (127 simulator literals, 1 asset literals
 - appearance switch shares same renderer and preserves crowd state with 
 - AUD-M01 canonical match routing preserves duel, diagnostic and crowd configurations
 - AUD-C01 exact common attack identifiers and buffering survive 1v1 and 1v2/1v20 adapters
+- AUD-C09 maintained tie movement stays tangent at every camera heading
+- AUD-S05 anatomical lead and rear side mapping mirrors stance
+- AUD-S10 guard requires swept geometric interception before body contact
 - all 17 registered CC0 clips match source manifest and contain humanoid animation
