@@ -2,9 +2,9 @@
 
 Generated from FEATURE-REGISTER.json. Update JSON then run `node audit-register.mjs --refresh` after reviewing changes. Do not hand-edit this view.
 
-Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c57fb09c42063b17ff0d2acf23a4b26f`; Avatar test `a6356414c57fb09c42063b17ff0d2acf23a4b26f`. Active simulator + published generic and isolated Avatar branch + review policies + Studio/legacy boundary. Not exhaustive historical chat access; unknowns stay open. I is code presence, not proof of parity.
+Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c57fb09c42063b17ff0d2acf23a4b26f`; Avatar test `a6356414c57fb09c42063b17ff0d2acf23a4b26f`. Active simulator + published generic and isolated Avatar branch + review policies + Studio/legacy boundary. Not exhaustive historical chat access; unknowns stay open. I is code presence, not proof of parity. Expanded review reconciles accessible historical conversations, supplied development transcript, v2 film study protocol and main Studio source. X denotes external workstream; its acceptance field distinguishes prototype/template from open integration. O denotes no completed implementation verified; review/uncertain remains open. No exhaustive inaccessible-history claim.
 
-**135 feature groups** (not a count of individual tests). I: 27 · mixed: 11 · O: 31 · P: 61 · R: 3 · X: 2. No full parity signoff claimed.
+**179 feature groups** (not a count of individual tests). I: 27 · mixed: 11 · O: 51 · P: 63 · R: 14 · X: 13. No full parity signoff claimed.
 
 - I = Implemented (candidate)
 - P = Partial / discrepancy
@@ -61,6 +61,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 | L04 | Fence radius, no walk-through, wall rotation/pressure | P | P | P0 | Circle collision unchanged; fence contact, no pin or teleport. |
 | L05 | Foot planting, COM/off-balance, limb/torso constraints | P | P | P0 | Procedural approximations only; actual physical balance, joint bounds and collision. Common Cannon foot planner/leg IK or range-dependent grip targets as applicable; root movement, physical constraints and actual visual parity remain open. |
 | L06 | Same simulated timing at all counts and frame rates | P | P | P0 | Cannon 60Hz, crowd 30Hz; equivalent seconds/contact tolerance, dropped-step checks. |
+| L07 | Stationary passive opponent maintains independent heading | O | O | P0 | Verify 360-degree orbit without auto-facing, independent camera/target selection, active tracking as distinct behavior; current exact status requires runtime test. |
 
 ## Strikes
 
@@ -75,7 +76,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 | S07 | Striking into clinch / third-party hits | N | P | P0 | Multi-victim real contact, no auto-unlink, correct angles and team filters. |
 | S08 | Spatial swept contact and per-victim deduplication | P | P | P0 | Duel collider samples vs crowd pose proxies; same target zones and first contact, no invisible hits. Shared full reference Cannon leg trajectory, support foot and hip rotation, nearest low-kick target, target eligibility and radii; sampling frequency/physical pose and measured effective range remain open. |
 | S09 | Damage registry, toughness, contact vs miss | I | I | P0 | Common base damage, equal abilities, abs damage at 100–500% HP; compare clean/blocked. |
-| S10 | Geometric guard / forearm interception and leg checks | P | P | P0 | Duel interception and low check vs crowd facing/chip; same ordering and leg response. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial. Shared elbow/hook/extended/uppercut geometry and reference guard destinations; native duel straight punches, contact sample cadence, leg checks and measured physical parity remain open. Crowd uses the reference actual leg-check geometry and shin intersection, guarded standing only; not automatic damage reduction. |
+| S10 | Geometric guard / forearm interception and leg checks | P | P | P0 | Duel interception and low check vs crowd facing/chip; same ordering and leg response. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial. Shared elbow/hook/extended/uppercut geometry and reference guard destinations; native duel straight punches, contact sample cadence, leg checks and measured physical parity remain open. Crowd uses the reference actual leg-check geometry and shin intersection, guarded standing only; not automatic damage reduction. Dec 13: Existing shared geometric interception candidate is not proof of guard-through contact or equal physics; see S14. |
 | S11 | Stationary guard bonus, angle and rotation mitigation | P | P | P0 | Guard chip 2.5/5 candidate; no damage for miss; compare both adapters. |
 | S12 | Directional hit reactions, clean/block/stumble/KO | P | P | P0 | Duel physical impulse vs crowd render recoil; common reaction state/strength, no intersection. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial. |
 | S13 | Controller rumble and striking audiovisual feedback | O | O | P2 | Contact-only strength/zone cues; device support; no damage rule change. |
@@ -86,7 +87,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 |---|---|---|---|---|---|
 | K01 | Range-gated entry extended→close, frame and release | P | P | P0 | Manual crowd entry, frame and release now use shared Actions state; no immediate unlink on button press. Actual pressure/fence timing, AI and rear entry parity remain open. Common Cannon foot planner/leg IK or range-dependent grip targets as applicable; root movement, physical constraints and actual visual parity remain open. |
 | K02 | Matched follow 2/3s, unilateral angle and mutual retreat | P | P | P0 | Shared contest, Rapier diagnostic exception; actual reclose/angle behavior. |
-| K03 | Persistent DOWN, UP defense, committed 1s shot | P | P | P0 | Latched intent across drift; valid defense resets; both down standing stall. |
+| K03 | Persistent DOWN, UP defense, committed 1s shot | P | P | P0 | Latched intent across drift; valid defense resets; both down standing stall. Dec 13: Latest owner preference resets unfinished shot on resistance, not pause/accumulation; existing committed window needs explicit reconciliation. |
 | K04 | Counter shot, opponent vs self entry, fence restraint | P | P | P0 | Prior crouch entry and counter behavior; no free takedown on own entry. |
 | K05 | Six grip preferences, targets, occupied hands, cooldown | P | P | P0 | Neutral, wrist, collar/biceps, double collar, crossface, underhooks; knees and hand restrictions. |
 | K06 | Timing/advantages and holder exits; grip persistence | P | P | P0 | Crossface 1, underhooks .5, cancellation 2/3; provisional .5/.85 holder; persist preference, reset active timers. |
@@ -94,30 +95,36 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 | K08 | Independent hand ownership, release/strike/regrip | O | O | P0 | Actual occupied limbs, opponent block lanes, pair geometry constraints; no overlap. |
 | K09 | Distinct body lock, overtie, extended crossface, Russian tie, overhook crank | O | O | P1 | Use verified taxonomy, distinguish HQ and stance; no unverified effect or universal counter. |
 | K10 | Grip visual gallery, pros/cons, per-side metadata | P | P | P1 | Text exists; paired previews, exact limb usage, research and conditional selection. Common Cannon foot planner/leg IK or range-dependent grip targets as applicable; root movement, physical constraints and actual visual parity remain open. |
-| K11 | Rear entry / takeover / mat return | P | P | P0 | Third-party rear takeover specific crowd; legal angle and reach, staged return, no teleport. |
+| K11 | Rear entry / takeover / mat return | P | P | P0 | Third-party rear takeover specific crowd; legal angle and reach, staged return, no teleport. Dec 13: Rear entry already exists in crowd; direct turtle route and passive heading need runtime parity validation; see L07/G19. |
+| K12 | Strike-induced grip and open/close-clinch transitions | O | O | P0 | Record released/retained limb, legal strike, resulting grip or separation, regrip and opponent response; no automatic exit on every elbow. |
 
 ## Ground
 
 | ID | Feature | Duel | Crowd | Priority | Acceptance / next action |
 |---|---|---|---|---|---|
-| G01 | Half guard entry, mount or knee-on-belly, turtle | I | I | P0 | Supported position choices only; same state, duration and physical pose. |
+| G01 | Half guard entry, mount or knee-on-belly, turtle | I | I | P0 | Supported position choices only; same state, duration and physical pose. Dec 13: Historical half-guard entry remains implemented. New owner direction: side-control base via linked transitional half guard; see G19. |
 | G02 | One-knee, rear lock, turtle return, back control | P | P | P0 | Escape/advance graph and pair animation; preserve mount→turtle. |
 | G03 | Ground strike eligibility, damage/hold tradeoff | P | P | P0 | Top attack interrupts holding; ground kick restrictions and bottom turtle; actual contact. |
-| G04 | Passive paired no reset, resisting stalemate reset | P | P | P0 | Latest owner override; actual 10s opposing control, progress/damage resets, no passive referee. |
+| G04 | Passive paired no reset, resisting stalemate reset | P | P | P0 | Latest owner override; actual 10s opposing control, progress/damage resets, no passive referee. Dec 13: Latest owner override: no routine referee standup for ordinary resisted ground control; player-driven escapes, see G22. Retain existing KO and arcade referee modes. |
 | G05 | Up escape, contested rise, wall assist, scoot and rotation | P | P | P0 | Compare wall direction and speed ratio, no impossible shortcuts. |
 | G06 | Down-away cover / down-toward hold | P | P | P1 | Provisional reduced damage; side-relative, position-specific visual/physical block. |
-| G07 | Universal 2s bottom DOWN reversal and role swap | P | P | P0 | Bottom DOWN pilot 2s reverses roles in half guard, turtle, knee-on-belly and back-control; top hits do not cancel, top UP cancels pending sweep only. Mount/full guard, solo release, actual technique-specific animation and per-mode verification remain open. |
-| G08 | Legal reversal/advance graph; continue down preferred top | P | P | P0 | Pilot landing only in existing supported poses; blend and rotate pair on role swap; no fake mount-to-full-guard. Complete legal advance graph and animation commitment remain open. |
+| G07 | Universal 2s bottom DOWN reversal and role swap | P | P | P0 | Bottom DOWN pilot 2s reverses roles in half guard, turtle, knee-on-belly and back-control; top hits do not cancel, top UP cancels pending sweep only. Mount/full guard, solo release, actual technique-specific animation and per-mode verification remain open. Dec 13: Existing two-second reversal pilot is not final: configurable position-dependent reversal longer than escape, bottom strikes reset; see G22. |
+| G08 | Legal reversal/advance graph; continue down preferred top | P | P | P0 | Pilot landing only in existing supported poses; blend and rotate pair on role swap; no fake mount-to-full-guard. Complete legal advance graph and animation commitment remain open. Dec 13: Replace linear chain with side control/mount/turtle/north-south/back-control graph; see G19–G21. |
 | G09 | Independent supine/turtle and top UP release | P | P | P0 | Top UP releases paired control, bottom retains actual independent pose and voluntarily rises; separate health/KO state. Solo scoot, turtle roll, broader AI and visual validation remain open. |
 | G10 | Passive 3s untouched auto rise and contact restart | P | P | P0 | Passive solo opponent waits 3 untouched simulated seconds then staged 3s rise, actual landed strike resets untouched time. No health refill or immunity from posture. Contact and mobile acceptance remain open. |
 | G11 | Ground reentry and pending extended clinch during rise | P | P | P0 | Standing player can re-enter nearby solo half guard/turtle or queue clinch until target upright and range eligible. Multi-target queue reservation and exact extended entry acceptance remain open. Exact queued target retained through crowd entry; revalidate range, eligibility, free pair and upright state; cancel invalid target. |
 | G12 | Standing low kicks to independent grounded fighter | P | P | P1 | Standing manual DOWN kick selects true low kick against detached grounded target, with actual existing collision rules. Range, vulnerability and reaction acceptance pending. |
 | G13 | Full guard, side control, north-south, alternate escapes | O | O | P1 | Only enable after legal transition, geometry, control attributes and source research. |
 | G14 | Turtle cover/crawl/tripod/turn-in and wrestling switch | R | R | P1 | Review reversal candidate; position-relative input, no unsupported animations. |
-| G15 | Back-control time limit and offense policy | P | P | P1 | 10s competitive cap separate from passive drills; owner suggested limited strikes; research. |
+| G15 | Back-control time limit and offense policy | P | P | P1 | 10s competitive cap separate from passive drills; owner suggested limited strikes; research. Dec 13: Prior fixed back-control limit is superseded by configurable player-driven escape and reversal; provisional values only, see G22. |
 | G16 | Third-party top-fighter clinch→bottom turtle/top control | N | O | P0 | Owner latest multiplayer directive; legal pair takeover, actual contact, role reservation. |
 | G17 | Real-time local joystick progress and contest oscillation | P | P | P1 | Local ring shows actual pilot reversal progress alongside shot/rise. Unsupported positions not presented as working; cancellation/reentry and additional transitions remain open. Independent rise shows actual recovery fraction. |
-| G18 | Adjustable shot/follow/sweep/escape/control timers | O | O | P1 | One validated rules config, defaults freeze in match, lab only; no scattered overrides. |
+| G18 | Adjustable shot/follow/sweep/escape/control timers | O | O | P1 | One validated rules config, defaults freeze in match, lab only; no scattered overrides. Dec 13: Editable per-position timers and progress meters, no hard-coded final times; candidate values not owner-approved. |
+| G19 | Side control default; front/side and rear entry routing | R | R | P0 | Front/side entry via existing half-guard clip to side control; rear body lock to turtle; half/full guard remain transient initially; candidate policy only. |
+| G20 | Preferred advanced destinations and contextual back-to-mount edge | R | R | P0 | Two ordered favorites proposed; hold default when no eligible favorite; opponent-forced mount independent of favorites; physical clip/eligibility checks. |
+| G21 | Linked transition clips, one turn, explicit ownership event | R | R | P0 | Chain half-guard pass, full-guard opening and rise-turn as appropriate; no extra timer per intermediate clip; lock committed transition and credit actual control/transition time without overlap. |
+| G22 | Position-specific escape and reversal attributes and player-driven standup | R | R | P0 | Escape threshold lower than reversal, bottom strike resets own reversal, configurable timing; ordinary ground referee reset superseded by positional escape. Preserve special arcade and KO official. |
+| G23 | Wrestling fundamentals and technique alternatives per graph edge | O | O | P1 | Research and label USA Wrestling stand-up, switch, short sit, mat return, ride, sprawl/snap/go-behind; verify sport-to-MMA adaptation and licensed paired animation. |
 
 ## Recovery
 
@@ -132,7 +139,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 |---|---|---|---|---|---|
 | R03 | Live ordinary referee toggle and independent Ref Cam | I | I | P1 | No reset; actual viewpoint and exclusion, local movement. |
 | R04 | Queued KO protection, low health, clearance, wall avoidance | P | P | P0 | Most recent vs distance priority, speed ratio, 4 steps, actual clearance after arrival. |
-| R05 | Stalemate warning, temporary official, separation animation | P | P | P0 | Genuine resistance only, correct warning and state, no passive reset. |
+| R05 | Stalemate warning, temporary official, separation animation | P | P | P0 | Genuine resistance only, correct warning and state, no passive reset. Dec 13: Ordinary ground stalemate standup superseded by player-driven network, retain historical implementation until migration; KO and special modes separate. |
 | R06 | Incidental official contact, visible 50 HP and target | P | P | P1 | Physical contact all relevant modes; normal referee distinct from chaos. |
 | R07 | Ref hunt/arcade chaos, blast and immunity | N | P | P1 | Current blastHealth .5 vs owner 70% reduction; near-KO rule clarify; no ordinary blast. |
 | R08 | Ref down retarget, wake rush again until fighter KO | N | P | P1 | Avoid downed ref pursuit; repeat loop, random respawn targets; crawl/mat return. |
@@ -147,7 +154,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 | A04 | Per-fighter allowed move pools, custom sequences, weights | O | O | P1 | Independent of appearance, user frequencies and defensive fallback; no hidden damage. |
 | A05 | Per-slot grip/ground/escape preference and style builder | P | P | P1 | Human preferences exist, AI actual selected repertoire/route pending. |
 | A06 | Post-KO roam, celebrate, retarget on hit, nearest fallback | N | P | P1 | 5s/5–7 steps, interrupt on contact, same two-fighter support when applicable. |
-| A07 | Batch seeded matchup statistics, player-style analytics | O | O | P2 | 100s repeats, sample counts, control/strikes, no real-fight prediction. |
+| A07 | Batch seeded matchup statistics, player-style analytics | O | O | P2 | 100s repeats, sample counts, control/strikes, no real-fight prediction. Dec 13: See Q14: seeded round-robin manifest exists separately; actual runner unverified. |
 | A08 | Fight-study evidence-driven profiles and sequence replay | O | O | P2 | Verified technique frequency and confidence, distinguish simulation from evidence. |
 
 ## Characters
@@ -168,6 +175,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 | V12 | Asset license gate and recovered asset exposure remediation | P | P | P0 | CC0 clip hashes present; full allowlist/raw rights gate missing; PR3 hold, owner remediation. |
 | V13 | Legacy source/asset private archive and originals | R | R | P1 | Agent reports local verified archive, no remote legacy source; private backup/readback pending. |
 | V14 | Mobile LOD, geometry/texture budget and 21-fighter FPS | P | P | P0 | Instancing/segmented budget, device profiling not established. |
+| V15 | High-fidelity articulated original avatar validation | P | P | P0 | 53-joint skin/adapter reported separately; validate hands, skin weights, contact alignment, damage visuals, materials, 21-fighter budget and shared animation; no unverified release promotion. |
 
 ## Presentation
 
@@ -195,7 +203,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 
 | ID | Feature | Duel | Crowd | Priority | Acceptance / next action |
 |---|---|---|---|---|---|
-| T01 | Fight Study Studio upload/review, labels, filters and frames | X | X | P1 | Main branch pilot separately; hosted real data not verified; source-clock anchors, capture, dictation, exports. |
+| T01 | Fight Study Studio upload/review, labels, filters and frames | X | X | P1 | Main branch pilot separately; hosted real data not verified; source-clock anchors, capture, dictation, exports. Dec 13: External main Studio source pilot verified by README/app/server inspection; live private media and mobile acceptance remain open. See T05–T14, T18–T22. |
 | T02 | Canonical shared technique IDs, HQ, per-hand event ontology | O | O | P1 | Integrate Fighting project taxonomy; raw narration, timestamp/source version, entry/exit and confidence. |
 | T03 | Deception/reaction and apparent vs actual movement analysis | O | O | P2 | Record opponent response, timing/outcomes and uncertainty; not simulated evidence. |
 | T04 | Community contribution, correction, synchronized lessons and analytics | O | O | P2 | Studio auth, storage, moderation; consent and footage rights. |
@@ -222,6 +230,67 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 | P01 | iOS app packaging, TestFlight, review/privacy/age rating | O | O | P1 | Classic first, licenses, disclosures, moderation, device QA; not submitted. |
 | P02 | Accounts, saved configuration sync and data portability | O | O | P2 | Private preferences, authenticated storage, export/import, privacy. |
 | P03 | Original React/R3F/Replit recovery vs current Three.js | X | X | P2 | Preserve legacy code, don't switch engine or Godot without approval; current GitHub is authoritative. |
+| P04 | Private asset and legacy archive verification and rights remediation | P | P | P0 | Preserve originals, confirm local backup, permission and licensing per asset; public exposure review; no destructive history changes without authorization. |
+
+## Competition
+
+| ID | Feature | Duel | Crowd | Priority | Acceptance / next action |
+|---|---|---|---|---|---|
+| M11 | Competitive 180-second rounds and round lifecycle | R | R | P0 | All ranked divisions use 180 simulated seconds; configurable round count and rest; preserve arcade timers. Candidate clock only on review branch. |
+| M12 | Weight divisions and eligible league membership | R | R | P1 | Configurable weight classes, distinct league/division membership, stable fighter IDs independent of skin; review policy only. |
+| M13 | Persistent competitive records and division rankings | R | R | P1 | Champion and contenders, rank changes, career records, unique match IDs, opponent quality and versioned ranking rules; Elo candidate is not UFC formula. |
+| M14 | Title matchmaking, events, championship defenses and career history | O | O | P1 | Schedule legal ranked fixtures, preserve result provenance and title eligibility; audit simulations do not alter career records. |
+| M15 | Three judges, round scorecards and decision results | O | O | P1 | Implement 10-point must and effective impact-based criteria; deterministic evidence, KO/TKO/submission/draw/no-contest lifecycle; no raw control-only scoring. |
+| M16 | Tale of the tape, event details and per-round fight statistics | O | O | P1 | Show actual stored profile age/height/reach/weight/stance and event metadata; missing data stays unknown; no fabricated stats. |
+| M17 | Damage visualization and position-striking dashboard | O | O | P1 | Avatar head/body/leg received-contact map separate from damage units, position striking and opponent/round splits; use authoritative events. |
+| M18 | Pound-for-pound rankings and cross-division history | O | O | P2 | Versioned cross-division comparison and movement history; methodology remains design work. |
+
+## Striking
+
+| ID | Feature | Duel | Crowd | Priority | Acceptance / next action |
+|---|---|---|---|---|---|
+| S14 | Guard penetration, partial contact and actual guard redirection | R | R | P0 | Use actual ordered swept guard/target contact, redirection and damage; raised guard alone never grants immunity. Existing shared interception is partial, new resolver review-only. |
+
+## Gameplay audit
+
+| ID | Feature | Duel | Crowd | Priority | Acceptance / next action |
+|---|---|---|---|---|---|
+| Q11 | Authoritative blow-by-blow strike and victim event ledger | R | R | P0 | Record attempts, outcome, target zone, actual victim, damage, block/through guard, unique strike/contact IDs; multi-opponent attribution; candidate ledger not runtime wired. |
+| Q12 | Exact clinch/position/control/transition time and role attribution | R | R | P0 | Track simulated intervals, per-position and opponent, voluntary vs forced transitions, no duplicate clocks; clip/control times explicit. |
+| Q13 | Independent audit department findings and regression workflow | O | O | P0 | Separate design, implementation and acceptance; durable finding IDs, expected vs actual, severity, commit, seed, configuration, video/trace, resolution and independent retest. |
+| Q14 | Seeded round-robin personality audits and anomaly detection | R | R | P0 | 10 fighters 45 pairings, 20 fighters 190; swap sides, multiple seeds and runtimes; manifest candidate only; compare intent/opportunity/rates and forced outcomes. |
+| Q15 | Synchronized event-to-video replay and statistical exports | O | O | P0 | Record clock offsets, event IDs, coverage, evidence clips, raw JSON and CSV summaries; distinguish periodic recorder samples from authoritative events. |
+| Q16 | Explicit never-built, partial, blocked and superseded backlog views | O | O | P0 | Single canonical register; filter by missing, review only, partial, verification and priority; retain historical superseded rules; no duplicate IDs. |
+
+## Fight Study
+
+| ID | Feature | Duel | Crowd | Priority | Acceptance / next action |
+|---|---|---|---|---|---|
+| T05 | Hosted private source library, media authorization and version verification | X | X | P0 | Studio pilot exists on main; authorize private source manifest, Dropbox read-only access, HTTPS, verified IDs/revisions/size, range playback and rights; live acceptance outstanding. |
+| T06 | Mobile synchronized video/frame review, exact matching and slow playback | X | X | P0 | Studio pilot contains photo navigation, capture, manual anchors/matches and filters; verify real iPhone, source clock sync, slow/frame review, actual video bytes and persistence. |
+| T07 | Durable versioned study storage, correction history and exports | X | X | P0 | Studio local/revisioned JSON pilot; live save/reopen, backups/conflict recovery, future accounts/database/security; never overwrite raw observation. |
+| T08 | Source-clock registry and raw voice narration ingestion | X | X | P0 | v2 workbook protocol and Studio pieces exist; integrate unique source version, absolute numeric elapsed time, optional round/audio clock, raw transcript, replay/edit discontinuity. |
+| T09 | Event-driven exchange boundaries and stable position intervals | X | X | P0 | v2 protocol/template exists; Studio integration unverified. One ENTRY and terminal EXIT/GROUND_TRANSITION; partial/occluded exchange explicit, no fabricated boundaries. |
+| T10 | Custom HQ anatomical taxonomy and independent hand roles | X | X | P0 | v2 dictionary/template exists; integrate Right/Left HQ underhook/overhook independent of stance; near/far target side, palm/grip, head/torso pressure, cage role; overhook crank preferred name. |
+| T11 | Before-action-after and opponent reaction evidence | X | X | P0 | v2 schema exists; implement app event links for grip change, release, strike, response, recovery and exit; voluntary vs forced only when supported. |
+| T12 | Missing-field and boundary QA, targeted rewatch tickets | X | X | P0 | v2 workbook has rules and review windows; app implementation unverified. Flag orphan/double boundaries and required HQ fields; ±5 seconds initial review, expandable; audit issue resolution. |
+| T13 | Documentation coverage versus visual verification scoring | X | X | P0 | v2 preliminary coverage exists; evolve to applicable event denominators and severity; confidence separate from completeness; unknown/unclear/unobservable not guessed. |
+| T14 | Cross-fight metrics, denominators and comparison dashboards | X | X | P1 | v2 metric definitions and basic counts exist; advanced analysis needs verified sample; HQ usage, grip-to-strike association, control duration, switches, exits and response; no causal claims from sequence alone. |
+| T15 | Deception/reaction dataset, false starts and ambiguous outcomes | O | O | P1 | Track apparent vs actual action, response and timing, before/after grip/position, failed cases and evidence; implementation not verified in accessible sources. |
+| T16 | Searchable research/technique knowledge base with aliases and provenance | O | O | P1 | Unify handout, custom labels, external curriculum and video-verified references; canonical IDs, alternative names, source/license/confidence, search and correction. |
+| T17 | Narrated annotated lesson and clip storyboard pipeline | O | O | P1 | Before/after position overlays, arrows, pauses, script and source intervals; media rights and evidence status required; no finished video inferred from storyboard. |
+| T18 | Jones–Teixeira pilot and verified dataset acceptance | X | X | P0 | Protocol requires one authorized excerpt 15–60s, anchored clock, exchange/state/event, QA, resolution or unobservable, storyboard; photo pack exists but actual footage acceptance remains unverified. |
+| T19 | Fighter scouting, tendencies, matchup and situational position reports | O | O | P1 | Reusable opponent study workflow; distinguish observed tendencies from inference, versioned fight evidence, unknown rate, multiple bouts, source-specific timestamps; private scouting data not public. |
+| T20 | Ground/standing positional network of verified techniques and outcomes | O | O | P1 | Evidence links across striking, clinch, wrestling, ground and escape; real-world edge distinct from game simplification, track failed/alternative paths. |
+| T21 | Verified film-study to simulation and educational transfer | O | O | P1 | Translate approved observation to animation/AI/lesson requirements; separate source evidence from simulated outcome, configurable recreation and practice. |
+| T22 | Knowledge ingestion from narrated educational clips and source verification | O | O | P1 | Register source, transcript, time anchors and claimed technique; compare visual evidence, uncertainty and conflicting sources before promotion to knowledge library. |
+
+## Education
+
+| ID | Feature | Duel | Crowd | Priority | Acceptance / next action |
+|---|---|---|---|---|---|
+| E06 | Concept-first fighting thesis and cross-style drill curriculum | O | O | P2 | Historical concept-first project: push/pull, six directions, distance, timing, rhythm, angles, energy and adaptability; technique mapping and drills; thesis/chapter work separate from gameplay. |
+| E07 | Position attributes and recommended learning/training pathways | O | O | P1 | Expose allowed strikes, relative control, escape/reversal timing, pros/cons and context; distinguish game values from real-world research. |
 
 ## Exact source inventory — subfeature checklist
 
