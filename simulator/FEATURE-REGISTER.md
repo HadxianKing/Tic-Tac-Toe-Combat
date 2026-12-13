@@ -4,7 +4,7 @@ Generated from FEATURE-REGISTER.json. Update JSON then run `node audit-register.
 
 Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `0bf5e119a7e218992082992346fd4df08ecd6a1e`; Avatar test `3dcfad629d63bf662dce1c08a0b72a9532096908`. Active simulator + published generic and isolated Avatar branch + review policies + Studio/legacy boundary. Not exhaustive historical chat access; unknowns stay open. I is code presence, not proof of parity.
 
-**135 feature groups** (not a count of individual tests). I: 27 · mixed: 11 · O: 33 · P: 54 · R: 8 · X: 2. No full parity signoff claimed.
+**135 feature groups** (not a count of individual tests). I: 27 · mixed: 11 · O: 32 · P: 55 · R: 8 · X: 2. No full parity signoff claimed.
 
 - I = Implemented (candidate)
 - P = Partial / discrepancy
@@ -84,13 +84,13 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `0bf5e119a7
 
 | ID | Feature | Duel | Crowd | Priority | Acceptance / next action |
 |---|---|---|---|---|---|
-| K01 | Range-gated entry extended→close, frame and release | P | P | P0 | Crowd immediate links/unlinks vs duel transitions; explicit timing/pressure and distance. |
+| K01 | Range-gated entry extended→close, frame and release | P | P | P0 | Manual crowd entry, frame and release now use shared Actions state; no immediate unlink on button press. Actual pressure/fence timing, AI and rear entry parity remain open. |
 | K02 | Matched follow 2/3s, unilateral angle and mutual retreat | P | P | P0 | Shared contest, Rapier diagnostic exception; actual reclose/angle behavior. |
 | K03 | Persistent DOWN, UP defense, committed 1s shot | P | P | P0 | Latched intent across drift; valid defense resets; both down standing stall. |
 | K04 | Counter shot, opponent vs self entry, fence restraint | P | P | P0 | Prior crouch entry and counter behavior; no free takedown on own entry. |
 | K05 | Six grip preferences, targets, occupied hands, cooldown | P | P | P0 | Neutral, wrist, collar/biceps, double collar, crossface, underhooks; knees and hand restrictions. |
 | K06 | Timing/advantages and holder exits; grip persistence | P | P | P0 | Crossface 1, underhooks .5, cancellation 2/3; provisional .5/.85 holder; persist preference, reset active timers. |
-| K07 | Replace first-selection priority with matchup resolution | O | O | P0 | Both choices, override/coexist/mutual/conditional/neutral, unknown research flag; no selection-order advantage. |
+| K07 | Replace first-selection priority with matchup resolution | P | P | P0 | Selection-order priority removed for contested choices; single custom vs classic retains custom, unresolved/same dual custom choices neutral classic visual, crossface/underhooks separate timing cancellation. Conservative provisional gameplay fallback, not researched physical coexistence or dominance. Full matchup/limb solver remains open. |
 | K08 | Independent hand ownership, release/strike/regrip | O | O | P0 | Actual occupied limbs, opponent block lanes, pair geometry constraints; no overlap. |
 | K09 | Distinct body lock, overtie, extended crossface, Russian tie, overhook crank | O | O | P1 | Use verified taxonomy, distinguish HQ and stance; no unverified effect or universal counter. |
 | K10 | Grip visual gallery, pros/cons, per-side metadata | P | P | P1 | Text exists; paired previews, exact limb usage, research and conditional selection. |
@@ -324,7 +324,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (130 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (131 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -405,7 +405,7 @@ Source-derived literal-name extraction (130 simulator literals, 1 asset literals
 - new tap hold and directional attack bindings
 - toughness expands health without reducing actual strike damage
 - mixed rosters use unique skins before repeats and player is on smaller team
-- custom grips override classic; earlier active choice wins; KO reset loses priority
+- AUD-K07 custom grip versus classic resolves; contested choices fall back to neutral independent of order
 - clinch contest unopposed retreat, matched pressure, angled release
 - far clinch press does not walk the player across the cage
 - referee target has four weighted slots and five minute match expiry
@@ -456,4 +456,5 @@ Source-derived literal-name extraction (130 simulator literals, 1 asset literals
 - AUD-C09 maintained tie movement stays tangent at every camera heading
 - AUD-S05 anatomical lead and rear side mapping mirrors stance
 - AUD-S10 guard requires swept geometric interception before body contact
+- AUD-K01 crowd manual clinch uses shared entry state and range-gated release
 - all 17 registered CC0 clips match source manifest and contain humanoid animation

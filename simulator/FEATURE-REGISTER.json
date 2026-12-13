@@ -1420,8 +1420,8 @@
         "core.ts",
         "crowd.ts"
       ],
-      "acceptance": "Crowd immediate links/unlinks vs duel transitions; explicit timing/pressure and distance.",
-      "verification": "Open for complete acceptance",
+      "acceptance": "Manual crowd entry, frame and release now use shared Actions state; no immediate unlink on button press. Actual pressure/fence timing, AI and rear entry parity remain open.",
+      "verification": "New candidate; CI and actual pair motion review pending",
       "evidence": "V023/V024; GRAPPLE-ACADEMY-ROADMAP; issue #2",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -1594,14 +1594,14 @@
       "id": "K07",
       "domain": "Clinch",
       "title": "Replace first-selection priority with matchup resolution",
-      "duel": "O",
-      "crowd": "O",
+      "duel": "P",
+      "crowd": "P",
       "priority": "P0",
       "files": [
         "grips.ts"
       ],
-      "acceptance": "Both choices, override/coexist/mutual/conditional/neutral, unknown research flag; no selection-order advantage.",
-      "verification": "Open for complete acceptance",
+      "acceptance": "Selection-order priority removed for contested choices; single custom vs classic retains custom, unresolved/same dual custom choices neutral classic visual, crossface/underhooks separate timing cancellation. Conservative provisional gameplay fallback, not researched physical coexistence or dominance. Full matchup/limb solver remains open.",
+      "verification": "New candidate; CI and actual pair motion review pending",
       "evidence": "V023/V024; GRAPPLE-ACADEMY-ROADMAP; issue #2",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -4433,7 +4433,7 @@
       "new tap hold and directional attack bindings",
       "toughness expands health without reducing actual strike damage",
       "mixed rosters use unique skins before repeats and player is on smaller team",
-      "custom grips override classic; earlier active choice wins; KO reset loses priority",
+      "AUD-K07 custom grip versus classic resolves; contested choices fall back to neutral independent of order",
       "clinch contest unopposed retreat, matched pressure, angled release",
       "far clinch press does not walk the player across the cage",
       "referee target has four weighted slots and five minute match expiry",
@@ -4483,7 +4483,8 @@
       "AUD-C01 exact common attack identifiers and buffering survive 1v1 and 1v2/1v20 adapters",
       "AUD-C09 maintained tie movement stays tangent at every camera heading",
       "AUD-S05 anatomical lead and rear side mapping mirrors stance",
-      "AUD-S10 guard requires swept geometric interception before body contact"
+      "AUD-S10 guard requires swept geometric interception before body contact",
+      "AUD-K01 crowd manual clinch uses shared entry state and range-gated release"
     ],
     "assetTestNames": [
       "all 17 registered CC0 clips match source manifest and contain humanoid animation"
@@ -4606,6 +4607,11 @@
       "date": "2026-12-12",
       "summary": "Bring Avatar001 and gameplay evidence into shared development branch, preserving current routing and rules. Generator copied from reviewed source, no restricted asset. CI generates asset and records duel/crowd browser runs; production pin unchanged.",
       "prior": "9a47697c30138874057ae5e8111eab3fa343ab57"
+    },
+    {
+      "date": "2026-12-12",
+      "summary": "Shared manual clinch lifecycle and deterministic conservative neutral fallback for contested grips; known response windows preserved. No fabricated physical compatibility; AI and genuine paired constraints remain open.",
+      "prior": "7558db529f54b8cdddc7747312acec76a2a232fa"
     }
   ]
 }
