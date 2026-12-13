@@ -18,6 +18,8 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Check canonical feature inventory and source drift
+        run: node audit-register.mjs --check
       - run: npm test
       - run: npm run build
       - name: Browser touch and rotation checks

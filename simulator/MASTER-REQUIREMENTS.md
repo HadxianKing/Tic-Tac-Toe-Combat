@@ -55,3 +55,7 @@ See GRAPPLE-ACADEMY-ROADMAP.md. Supersedes passive ten-second reset, forced grip
 
 ## Arena atmosphere and parity owner directive — 2026-12-11
 See ARENA-PARITY-REGISTER.md. MMA chain-link cage with padded vertices and continuous padded top rail, tiered animated audience, ambient crowd sound and escalation on actual takedown/low-health/KO. Presentation only: preserve collision boundaries, fighter scale, camera framing, shared combat rules and mobile performance. Future cage-climb celebrations require animation/contact acceptance. Every discovered discrepancy stays tracked until implementation, automated checks, device/visual signoff and published build verification. Never claim all duel features ported until explicit parity matrix passes.
+
+
+## Canonical register supersession — Dec 12
+For all feature status and new owner requests use FEATURE-REGISTER.json and generated FEATURE-REGISTER.md. Historical documents remain evidence, not independent current backlogs. See PARITY-AUDIT-PROTOCOL.md; new source-change audit gate, all-mode acceptance, no full parity claim. 

@@ -1,0 +1,569 @@
+{
+  "schema": 1,
+  "registerBlob": "42432d948931d30c3fee24828a475b1ca87b3e0d",
+  "files": [
+    {
+      "path": "academy.ts",
+      "blob": "4b4250200e9afac0ca30d1ec4e98d58a0c2fa546",
+      "features": [
+        "E01",
+        "E02",
+        "E04",
+        "K10",
+        "M09"
+      ]
+    },
+    {
+      "path": "actions.ts",
+      "blob": "d7ad9416b71aefd689a8fdf37177ff413353aab8",
+      "features": [
+        "C01",
+        "C02",
+        "C05",
+        "C06",
+        "K01",
+        "L03",
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06"
+      ]
+    },
+    {
+      "path": "arena-audio.ts",
+      "blob": "2d4233f1983ee9e6ec0e747341ede278cb5aa720",
+      "features": [
+        "U05"
+      ]
+    },
+    {
+      "path": "arena-rules.ts",
+      "blob": "fc29d6d6f0f4f21f0c9a6413aad577599b3ab2bf",
+      "features": [
+        "A06",
+        "L04",
+        "M03",
+        "M06",
+        "R03",
+        "R04",
+        "R06",
+        "R07",
+        "R08",
+        "S09",
+        "S11",
+        "U04"
+      ]
+    },
+    {
+      "path": "arena-visuals.ts",
+      "blob": "048edcb7d12ec74e47e896fba23e476562c09c49",
+      "features": [
+        "U04",
+        "U05",
+        "V14"
+      ]
+    },
+    {
+      "path": "asset.test.ts",
+      "blob": "504c22f444bf3d9d63426a6d2355cd8f185076e5",
+      "features": [
+        "Q01",
+        "V06",
+        "V12"
+      ]
+    },
+    {
+      "path": "audit-register.mjs",
+      "blob": "74194916d5257e9d4c3bb240c7f1e98d0be1493b",
+      "features": [
+        "Q02"
+      ]
+    },
+    {
+      "path": "browser-test.mjs",
+      "blob": "b72b136e616923dba81d2243d605423ea5b93c4d",
+      "features": [
+        "Q01",
+        "Q06"
+      ]
+    },
+    {
+      "path": "camera.ts",
+      "blob": "83aa69a6c7ab548662c25a17beaec8019aa57d09",
+      "features": [
+        "C03",
+        "C09",
+        "L02",
+        "M04",
+        "R03",
+        "U01",
+        "U02",
+        "U03"
+      ]
+    },
+    {
+      "path": "celebrations.ts",
+      "blob": "0c4612777d71dbe9611e561cc8ee5cd5a06e0476",
+      "features": [
+        "A06",
+        "V07",
+        "V08"
+      ]
+    },
+    {
+      "path": "clinch-motion.ts",
+      "blob": "e5b2220157ec636ae0f8e08e21a1a88813a85f78",
+      "features": [
+        "K01",
+        "K02",
+        "L02",
+        "L04"
+      ]
+    },
+    {
+      "path": "combat-shared.ts",
+      "blob": "626c7aa5eb9f67e8eea390a04e588fe9cc9273a4",
+      "features": [
+        "S01",
+        "S04",
+        "S05",
+        "S08"
+      ]
+    },
+    {
+      "path": "combinations.ts",
+      "blob": "19837438c5896f5219bd152c2974cc10716c2b99",
+      "features": [
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17"
+      ]
+    },
+    {
+      "path": "core.ts",
+      "blob": "776f45d4d45a82b9b2235d4abd9cd6ff47f6951c",
+      "features": [
+        "A01",
+        "A02",
+        "A03",
+        "C01",
+        "C06",
+        "C09",
+        "C16",
+        "G02",
+        "G03",
+        "G04",
+        "G05",
+        "G06",
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K06",
+        "K11",
+        "L01",
+        "L02",
+        "L03",
+        "L04",
+        "L05",
+        "L06",
+        "M02",
+        "Q10",
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S08",
+        "S10",
+        "S11",
+        "S12",
+        "U05",
+        "V02",
+        "V07"
+      ]
+    },
+    {
+      "path": "crowd.ts",
+      "blob": "8f4732335c3046c481839ef9fe2f1b6d1da43022",
+      "features": [
+        "A01",
+        "A02",
+        "A03",
+        "A06",
+        "C01",
+        "C06",
+        "C09",
+        "C16",
+        "G02",
+        "G03",
+        "G04",
+        "G05",
+        "G06",
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K06",
+        "K11",
+        "L01",
+        "L02",
+        "L03",
+        "L04",
+        "L05",
+        "L06",
+        "M02",
+        "M03",
+        "M04",
+        "M06",
+        "Q10",
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S07",
+        "S08",
+        "S10",
+        "S11",
+        "S12",
+        "U05",
+        "V02",
+        "V07",
+        "V08",
+        "V14"
+      ]
+    },
+    {
+      "path": "defense.ts",
+      "blob": "e7fdfd15ab6f8b9a24848799b46f8914117920c3",
+      "features": [
+        "L03",
+        "S09",
+        "S10",
+        "S11"
+      ]
+    },
+    {
+      "path": "gait.ts",
+      "blob": "10bdc01c81eb7eff4202453ac021a20f029b3ab0",
+      "features": [
+        "L01",
+        "L04",
+        "L05"
+      ]
+    },
+    {
+      "path": "gamepad.ts",
+      "blob": "01afb4f5975083ca8d89d1ec0b32a166008fe3b7",
+      "features": [
+        "C04"
+      ]
+    },
+    {
+      "path": "grapple-policy.ts",
+      "blob": "484c32e01c3600512ddec40be5920a451f77269f",
+      "features": [
+        "A02",
+        "G04",
+        "G06",
+        "G10",
+        "G15",
+        "G17",
+        "G18",
+        "K03"
+      ]
+    },
+    {
+      "path": "grapple-poses.ts",
+      "blob": "ae35408ca7da8625006131dbd4e0c216557aa998",
+      "features": [
+        "G01",
+        "G02"
+      ]
+    },
+    {
+      "path": "grapple.ts",
+      "blob": "db40c09d26982439506fb3ad1d4c8aa7d74511fd",
+      "features": [
+        "G01",
+        "G02",
+        "G03",
+        "G04",
+        "G05",
+        "G06",
+        "G15",
+        "K04",
+        "K11",
+        "R05"
+      ]
+    },
+    {
+      "path": "grips.ts",
+      "blob": "5938b90971d4f6496ed70c0a91aaaa70befb1240",
+      "features": [
+        "A05",
+        "K05",
+        "K06",
+        "K07",
+        "K08",
+        "K10"
+      ]
+    },
+    {
+      "path": "impact.ts",
+      "blob": "e126b0258c792445cc21ec103dda8763fd7cfe2b",
+      "features": [
+        "R01",
+        "S08",
+        "S09",
+        "S10",
+        "S12"
+      ]
+    },
+    {
+      "path": "index.html",
+      "blob": "1f05f83f9354a2b135ee4be5ab2f5b36ae6f9aa2",
+      "features": [
+        "C03",
+        "C08",
+        "C14",
+        "G17",
+        "M01",
+        "U01"
+      ]
+    },
+    {
+      "path": "lab.test.ts",
+      "blob": "eed2f7cda6ba8b54f564a3618757f63759150edb",
+      "features": [
+        "Q01",
+        "Q03",
+        "Q06"
+      ]
+    },
+    {
+      "path": "loadouts.ts",
+      "blob": "572fdae3df4d886f8b54c728a3c858683868115a",
+      "features": [
+        "A04",
+        "C02",
+        "C05",
+        "C07",
+        "C10",
+        "V08"
+      ]
+    },
+    {
+      "path": "main.ts",
+      "blob": "6562929c8899d782eb81cb4fbd9760a1ff89934e",
+      "features": [
+        "A03",
+        "A05",
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C12",
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C17",
+        "E01",
+        "E02",
+        "G17",
+        "K05",
+        "L06",
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M09",
+        "U01",
+        "U02",
+        "V01",
+        "V08"
+      ]
+    },
+    {
+      "path": "match-config.ts",
+      "blob": "8cc5295e6da3a1699f7be4301414bf77fdf074d5",
+      "features": [
+        "A02",
+        "A03",
+        "M01",
+        "Q03"
+      ]
+    },
+    {
+      "path": "melee-contact.ts",
+      "blob": "c08363af86807d66297b590cde2ec8ffd85c14d2",
+      "features": [
+        "K11",
+        "S07",
+        "S08"
+      ]
+    },
+    {
+      "path": "motion-viewer.ts",
+      "blob": "44ed77aa73246bd5a93ce0cf65efafda2191cdc1",
+      "features": [
+        "C12",
+        "E04",
+        "V04",
+        "V06"
+      ]
+    },
+    {
+      "path": "official-contact.ts",
+      "blob": "0edbcc3ee2713440a666fa2cf7c88fa957325325",
+      "features": [
+        "R06"
+      ]
+    },
+    {
+      "path": "official.ts",
+      "blob": "f44c4dfe6eb03c5d782247ac01bbf6c21981bf4d",
+      "features": [
+        "R03"
+      ]
+    },
+    {
+      "path": "original-athletic.ts",
+      "blob": "100199a9cff527387602b0ca7a2fe6ed3fd1e1ca",
+      "features": [
+        "V02",
+        "V14"
+      ]
+    },
+    {
+      "path": "package.json",
+      "blob": "ff74dfbab8b89225d40d3e59761960dfa874087a",
+      "features": [
+        "Q10"
+      ]
+    },
+    {
+      "path": "profiles.ts",
+      "blob": "821baf75274a28d6673ace0fb392dfd3b558e591",
+      "features": [
+        "A01",
+        "A04",
+        "A05",
+        "M05"
+      ]
+    },
+    {
+      "path": "public/motions/manifest.json",
+      "blob": "80268079947d7b35c60497b04e850c13fe0d3f70",
+      "features": [
+        "V06",
+        "V12"
+      ]
+    },
+    {
+      "path": "recovery.ts",
+      "blob": "263ec0895b3ad76170d78345b36bc8568a17f6d3",
+      "features": [
+        "R01",
+        "R02",
+        "R05",
+        "S12"
+      ]
+    },
+    {
+      "path": "referee-blast.ts",
+      "blob": "cbc724cc6a9b5c5ce0312777669e026e8dcf3803",
+      "features": [
+        "R07"
+      ]
+    },
+    {
+      "path": "rig-retarget.ts",
+      "blob": "52eb8d2f73630648c62c2b81d75727c7fa8bc907",
+      "features": [
+        "V04",
+        "V06",
+        "V07"
+      ]
+    },
+    {
+      "path": "rig-schema.ts",
+      "blob": "b4d1bf4262553a9a53aff979d5dd5befbe4c162a",
+      "features": [
+        "K08",
+        "L05",
+        "V04"
+      ]
+    },
+    {
+      "path": "roster.ts",
+      "blob": "bb0ad9bea4fe00e16c03b9c3aea3fd9c2c2f4f03",
+      "features": [
+        "A04",
+        "A05",
+        "C10",
+        "M03",
+        "S09",
+        "V01"
+      ]
+    },
+    {
+      "path": "skins.ts",
+      "blob": "83d3750d7524cfaea3eeda7ce2d6c77e08cbb25a",
+      "features": [
+        "M09",
+        "V01",
+        "V02"
+      ]
+    },
+    {
+      "path": "technique-favorites.ts",
+      "blob": "9e235ff22f038320a75791725233ee3ea7742879",
+      "features": [
+        "C12",
+        "E04",
+        "K10"
+      ]
+    },
+    {
+      "path": "vendor-manifest.json",
+      "blob": "b72c9206065b3fa8f2c0a4cf6e7b4d62b2769e3c",
+      "features": [
+        "V12"
+      ]
+    },
+    {
+      "path": "wrestling-intent.ts",
+      "blob": "19f17d41478d9f44f486f90625ee6e4489dccdc8",
+      "features": [
+        "K03"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2030 @@
+{
+  "schema": 1,
+  "auditDate": "2026-12-12",
+  "sourceBaseline": "05e35f1d7e61c50f76562c0c5f2705feff63f7ec",
+  "publishedGeneric": "0bf5e119a7e218992082992346fd4df08ecd6a1e",
+  "publishedAvatar": "3dcfad629d63bf662dce1c08a0b72a9532096908",
+  "publishedWorkflow": "dd60bf28751af54504b72dcf32b620d1492b9ae6",
+  "sourceCI": "48954755390 (success)",
+  "statusLegend": {
+    "I": "Implemented (candidate)",
+    "P": "Partial / discrepancy",
+    "O": "Not implemented",
+    "R": "Review branch / policy only",
+    "N": "Mode-specific / N/A",
+    "X": "External application / archive"
+  },
+  "scope": "Active simulator + published generic and isolated Avatar branch + review policies + Studio/legacy boundary. Not exhaustive historical chat access; unknowns stay open. I is code presence, not proof of parity.",
+  "features": [
+    {
+      "id": "M01",
+      "domain": "Modes",
+      "title": "Unified match settings and backend routing",
+      "duel": "I",
+      "crowd": "I",
+      "priority": "P0",
+      "files": [
+        "match-config.ts",
+        "main.ts",
+        "index.html"
+      ],
+      "acceptance": "One resolver for count, watch, teams, lives, AI, backend; retain current routing until mechanics pass parity.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "M02",
+      "domain": "Modes",
+      "title": "Play practice and unlimited recovery",
+      "duel": "I",
+      "crowd": "I",
+      "priority": "P0",
+      "files": [
+        "main.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Same player commands and health semantics; compare matched fixtures.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "M03",
+      "domain": "Modes",
+      "title": "1v1, 1v2 through 1v20, teams and melee",
+      "duel": "N",
+      "crowd": "I",
+      "priority": "P0",
+      "files": [
+        "crowd.ts",
+        "arena-rules.ts",
+        "roster.ts"
+      ],
+      "acceptance": "All 2–21 total; preserve smaller player team and no friendly fire.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "M04",
+      "domain": "Modes",
+      "title": "Watch, AI player and focus camera",
+      "duel": "N",
+      "crowd": "I",
+      "priority": "P1",
+      "files": [
+        "crowd.ts",
+        "main.ts",
+        "camera.ts"
+      ],
+      "acceptance": "No human combat inputs; selectable focus and ref camera; same combat rules.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "M05",
+      "domain": "Modes",
+      "title": "MMA series / roster campaign",
+      "duel": "I",
+      "crowd": "N",
+      "priority": "P1",
+      "files": [
+        "main.ts",
+        "profiles.ts"
+      ],
+      "acceptance": "Sequential opponents; retain selection; later campaign progression.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "M06",
+      "domain": "Modes",
+      "title": "3 lives, elimination, standings, timed match",
+      "duel": "N",
+      "crowd": "I",
+      "priority": "P1",
+      "files": [
+        "arena-rules.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Correct final hitter, tie and team victory; no death wording.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "M07",
+      "domain": "Modes",
+      "title": "Arbitrary team sizes, team-wide presets, bot fill",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P2",
+      "files": [],
+      "acceptance": "3 strikers vs 10 wrestlers, unequal teams; independent of mechanics.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "M08",
+      "domain": "Modes",
+      "title": "Actual online multiplayer rooms and matchmaking",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P1",
+      "files": [],
+      "acceptance": "Server authoritative, private codes, public match, reconnect/latency/anti-cheat, identity, moderation.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "M09",
+      "domain": "Modes",
+      "title": "Classic, realistic, Fight Lab, Academy product tracks",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P1",
+      "files": [
+        "main.ts",
+        "academy.ts",
+        "skins.ts"
+      ],
+      "acceptance": "Shared engine, no separate mechanical fork; adjustable lab rules and product navigation.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "M10",
+      "domain": "Modes",
+      "title": "Original TTTC conceptual board / push-pull philosophy",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P3",
+      "files": [],
+      "acceptance": "Historical owner concept above techniques; board/game variants exploratory, not mandatory redesign.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "C01",
+      "domain": "Controls",
+      "title": "Six attack buttons and center clinch; single buffered slot",
+      "duel": "I",
+      "crowd": "I",
+      "priority": "P0",
+      "files": [
+        "actions.ts",
+        "main.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Same accepted/queued command IDs; new cross-adapter invariant test; timing comparison still needed.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "C02",
+      "domain": "Controls",
+      "title": "24 tap/hold/up/down primary assignments",
+      "duel": "I",
+      "crowd": "I",
+      "priority": "P0",
+      "files": [
+        "loadouts.ts",
+        "actions.ts",
+        "main.ts"
+      ],
+      "acceptance": "Exact 24-slot matrix, contextual overrides, hold durations and input replay.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "C03",
+      "domain": "Controls",
+      "title": "Keyboard, touch joystick and simultaneous attacks",
+      "duel": "I",
+      "crowd": "I",
+      "priority": "P0",
+      "files": [
+        "main.ts",
+        "index.html",
+        "camera.ts"
+      ],
+      "acceptance": "Portrait and landscape touch; no control loss in crowd.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "C04",
+      "domain": "Controls",
+      "title": "Xbox/PlayStation standard gamepad remap, disconnect",
+      "duel": "I",
+      "crowd": "I",
+      "priority": "P1",
+      "files": [
+        "gamepad.ts",
+        "main.ts"
+      ],
+      "acceptance": "Browser mock evidence; physical iPhone controllers pending, Xbox360 not Bluetooth.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "C05",
+      "domain": "Controls",
+      "title": "Forward-up diagonal independent flying attack slots",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P1",
+      "files": [
+        "actions.ts",
+        "loadouts.ts"
+      ],
+      "acceptance": "Lead flying knee, rear flying kick distinct from straight up; currently upForward maps to up.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "C06",
+      "domain": "Controls",
+      "title": "Stance switch, anatomical vs lead/rear semantics",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P1",
+      "files": [
+        "core.ts",
+        "crowd.ts",
+        "actions.ts"
+      ],
+      "acceptance": "Shared mirrored role mapping, side controls and stance-independent HQ.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "C07",
+      "domain": "Controls",
+      "title": "Unassigned commands, reset defaults, local persistence",
+      "duel": "I",
+      "crowd": "I",
+      "priority": "P1",
+      "files": [
+        "loadouts.ts",
+        "main.ts"
+      ],
+      "acceptance": "None stays none in free context; contextual controls explicit.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "C08",
+      "domain": "Controls",
+      "title": "Live menu labels, grip/ground hold menu and dismissal",
+      "duel": "I",
+      "crowd": "I",
+      "priority": "P1",
+      "files": [
+        "main.ts",
+        "index.html"
+      ],
+      "acceptance": "Correct labels and contextual availability; no extra physical buttons.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "C09",
+      "domain": "Controls",
+      "title": "Input dead zone, proportional movement, screen alignment",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "main.ts",
+        "camera.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "settings uses clinchScreenMovement only in duel; crowd uses screenMovement; identical replay needed.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "C10",
+      "domain": "Controls",
+      "title": "Named fighter presets and skin/toughness/preferences",
+      "duel": "I",
+      "crowd": "P",
+      "priority": "P1",
+      "files": [
+        "loadouts.ts",
+        "main.ts",
+        "roster.ts"
+      ],
+      "acceptance": "Human local profiles exist; per-slot AI assignments and full persistence not equivalent.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "C11",
+      "domain": "Controls",
+      "title": "Preset categories, share/import/export, cloud sync",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P2",
+      "files": [],
+      "acceptance": "Standard, Mix, Customize, Clear/None, defensive fallback; no hidden stats.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "C12",
+      "domain": "Controls",
+      "title": "Global favorites and searchable technique selectors",
+      "duel": "I",
+      "crowd": "I",
+      "priority": "P1",
+      "files": [
+        "technique-favorites.ts",
+        "main.ts",
+        "motion-viewer.ts"
+      ],
+      "acceptance": "Separate clip/position namespaces, searchable starred items; verify every selector, anatomical alias.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "C13",
+      "domain": "Controls",
+      "title": "Custom named direction+button sequences",
+      "duel": "I",
+      "crowd": "I",
+      "priority": "P1",
+      "files": [
+        "combinations.ts",
+        "main.ts"
+      ],
+      "acceptance": "Two distinct directions minimum, final chord, 3s runtime; max three moves, default Back Down Forward+jab.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "C14",
+      "domain": "Controls",
+      "title": "Record first, confirm repeat, direct save, local activation HUD",
+      "duel": "I",
+      "crowd": "I",
+      "priority": "P1",
+      "files": [
+        "combinations.ts",
+        "main.ts",
+        "index.html"
+      ],
+      "acceptance": "Compare traces; no other fighter HUD; exact input and cancel/retry.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "C15",
+      "domain": "Controls",
+      "title": "Sequence Watch/Test, actual controls, repeat and return",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P1",
+      "files": [
+        "main.ts",
+        "combinations.ts"
+      ],
+      "acceptance": "Passive arena practice exists; add opponents and isolated practice snapshots outstanding.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "C16",
+      "domain": "Controls",
+      "title": "Independent exact technique execution, pursue and miss",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "combinations.ts",
+        "main.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Target lock and exact strike independent of manual bindings; invalid target/cancel parity, no auto-hit.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "C17",
+      "domain": "Controls",
+      "title": "Contextual grappling sequences advance on real events",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P1",
+      "files": [
+        "combinations.ts",
+        "main.ts"
+      ],
+      "acceptance": "Current timed intents not guaranteed actual transitions; validate entry, reclose, shot, stand.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "C18",
+      "domain": "Controls",
+      "title": "Longer sequences and richer gesture matching",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P2",
+      "files": [],
+      "acceptance": "Beyond 3 by approved design; joystick incidental diagonals and conflict policy.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "L01",
+      "domain": "Movement",
+      "title": "Directional stepping vs spinning/sliding",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "gait.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Duel cannonGait/clampWalk vs crowd planReferencePose; compare displacement, steps, feet.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "L02",
+      "domain": "Movement",
+      "title": "Forward/back/lateral circling and angle exits",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "camera.ts",
+        "clinch-motion.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Actual opponent-relative directions in all views; preserve approved small-fight feel.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "L03",
+      "domain": "Movement",
+      "title": "Level change, down guard, diagonal slow movement",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "actions.ts",
+        "core.ts",
+        "crowd.ts",
+        "defense.ts"
+      ],
+      "acceptance": "Compare pelvis, speed, guard stance, directional response.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "L04",
+      "domain": "Movement",
+      "title": "Fence radius, no walk-through, wall rotation/pressure",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "gait.ts",
+        "arena-rules.ts",
+        "clinch-motion.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Circle collision unchanged; fence contact, no pin or teleport.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "L05",
+      "domain": "Movement",
+      "title": "Foot planting, COM/off-balance, limb/torso constraints",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "rig-schema.ts",
+        "gait.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Procedural approximations only; actual physical balance, joint bounds and collision.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "L06",
+      "domain": "Movement",
+      "title": "Same simulated timing at all counts and frame rates",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "core.ts",
+        "crowd.ts",
+        "main.ts"
+      ],
+      "acceptance": "Cannon 60Hz, crowd 30Hz; equivalent seconds/contact tolerance, dropped-step checks.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "S01",
+      "domain": "Strikes",
+      "title": "Jab, cross, stiff jab/cross and long reach",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "actions.ts",
+        "combat-shared.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Shared drive; compare reach/damage/timing, stiff cross >= jab, preserve long variants.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "S02",
+      "domain": "Strikes",
+      "title": "Lead/rear hooks, body hooks, gazelle, overhand",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "actions.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Restore approved long hooks and exact trajectory; both sides and ranges.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "S03",
+      "domain": "Strikes",
+      "title": "Uppercuts, leaping punches, downward body punches",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "actions.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "All existing exact IDs and alternate binding access; compare movement/contact.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "S04",
+      "domain": "Strikes",
+      "title": "Lead/rear teep, low kick, rotational body/high kick",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "actions.ts",
+        "combat-shared.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Lead teep jab reach, rear longer, support pivot/high hip and head/shin contact; same timing.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "S05",
+      "domain": "Strikes",
+      "title": "Contextual close elbows and knees; hook row retained",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "actions.ts",
+        "combat-shared.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Shared knee trajectory now exists; exact range, both sides, support foot and hit verification.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "S06",
+      "domain": "Strikes",
+      "title": "True flying knee, flying kick and held-up roundhouse",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P1",
+      "files": [
+        "actions.ts"
+      ],
+      "acceptance": "No fake alias; actual air phase, root travel, landing, physical hit.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "S07",
+      "domain": "Strikes",
+      "title": "Striking into clinch / third-party hits",
+      "duel": "N",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "crowd.ts",
+        "melee-contact.ts"
+      ],
+      "acceptance": "Multi-victim real contact, no auto-unlink, correct angles and team filters.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "S08",
+      "domain": "Strikes",
+      "title": "Spatial swept contact and per-victim deduplication",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "impact.ts",
+        "melee-contact.ts",
+        "combat-shared.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Duel collider samples vs crowd pose proxies; same target zones and first contact, no invisible hits.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "S09",
+      "domain": "Strikes",
+      "title": "Damage registry, toughness, contact vs miss",
+      "duel": "I",
+      "crowd": "I",
+      "priority": "P0",
+      "files": [
+        "defense.ts",
+        "impact.ts",
+        "roster.ts",
+        "arena-rules.ts"
+      ],
+      "acceptance": "Common base damage, equal abilities, abs damage at 100–500% HP; compare clean/blocked.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "S10",
+      "domain": "Strikes",
+      "title": "Geometric guard / forearm interception and leg checks",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "core.ts",
+        "crowd.ts",
+        "defense.ts",
+        "impact.ts"
+      ],
+      "acceptance": "Duel interception and low check vs crowd facing/chip; same ordering and leg response.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "S11",
+      "domain": "Strikes",
+      "title": "Stationary guard bonus, angle and rotation mitigation",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "defense.ts",
+        "arena-rules.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Guard chip 2.5/5 candidate; no damage for miss; compare both adapters.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "S12",
+      "domain": "Strikes",
+      "title": "Directional hit reactions, clean/block/stumble/KO",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "impact.ts",
+        "core.ts",
+        "crowd.ts",
+        "recovery.ts"
+      ],
+      "acceptance": "Duel physical impulse vs crowd render recoil; common reaction state/strength, no intersection.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "S13",
+      "domain": "Strikes",
+      "title": "Controller rumble and striking audiovisual feedback",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P2",
+      "files": [],
+      "acceptance": "Contact-only strength/zone cues; device support; no damage rule change.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "K01",
+      "domain": "Clinch",
+      "title": "Range-gated entry extended→close, frame and release",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "actions.ts",
+        "clinch-motion.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Crowd immediate links/unlinks vs duel transitions; explicit timing/pressure and distance.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "K02",
+      "domain": "Clinch",
+      "title": "Matched follow 2/3s, unilateral angle and mutual retreat",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "clinch-motion.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Shared contest, Rapier diagnostic exception; actual reclose/angle behavior.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "K03",
+      "domain": "Clinch",
+      "title": "Persistent DOWN, UP defense, committed 1s shot",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "wrestling-intent.ts",
+        "grapple-policy.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Latched intent across drift; valid defense resets; both down standing stall.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "K04",
+      "domain": "Clinch",
+      "title": "Counter shot, opponent vs self entry, fence restraint",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "grapple.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Prior crouch entry and counter behavior; no free takedown on own entry.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "K05",
+      "domain": "Clinch",
+      "title": "Six grip preferences, targets, occupied hands, cooldown",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "grips.ts",
+        "main.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Neutral, wrist, collar/biceps, double collar, crossface, underhooks; knees and hand restrictions.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "K06",
+      "domain": "Clinch",
+      "title": "Timing/advantages and holder exits; grip persistence",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "grips.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Crossface 1, underhooks .5, cancellation 2/3; provisional .5/.85 holder; persist preference, reset active timers.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "K07",
+      "domain": "Clinch",
+      "title": "Replace first-selection priority with matchup resolution",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P0",
+      "files": [
+        "grips.ts"
+      ],
+      "acceptance": "Both choices, override/coexist/mutual/conditional/neutral, unknown research flag; no selection-order advantage.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "K08",
+      "domain": "Clinch",
+      "title": "Independent hand ownership, release/strike/regrip",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P0",
+      "files": [
+        "grips.ts",
+        "rig-schema.ts"
+      ],
+      "acceptance": "Actual occupied limbs, opponent block lanes, pair geometry constraints; no overlap.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "K09",
+      "domain": "Clinch",
+      "title": "Distinct body lock, overtie, extended crossface, Russian tie, overhook crank",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P1",
+      "files": [],
+      "acceptance": "Use verified taxonomy, distinguish HQ and stance; no unverified effect or universal counter.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "K10",
+      "domain": "Clinch",
+      "title": "Grip visual gallery, pros/cons, per-side metadata",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P1",
+      "files": [
+        "grips.ts",
+        "technique-favorites.ts",
+        "academy.ts"
+      ],
+      "acceptance": "Text exists; paired previews, exact limb usage, research and conditional selection.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "K11",
+      "domain": "Clinch",
+      "title": "Rear entry / takeover / mat return",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "core.ts",
+        "crowd.ts",
+        "melee-contact.ts",
+        "grapple.ts"
+      ],
+      "acceptance": "Third-party rear takeover specific crowd; legal angle and reach, staged return, no teleport.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "G01",
+      "domain": "Ground",
+      "title": "Half guard entry, mount or knee-on-belly, turtle",
+      "duel": "I",
+      "crowd": "I",
+      "priority": "P0",
+      "files": [
+        "grapple.ts",
+        "grapple-poses.ts"
+      ],
+      "acceptance": "Supported position choices only; same state, duration and physical pose.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "G02",
+      "domain": "Ground",
+      "title": "One-knee, rear lock, turtle return, back control",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "grapple.ts",
+        "grapple-poses.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Escape/advance graph and pair animation; preserve mount→turtle.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "G03",
+      "domain": "Ground",
+      "title": "Ground strike eligibility, damage/hold tradeoff",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "grapple.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Top attack interrupts holding; ground kick restrictions and bottom turtle; actual contact.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "G04",
+      "domain": "Ground",
+      "title": "Passive paired no reset, resisting stalemate reset",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "grapple-policy.ts",
+        "grapple.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Latest owner override; actual 10s opposing control, progress/damage resets, no passive referee.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "G05",
+      "domain": "Ground",
+      "title": "Up escape, contested rise, wall assist, scoot and rotation",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "grapple.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Compare wall direction and speed ratio, no impossible shortcuts.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "G06",
+      "domain": "Ground",
+      "title": "Down-away cover / down-toward hold",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P1",
+      "files": [
+        "grapple-policy.ts",
+        "grapple.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Provisional reduced damage; side-relative, position-specific visual/physical block.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "G07",
+      "domain": "Ground",
+      "title": "Universal 2s bottom DOWN reversal and role swap",
+      "duel": "R",
+      "crowd": "R",
+      "priority": "P0",
+      "files": [],
+      "acceptance": "Review ground-reversal-policy branch only; ordinary top hits do not cancel, top UP before commit cancels.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "G08",
+      "domain": "Ground",
+      "title": "Legal reversal/advance graph; continue down preferred top",
+      "duel": "R",
+      "crowd": "R",
+      "priority": "P0",
+      "files": [],
+      "acceptance": "Position-specific landing and compatible path, no forced turtle→mount; review branch only.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "G09",
+      "domain": "Ground",
+      "title": "Independent supine/turtle and top UP release",
+      "duel": "R",
+      "crowd": "R",
+      "priority": "P0",
+      "files": [],
+      "acceptance": "Keep bottom grounded, voluntary UP vulnerable rise, solo scoot and turtle roll; review policy only.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "G10",
+      "domain": "Ground",
+      "title": "Passive 3s untouched auto rise and contact restart",
+      "duel": "R",
+      "crowd": "R",
+      "priority": "P0",
+      "files": [
+        "grapple-policy.ts"
+      ],
+      "acceptance": "Policy only, no KO immunity or refill; actual standing/ground transitions.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "G11",
+      "domain": "Ground",
+      "title": "Ground reentry and pending extended clinch during rise",
+      "duel": "R",
+      "crowd": "R",
+      "priority": "P0",
+      "files": [],
+      "acceptance": "Reentry top half/turtle, queued extended tie only after upright animation and range recheck.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "G12",
+      "domain": "Ground",
+      "title": "Standing low kicks to independent grounded fighter",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P1",
+      "files": [],
+      "acceptance": "Actual contact during prone/rising; no damage to genuine KO.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "G13",
+      "domain": "Ground",
+      "title": "Full guard, side control, north-south, alternate escapes",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P1",
+      "files": [],
+      "acceptance": "Only enable after legal transition, geometry, control attributes and source research.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "G14",
+      "domain": "Ground",
+      "title": "Turtle cover/crawl/tripod/turn-in and wrestling switch",
+      "duel": "R",
+      "crowd": "R",
+      "priority": "P1",
+      "files": [],
+      "acceptance": "Review reversal candidate; position-relative input, no unsupported animations.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "G15",
+      "domain": "Ground",
+      "title": "Back-control time limit and offense policy",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P1",
+      "files": [
+        "grapple.ts",
+        "grapple-policy.ts"
+      ],
+      "acceptance": "10s competitive cap separate from passive drills; owner suggested limited strikes; research.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "G16",
+      "domain": "Ground",
+      "title": "Third-party top-fighter clinch→bottom turtle/top control",
+      "duel": "N",
+      "crowd": "O",
+      "priority": "P0",
+      "files": [],
+      "acceptance": "Owner latest multiplayer directive; legal pair takeover, actual contact, role reservation.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "G17",
+      "domain": "Ground",
+      "title": "Real-time local joystick progress and contest oscillation",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P1",
+      "files": [
+        "grapple-policy.ts",
+        "main.ts",
+        "index.html"
+      ],
+      "acceptance": "Shot/rise current; sweep and other transitions future; real timers, local only.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "G18",
+      "domain": "Ground",
+      "title": "Adjustable shot/follow/sweep/escape/control timers",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P1",
+      "files": [
+        "grapple-policy.ts"
+      ],
+      "acceptance": "One validated rules config, defaults freeze in match, lab only; no scattered overrides.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "R01",
+      "domain": "Recovery",
+      "title": "KO immunity, recovery and health replenishment",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "impact.ts",
+        "recovery.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Duel phased getup vs crowd fall/reset; attacker can continue, no damage or re-clinch until eligible.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "R02",
+      "domain": "Recovery",
+      "title": "Original technical stand-up and visible staged recovery",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "recovery.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Duel ordinary KO stages; crowd referee break uses frames, ordinary KO not equivalent.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "R03",
+      "domain": "Referee",
+      "title": "Live ordinary referee toggle and independent Ref Cam",
+      "duel": "I",
+      "crowd": "I",
+      "priority": "P1",
+      "files": [
+        "official.ts",
+        "arena-rules.ts",
+        "core.ts",
+        "crowd.ts",
+        "camera.ts"
+      ],
+      "acceptance": "No reset; actual viewpoint and exclusion, local movement.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "R04",
+      "domain": "Referee",
+      "title": "Queued KO protection, low health, clearance, wall avoidance",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "arena-rules.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Most recent vs distance priority, speed ratio, 4 steps, actual clearance after arrival.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "R05",
+      "domain": "Referee",
+      "title": "Stalemate warning, temporary official, separation animation",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "grapple.ts",
+        "recovery.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Genuine resistance only, correct warning and state, no passive reset.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "R06",
+      "domain": "Referee",
+      "title": "Incidental official contact, visible 50 HP and target",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P1",
+      "files": [
+        "official-contact.ts",
+        "arena-rules.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Physical contact all relevant modes; normal referee distinct from chaos.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "R07",
+      "domain": "Referee",
+      "title": "Ref hunt/arcade chaos, blast and immunity",
+      "duel": "N",
+      "crowd": "P",
+      "priority": "P1",
+      "files": [
+        "referee-blast.ts",
+        "arena-rules.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Current blastHealth .5 vs owner 70% reduction; near-KO rule clarify; no ordinary blast.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "R08",
+      "domain": "Referee",
+      "title": "Ref down retarget, wake rush again until fighter KO",
+      "duel": "N",
+      "crowd": "P",
+      "priority": "P1",
+      "files": [
+        "crowd.ts",
+        "arena-rules.ts"
+      ],
+      "acceptance": "Avoid downed ref pursuit; repeat loop, random respawn targets; crawl/mat return.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "A01",
+      "domain": "AI",
+      "title": "Ten generic style tendencies and equal abilities",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P1",
+      "files": [
+        "profiles.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Skin-linked profiles provisional; boxer defensive clinch, wrestler shot; compare decisions.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "A02",
+      "domain": "AI",
+      "title": "Passive, defensive, grappler, clinch attacker, G&P, MMA",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "grapple-policy.ts",
+        "core.ts",
+        "crowd.ts",
+        "match-config.ts"
+      ],
+      "acceptance": "Intent policies shared; AI algorithms differ; no forbidden actions, all counts.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "A03",
+      "domain": "AI",
+      "title": "Diagnostic seek, retreat, pressure, active and vendor AI",
+      "duel": "I",
+      "crowd": "P",
+      "priority": "P2",
+      "files": [
+        "main.ts",
+        "core.ts",
+        "crowd.ts",
+        "match-config.ts"
+      ],
+      "acceptance": "Explicit diagnostic exclusions, no silent substitution; supported setting visibility.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "A04",
+      "domain": "AI",
+      "title": "Per-fighter allowed move pools, custom sequences, weights",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P1",
+      "files": [
+        "loadouts.ts",
+        "profiles.ts",
+        "roster.ts"
+      ],
+      "acceptance": "Independent of appearance, user frequencies and defensive fallback; no hidden damage.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "A05",
+      "domain": "AI",
+      "title": "Per-slot grip/ground/escape preference and style builder",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P1",
+      "files": [
+        "roster.ts",
+        "main.ts",
+        "grips.ts",
+        "profiles.ts"
+      ],
+      "acceptance": "Human preferences exist, AI actual selected repertoire/route pending.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "A06",
+      "domain": "AI",
+      "title": "Post-KO roam, celebrate, retarget on hit, nearest fallback",
+      "duel": "N",
+      "crowd": "P",
+      "priority": "P1",
+      "files": [
+        "crowd.ts",
+        "celebrations.ts",
+        "arena-rules.ts"
+      ],
+      "acceptance": "5s/5–7 steps, interrupt on contact, same two-fighter support when applicable.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "A07",
+      "domain": "AI",
+      "title": "Batch seeded matchup statistics, player-style analytics",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P2",
+      "files": [],
+      "acceptance": "100s repeats, sample counts, control/strikes, no real-fight prediction.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "A08",
+      "domain": "AI",
+      "title": "Fight-study evidence-driven profiles and sequence replay",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P2",
+      "files": [],
+      "acceptance": "Verified technique frequency and confidence, distinguish simulation from evidence.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "V01",
+      "domain": "Characters",
+      "title": "Ten skins, color/hair/beard customization",
+      "duel": "I",
+      "crowd": "I",
+      "priority": "P1",
+      "files": [
+        "skins.ts",
+        "main.ts",
+        "roster.ts"
+      ],
+      "acceptance": "Preserve original art; no altered physical ability; live crowd skin swap currently rebuilds.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "V02",
+      "domain": "Characters",
+      "title": "Original athletic smooth segmented prototype",
+      "duel": "I",
+      "crowd": "I",
+      "priority": "P1",
+      "files": [
+        "original-athletic.ts",
+        "skins.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "17 parts; automated swaps preserve state; visual and mobile signoff pending.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "V03",
+      "domain": "Characters",
+      "title": "Avatar 001 playable original detailed skin",
+      "duel": "R",
+      "crowd": "R",
+      "priority": "P0",
+      "files": [],
+      "acceptance": "Separate published review branch overlay; visible default player not yet independently visually approved. Merge appearance adapter not separate combat.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "V04",
+      "domain": "Characters",
+      "title": "Canonical 17-part physical rig and full-body preview",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "rig-schema.ts",
+        "rig-retarget.ts",
+        "motion-viewer.ts"
+      ],
+      "acceptance": "Common segment dimensions; preview only, continuous weighted skin/hierarchy pending.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "V05",
+      "domain": "Characters",
+      "title": "Actual weighted humanoid, textures, twist, finger/toe joints",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P0",
+      "files": [],
+      "acceptance": "Original or cleared CC0, rest/bone map, physical pose adapter; same skeleton all avatars.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "V06",
+      "domain": "Characters",
+      "title": "Licensed imported animation viewer, actual track audit",
+      "duel": "I",
+      "crowd": "I",
+      "priority": "P1",
+      "files": [
+        "motion-viewer.ts",
+        "rig-retarget.ts",
+        "asset.test.ts",
+        "public/motions/manifest.json"
+      ],
+      "acceptance": "17 manifest entries audited separately; no static mesh treated as animation.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "V07",
+      "domain": "Characters",
+      "title": "Live full-body animation retarget, blend, locomotion",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "rig-retarget.ts",
+        "celebrations.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Most imported clips viewer only; procedural combat, arm-only celebration; foot lock.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "V08",
+      "domain": "Characters",
+      "title": "Celebration selection max3, per-profile and paired parity",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P1",
+      "files": [
+        "celebrations.ts",
+        "main.ts",
+        "loadouts.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Crowd actual playback partial; duel not equivalent, safe root/no immunity.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "V09",
+      "domain": "Characters",
+      "title": "Additional celebrations, backflip, bow, cage climb",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P2",
+      "files": [],
+      "acceptance": "Actual clips and contact, no compulsory celebration during attacks.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "V10",
+      "domain": "Characters",
+      "title": "Photo-to-avatar creator, personalized consenting likeness",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P2",
+      "files": [],
+      "acceptance": "Multi-view mesh/textures, optimization, consent, not talking avatar only.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "V11",
+      "domain": "Characters",
+      "title": "Video/mocap-to-motion, paired retarget, phone pose feedback",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P2",
+      "files": [],
+      "acceptance": "Capture, reconstruct, validate root/contacts, original motion rights; coaching.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "V12",
+      "domain": "Characters",
+      "title": "Asset license gate and recovered asset exposure remediation",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "asset.test.ts",
+        "vendor-manifest.json",
+        "public/motions/manifest.json"
+      ],
+      "acceptance": "CC0 clip hashes present; full allowlist/raw rights gate missing; PR3 hold, owner remediation.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "V13",
+      "domain": "Characters",
+      "title": "Legacy source/asset private archive and originals",
+      "duel": "R",
+      "crowd": "R",
+      "priority": "P1",
+      "files": [],
+      "acceptance": "Agent reports local verified archive, no remote legacy source; private backup/readback pending.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "V14",
+      "domain": "Characters",
+      "title": "Mobile LOD, geometry/texture budget and 21-fighter FPS",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "original-athletic.ts",
+        "arena-visuals.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Instancing/segmented budget, device profiling not established.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "U01",
+      "domain": "Presentation",
+      "title": "Full body/feet camera, portrait/landscape, lock sides",
+      "duel": "I",
+      "crowd": "I",
+      "priority": "P0",
+      "files": [
+        "camera.ts",
+        "main.ts",
+        "index.html"
+      ],
+      "acceptance": "Framing and directional consistency; no camera effect on mechanics.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "U02",
+      "domain": "Presentation",
+      "title": "Arcade/cinematic/fixed/orbit and referee camera",
+      "duel": "I",
+      "crowd": "I",
+      "priority": "P1",
+      "files": [
+        "camera.ts",
+        "main.ts"
+      ],
+      "acceptance": "All views common; fit distance and no clipping.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "U03",
+      "domain": "Presentation",
+      "title": "Fighter first-person POV",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P2",
+      "files": [
+        "camera.ts"
+      ],
+      "acceptance": "Play/Watch POV, awareness and accessibility; not Ref Cam.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "U04",
+      "domain": "Presentation",
+      "title": "MMA octagon, posts/top rail, diamond mesh and sizes",
+      "duel": "I",
+      "crowd": "I",
+      "priority": "P1",
+      "files": [
+        "arena-visuals.ts",
+        "arena-rules.ts"
+      ],
+      "acceptance": "No changed physics boundary; fade camera side, physical visual approval pending.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "U05",
+      "domain": "Presentation",
+      "title": "Tiered stands, animated audience, takedown/KO/low HP",
+      "duel": "I",
+      "crowd": "I",
+      "priority": "P1",
+      "files": [
+        "arena-visuals.ts",
+        "arena-audio.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "480 instanced audience, event counters; audio gesture/volume/mute.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "U06",
+      "domain": "Presentation",
+      "title": "Recorded licensed cheers, claps, chants and arena lighting",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P2",
+      "files": [],
+      "acceptance": "Synthesized ambience only currently; mobile audio mix.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "U07",
+      "domain": "Presentation",
+      "title": "Original logo, preserved design versions, branding",
+      "duel": "R",
+      "crowd": "R",
+      "priority": "P2",
+      "files": [],
+      "acceptance": "Historical image drafts; final approved files/version and app integration not verified.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "E01",
+      "domain": "Academy",
+      "title": "Audible dynamic 24-slot controls and sequence guide",
+      "duel": "I",
+      "crowd": "I",
+      "priority": "P1",
+      "files": [
+        "academy.ts",
+        "main.ts"
+      ],
+      "acceptance": "Read actual mapping, grip/ground, previous/next/repeat/stop, text fallback.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "E02",
+      "domain": "Academy",
+      "title": "Intro lessons strike→clinch→takedown actual events",
+      "duel": "I",
+      "crowd": "I",
+      "priority": "P1",
+      "files": [
+        "academy.ts",
+        "main.ts"
+      ],
+      "acceptance": "Fighter contact not ref, clinch and top state; not timer-only.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "E03",
+      "domain": "Academy",
+      "title": "Progressive resisting lessons, failure explanations",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P1",
+      "files": [],
+      "acceptance": "Distance, guard, combos, grip, reversals, positional challenges, state-driven feedback.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "E04",
+      "domain": "Academy",
+      "title": "Interactive technique/position library and paired demos",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P1",
+      "files": [
+        "technique-favorites.ts",
+        "motion-viewer.ts",
+        "academy.ts"
+      ],
+      "acceptance": "Search exists, physical paired demo, metadata and source evidence linkage pending.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "E05",
+      "domain": "Academy",
+      "title": "Fight footage recreation, Watch/practice/experiment",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P2",
+      "files": [],
+      "acceptance": "Video-verified events, HQ and actual source times; simulated output separate.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "T01",
+      "domain": "Study",
+      "title": "Fight Study Studio upload/review, labels, filters and frames",
+      "duel": "X",
+      "crowd": "X",
+      "priority": "P1",
+      "files": [],
+      "acceptance": "Main branch pilot separately; hosted real data not verified; source-clock anchors, capture, dictation, exports.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "T02",
+      "domain": "Study",
+      "title": "Canonical shared technique IDs, HQ, per-hand event ontology",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P1",
+      "files": [],
+      "acceptance": "Integrate Fighting project taxonomy; raw narration, timestamp/source version, entry/exit and confidence.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "T03",
+      "domain": "Study",
+      "title": "Deception/reaction and apparent vs actual movement analysis",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P2",
+      "files": [],
+      "acceptance": "Record opponent response, timing/outcomes and uncertainty; not simulated evidence.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "T04",
+      "domain": "Study",
+      "title": "Community contribution, correction, synchronized lessons and analytics",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P2",
+      "files": [],
+      "acceptance": "Studio auth, storage, moderation; consent and footage rights.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "Q01",
+      "domain": "QA",
+      "title": "Existing automated simulation and browser test suites",
+      "duel": "I",
+      "crowd": "I",
+      "priority": "P0",
+      "files": [
+        "lab.test.ts",
+        "browser-test.mjs",
+        "asset.test.ts"
+      ],
+      "acceptance": "Existing tests cover subsets, not full parity; require measured replay.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "Q02",
+      "domain": "QA",
+      "title": "Canonical inventory and audit gate",
+      "duel": "I",
+      "crowd": "I",
+      "priority": "P0",
+      "files": [
+        "audit-register.mjs",
+        "FEATURE-REGISTER.json"
+      ],
+      "acceptance": "Unique IDs, source inventory hashes, generated view, review updates; no false parity promotion.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "Q03",
+      "domain": "QA",
+      "title": "Matched deterministic replay and metric comparison matrix",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "lab.test.ts",
+        "match-config.ts"
+      ],
+      "acceptance": "Initial common command fixture; same initial states, ticks, targets and all moves still to implement.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "Q04",
+      "domain": "QA",
+      "title": "Gameplay recording with actions, telemetry and screenshots",
+      "duel": "R",
+      "crowd": "R",
+      "priority": "P0",
+      "files": [],
+      "acceptance": "Avatar branch recorder and browser artifact evidence; integrate into common build, verify frame sync.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "Q05",
+      "domain": "QA",
+      "title": "Approved good/bad Gameplay Reference Library and regression video",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P0",
+      "files": [],
+      "acceptance": "Versioned clips, frame-by-frame review, exact inputs/settings and expected outcomes; preserve reference.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "Q06",
+      "domain": "QA",
+      "title": "Automated crawler-style play, scripted scenarios, replay suite",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P1",
+      "files": [
+        "browser-test.mjs",
+        "lab.test.ts"
+      ],
+      "acceptance": "Existing browser scripts; complete scenario recorder, actual event assertions and repeatable captures.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "Q07",
+      "domain": "QA",
+      "title": "Mobile/iPhone physical controller, FPS and visual signoff",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P0",
+      "files": [],
+      "acceptance": "Real hardware; no claim from mocked Chromium tests.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "Q08",
+      "domain": "QA",
+      "title": "Release version pin and isolated asset review",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [],
+      "acceptance": "Main workflow pin generic and Avatar001 separately; release gating and single build later.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "Q09",
+      "domain": "QA",
+      "title": "Single common runtime and no mode-specific mechanical forks",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P0",
+      "files": [],
+      "acceptance": "Preserve reference feel; separate match policy, rendering, AI targeting; incremental parity, no wholesale substitution.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "Q10",
+      "domain": "QA",
+      "title": "Type checking, strict adapter contract and build validation",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P1",
+      "files": [
+        "package.json",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Vite/tests exist; no full strict tsc gate, normalized metrics API pending.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "P01",
+      "domain": "Release",
+      "title": "iOS app packaging, TestFlight, review/privacy/age rating",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P1",
+      "files": [],
+      "acceptance": "Classic first, licenses, disclosures, moderation, device QA; not submitted.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "P02",
+      "domain": "Release",
+      "title": "Accounts, saved configuration sync and data portability",
+      "duel": "O",
+      "crowd": "O",
+      "priority": "P2",
+      "files": [],
+      "acceptance": "Private preferences, authenticated storage, export/import, privacy.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    },
+    {
+      "id": "P03",
+      "domain": "Release",
+      "title": "Original React/R3F/Replit recovery vs current Three.js",
+      "duel": "X",
+      "crowd": "X",
+      "priority": "P2",
+      "files": [],
+      "acceptance": "Preserve legacy code, don't switch engine or Godot without approval; current GitHub is authoritative.",
+      "verification": "Open for complete acceptance",
+      "evidence": "Source audit / historical owner registers; see domain provenance"
+    }
+  ]
+}
