@@ -70,7 +70,7 @@ jobs:
       - name: Checkout personal-avatar review candidate
         uses: actions/checkout@v4
         with:
-          ref: 6d421613538d6241d8d4b9dfb70dcb21a70f8851
+          ref: 7b3c06af0eb15a893dc36b8a9e4ecb7141eabff0
           path: personal-candidate
           persist-credentials: false
       - name: Validate and build personal-avatar test route
@@ -91,10 +91,13 @@ jobs:
           node -e "if(require('/tmp/personal-validation.json').modelSha256!=='f61f4be4b2ed111be185168a5e033e4677196724fb7a081addd27b7efbae40bd')process.exit(1)"
           node avatar-record-test.mjs
           npm run test:browser
+          node character-studio-test.mjs
+          test -f dist/character-studio.html
           mkdir -p ../../simulator/dist/personal
           cp -a dist/. ../../simulator/dist/personal/
           cp -a ../../simulator/dist/licenses ../../simulator/dist/personal/
           test -f ../../simulator/dist/personal/models/avatar001-personal/avatar001.glb
+          test -f ../../simulator/dist/personal/character-studio.html
       - uses: actions/upload-artifact@v4
         if: always()
         with:
