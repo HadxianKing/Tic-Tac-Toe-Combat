@@ -1,0 +1,72 @@
+name: Build personal Avatar 001 model
+on:
+  push:
+    branches: ['review/avatar001-personal-likeness']
+    paths: ['simulator/build-avatar001-personal.py','.github/workflows/avatar001-personal.yml','simulator/avatar-overlay.ts']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy scipy scikit-image vtk trimesh
+      - name: Build and validate GLB
+        working-directory: simulator
+        run: |
+          python build-avatar001-personal.py
+          python - <<'PY'
+          import json, pathlib, struct, hashlib, base64
+          p=pathlib.Path('public/models/avatar001-personal')
+          r=json.loads((p/'validation.json').read_text())
+          b=(p/'avatar001.glb').read_bytes()
+          assert struct.unpack_from('<4sII',b)==(b'glTF',2,len(b))
+          size,typ=struct.unpack_from('<I4s',b,12)
+          g=json.loads(b[20:20+size])
+          assert typ==b'JSON' and len(g['skins'][0]['joints'])==53
+          assert r['joints']==53 and r['parts']==17 and r['bodyWatertight']
+          assert r['maxWeightError']<1e-5 and r['triangles']<26000
+          assert r['modelSha256']==hashlib.sha256(b).hexdigest()
+          package=json.loads((p/'avatar001-package.json').read_text())
+          assert base64.b64decode(package['model'])==b
+          print(r)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: avatar001-personal-real-model
+          path: simulator/public/models/avatar001-personal
+      - name: Commit validated model to isolated branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f simulator/public/models/avatar001-personal/
+          if ! git diff --cached --quiet; then
+            git commit -m "Add generated rigged personal Avatar 001 GLB and calibration"
+            git push origin HEAD:refs/heads/review/avatar001-personal-likeness
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - working-directory: simulator
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          npm test
+          npm run build -- --base=./
+      - working-directory: simulator
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          npm run preview -- --port 4173 >/tmp/avatar-preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          npx playwright-core install ffmpeg
+          node avatar-record-test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: personal-avatar-gameplay-evidence
+          path: simulator/avatar-evidence
+          if-no-files-found: warn
