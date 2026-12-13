@@ -324,7 +324,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (139 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (140 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -369,6 +369,7 @@ Source-derived literal-name extraction (139 simulator literals, 1 asset literals
 - crowd roster sizes and independent nearest-target selection
 - crowd 12 opponents spawn, choose nearest targets, attack each other and remain in bounds
 - crowd hunt and clinch modes target player, exclusive pairs and active hits
+- AUD-R01 crowd KO releases ties, excludes downed target and retains exclusive pair ownership
 - held straight punches reuse long-extension types, tap and modifiers retain existing action
 - Cannon held jab/cross preserve preexisting hook trajectory contact
 - grapple contested takedown, interrupted hold, all four escape stages and inactivity

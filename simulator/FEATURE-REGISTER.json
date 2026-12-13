@@ -1062,7 +1062,7 @@
         "defense.ts"
       ],
       "acceptance": "Restore approved long hooks and exact trajectory; both sides and ranges. Shared elbow/hook/extended/uppercut geometry and reference guard destinations; native duel straight punches, contact sample cadence, leg checks and measured physical parity remain open.",
-      "verification": "Common upper-limb path and guard target candidate; CI pending",
+      "verification": "Candidate: old crowd scenario reaches KO earlier; fixture split into sustained-tie and actual KO lifecycle; contact pacing remains open",
       "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -4421,6 +4421,7 @@
       "crowd roster sizes and independent nearest-target selection",
       "crowd 12 opponents spawn, choose nearest targets, attack each other and remain in bounds",
       "crowd hunt and clinch modes target player, exclusive pairs and active hits",
+      "AUD-R01 crowd KO releases ties, excludes downed target and retains exclusive pair ownership",
       "held straight punches reuse long-extension types, tap and modifiers retain existing action",
       "Cannon held jab/cross preserve preexisting hook trajectory contact",
       "grapple contested takedown, interrupted hold, all four escape stages and inactivity",
@@ -4664,6 +4665,11 @@
       "date": "2026-12-12",
       "summary": "Shared leg check pose and actual low-kick interception; automated standing strike replay measures real gaps and differences instead of declaring equivalence. Full clinch/ground replay and deterministic injected starts remain open.",
       "prior": "074b152297b82e82f6662b95397491bf23130770"
+    },
+    {
+      "date": "2026-12-12",
+      "summary": "CI 49074463172 full success. CI 49074581682 and 49074745908 single existing crowd checkpoint failed because new arm trajectory lands enough strikes to KO player before 6s. Preserve target/tie/hit assertion at 6s with explicit 5x player durability, and separate ordinary-HP KO lifecycle test (must observe tie, knockout, rise and ready; no stale pair/target). New contact pacing remains an open measured discrepancy, not certified.",
+      "prior": "6b48b976b294f724f9d909152fa878ba4fc6d3d5"
     }
   ]
 }

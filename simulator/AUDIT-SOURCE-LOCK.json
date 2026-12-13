@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "4a006aa6ab6c47ad99a90f7f4fcb8666049dda4e",
+  "registerBlob": "618f14901b9d9ebfc8f9118f89e0b0d86d3f1d72",
   "files": [
     {
       "path": "academy.ts",
@@ -405,7 +405,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "1485baf14d07aa5dd5e3f4f4e7fc821087f2a032",
+      "blob": "cfc92f93db81d82d0d75c1d44409fcb1e9f57d89",
       "features": [
         "Q01",
         "Q03",
