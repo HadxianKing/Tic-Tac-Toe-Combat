@@ -1310,8 +1310,8 @@
         "impact.ts",
         "combat-shared.ts"
       ],
-      "acceptance": "Duel interception and low check vs crowd facing/chip; same ordering and leg response. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial. Shared elbow/hook/extended/uppercut geometry and reference guard destinations; native duel straight punches, contact sample cadence, leg checks and measured physical parity remain open.",
-      "verification": "Common upper-limb path and guard target candidate; CI pending",
+      "acceptance": "Duel interception and low check vs crowd facing/chip; same ordering and leg response. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial. Shared elbow/hook/extended/uppercut geometry and reference guard destinations; native duel straight punches, contact sample cadence, leg checks and measured physical parity remain open. Crowd uses the reference actual leg-check geometry and shin intersection, guarded standing only; not automatic damage reduction.",
+      "verification": "New candidate; CI pending",
       "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -3662,10 +3662,11 @@
       "priority": "P0",
       "files": [
         "lab.test.ts",
-        "match-config.ts"
+        "match-config.ts",
+        "parity-replay.ts"
       ],
-      "acceptance": "Initial common command fixture; same initial states, ticks, targets and all moves still to implement.",
-      "verification": "Open for complete acceptance",
+      "acceptance": "Initial common command fixture; same initial states, ticks, targets and all moves still to implement. Automated per-strike standing passive replay across duel, crowd 1/2 and sampled 20; report actual gaps, first contact time and target damage, preserve disagreements, no false parity certification.",
+      "verification": "New candidate; CI pending",
       "evidence": "issue #2; ARENA-PARITY-REGISTER; Dec 12 gameplay-recording owner request",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -3748,10 +3749,11 @@
       "priority": "P1",
       "files": [
         "browser-test.mjs",
-        "lab.test.ts"
+        "lab.test.ts",
+        "parity-replay.ts"
       ],
-      "acceptance": "Existing browser scripts; complete scenario recorder, actual event assertions and repeatable captures.",
-      "verification": "Open for complete acceptance",
+      "acceptance": "Existing browser scripts; complete scenario recorder, actual event assertions and repeatable captures. Automated per-strike standing passive replay across duel, crowd 1/2 and sampled 20; report actual gaps, first contact time and target damage, preserve disagreements, no false parity certification.",
+      "verification": "New candidate; CI pending",
       "evidence": "issue #2; ARENA-PARITY-REGISTER; Dec 12 gameplay-recording owner request",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -4513,7 +4515,8 @@
       "AUD-G07 live crowd reversal from bottom reserves pair and swaps actual actor IDs",
       "AUD-S08 reference strike lanes are identical across pose and body adapters",
       "AUD-S02 shared arm paths keep original limb lengths and intended target lanes",
-      "AUD-S10 shared guard goal moves to body only for body/straight kicks"
+      "AUD-S10 shared guard goal moves to body only for body/straight kicks",
+      "AUD-S10 reference leg check uses bounded shin geometry and no automatic hit flag"
     ],
     "assetTestNames": [
       "all 17 registered CC0 clips match source manifest and contain humanoid animation"
@@ -4656,6 +4659,11 @@
       "date": "2026-12-12",
       "summary": "Extract upper limb path and guard target from reference duel; crowd uses same anatomical hook, elbow, uppercut and extended path and off-hand guard; native straight punch remains adapter-specific.",
       "prior": "a6356414c57fb09c42063b17ff0d2acf23a4b26f"
+    },
+    {
+      "date": "2026-12-12",
+      "summary": "Shared leg check pose and actual low-kick interception; automated standing strike replay measures real gaps and differences instead of declaring equivalence. Full clinch/ground replay and deterministic injected starts remain open.",
+      "prior": "074b152297b82e82f6662b95397491bf23130770"
     }
   ]
 }

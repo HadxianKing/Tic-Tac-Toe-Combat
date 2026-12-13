@@ -111,3 +111,9 @@ export function armStrikeTrajectory(strike:string,j:number,w:number,progress:num
  return {end,elbow};
 }
 export function handStrikeTarget(strike:string){return /Body(Punch|Hook)/.test(strike)?'abdomen':strike.includes('Elbow')||/Uppercut|Hook|Extended|Leap|Overhand/.test(strike)?'head':'chest';}
+
+// Original duel leg check: actual shin interception, not a damage flag.
+export function applyLegCheckPose(p:BodyPose,j:number,d:T.Vector3,forward:T.Vector3){const s=j===0?'left':'right',up=new T.Vector3(0,1,0),hip=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?-.15:.15).applyQuaternion(p.pelvis.q)),lateral=new T.Vector3(-d.z,0,d.x),knee=hip.clone().addScaledVector(d,.30).addScaledVector(lateral,j===0?-.10:.10).addScaledVector(up,.21),ankle=knee.clone().addScaledVector(up,-.36).addScaledVector(d,-.12);
+    knee.sub(hip).setLength(.42).add(hip);ankle.sub(knee).setLength(.40).add(knee);p[s+'Thigh']={p:hip.clone().lerp(knee,.5),q:safeLimbQuat(hip,knee,forward,up)};p[s+'Shin']={p:knee.clone().lerp(ankle,.5),q:safeLimbQuat(knee,ankle,forward,up)};p[s+'Foot'].p.copy(ankle);
+
+}

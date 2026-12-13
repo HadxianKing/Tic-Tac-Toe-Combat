@@ -26,7 +26,7 @@ import {Grapple,type AdvancedGround,type GrappleIntent} from './grapple';
 import {grapplePose,blendPose} from './grapple-poses';
 import {profileFor,choice} from './profiles';
 import {Actions,contextualStrike,type Action,type Strike,type Gesture} from './actions';
-import {attackDrive,strikeContactRadius,strikeContactSpec,applyLegStrikePose,nearestLegTarget,strikeSideIndex,armStrikeTrajectory,handStrikeTarget} from './combat-shared';
+import {attackDrive,strikeContactRadius,strikeContactSpec,applyLegStrikePose,nearestLegTarget,strikeSideIndex,armStrikeTrajectory,handStrikeTarget,applyLegCheckPose} from './combat-shared';
 const YUKA = (Y as any).Vehicle ? Y : (Y as any).default;
 export const DT=1/120;
 export const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
@@ -250,9 +250,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
     initGait(i);gettingUp[i]=false;recovering[i]=false;rise[i]=null;practice.health[i]=practice.maxHP[i];practice.ready(i);practice.last=(i===0?'Red':'Blue')+' ready';
   }
   const checkLeg=[-1,-1]; 
-  function checkPose(i:number){if(engine!=='cannon'||checkLeg[i]<0)return;const p=fighters[i].currentPoseTarget;if(!p)return;const j=checkLeg[i],s=sides[j],d=toward(i),forward=new T.Vector3(1,0,0).applyQuaternion(rootRotation(i)),hip=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?-.15:.15).applyQuaternion(p.pelvis.q)),lateral=new T.Vector3(-d.z,0,d.x),knee=hip.clone().addScaledVector(d,.30).addScaledVector(lateral,j===0?-.10:.10).addScaledVector(up,.21),ankle=knee.clone().addScaledVector(up,-.36).addScaledVector(d,-.12);
-    knee.sub(hip).setLength(.42).add(hip);ankle.sub(knee).setLength(.40).add(knee);p[s+'Thigh']={p:hip.clone().lerp(knee,.5),q:safeLimbQuat(hip,knee,forward,up)};p[s+'Shin']={p:knee.clone().lerp(ankle,.5),q:safeLimbQuat(knee,ankle,forward,up)};p[s+'Foot'].p.copy(ankle);
-  }
+  function checkPose(i:number){if(engine!=='cannon'||checkLeg[i]<0)return;const p=fighters[i].currentPoseTarget;if(p)applyLegCheckPose(p,checkLeg[i],toward(i),new T.Vector3(1,0,0).applyQuaternion(rootRotation(i)));}
   function impact(i:number,serial:number,strike:string,before:Sample,after:Sample){
     if(recovering[i]||refBreak||refBack>0)return;
     if(refVisible&&ordinaryOfficial.vulnerable&&officialSerial[i]!==serial&&officialContact(before.point,after.point,refPosition)&&ordinaryOfficial.hit(i,baseStrikeDamage(strike))){officialSerial[i]=serial;refHits++;return;}

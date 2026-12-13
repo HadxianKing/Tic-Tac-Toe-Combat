@@ -75,7 +75,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `0bf5e119a7
 | S07 | Striking into clinch / third-party hits | N | P | P0 | Multi-victim real contact, no auto-unlink, correct angles and team filters. |
 | S08 | Spatial swept contact and per-victim deduplication | P | P | P0 | Duel collider samples vs crowd pose proxies; same target zones and first contact, no invisible hits. Shared full reference Cannon leg trajectory, support foot and hip rotation, nearest low-kick target, target eligibility and radii; sampling frequency/physical pose and measured effective range remain open. |
 | S09 | Damage registry, toughness, contact vs miss | I | I | P0 | Common base damage, equal abilities, abs damage at 100–500% HP; compare clean/blocked. |
-| S10 | Geometric guard / forearm interception and leg checks | P | P | P0 | Duel interception and low check vs crowd facing/chip; same ordering and leg response. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial. Shared elbow/hook/extended/uppercut geometry and reference guard destinations; native duel straight punches, contact sample cadence, leg checks and measured physical parity remain open. |
+| S10 | Geometric guard / forearm interception and leg checks | P | P | P0 | Duel interception and low check vs crowd facing/chip; same ordering and leg response. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial. Shared elbow/hook/extended/uppercut geometry and reference guard destinations; native duel straight punches, contact sample cadence, leg checks and measured physical parity remain open. Crowd uses the reference actual leg-check geometry and shin intersection, guarded standing only; not automatic damage reduction. |
 | S11 | Stationary guard bonus, angle and rotation mitigation | P | P | P0 | Guard chip 2.5/5 candidate; no damage for miss; compare both adapters. |
 | S12 | Directional hit reactions, clean/block/stumble/KO | P | P | P0 | Duel physical impulse vs crowd render recoil; common reaction state/strength, no intersection. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial. |
 | S13 | Controller rumble and striking audiovisual feedback | O | O | P2 | Contact-only strength/zone cues; device support; no damage rule change. |
@@ -206,10 +206,10 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `0bf5e119a7
 |---|---|---|---|---|---|
 | Q01 | Existing automated simulation and browser test suites | I | I | P0 | Existing tests cover subsets, not full parity; require measured replay. |
 | Q02 | Canonical inventory and audit gate | I | I | P0 | Unique IDs, source inventory hashes, generated view, review updates; no false parity promotion. |
-| Q03 | Matched deterministic replay and metric comparison matrix | P | P | P0 | Initial common command fixture; same initial states, ticks, targets and all moves still to implement. |
+| Q03 | Matched deterministic replay and metric comparison matrix | P | P | P0 | Initial common command fixture; same initial states, ticks, targets and all moves still to implement. Automated per-strike standing passive replay across duel, crowd 1/2 and sampled 20; report actual gaps, first contact time and target damage, preserve disagreements, no false parity certification. |
 | Q04 | Gameplay recording with actions, telemetry and screenshots | I | I | P0 | Manual silent canvas recording max 120s plus sampled timestamped telemetry; browser runner captures full page and action trace in duel/crowd. No auto upload. Mobile MediaRecorder, exact event synchronization and more scenarios pending. |
 | Q05 | Approved good/bad Gameplay Reference Library and regression video | O | O | P0 | Versioned clips, frame-by-frame review, exact inputs/settings and expected outcomes; preserve reference. |
-| Q06 | Automated crawler-style play, scripted scenarios, replay suite | P | P | P1 | Existing browser scripts; complete scenario recorder, actual event assertions and repeatable captures. |
+| Q06 | Automated crawler-style play, scripted scenarios, replay suite | P | P | P1 | Existing browser scripts; complete scenario recorder, actual event assertions and repeatable captures. Automated per-strike standing passive replay across duel, crowd 1/2 and sampled 20; report actual gaps, first contact time and target damage, preserve disagreements, no false parity certification. |
 | Q07 | Mobile/iPhone physical controller, FPS and visual signoff | O | O | P0 | Real hardware; no claim from mocked Chromium tests. |
 | Q08 | Release version pin and isolated asset review | P | P | P0 | Main workflow pin generic and Avatar001 separately; release gating and single build later. |
 | Q09 | Single common runtime and no mode-specific mechanical forks | O | O | P0 | Preserve reference feel; separate match policy, rendering, AI targeting; incremental parity, no wholesale substitution. |
@@ -324,7 +324,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (138 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (139 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -464,4 +464,5 @@ Source-derived literal-name extraction (138 simulator literals, 1 asset literals
 - AUD-S08 reference strike lanes are identical across pose and body adapters
 - AUD-S02 shared arm paths keep original limb lengths and intended target lanes
 - AUD-S10 shared guard goal moves to body only for body/straight kicks
+- AUD-S10 reference leg check uses bounded shin geometry and no automatic hit flag
 - all 17 registered CC0 clips match source manifest and contain humanoid animation

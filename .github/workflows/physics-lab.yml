@@ -28,6 +28,14 @@ jobs:
       - name: Check canonical feature inventory and source drift
         run: node audit-register.mjs --check
       - run: npm test
+      - name: Measure cross-mode strike replay
+        run: npx tsx parity-replay.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: strike-parity-evidence
+          path: simulator/parity-evidence
+          if-no-files-found: warn
       - run: npm run build
       - name: Browser touch and rotation checks
         run: |
