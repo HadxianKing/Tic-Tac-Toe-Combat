@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "802e2515894fff15132717d1b23f7663dd48f889",
+  "registerBlob": "e12ba7b1e331c43f69da3e5d1b8707bae06134f3",
   "files": [
     {
       "path": "academy.ts",
@@ -141,6 +141,30 @@
         "A06",
         "V07",
         "V08"
+      ]
+    },
+    {
+      "path": "character-studio-test.mjs",
+      "blob": "f371f0843d1dd483002ca1045cdb1f5b46ca4b9e",
+      "features": [
+        "V03"
+      ]
+    },
+    {
+      "path": "character-studio.html",
+      "blob": "a1e782045f7946b1d21e0e9bc321740152c97478",
+      "features": [
+        "V03",
+        "V10"
+      ]
+    },
+    {
+      "path": "character-studio.ts",
+      "blob": "ecbbc43aeef5a5898fb9e608deeea36b307e9310",
+      "features": [
+        "V03",
+        "V05",
+        "V10"
       ]
     },
     {
@@ -410,7 +434,7 @@
     },
     {
       "path": "index.html",
-      "blob": "8cd6d6216a47a7efee32ca6e9c4ba45a0776223f",
+      "blob": "04aa265f5eb9ebbe949f5d378adb21c6491143a5",
       "features": [
         "C03",
         "C08",
@@ -644,6 +668,13 @@
       "blob": "b72c9206065b3fa8f2c0a4cf6e7b4d62b2769e3c",
       "features": [
         "V12"
+      ]
+    },
+    {
+      "path": "vite.config.ts",
+      "blob": "384f02b60bb38e152e71cf939afa14ffe744afc4",
+      "features": [
+        "V03"
       ]
     },
     {
