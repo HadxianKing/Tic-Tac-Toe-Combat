@@ -4,7 +4,7 @@ Generated from FEATURE-REGISTER.json. Update JSON then run `node audit-register.
 
 Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `0bf5e119a7e218992082992346fd4df08ecd6a1e`; Avatar test `3dcfad629d63bf662dce1c08a0b72a9532096908`. Active simulator + published generic and isolated Avatar branch + review policies + Studio/legacy boundary. Not exhaustive historical chat access; unknowns stay open. I is code presence, not proof of parity.
 
-**135 feature groups** (not a count of individual tests). I: 27 · mixed: 11 · O: 32 · P: 55 · R: 8 · X: 2. No full parity signoff claimed.
+**135 feature groups** (not a count of individual tests). I: 27 · mixed: 11 · O: 32 · P: 57 · R: 6 · X: 2. No full parity signoff claimed.
 
 - I = Implemented (candidate)
 - P = Partial / discrepancy
@@ -106,8 +106,8 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `0bf5e119a7
 | G04 | Passive paired no reset, resisting stalemate reset | P | P | P0 | Latest owner override; actual 10s opposing control, progress/damage resets, no passive referee. |
 | G05 | Up escape, contested rise, wall assist, scoot and rotation | P | P | P0 | Compare wall direction and speed ratio, no impossible shortcuts. |
 | G06 | Down-away cover / down-toward hold | P | P | P1 | Provisional reduced damage; side-relative, position-specific visual/physical block. |
-| G07 | Universal 2s bottom DOWN reversal and role swap | R | R | P0 | Review ground-reversal-policy branch only; ordinary top hits do not cancel, top UP before commit cancels. |
-| G08 | Legal reversal/advance graph; continue down preferred top | R | R | P0 | Position-specific landing and compatible path, no forced turtle→mount; review branch only. |
+| G07 | Universal 2s bottom DOWN reversal and role swap | P | P | P0 | Bottom DOWN pilot 2s reverses roles in half guard, turtle, knee-on-belly and back-control; top hits do not cancel, top UP cancels pending sweep only. Mount/full guard, solo release, actual technique-specific animation and per-mode verification remain open. |
+| G08 | Legal reversal/advance graph; continue down preferred top | P | P | P0 | Pilot landing only in existing supported poses; blend and rotate pair on role swap; no fake mount-to-full-guard. Complete legal advance graph and animation commitment remain open. |
 | G09 | Independent supine/turtle and top UP release | R | R | P0 | Keep bottom grounded, voluntary UP vulnerable rise, solo scoot and turtle roll; review policy only. |
 | G10 | Passive 3s untouched auto rise and contact restart | R | R | P0 | Policy only, no KO immunity or refill; actual standing/ground transitions. |
 | G11 | Ground reentry and pending extended clinch during rise | R | R | P0 | Reentry top half/turtle, queued extended tie only after upright animation and range recheck. |
@@ -116,7 +116,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `0bf5e119a7
 | G14 | Turtle cover/crawl/tripod/turn-in and wrestling switch | R | R | P1 | Review reversal candidate; position-relative input, no unsupported animations. |
 | G15 | Back-control time limit and offense policy | P | P | P1 | 10s competitive cap separate from passive drills; owner suggested limited strikes; research. |
 | G16 | Third-party top-fighter clinch→bottom turtle/top control | N | O | P0 | Owner latest multiplayer directive; legal pair takeover, actual contact, role reservation. |
-| G17 | Real-time local joystick progress and contest oscillation | P | P | P1 | Shot/rise current; sweep and other transitions future; real timers, local only. |
+| G17 | Real-time local joystick progress and contest oscillation | P | P | P1 | Local ring shows actual pilot reversal progress alongside shot/rise. Unsupported positions not presented as working; cancellation/reentry and additional transitions remain open. |
 | G18 | Adjustable shot/follow/sweep/escape/control timers | O | O | P1 | One validated rules config, defaults freeze in match, lab only; no scattered overrides. |
 
 ## Recovery
@@ -324,7 +324,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (131 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (135 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -457,4 +457,8 @@ Source-derived literal-name extraction (131 simulator literals, 1 asset literals
 - AUD-S05 anatomical lead and rear side mapping mirrors stance
 - AUD-S10 guard requires swept geometric interception before body contact
 - AUD-K01 crowd manual clinch uses shared entry state and range-gated release
+- AUD-G07 reversal pilot takes two uninterrupted seconds despite top strikes, cancels on top up, swaps roles once
+- AUD-G08 reversal landings use existing positions; mount does not fake full guard
+- AUD-G07 live duel reversal flips top and preserves health while transitioning
+- AUD-G07 live crowd reversal from bottom reserves pair and swaps actual actor IDs
 - all 17 registered CC0 clips match source manifest and contain humanoid animation

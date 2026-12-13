@@ -11,11 +11,13 @@ export type GrappleIntent=WrestlingIntent;
 export const groundTopScale=(stage:number)=>stage===4?.85:stage===5?.45:stage===0?.45:stage===1?.30:.35;
 export class Grapple {
  advanced:AdvancedGround='mount';
- top=-1;stage=-1;progress=0;shot=[0,0];quiet=0;last='Ready';lastStage=-1;transition=0;cooldown=0;passive=0;contested=0;hitOpening=false;defense:GroundDefense='none';
+ top=-1;stage=-1;progress=0;sweep=0;shot=[0,0];quiet=0;last='Ready';lastStage=-1;transition=0;cooldown=0;passive=0;contested=0;hitOpening=false;defense:GroundDefense='none';
  get active(){return this.top>=0;}
  get bottom(){return this.active?1-this.top:-1;}
  get position(){return this.active?(this.stage===4?this.advanced:GROUND_STAGES[this.stage]):null;}
- reset(){this.top=-1;this.stage=-1;this.progress=0;this.shot=[0,0];this.quiet=0;this.cooldown=RETURN_ESCAPE_WINDOW;this.passive=0;this.lastStage=-1;this.transition=0;this.contested=0;this.hitOpening=false;this.defense='none';}
+ // Pilot routes only: full guard after a mount bridge is not yet supported. No substitute landing.
+ get sweepLanding(){return this.position==='half-guard'||this.position==='knee-on-belly'||this.position==='back-control'?0:this.position==='turtle'?1:-1;}
+ reset(){this.top=-1;this.stage=-1;this.progress=0;this.sweep=0;this.shot=[0,0];this.quiet=0;this.cooldown=RETURN_ESCAPE_WINDOW;this.passive=0;this.lastStage=-1;this.transition=0;this.contested=0;this.hitOpening=false;this.defense='none';}
  resetShots(){this.shot=[0,0];}
  updateStanding(dt:number,close:boolean,intents:GrappleIntent[],tied=close,windows:readonly number[]=[2/3,2/3]){
   this.cooldown=Math.max(0,this.cooldown-dt);if(this.active)return false;
@@ -25,15 +27,19 @@ export class Grapple {
  setAdvanced(position:AdvancedGround){if(!ADVANCED_GROUND.includes(position))return false;if(this.advanced===position)return true;this.advanced=position;return true;}
  startRear(top:number){this.forceTakedown(top);this.stage=3;this.last='Rear body lock';}
  matReturn(){if(this.active&&this.stage===3)this.move(1);}
- forceTakedown(top:number){this.top=top;this.stage=0;this.passive=0;this.lastStage=-1;this.transition=0;this.progress=0;this.quiet=0;this.contested=0;this.hitOpening=false;this.defense='none';this.shot=[0,0];this.last='Counter takedown';}
+ forceTakedown(top:number){this.top=top;this.stage=0;this.sweep=0;this.passive=0;this.lastStage=-1;this.transition=0;this.progress=0;this.quiet=0;this.contested=0;this.hitOpening=false;this.defense='none';this.shot=[0,0];this.last='Counter takedown';}
  // Only registered hits against the bottom create a free escape opening.
  noteBottomHit(){if(this.active)this.hitOpening=true;}
- private move(stage:number){this.lastStage=this.stage;this.stage=stage;this.progress=0;this.quiet=0;this.passive=0;this.contested=0;this.hitOpening=false;this.transition=0;this.last=stage===4?this.advanced:GROUND_STAGES[stage];}
+ private move(stage:number){this.lastStage=this.stage;this.stage=stage;this.progress=0;this.sweep=0;this.quiet=0;this.passive=0;this.contested=0;this.hitOpening=false;this.transition=0;this.last=stage===4?this.advanced:GROUND_STAGES[stage];}
  private escape(timed:boolean){const s=this.stage;if(s===3){this.last='Turn into close clinch';this.reset();return true;}this.move(s===4||s===5?1:s===1&&timed?3:s+1);return false;}
  updateGround(dt:number,intents:GrappleIntent[],damage:boolean,wallMultiplier=1,passiveOpponent=false){
   if(!this.active)return false;this.transition=Math.min(1,this.transition+dt/.42);
   const t=intents[this.top],b=intents[this.bottom],hold=t.down&&!t.striking,rise=b.up&&!b.striking;
-  this.defense=b.striking?'none':b.groundDefense??'none';this.quiet=groundStalled(t,b,damage,passiveOpponent)?this.quiet+dt:0;
+  this.defense=b.striking?'none':b.groundDefense??'none';
+  // Actual paired reversal pilot. Top hits do not reset; top UP cancels pending reversal.
+  // Independent top release, vulnerable solo posture and full guard remain separate open features.
+  if(t.up){this.sweep=0;}else if(b.down&&!b.striking&&this.sweepLanding>=0&&this.transition>=1){this.sweep+=dt;this.quiet=0;this.passive=0;this.contested=0;this.progress=0;if(this.sweep>=GRAPPLE_TIMING.sweep-1e-8){const next=this.sweepLanding;this.top=1-this.top;this.move(next);this.last='Ground reversal — roles swapped';}return false;}else this.sweep=0;
+  this.quiet=groundStalled(t,b,damage,passiveOpponent)?this.quiet+dt:0;
   if(this.quiet>=IDLE_RESET_SECONDS-1e-8){this.last='Inactivity reset to standing';this.reset();return true;}
   // Bottom attacks are not escape defense; top can advance if bottom stops rising.
   if((this.stage===0||this.stage===1||this.stage===3)&&hold&&!rise&&this.defense!=='hold'&&!damage)this.passive+=dt;else this.passive=0;
@@ -47,5 +53,5 @@ export class Grapple {
  }
  canStrike(i:number){return this.active&&(i===this.top||this.stage!==1&&this.stage!==5);}
  damageScale(i:number){return i===this.top?groundTopScale(this.stage)*groundDefenseFactor(this.defense,this.position):.22;}
- snapshot(){return {active:this.active,top:this.top,bottom:this.bottom,stage:this.position,advanced:this.advanced,progress:this.progress/ESCAPE_SECONDS,takedown:this.shot.map(v=>v/TAKEDOWN_SECONDS),quiet:this.quiet,defense:this.defense,contested:this.contested,contestedProgress:this.stage!==0?this.contested/CONTESTED_ESCAPE_SECONDS:0,stageLimit:this.stage===0?IDLE_RESET_SECONDS:CONTESTED_ESCAPE_SECONDS,hitOpening:this.hitOpening,last:this.last};}
+ snapshot(){return {active:this.active,top:this.top,bottom:this.bottom,stage:this.position,advanced:this.advanced,sweepProgress:this.sweep/GRAPPLE_TIMING.sweep,sweepSupported:this.sweepLanding>=0,progress:this.progress/ESCAPE_SECONDS,takedown:this.shot.map(v=>v/TAKEDOWN_SECONDS),quiet:this.quiet,defense:this.defense,contested:this.contested,contestedProgress:this.stage!==0?this.contested/CONTESTED_ESCAPE_SECONDS:0,stageLimit:this.stage===0?IDLE_RESET_SECONDS:CONTESTED_ESCAPE_SECONDS,hitOpening:this.hitOpening,last:this.last};}
 }

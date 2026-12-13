@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "31f65790fd22382dcd782613df29d6f86421ae3b",
+  "registerBlob": "4361135b4e7733383ef6c948160e4a0f1f489d40",
   "files": [
     {
       "path": "academy.ts",
@@ -168,7 +168,7 @@
     },
     {
       "path": "core.ts",
-      "blob": "7ae7d7ddf65a50b1970912b68439c488a0377ea7",
+      "blob": "648ffe3b0f6e7494955fe81dad9233887ba08ad3",
       "features": [
         "A01",
         "A02",
@@ -182,6 +182,9 @@
         "G04",
         "G05",
         "G06",
+        "G07",
+        "G08",
+        "G17",
         "K01",
         "K02",
         "K03",
@@ -220,7 +223,7 @@
     },
     {
       "path": "crowd.ts",
-      "blob": "3a8dd3ace801837577c3ed47198ca7abf1084c1b",
+      "blob": "4152b69d2e313936584ca7b0213a078e4bd104e7",
       "features": [
         "A01",
         "A02",
@@ -235,6 +238,9 @@
         "G04",
         "G05",
         "G06",
+        "G07",
+        "G08",
+        "G17",
         "K01",
         "K02",
         "K03",
@@ -336,7 +342,7 @@
     },
     {
       "path": "grapple.ts",
-      "blob": "db40c09d26982439506fb3ad1d4c8aa7d74511fd",
+      "blob": "e2cb1e51b0580bfaf77eb208e82127274885757f",
       "features": [
         "G01",
         "G02",
@@ -344,7 +350,10 @@
         "G04",
         "G05",
         "G06",
+        "G07",
+        "G08",
         "G15",
+        "G17",
         "K04",
         "K11",
         "R05"
@@ -389,7 +398,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "14f92bca1a121693f4ce1127706686253fc524d2",
+      "blob": "6b81a6e8ecfb1447ce294f1804373408bd6ed344",
       "features": [
         "Q01",
         "Q03",
@@ -410,7 +419,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "3b06dca54f81b70f23094ea8ef004e3e2c90e7ef",
+      "blob": "77dfa3080cf7d9e01012655a8dd9bcb4ba2caf00",
       "features": [
         "A03",
         "A05",
@@ -430,6 +439,8 @@
         "C17",
         "E01",
         "E02",
+        "G07",
+        "G08",
         "G17",
         "K05",
         "L06",
