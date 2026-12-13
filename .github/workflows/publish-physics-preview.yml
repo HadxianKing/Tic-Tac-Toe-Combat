@@ -47,7 +47,7 @@ jobs:
       - name: Checkout isolated Avatar 001 test build
         uses: actions/checkout@v4
         with:
-          ref: 3f7898aa8a2169ae4bdb8ff2c92693e42bcd50ea
+          ref: 3dcfad629d63bf662dce1c08a0b72a9532096908
           path: avatar-candidate
           persist-credentials: false
       - uses: actions/setup-python@v5
