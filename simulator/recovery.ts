@@ -1,3 +1,4 @@
+import {GRAPPLE_TIMING} from './grapple-policy';
 import {RIG_LENGTHS} from './rig-schema';
 import * as T from 'three';
 import {solve2BoneIK} from './vendor/rfc/src/fighter/kinematics/LimbKinematics.js';
@@ -57,3 +58,13 @@ export function recoveryPose(start:BodyPose,frames:BodyPose[],elapsed:number){
  return blendPose(poses[i],poses[i+1],(t-keys[i])/(keys[i+1]-keys[i]));
 }
 export function recoveryStage(elapsed:number){const t=elapsed/GET_UP_DURATION;return t<.24?'Sit up':t<.51?'Post hand & lift hips':t<.76?'Withdraw leg & plant feet':'Rise into guard';}
+
+// Independent non-KO posture: no immunity, no health writes, no referee reset.
+export class DetachedGround {
+ untouched=0;elapsed=0;rising=false;done=false;
+ constructor(readonly start:BodyPose,readonly frames:BodyPose[],readonly posture:'supine'|'turtle'){}
+ touch(){this.untouched=0;}
+ step(dt:number,up:boolean,passive:boolean){if(this.done)return;const wasRising=this.rising;if(!this.rising){this.untouched+=dt;if(up||passive&&this.untouched>=GRAPPLE_TIMING.soloPassiveRiseDelay-1e-8)this.rising=true;}if(wasRising){this.elapsed=Math.min(GET_UP_DURATION,this.elapsed+dt);this.done=this.elapsed>=GET_UP_DURATION-1e-8;}}
+ pose(){return this.rising?recoveryPose(this.start,this.frames,this.elapsed):clone(this.start);}
+ snapshot(){return {posture:this.done?'standing':this.rising?'rising':this.posture,untouched:this.untouched,progress:this.elapsed/GET_UP_DURATION,damageImmune:false};}
+}

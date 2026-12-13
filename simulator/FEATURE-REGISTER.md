@@ -4,7 +4,7 @@ Generated from FEATURE-REGISTER.json. Update JSON then run `node audit-register.
 
 Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c57fb09c42063b17ff0d2acf23a4b26f`; Avatar test `a6356414c57fb09c42063b17ff0d2acf23a4b26f`. Active simulator + published generic and isolated Avatar branch + review policies + Studio/legacy boundary. Not exhaustive historical chat access; unknowns stay open. I is code presence, not proof of parity.
 
-**135 feature groups** (not a count of individual tests). I: 27 · mixed: 11 · O: 32 · P: 57 · R: 6 · X: 2. No full parity signoff claimed.
+**135 feature groups** (not a count of individual tests). I: 27 · mixed: 11 · O: 31 · P: 61 · R: 3 · X: 2. No full parity signoff claimed.
 
 - I = Implemented (candidate)
 - P = Partial / discrepancy
@@ -108,10 +108,10 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 | G06 | Down-away cover / down-toward hold | P | P | P1 | Provisional reduced damage; side-relative, position-specific visual/physical block. |
 | G07 | Universal 2s bottom DOWN reversal and role swap | P | P | P0 | Bottom DOWN pilot 2s reverses roles in half guard, turtle, knee-on-belly and back-control; top hits do not cancel, top UP cancels pending sweep only. Mount/full guard, solo release, actual technique-specific animation and per-mode verification remain open. |
 | G08 | Legal reversal/advance graph; continue down preferred top | P | P | P0 | Pilot landing only in existing supported poses; blend and rotate pair on role swap; no fake mount-to-full-guard. Complete legal advance graph and animation commitment remain open. |
-| G09 | Independent supine/turtle and top UP release | R | R | P0 | Keep bottom grounded, voluntary UP vulnerable rise, solo scoot and turtle roll; review policy only. |
-| G10 | Passive 3s untouched auto rise and contact restart | R | R | P0 | Policy only, no KO immunity or refill; actual standing/ground transitions. |
-| G11 | Ground reentry and pending extended clinch during rise | R | R | P0 | Reentry top half/turtle, queued extended tie only after upright animation and range recheck. |
-| G12 | Standing low kicks to independent grounded fighter | O | O | P1 | Actual contact during prone/rising; no damage to genuine KO. |
+| G09 | Independent supine/turtle and top UP release | P | P | P0 | Top UP releases paired control, bottom retains actual independent pose and voluntarily rises; separate health/KO state. Solo scoot, turtle roll, broader AI and visual validation remain open. |
+| G10 | Passive 3s untouched auto rise and contact restart | P | P | P0 | Passive solo opponent waits 3 untouched simulated seconds then staged 3s rise, actual landed strike resets untouched time. No health refill or immunity from posture. Contact and mobile acceptance remain open. |
+| G11 | Ground reentry and pending extended clinch during rise | P | P | P0 | Standing player can re-enter nearby solo half guard/turtle or queue clinch until target upright and range eligible. Multi-target queue reservation and exact extended entry acceptance remain open. |
+| G12 | Standing low kicks to independent grounded fighter | P | P | P1 | Standing manual DOWN kick selects true low kick against detached grounded target, with actual existing collision rules. Range, vulnerability and reaction acceptance pending. |
 | G13 | Full guard, side control, north-south, alternate escapes | O | O | P1 | Only enable after legal transition, geometry, control attributes and source research. |
 | G14 | Turtle cover/crawl/tripod/turn-in and wrestling switch | R | R | P1 | Review reversal candidate; position-relative input, no unsupported animations. |
 | G15 | Back-control time limit and offense policy | P | P | P1 | 10s competitive cap separate from passive drills; owner suggested limited strikes; research. |
@@ -313,8 +313,8 @@ These identifiers are present in source, not proof of actual contact, animation,
 - Shared local imports (21): `./actions`, `./arena-rules`, `./clinch-motion`, `./combat-shared`, `./combinations`, `./defense`, `./gait`, `./grapple`, `./grapple-policy`, `./grapple-poses`, `./grips`, `./impact`, `./melee-contact`, `./official`, `./official-contact`, `./profiles`, `./recovery`, `./skins`, `./vendor/rfc/src/fighter/RagdollFighter.js`, `./vendor/rfc/src/fighter/kinematics/LimbKinematics.js`, `./wrestling-intent`.
 - Duel-only local imports: `./vendor/rfc/src/ai/FighterAI.js`, `./vendor/stick-steel/lib/rig/physics`.
 - Crowd-only local imports: `./celebrations`, `./core`, `./referee-blast`, `./roster`.
-- Duel named functions (47): boundedInput, relativeInput, seekInput, createLab, setSkin, setVisualStyle, rootRotation, rootPoint, initGait, gaitFeet, cannonGait, bodyPoints, footPositions, sync, handPositions, targetPair, attackState, sideIndex, toward, kickGoal, cannonClinch, cannonPush, rapierHands, bodyAt, strikeSample, fall, capturePose, applyRise, recover, advanceRise, checkPose, impact, sequenceTargetValid, sequenceStrike, action, beginGround, finishGround, refereeGround, startRefBreak, stepRefBreak, groundStep, step, release, perturb, pose, metrics, dispose.
-- Crowd named functions (27): crowdRoster, nearestTarget, bound, createCrowd, knockDown, unlink, link, direction, resetStrikeContacts, gripAllows, begin, startGround, rearEntry, sequenceTargetValid, beginSequence, endSequence, sequenceStrike, action, poseStrike, step, sync, faceBars, metrics, setVisualStyle, setSkin, bodyPoints, dispose.
+- Duel named functions (48): boundedInput, relativeInput, seekInput, createLab, setSkin, setVisualStyle, rootRotation, rootPoint, initGait, gaitFeet, cannonGait, bodyPoints, footPositions, sync, handPositions, targetPair, attackState, sideIndex, toward, kickGoal, cannonClinch, cannonPush, rapierHands, bodyAt, strikeSample, fall, capturePose, applyRise, recover, advanceRise, checkPose, impact, sequenceTargetValid, sequenceStrike, action, beginGround, finishGround, detachGround, refereeGround, startRefBreak, stepRefBreak, groundStep, step, release, perturb, pose, metrics, dispose.
+- Crowd named functions (28): crowdRoster, nearestTarget, bound, createCrowd, knockDown, unlink, link, direction, resetStrikeContacts, gripAllows, begin, startGround, rearEntry, sequenceTargetValid, beginSequence, endSequence, sequenceStrike, action, detachGround, poseStrike, step, sync, faceBars, metrics, setVisualStyle, setSkin, bodyPoints, dispose.
 
 ### Per-mode acceptance matrix
 
@@ -324,7 +324,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (142 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (145 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -468,4 +468,7 @@ Source-derived literal-name extraction (142 simulator literals, 1 asset literals
 - AUD-S10 reference leg check uses bounded shin geometry and no automatic hit flag
 - AUD-K01 reference grip shifts from nape to shoulder frame with distance
 - AUD-L01 common foot planner moves actual crowd steps 
+- AUD-G10 independent recovery waits 3 untouched seconds, touch resets, then actual 3s rise
+- AUD-G09 live duel top release leaves bottom separate, non-KO and passive rise
+- AUD-G09 live crowd release keeps bottom separate and allows voluntary rise
 - all 17 registered CC0 clips match source manifest and contain humanoid animation

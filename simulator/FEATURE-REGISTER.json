@@ -1994,12 +1994,16 @@
       "id": "G09",
       "domain": "Ground",
       "title": "Independent supine/turtle and top UP release",
-      "duel": "R",
-      "crowd": "R",
+      "duel": "P",
+      "crowd": "P",
       "priority": "P0",
-      "files": [],
-      "acceptance": "Keep bottom grounded, voluntary UP vulnerable rise, solo scoot and turtle roll; review policy only.",
-      "verification": "Open for complete acceptance",
+      "files": [
+        "recovery.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Top UP releases paired control, bottom retains actual independent pose and voluntarily rises; separate health/KO state. Solo scoot, turtle roll, broader AI and visual validation remain open.",
+      "verification": "Independent non-KO ground pilot candidate; CI pending",
       "evidence": "GRAPPLE-ACADEMY-ROADMAP; issue #2 comments 7615722398/7616039313/7646918991; Dec 12 owner follow-up",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -2020,14 +2024,17 @@
       "id": "G10",
       "domain": "Ground",
       "title": "Passive 3s untouched auto rise and contact restart",
-      "duel": "R",
-      "crowd": "R",
+      "duel": "P",
+      "crowd": "P",
       "priority": "P0",
       "files": [
-        "grapple-policy.ts"
+        "grapple-policy.ts",
+        "recovery.ts",
+        "core.ts",
+        "crowd.ts"
       ],
-      "acceptance": "Policy only, no KO immunity or refill; actual standing/ground transitions.",
-      "verification": "Open for complete acceptance",
+      "acceptance": "Passive solo opponent waits 3 untouched simulated seconds then staged 3s rise, actual landed strike resets untouched time. No health refill or immunity from posture. Contact and mobile acceptance remain open.",
+      "verification": "Independent non-KO ground pilot candidate; CI pending",
       "evidence": "GRAPPLE-ACADEMY-ROADMAP; issue #2 comments 7615722398/7616039313/7646918991; Dec 12 owner follow-up",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -2048,12 +2055,16 @@
       "id": "G11",
       "domain": "Ground",
       "title": "Ground reentry and pending extended clinch during rise",
-      "duel": "R",
-      "crowd": "R",
+      "duel": "P",
+      "crowd": "P",
       "priority": "P0",
-      "files": [],
-      "acceptance": "Reentry top half/turtle, queued extended tie only after upright animation and range recheck.",
-      "verification": "Open for complete acceptance",
+      "files": [
+        "recovery.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Standing player can re-enter nearby solo half guard/turtle or queue clinch until target upright and range eligible. Multi-target queue reservation and exact extended entry acceptance remain open.",
+      "verification": "Independent non-KO ground pilot candidate; CI pending",
       "evidence": "GRAPPLE-ACADEMY-ROADMAP; issue #2 comments 7615722398/7616039313/7646918991; Dec 12 owner follow-up",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -2074,12 +2085,16 @@
       "id": "G12",
       "domain": "Ground",
       "title": "Standing low kicks to independent grounded fighter",
-      "duel": "O",
-      "crowd": "O",
+      "duel": "P",
+      "crowd": "P",
       "priority": "P1",
-      "files": [],
-      "acceptance": "Actual contact during prone/rising; no damage to genuine KO.",
-      "verification": "Open for complete acceptance",
+      "files": [
+        "recovery.ts",
+        "core.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Standing manual DOWN kick selects true low kick against detached grounded target, with actual existing collision rules. Range, vulnerability and reaction acceptance pending.",
+      "verification": "Independent non-KO ground pilot candidate; CI pending",
       "evidence": "GRAPPLE-ACADEMY-ROADMAP; issue #2 comments 7615722398/7616039313/7646918991; Dec 12 owner follow-up",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -4340,6 +4355,7 @@
       "action",
       "beginGround",
       "finishGround",
+      "detachGround",
       "refereeGround",
       "startRefBreak",
       "stepRefBreak",
@@ -4370,6 +4386,7 @@
       "endSequence",
       "sequenceStrike",
       "action",
+      "detachGround",
       "poseStrike",
       "step",
       "sync",
@@ -4522,7 +4539,10 @@
       "AUD-S10 shared guard goal moves to body only for body/straight kicks",
       "AUD-S10 reference leg check uses bounded shin geometry and no automatic hit flag",
       "AUD-K01 reference grip shifts from nape to shoulder frame with distance",
-      "AUD-L01 common foot planner moves actual crowd steps "
+      "AUD-L01 common foot planner moves actual crowd steps ",
+      "AUD-G10 independent recovery waits 3 untouched seconds, touch resets, then actual 3s rise",
+      "AUD-G09 live duel top release leaves bottom separate, non-KO and passive rise",
+      "AUD-G09 live crowd release keeps bottom separate and allows voluntary rise"
     ],
     "assetTestNames": [
       "all 17 registered CC0 clips match source manifest and contain humanoid animation"
@@ -4680,6 +4700,11 @@
       "date": "2026-12-12",
       "summary": "Baseline 8bb7d2d CI 49074899718 full success: 170/170 tests, 197 replay rows, zero errors, 133 comparable comparisons, 8 contact disagreements. Unified public pin a6356414 deployment 49074978908 success. Shared Cannon foot planning and close-to-extended grip target geometry candidate.",
       "prior": "8bb7d2d5d19fd8dc273349010007eb5c445f480b"
+    },
+    {
+      "date": "2026-12-12",
+      "summary": "Independent non-KO ground pilot in normal Cannon duel/crowd: top release, detached bottom pose, passive three-second untouched delay, manual/AI rise, low-kick and reentry path. No KO health refill or invulnerability. Solo scoot/roll and exact queued multi-target reservation pending.",
+      "prior": "489e73480ae3ff6a033ac6088a3a979be9f899a9"
     }
   ]
 }
