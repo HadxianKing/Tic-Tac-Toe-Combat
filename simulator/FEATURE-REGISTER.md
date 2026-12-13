@@ -110,13 +110,13 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 | G08 | Legal reversal/advance graph; continue down preferred top | P | P | P0 | Pilot landing only in existing supported poses; blend and rotate pair on role swap; no fake mount-to-full-guard. Complete legal advance graph and animation commitment remain open. |
 | G09 | Independent supine/turtle and top UP release | P | P | P0 | Top UP releases paired control, bottom retains actual independent pose and voluntarily rises; separate health/KO state. Solo scoot, turtle roll, broader AI and visual validation remain open. |
 | G10 | Passive 3s untouched auto rise and contact restart | P | P | P0 | Passive solo opponent waits 3 untouched simulated seconds then staged 3s rise, actual landed strike resets untouched time. No health refill or immunity from posture. Contact and mobile acceptance remain open. |
-| G11 | Ground reentry and pending extended clinch during rise | P | P | P0 | Standing player can re-enter nearby solo half guard/turtle or queue clinch until target upright and range eligible. Multi-target queue reservation and exact extended entry acceptance remain open. |
+| G11 | Ground reentry and pending extended clinch during rise | P | P | P0 | Standing player can re-enter nearby solo half guard/turtle or queue clinch until target upright and range eligible. Multi-target queue reservation and exact extended entry acceptance remain open. Exact queued target retained through crowd entry; revalidate range, eligibility, free pair and upright state; cancel invalid target. |
 | G12 | Standing low kicks to independent grounded fighter | P | P | P1 | Standing manual DOWN kick selects true low kick against detached grounded target, with actual existing collision rules. Range, vulnerability and reaction acceptance pending. |
 | G13 | Full guard, side control, north-south, alternate escapes | O | O | P1 | Only enable after legal transition, geometry, control attributes and source research. |
 | G14 | Turtle cover/crawl/tripod/turn-in and wrestling switch | R | R | P1 | Review reversal candidate; position-relative input, no unsupported animations. |
 | G15 | Back-control time limit and offense policy | P | P | P1 | 10s competitive cap separate from passive drills; owner suggested limited strikes; research. |
 | G16 | Third-party top-fighter clinch→bottom turtle/top control | N | O | P0 | Owner latest multiplayer directive; legal pair takeover, actual contact, role reservation. |
-| G17 | Real-time local joystick progress and contest oscillation | P | P | P1 | Local ring shows actual pilot reversal progress alongside shot/rise. Unsupported positions not presented as working; cancellation/reentry and additional transitions remain open. |
+| G17 | Real-time local joystick progress and contest oscillation | P | P | P1 | Local ring shows actual pilot reversal progress alongside shot/rise. Unsupported positions not presented as working; cancellation/reentry and additional transitions remain open. Independent rise shows actual recovery fraction. |
 | G18 | Adjustable shot/follow/sweep/escape/control timers | O | O | P1 | One validated rules config, defaults freeze in match, lab only; no scattered overrides. |
 
 ## Recovery
@@ -324,7 +324,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (145 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (146 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -471,4 +471,5 @@ Source-derived literal-name extraction (145 simulator literals, 1 asset literals
 - AUD-G10 independent recovery waits 3 untouched seconds, touch resets, then actual 3s rise
 - AUD-G09 live duel top release leaves bottom separate, non-KO and passive rise
 - AUD-G09 live crowd release keeps bottom separate and allows voluntary rise
+- AUD-G09 crowd passive release and immediate ground re-entry preserve health and pair ownership
 - all 17 registered CC0 clips match source manifest and contain humanoid animation
