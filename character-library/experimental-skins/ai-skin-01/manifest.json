@@ -1,0 +1,26 @@
+{
+  "id": "ai-skin-01",
+  "classification": "standalone-ai-mesh",
+  "status": "experimental-incompatible",
+  "origin": "Tripo3D (https://tripo3d.ai)",
+  "mesh": { "path": "mesh.glb", "format": "GLB (glTF 2.0)", "bytes": 15054048, "sha256": "3bf90bd41681a4445d39642e972a4c3eabf2beb5ebc7f60c3e933337d60b3620" },
+  "originalPath": "client/public/animations/idle.glb",
+  "originalFilenameMisleading": true,
+  "geometry": { "vertices": 267891, "triangles": 501194 },
+  "rig": { "skeleton": null, "bones": 0, "skins": 0 },
+  "animations": [],
+  "materials": ["tripo_material_6b1dfb26-44b8-42ef-838a-7a6d282e8359"],
+  "textures": { "embedded": 3, "mime": "image/jpeg", "external": "none" },
+  "compatibility": {
+    "gameReady": false,
+    "reasons": [
+      "No skeleton / not rigged (0 bones) — cannot be driven by the Mixamo animation system.",
+      "Very high poly (267891 verts) — unsuitable for real-time use without decimation.",
+      "Was stored under client/public/animations/ with a misleading move name; contains no animation."
+    ],
+    "pathToGameUse": "Would require retopology/decimation + rigging to the mixamo-standard-49 skeleton + skin weighting."
+  },
+  "note": "An exact byte-identical copy also existed at client/public/animations/walk.glb (see asset-manifest.json duplicates)."
+,
+  "license": "See asset-licenses.json (inferred Tripo3D; redistribution review_required)."
+}
