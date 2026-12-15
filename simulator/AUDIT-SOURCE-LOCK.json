@@ -83,7 +83,7 @@
     },
     {
       "path": "avatar-overlay.ts",
-      "blob": "1cee6af9c6107490630e671d8dbb3f8634ef071c",
+      "blob": "e0e6c2ac5b146eb248b0caaacf5d21be15b53d0e",
       "features": [
         "V03",
         "V05"
@@ -91,7 +91,7 @@
     },
     {
       "path": "avatar-record-test.mjs",
-      "blob": "6172454af39158fbb188528c08ca5b4dcbbd7e28",
+      "blob": "ba9f189c55bc91db4a5066a13953b3b96d04527b",
       "features": [
         "Q04"
       ]
@@ -434,7 +434,7 @@
     },
     {
       "path": "index.html",
-      "blob": "04aa265f5eb9ebbe949f5d378adb21c6491143a5",
+      "blob": "4d5030700fcea59ddd69b9c229ffb9bc0dffffee",
       "features": [
         "C03",
         "C08",

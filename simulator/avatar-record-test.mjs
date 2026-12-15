@@ -4,12 +4,25 @@ import fs from 'node:fs/promises';
 const out='avatar-evidence';await fs.mkdir(out,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
 try{
- for(const [label,count] of [['duel','1'],['crowd','5']]){
+ for(const [label,count] of [['default-1v2','2'],['duel','1'],['crowd','5']]){
   const context=await browser.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:1,recordVideo:{dir:out,size:{width:844,height:390}}});const page=await context.newPage(),errors=[],events=[];page.on('pageerror',e=>errors.push(e.message));
   try{
    await page.goto('http://127.0.0.1:4173/?diagnostics=1');
    await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready&&document.querySelector('#avatarStatus')?.textContent.includes('1/1 visible'),{},{timeout:60000});
-   await page.locator('#matchTeams').uncheck();await page.selectOption('#crowdCount',count);await page.waitForFunction(c=>window.__TTTC_STATE__?.().ready&&!!window.__TTTC_STATE__().metrics.crowd===(c!=='1'),count,{timeout:30000});
+   assert.equal(await page.locator('#gameMode').inputValue(),'play');
+   assert.equal(await page.locator('#crowdCount').inputValue(),'2');
+   assert.equal(await page.locator('#matchTeams').isChecked(),true);
+   const initial=await page.evaluate(()=>window.__TTTC_STATE__().metrics);
+   assert.equal(initial.count,3);assert.deepEqual(initial.match.teams,[0,1,1]);
+   assert.equal(await page.locator('#avatarScope').inputValue(),'player');
+   await page.waitForFunction(()=>document.querySelector('#avatarLiveStatus')?.dataset.avatarIdentity==='Personal v1');
+   assert.equal(await page.locator('#avatarLiveStatus').getAttribute('data-model-hash'),'f61f4be4b2ed111be185168a5e033e4677196724fb7a081addd27b7efbae40bd');
+   if(label!=='default-1v2'){
+    await page.locator('#matchTeams').uncheck();
+    await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready&&!window.__TTTC_STATE__().metrics.match.teams);
+    await page.selectOption('#crowdCount',count);
+    await page.waitForFunction(c=>window.__TTTC_STATE__?.().ready&&(c==='1'?!window.__TTTC_STATE__().metrics.crowd:window.__TTTC_STATE__().metrics.count===Number(c)+1),count,{timeout:30000});
+   }
    await page.waitForFunction(()=>document.querySelector('#avatarStatus').textContent.includes('1/1 visible'));
    assert.equal(await page.locator('#avatarScope').inputValue(),'player');
    await page.waitForFunction(()=>document.querySelector('#avatarLiveStatus')?.dataset.avatarIdentity==='Personal v1');

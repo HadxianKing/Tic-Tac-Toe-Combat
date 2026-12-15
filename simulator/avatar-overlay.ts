@@ -68,6 +68,6 @@ export class AvatarOverlay{
   this.entries=this.entries.filter(e=>wanted.includes(e.fighter));
   for(const f of wanted){if(this.failed.has(f)||this.entries.some(e=>e.fighter===f))continue;try{this.entries.push(attach(f,this.template));}catch{this.failed.add(f);}}
   let ok=0;for(const e of this.entries)if(e.sync())ok++;
-  const active=wanted.length>0&&ok===wanted.length;const message=wanted.length?('Avatar 001: '+ok+'/'+wanted.length+' visible · '+(active?this.template.identity+' · same combat rig':'original skin fallback active')):'Avatar 001 requires Cannon combat mode';this.show(message,active);
+  const active=wanted.length>0&&ok===wanted.length;const message=wanted.length?('Avatar 001: '+ok+'/'+wanted.length+' visible · '+(active?(this.template.identity==='Personal v1'?'Hadxian · Personal v1':this.template.identity)+' · same combat rig':'original skin fallback active')):'Avatar 001 requires Cannon combat mode';this.show(message,active);
  }
 }
