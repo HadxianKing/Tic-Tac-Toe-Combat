@@ -1,0 +1,13 @@
+{
+  "version": "personal-v1",
+  "vertices": 6983,
+  "triangles": 13830,
+  "joints": 53,
+  "parts": 17,
+  "locStrands": 33,
+  "bodyWatertight": true,
+  "maxWeightError": 3.3306690738754696e-16,
+  "modelSha256": "f61f4be4b2ed111be185168a5e033e4677196724fb7a081addd27b7efbae40bd",
+  "calibrationSha256": "0929c453eb75eea0c1219d15836fa4fb3438b13e7b9b61e4c9c908b0a60ff8c4",
+  "bytes": 623036
+}

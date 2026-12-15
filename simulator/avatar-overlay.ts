@@ -10,20 +10,22 @@ const CAL='2d4ba13b93f0edf7212693ac7daa940c355b34117a947b1c7da5341a465a913e';
 const parts=Object.values(CANONICAL_BODY_PARTS);
 const name=(s:string)=>s.replace(/[^a-zA-Z0-9_]/g,'');
 type Cal={parts:string[],joints:{bone:string,part:string,linear:number[][],offset:number[]}[]};
-type Template={root:T.Group,cal:Cal};
+type Template={root:T.Group,cal:Cal,identity:string,modelHash:string};
 type Entry={fighter:any,sync:()=>boolean,dispose:()=>void};
 async function sha(data:Uint8Array){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data as BufferSource)),b=>b.toString(16).padStart(2,'0')).join('');}
-function bytes(s:unknown){if(typeof s!=='string'||s.length>800000)throw Error('Invalid package field');return Uint8Array.from(atob(s),c=>c.charCodeAt(0));}
+function bytes(s:unknown){if(typeof s!=='string'||s.length>1500000)throw Error('Invalid package field');return Uint8Array.from(atob(s),c=>c.charCodeAt(0));}
 function releaseTemplate(t:Template){const g=new Set<T.BufferGeometry>(),m=new Set<T.Material>(),s=new Set<T.Skeleton>();t.root.traverse(o=>{if(o instanceof T.Mesh){g.add(o.geometry);for(const a of Array.isArray(o.material)?o.material:[o.material])m.add(a);}if(o instanceof T.SkinnedMesh)s.add(o.skeleton);});s.forEach(v=>v.dispose());g.forEach(v=>v.dispose());m.forEach(v=>v.dispose());}
-async function readPackage(file:File,bundled=false):Promise<Template>{
- if(file.size>900000)throw Error('Package exceeds prototype limit');
+const PERSONAL_MODEL='f61f4be4b2ed111be185168a5e033e4677196724fb7a081addd27b7efbae40bd';
+const PERSONAL_CAL='0929c453eb75eea0c1219d15836fa4fb3438b13e7b9b61e4c9c908b0a60ff8c4';
+async function readPackage(file:File,bundled=false,personal=false):Promise<Template>{
+ if(file.size>1800000)throw Error('Package exceeds prototype limit');
  const p=JSON.parse(await file.text());if(p.format!=='TTTC-avatar-package-v1'||p.id!==(bundled?'avatar001-bundled':'avatar001-v03'))throw Error('Unsupported avatar package');
  const model=bytes(p.model),data=bytes(p.calibration);
- if(await sha(model)!==(bundled?p.modelSha256:MODEL)||await sha(data)!==(bundled?p.calibrationSha256:CAL))throw Error('Avatar package checksum mismatch');
+ if(await sha(model)!==(personal?PERSONAL_MODEL:bundled?p.modelSha256:MODEL)||await sha(data)!==(personal?PERSONAL_CAL:bundled?p.calibrationSha256:CAL))throw Error('Avatar package checksum mismatch');
  const cal:Cal=JSON.parse(new TextDecoder().decode(data));
  if(cal.joints.length!==53||cal.parts.length!==17||parts.some(v=>!cal.parts.includes(v)))throw Error('Invalid calibration');
  const gltf=await new GLTFLoader().parseAsync(model.buffer as ArrayBuffer,'');
- const t={root:gltf.scene,cal};let count=0;gltf.scene.traverse(o=>{if(o instanceof T.SkinnedMesh){if(o.skeleton.bones.length===53)count++;}});
+ const t={root:gltf.scene,cal,identity:personal?'Personal v1':bundled?'Generic fallback':'Local prototype',modelHash:await sha(model)};let count=0;gltf.scene.traverse(o=>{if(o instanceof T.SkinnedMesh){if(o.skeleton.bones.length===53)count++;}});
  if(count!==1){releaseTemplate(t);throw Error('Expected one 53-joint skin');}return t;
 }
 function attach(f:any,t:Template):Entry{
@@ -54,10 +56,11 @@ function attach(f:any,t:Template):Entry{
 export class AvatarOverlay{
  private template:Template|null=null;private entries:Entry[]=[];private scope='off';private token=0;private failed=new Set<any>();
  constructor(private status:HTMLElement){}
+ private show(message:string,active=false){if(this.status.textContent!==message)this.status.textContent=message;const hud=document.getElementById('avatarLiveStatus');if(hud){if(hud.textContent!==message)hud.textContent=message;hud.dataset.avatarIdentity=active?(this.template?.identity??''):'inactive';hud.dataset.modelHash=active?(this.template?.modelHash??''):'';}}
  detach(){this.entries.forEach(e=>e.dispose());this.entries=[];this.failed.clear();}
- async loadDefault(){try{const r=await fetch(import.meta.env.BASE_URL+'models/avatar001-default.json',{credentials:'same-origin'});if(!r.ok)throw Error('Bundled avatar missing');return await this.load(new File([await r.blob()],'avatar001-default.json'),true);}catch(e){this.status.textContent='Default avatar unavailable — original skin active';return false;}}
- setScope(value:string){this.detach();this.scope=value==='all'?'all':value==='player'?'player':'off';if(this.scope==='off')this.status.textContent='Classic / athletic appearance active';}
- async load(file:File,bundled=false){const token=++this.token;this.status.textContent='Checking local Avatar 001 package…';try{const t=await readPackage(file,bundled);if(token!==this.token){releaseTemplate(t);return false;}this.detach();if(this.template)releaseTemplate(this.template);this.template=t;this.scope='player';this.status.textContent='Avatar 001 ready — player only';return true;}catch(e){if(token===this.token)this.status.textContent='Avatar rejected: '+String(e);return false;}}
+ async loadDefault(){for(const [path,personal] of [['models/avatar001-personal/avatar001-package.json',true],['models/avatar001-default.json',false]] as const){try{const r=await fetch(import.meta.env.BASE_URL+path,{credentials:'same-origin'});if(!r.ok)continue;if(await this.load(new File([await r.blob()],'avatar001-package.json'),true,personal))return true;}catch{}}this.show('Avatar unavailable — original skin active');return false;}
+ setScope(value:string){this.detach();this.scope=value==='all'?'all':value==='player'?'player':'off';if(this.scope==='off')this.show('Classic / athletic appearance active');}
+ async load(file:File,bundled=false,personal=false){const token=++this.token;this.show('Checking Avatar 001 package…');try{const t=await readPackage(file,bundled,personal);if(token!==this.token){releaseTemplate(t);return false;}this.detach();if(this.template)releaseTemplate(this.template);this.template=t;this.scope='player';this.show('Avatar 001 '+t.identity+' ready — player only');return true;}catch(e){if(token===this.token)this.show('Avatar rejected: '+String(e));return false;}}
  sync(fighters:any[]){
   if(!this.template||this.scope==='off')return;
   const wanted=this.scope==='all'?fighters:fighters.slice(0,1);
@@ -65,6 +68,6 @@ export class AvatarOverlay{
   this.entries=this.entries.filter(e=>wanted.includes(e.fighter));
   for(const f of wanted){if(this.failed.has(f)||this.entries.some(e=>e.fighter===f))continue;try{this.entries.push(attach(f,this.template));}catch{this.failed.add(f);}}
   let ok=0;for(const e of this.entries)if(e.sync())ok++;
-  const message=wanted.length?('Avatar 001: '+ok+'/'+wanted.length+' visible · '+(ok===wanted.length?'experimental, same combat rig':'fallback active')):'Avatar 001 requires Cannon combat mode';if(this.status.textContent!==message)this.status.textContent=message;
+  const active=wanted.length>0&&ok===wanted.length;const message=wanted.length?('Avatar 001: '+ok+'/'+wanted.length+' visible · '+(active?(this.template.identity==='Personal v1'?'Hadxian · Personal v1':this.template.identity)+' · same combat rig':'original skin fallback active')):'Avatar 001 requires Cannon combat mode';this.show(message,active);
  }
 }
