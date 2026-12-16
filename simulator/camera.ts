@@ -48,3 +48,15 @@ export function clinchScreenMovement(input:{x:number,z:number},player:T.Vector3,
 
 // Maintained clinches rotate relative to the opponent in every combat mode.
 export function combatMovement(input:{x:number,z:number},player:T.Vector3,opponent:T.Vector3,tied:boolean,viewYaw:number,lockedSide?:1|-1){const side=lockedSide??sideForView(combatAzimuth(player,opponent),viewYaw);return tied?clinchScreenMovement(input,player,opponent,side):screenMovement(input,viewYaw);}
+
+// A paired ground position has a stable body axis even when pelvis positions overlap.
+// Preserve raw up/down/guard gestures outside this transform. Top lateral input
+// drives the existing paired turning pilot; bottom lateral input uses the
+// toward/away axis. This is not an independent pass-around-the-body animation.
+export function groundScreenMovement(input:{x:number,z:number},forward:T.Vector3,top:boolean,gesture:string,viewYaw:number,lockedSide?:1|-1){
+ const axis=forward.clone().setY(0);if(axis.lengthSq()<1e-8)return screenMovement(input,viewYaw);
+ const facing=axis.normalize().multiplyScalar(top?1:-1),yaw=combatAzimuth(new T.Vector3(),facing);
+ const side=lockedSide??sideForView(yaw,viewYaw);
+ const v=top&&gesture==='neutral'?{x:input.z,z:input.x}:input;
+ return screenMovement(v,yaw+(side===-1?Math.PI:0));
+}

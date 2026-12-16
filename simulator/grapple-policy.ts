@@ -14,3 +14,19 @@ export function soloPassiveStep(state:{posture:SoloPosture,untouched:number},dt:
 
 export type TrainingMode='grappler'|'clinch-attacker'|'ground-pound';
 export function trainingBehavior(mode:string){return {special:mode==='grappler'||mode==='clinch-attacker'||mode==='ground-pound',seekClinch:mode==='grappler'||mode==='clinch-attacker'||mode==='ground-pound',seekShot:mode==='grappler'||mode==='ground-pound',standingStrike:mode!=='grappler'&&mode!=='ground-pound',groundStrike:mode!=='grappler'&&mode!=='clinch-attacker',forceGroundStrike:mode==='ground-pound'};}
+
+// Common ground intent policy. Forward is the pair's top-to-bottom body axis,
+// not an arbitrary nearest enemy. Strike, rise, sweep and guard consume movement.
+export function groundMotionIntent(input:{x:number,z:number},forward:{x:number,z:number},top:boolean,gesture:string,striking:boolean,stage:string|null){
+ const length=Math.hypot(forward.x,forward.z);
+ const x=length>1e-8?forward.x/length:0,z=length>1e-8?forward.z/length:0;
+ const along=input.x*x+input.z*z,tangent=-input.x*z+input.z*x;
+ return {defense:!top&&!striking?groundDefenseIntent(gesture,-along,stage):'none' as GroundDefense,
+ turn:top&&!striking&&gesture==='neutral'?Math.max(-1,Math.min(1,tangent)):0,
+ scoot:!top&&!striking&&gesture==='neutral'&&along>.25};
+}
+export const GROUND_TURN_RATE=1.67;
+export function advanceGroundScoot(clock:number,dt:number,wants:boolean){
+ const remaining=Math.max(0,clock-dt);
+ return wants&&remaining<=1e-8?{clock:.30,distance:.18}:{clock:remaining,distance:0};
+}

@@ -114,7 +114,7 @@
     },
     {
       "path": "camera.ts",
-      "blob": "1ba0fd2b56b5f64dd5654a6febadd00838d91ce3",
+      "blob": "52d7f5262532d4fa131305375987ae96ce3bc5f8",
       "features": [
         "C03",
         "C09",
@@ -171,7 +171,7 @@
     },
     {
       "path": "core.ts",
-      "blob": "cd23a855ea39351c07a7061c9f9dd4583ea93e22",
+      "blob": "1df003bbe3604986418cec7cdd29b5bcc6970e25",
       "features": [
         "A01",
         "A02",
@@ -227,7 +227,7 @@
     },
     {
       "path": "crowd.ts",
-      "blob": "ca696dac015eb938ceba9d7997e57b6996219109",
+      "blob": "6a31f0131b16afcbd2bfb02af02b2d65f8f60dd9",
       "features": [
         "A01",
         "A02",
@@ -329,7 +329,7 @@
     },
     {
       "path": "grapple-policy.ts",
-      "blob": "484c32e01c3600512ddec40be5920a451f77269f",
+      "blob": "fe0e3174e2e310c4f96109f1944b510bdf535ac1",
       "features": [
         "A02",
         "G04",
@@ -408,7 +408,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "f89062138ac5614aa121a094784207fc7c4f27a6",
+      "blob": "50c704c05318e789be904a637b671896bdbfb9ee",
       "features": [
         "Q01",
         "Q03",
@@ -429,7 +429,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "77dfa3080cf7d9e01012655a8dd9bcb4ba2caf00",
+      "blob": "899cd3749a7d4eedfe023348d3472c631fac2e1d",
       "features": [
         "A03",
         "A05",
