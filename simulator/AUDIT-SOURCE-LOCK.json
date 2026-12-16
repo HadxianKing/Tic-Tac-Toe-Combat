@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "e12ba7b1e331c43f69da3e5d1b8707bae06134f3",
+  "registerBlob": "69cee8179a687824ff957fc3212a6a0c88d0efaf",
   "files": [
     {
       "path": "academy.ts",
@@ -82,6 +82,20 @@
       ]
     },
     {
+      "path": "avatar-intake.html",
+      "blob": "5b8832198b1ee5eac2d47e74e637ff958d8c3482",
+      "features": [
+        "V10"
+      ]
+    },
+    {
+      "path": "avatar-intake.ts",
+      "blob": "f682bb00710039bc7c65127640e509e8ed1478ee",
+      "features": [
+        "V10"
+      ]
+    },
+    {
       "path": "avatar-overlay.ts",
       "blob": "e0e6c2ac5b146eb248b0caaacf5d21be15b53d0e",
       "features": [
@@ -145,14 +159,14 @@
     },
     {
       "path": "character-studio-test.mjs",
-      "blob": "f371f0843d1dd483002ca1045cdb1f5b46ca4b9e",
+      "blob": "9dbdbe19d98163a02f8ee90b1a0b4f258d948191",
       "features": [
         "V03"
       ]
     },
     {
       "path": "character-studio.html",
-      "blob": "a1e782045f7946b1d21e0e9bc321740152c97478",
+      "blob": "b430f50881477db2671ac9ab5504457457459083",
       "features": [
         "V03",
         "V10"
@@ -672,7 +686,7 @@
     },
     {
       "path": "vite.config.ts",
-      "blob": "384f02b60bb38e152e71cf939afa14ffe744afc4",
+      "blob": "3957baab1a5323693c50e5508a18e26ffd50b216",
       "features": [
         "V03"
       ]

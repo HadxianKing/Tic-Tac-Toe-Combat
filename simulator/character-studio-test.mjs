@@ -8,4 +8,15 @@ await page.locator('[data-angle="180"]').click();await page.locator('[data-pose=
 await fs.mkdir('avatar-evidence',{recursive:true});await page.screenshot({path:'avatar-evidence/studio-back-guard.png',fullPage:true});
 await page.locator('[data-angle="0"]').click();await page.locator('[data-pose="relaxed"]').click();await page.screenshot({path:'avatar-evidence/studio-front-relaxed.png',fullPage:true});
 await page.locator('#check0').check();await page.locator('#notes').fill('Test visual observation');const d=page.waitForEvent('download');await page.locator('#saveReview').click();const download=await d;await download.saveAs('avatar-evidence/studio-review.json');const report=JSON.parse(await fs.readFile('avatar-evidence/studio-review.json','utf8'));assert.equal(report.checks[0].checked,true);assert.equal(report.currentHash,report.candidateHash);
-await page.locator('#clearCandidate').click();assert.equal(await page.locator('#candidateView canvas').count(),0);assert.deepEqual(errors,[]);console.log('Character Studio: exact model, comparison load, view/pose controls, review export and clear passed');}finally{await browser.close();}
+await page.locator('#clearCandidate').click();assert.equal(await page.locator('#candidateView canvas').count(),0);await page.goto('http://127.0.0.1:4173/avatar-intake.html');
+assert.equal(await page.locator('#export').isDisabled(),true);
+await page.locator('#consent').check();
+const fake=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=640;c.height=800;c.getContext('2d').fillRect(0,0,640,800);return c.toDataURL('image/png').split(',')[1];});
+const input={name:'synthetic-fixture.png',mimeType:'image/png',buffer:Buffer.from(fake,'base64')};
+await page.locator('#photo-front').setInputFiles(input);await page.waitForFunction(()=>document.querySelector('#preview-front').hasAttribute('src'));
+assert.equal(await page.locator('#export').isDisabled(),true);
+await page.locator('#photo-face').setInputFiles(input);await page.waitForFunction(()=>!document.querySelector('#export').disabled);
+const exported=page.waitForEvent('download');await page.locator('#export').click();const jobFile=await exported;await jobFile.saveAs('avatar-evidence/synthetic-intake-job.json');
+const job=JSON.parse(await fs.readFile('avatar-evidence/synthetic-intake-job.json','utf8'));assert.equal(job.references.length,2);assert.equal(job.combatApproved,false);assert.ok(job.references.every(r=>r.data.startsWith('data:image/jpeg;base64,')&&r.sha256.length===64));assert.deepEqual(job.missingViews,['back','left','right']);
+await page.locator('#clear').click();assert.equal(await page.locator('#export').isDisabled(),true);assert.equal(await page.locator('#preview-front').getAttribute('src'),null);
+assert.deepEqual(errors,[]);console.log('Character Studio: exact model, comparison load, view/pose controls, review export and clear passed');}finally{await browser.close();}

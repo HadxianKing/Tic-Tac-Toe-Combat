@@ -3047,9 +3047,11 @@
       "priority": "P2",
       "files": [
         "character-studio.html",
-        "character-studio.ts"
+        "character-studio.ts",
+        "avatar-intake.html",
+        "avatar-intake.ts"
       ],
-      "acceptance": "Multi-view mesh/textures, optimization, consent, not talking avatar only. Local reference and replacement GLB comparison implemented; photo-to-mesh reconstruction still open.",
+      "acceptance": "Multi-view mesh/textures, optimization, consent, not talking avatar only. Local reference and replacement GLB comparison implemented; photo-to-mesh reconstruction still open. Private multi-view intake and explicit local job export added; automatic generation, retarget and activation still open.",
       "verification": "Open for complete acceptance",
       "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner",
       "modeEvidence": {

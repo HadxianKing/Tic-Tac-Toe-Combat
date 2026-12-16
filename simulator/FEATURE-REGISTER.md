@@ -163,7 +163,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 | V07 | Live full-body animation retarget, blend, locomotion | P | P | P0 | Most imported clips viewer only; procedural combat, arm-only celebration; foot lock. |
 | V08 | Celebration selection max3, per-profile and paired parity | P | P | P1 | Crowd actual playback partial; duel not equivalent, safe root/no immunity. |
 | V09 | Additional celebrations, backflip, bow, cage climb | O | O | P2 | Actual clips and contact, no compulsory celebration during attacks. |
-| V10 | Photo-to-avatar creator, personalized consenting likeness | O | O | P2 | Multi-view mesh/textures, optimization, consent, not talking avatar only. Local reference and replacement GLB comparison implemented; photo-to-mesh reconstruction still open. |
+| V10 | Photo-to-avatar creator, personalized consenting likeness | O | O | P2 | Multi-view mesh/textures, optimization, consent, not talking avatar only. Local reference and replacement GLB comparison implemented; photo-to-mesh reconstruction still open. Private multi-view intake and explicit local job export added; automatic generation, retarget and activation still open. |
 | V11 | Video/mocap-to-motion, paired retarget, phone pose feedback | O | O | P2 | Capture, reconstruct, validate root/contacts, original motion rights; coaching. |
 | V12 | Asset license gate and recovered asset exposure remediation | P | P | P0 | CC0 clip hashes present; full allowlist/raw rights gate missing; PR3 hold, owner remediation. |
 | V13 | Legacy source/asset private archive and originals | R | R | P1 | Agent reports local verified archive, no remote legacy source; private backup/readback pending. |
