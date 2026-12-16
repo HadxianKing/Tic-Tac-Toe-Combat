@@ -550,6 +550,7 @@ test('AUD-M01 canonical match routing preserves duel, diagnostic and crowd confi
 test('AUD-C01 exact common attack identifiers and buffering survive 1v1 and 1v2/1v20 adapters',async()=>{const labs=[await createLab('cannon'),createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle'),createCrowd(new T.Scene(),2,'classic','classic',['classic'],'idle'),createCrowd(new T.Scene(),20,'classic','classic',['classic'],'idle')];try{for(const l of labs){l.action('jab');l.action('cross');const a=l.metrics().action;assert.equal(a.punch,'jab');assert.equal(a.queued,'cross');assert.equal(a.count,1);}}finally{labs.forEach(l=>l.dispose());}});
 
 import {combatMovement,groundScreenMovement} from './camera';
+import {groundFootprint,resolveGroundMovement,clipGroundRoot} from './gait';
 import {groundMotionIntent,advanceGroundScoot,GROUND_TURN_RATE} from './grapple-policy';
 import {strikeSideIndex} from './combat-shared';
 import {guardInterception} from './defense';
@@ -567,6 +568,16 @@ test('AUD-C09 maintained tie movement stays tangent at every camera heading',()=
  assert.equal(groundMotionIntent({x:axis.x,z:axis.z},axis,false,'guard',false,'half-guard').defense,'cover');
  }
  assert.equal(GROUND_TURN_RATE,1.67);for(const hz of [30,60,120]){let c=0,total=0;for(let i=0;i<hz;i++){const r=advanceGroundScoot(c,1/hz,true);c=r.clock;total+=r.distance;}assert.ok(Math.abs(total-.72)<1e-8);}
+ // A body lies along X, not at a single pelvis point. Head/legs block crossing,
+ // tangential and retreat motion remains possible, and existing overlap can exit.
+ const q=new T.Quaternion(),pose={pelvis:{p:new T.Vector3(0,.2,0),q},head:{p:new T.Vector3(.85,.18,0),q},leftShin:{p:new T.Vector3(-.75,.12,0),q:new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),Math.PI/2)}};
+ const obstacles=groundFootprint(pose);assert.equal(obstacles.length,3);
+ for(const x of [-.9,0,.85]){const a=new T.Vector3(x,0,-1),b=new T.Vector3(x,0,1),r=resolveGroundMovement(a,b,obstacles);assert.ok(r.z<-.30,JSON.stringify(r));}
+ const slide=resolveGroundMovement(new T.Vector3(.85,0,-.42),new T.Vector3(1.4,0,.0),obstacles);assert.ok(slide.x>1.0);
+ const away=resolveGroundMovement(new T.Vector3(0,0,-.15),new T.Vector3(0,0,-1),obstacles);assert.ok(away.z<-.9);
+ const root=new T.Vector3(0,0,0),body={pelvis:{p:new T.Vector3(0,1,0),q}},velocity=new T.Vector3(0,0,1);
+ assert.ok(clipGroundRoot(new T.Vector3(0,0,-1),root,body,velocity,obstacles,3.5));assert.equal(root.z,body.pelvis.p.z);assert.ok(root.z<-.45);assert.ok(velocity.z<1e-8);
+ assert.equal(pose.head.p.x,.85);assert.ok(resolveGroundMovement(new T.Vector3(),new T.Vector3(0,0,1),[],3.5).z===1);
 });
 test('AUD-S05 anatomical lead and rear side mapping mirrors stance',()=>{for(const s of ['jab','leadKnee','leadHighKick','leadHook']){assert.equal(strikeSideIndex(s),0);assert.equal(strikeSideIndex(s,true),1);}for(const s of ['cross','rearKnee','rearHighKick','rearOverhand']){assert.equal(strikeSideIndex(s),1);assert.equal(strikeSideIndex(s,true),0);}});
 test('AUD-S10 guard requires swept geometric interception before body contact',()=>{const before={point:new T.Vector3(0,1,0),targets:[]},after={point:new T.Vector3(1,1,0),targets:[]};assert.ok(guardInterception(before,after,{time:.7},[{zone:'guard',center:new T.Vector3(.4,1,0),radius:.13}]));assert.equal(guardInterception(before,after,{time:.7},[{zone:'guard',center:new T.Vector3(.4,1,1),radius:.13}]),false);assert.equal(guardInterception(before,after,{time:.1},[{zone:'guard',center:new T.Vector3(.9,1,0),radius:.13}]),false);});

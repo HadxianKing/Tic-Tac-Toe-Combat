@@ -10,7 +10,7 @@ import * as Y from 'yuka';
 import { RagdollFighter } from './vendor/rfc/src/fighter/RagdollFighter.js';
 import { FighterAI } from './vendor/rfc/src/ai/FighterAI.js';
 import { RigSimulation, initPhysics, STEP } from './vendor/stick-steel/lib/rig/physics';
-import {FootPlanner,clampWalk,constrainArena,fenceBehind,ARENA_RADIUS,initCannonGait,applyCannonGait} from './gait';
+import {FootPlanner,clampWalk,constrainArena,fenceBehind,ARENA_RADIUS,initCannonGait,applyCannonGait,groundFootprint,clipGroundRoot,resolveGroundMovement} from './gait';
 import {solve2BoneIK,safeLimbQuat} from './vendor/rfc/src/fighter/kinematics/LimbKinematics.js';
 import {GET_UP_DURATION,recoveryFrames,recoveryPose,recoveryStage,type BodyPose} from './recovery';
 import {PracticeHealth,sweptContact,type Sample} from './impact';
@@ -362,6 +362,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
       }
     }
     lastCommand=p;lastBlueCommand=q;
+    const groundObstacles=recovering.map((v,i)=>v?groundFootprint(capturePose(i),engine):[]);
     if(engine==='cannon'){
       const previous=fighters.map(f=>f.bodies.map((b:any)=>vec(b.position)));
       fighters[0].setBlocking(guarding&&!actions.punch);if(/HighKick|BodyKick/.test(actions.punch??''))fighters[0].rootVelocity.set(0,0,0);fighters[0].move(recovering[0]?0:p.x*(special?.38:.76),recovering[0]?0:p.z*(special?.38:.76));
@@ -375,7 +376,8 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
       fighters.forEach((f,i)=>{
         if(gettingUp[i]){advanceRise(i);return;}
         if(!recovering[i]){const before=f.rootPosition.clone();constrainArena(f.rootPosition,limit);if(before.distanceTo(f.rootPosition)>.001)f.rootVelocity.set(0,0,0);}
-        f.planReferencePose(fixed);
+        const beforeMove=f.rootPosition.clone();f.planReferencePose(fixed);
+        if(!recovering[i]&&groundObstacles[1-i].length)clipGroundRoot(beforeMove,f.rootPosition,f.currentPoseTarget,f.rootVelocity,groundObstacles[1-i],limit);
         cannonGait(i);const tied=actions.mode==='clinch'||actions.mode==='exiting'||(actions.mode==='entering'&&gap<1.25);const strike=attackState(i).punch;if(tied||strike&&(legStrike(strike)||strike.includes('Elbow')||gesturePunch(strike)||i===1&&(profileOn||defensive))||i===0&&guarding||i===1&&blueGuard)cannonClinch(i,tied);if(!tied)checkPose(i);if(i===0&&(actions.extending||actions.mode==='exiting')&&actions.modeTime<.45)cannonPush(i);
         // Pose is authoritative for HYBRID. Let the solver advance from the previous
         // position once, then align the visible pose and collider without double integration.
@@ -395,7 +397,8 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
           const delta=position(1-i).sub(position(i));const desired=Math.atan2(delta.x,delta.z);
           const diff=Math.atan2(Math.sin(desired-f.heading),Math.cos(desired-f.heading));f.heading+=clamp(diff,-2*fixed,2*fixed);
           const vel=new T.Vector3(v.x*(special?.48:.96),0,v.z*(special?.48:.96));
-          f.origin.addScaledVector(vel,fixed);constrainArena(f.origin,limit);
+          const beforeMove=f.origin.clone();f.origin.addScaledVector(vel,fixed);constrainArena(f.origin,limit);
+          if(!recovering[i]&&groundObstacles[1-i].length){const allowed=resolveGroundMovement(beforeMove,f.origin,groundObstacles[1-i],limit);f.origin.copy(allowed);vel.copy(allowed).sub(beforeMove).divideScalar(fixed);}
           const feet=gaitFeet(i,vel),inv=rootRotation(i).invert();
           sides.forEach((s,j)=>{f.targets[s+'Foot'].copy(feet[j].sub(f.origin).applyQuaternion(inv));});
         }
