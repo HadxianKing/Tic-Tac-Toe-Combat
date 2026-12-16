@@ -4,7 +4,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/us
 try{
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('http://127.0.0.1:4173/?diagnostics=1');
+ await page.goto('http://127.0.0.1:4173/?diagnostics=1&legacyDuel=1');
  await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready,{},{timeout:30000});
  const state=()=>page.evaluate(()=>window.__TTTC_STATE__());
  async function approachClinch(){

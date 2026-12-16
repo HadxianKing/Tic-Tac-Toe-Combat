@@ -21,7 +21,7 @@ try{
     await page.locator('#matchTeams').uncheck();
     await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready&&!window.__TTTC_STATE__().metrics.match.teams);
     await page.selectOption('#crowdCount',count);
-    await page.waitForFunction(c=>window.__TTTC_STATE__?.().ready&&(c==='1'?!window.__TTTC_STATE__().metrics.crowd:window.__TTTC_STATE__().metrics.count===Number(c)+1),count,{timeout:30000});
+    await page.waitForFunction(c=>window.__TTTC_STATE__?.().ready&&window.__TTTC_STATE__().metrics.runtime==='unified-cannon'&&window.__TTTC_STATE__().metrics.count===Number(c)+1,count,{timeout:30000});
    }
    await page.waitForFunction(()=>document.querySelector('#avatarStatus').textContent.includes('1/1 visible'));
    assert.equal(await page.locator('#avatarScope').inputValue(),'player');
