@@ -1,0 +1,50 @@
+name: Compact matchup customizer checks
+on:
+  push:
+    branches: ['review/compact-matchup-customizer']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: simulator
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install numpy scipy scikit-image vtk trimesh
+          python build-avatar001.py
+          echo "f61f4be4b2ed111be185168a5e033e4677196724fb7a081addd27b7efbae40bd  public/models/avatar001-personal/avatar001.glb" | sha256sum -c -
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: node audit-register.mjs --check
+      - run: npm test
+      - run: npm run build -- --base=./
+      - name: Exact personal avatar and existing combat browser checks
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          npm run preview -- --port 4173 >/tmp/tttc-preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          npx playwright-core install ffmpeg
+          node roster-customizer-test.mjs
+          node character-studio-test.mjs
+          node avatar-record-test.mjs
+          npm run test:browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unified-personal-gameplay-evidence
+          path: simulator/avatar-evidence
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unified-personal-playable-build
+          path: simulator/dist

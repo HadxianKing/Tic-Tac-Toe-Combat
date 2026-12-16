@@ -86,9 +86,10 @@
       "files": [
         "crowd.ts",
         "arena-rules.ts",
-        "roster.ts"
+        "roster.ts",
+        "roster-preview.ts"
       ],
-      "acceptance": "All 2–21 total; preserve smaller player team and no friendly fire.",
+      "acceptance": "All 2–21 total; preserve smaller player team and no friendly fire. Adjacent Customize button opens match-size roster draft; actual selected Cannon game mesh preview, rotation, zoom, apply/cancel. Browser and mobile acceptance pending.",
       "verification": "Open for complete acceptance",
       "evidence": "MASTER-REQUIREMENTS; ROADMAP; V022; issue #2",
       "modeEvidence": {
@@ -2837,9 +2838,10 @@
         "character-studio.html",
         "character-studio.ts",
         "vite.config.ts",
-        "character-studio-test.mjs"
+        "character-studio-test.mjs",
+        "roster-preview.ts"
       ],
-      "acceptance": "Avatar 001 default player on common build when generated package is available; off/player/all; detach before style/load; no combat writes. Visual contact, deformation and performance not accepted. Personal v1 model stored and validated on prior branch; unified candidate must verify exact model hash and active skin. Likeness, mobile and full combat acceptance remain open. Character Studio exact-mesh inspection, local candidate comparison and review export implemented; browser review pending.",
+      "acceptance": "Avatar 001 default player on common build when generated package is available; off/player/all; detach before style/load; no combat writes. Visual contact, deformation and performance not accepted. Personal v1 model stored and validated on prior branch; unified candidate must verify exact model hash and active skin. Likeness, mobile and full combat acceptance remain open. Character Studio exact-mesh inspection, local candidate comparison and review export implemented; browser review pending. Roster preview reuses current avatar template and game appearance without modifying live fighters.",
       "verification": "Personal asset and prior branch smoke passed CI 49094955015; unified candidate pending",
       "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner",
       "modeEvidence": {
@@ -3780,9 +3782,10 @@
       "files": [
         "browser-test.mjs",
         "lab.test.ts",
-        "parity-replay.ts"
+        "parity-replay.ts",
+        "roster-customizer-test.mjs"
       ],
-      "acceptance": "Existing browser scripts; complete scenario recorder, actual event assertions and repeatable captures. Automated per-strike standing passive replay across duel, crowd 1/2 and sampled 20; report actual gaps, first contact time and target damage, preserve disagreements, no false parity certification.",
+      "acceptance": "Existing browser scripts; complete scenario recorder, actual event assertions and repeatable captures. Automated per-strike standing passive replay across duel, crowd 1/2 and sampled 20; report actual gaps, first contact time and target damage, preserve disagreements, no false parity certification. Compact roster browser test covers 1v1/1v2/3v3, preview, cancel, apply and skin selection.",
       "verification": "New candidate; CI pending",
       "evidence": "issue #2; ARENA-PARITY-REGISTER; Dec 12 gameplay-recording owner request",
       "modeEvidence": {
