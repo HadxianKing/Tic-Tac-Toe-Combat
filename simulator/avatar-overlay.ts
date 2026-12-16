@@ -57,6 +57,8 @@ export class AvatarOverlay{
  private template:Template|null=null;private entries:Entry[]=[];private scope='off';private token=0;private failed=new Set<any>();
  constructor(private status:HTMLElement){}
  private show(message:string,active=false){if(this.status.textContent!==message)this.status.textContent=message;const hud=document.getElementById('avatarLiveStatus');if(hud){if(hud.textContent!==message)hud.textContent=message;hud.dataset.avatarIdentity=active?(this.template?.identity??''):'inactive';hud.dataset.modelHash=active?(this.template?.modelHash??''):'';}}
+ // Isolated preview uses the active template without modifying live fighters or HUD.
+ preview(f:any,slot:number){if(!this.template||this.scope==='off'||(this.scope==='player'&&slot!==0))return null;try{const entry=attach(f,this.template);return {identity:this.template.identity,dispose:()=>entry.dispose()};}catch{return null;}}
  detach(){this.entries.forEach(e=>e.dispose());this.entries=[];this.failed.clear();}
  async loadDefault(){for(const [path,personal] of [['models/avatar001-personal/avatar001-package.json',true],['models/avatar001-default.json',false]] as const){try{const r=await fetch(import.meta.env.BASE_URL+path,{credentials:'same-origin'});if(!r.ok)continue;if(await this.load(new File([await r.blob()],'avatar001-package.json'),true,personal))return true;}catch{}}this.show('Avatar unavailable — original skin active');return false;}
  setScope(value:string){this.detach();this.scope=value==='all'?'all':value==='player'?'player':'off';if(this.scope==='off')this.show('Classic / athletic appearance active');}
