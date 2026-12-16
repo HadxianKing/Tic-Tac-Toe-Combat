@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           # Explicitly pinned test build; update only after review.
-          ref: 8e8e990fc6792f3db95af599abd99d17fda7a69c
+          ref: f7c6230c37f7becff384be6924cf38b074775d8c
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -61,51 +61,27 @@ jobs:
           npm run preview -- --port 4173 >/tmp/tttc-preview.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           npx playwright-core install ffmpeg
+          node roster-customizer-test.mjs
+          node character-studio-test.mjs
           node avatar-record-test.mjs
           npm run test:browser
           test -f dist/models/avatar001-default.json
+          test -f dist/character-studio.html
+          test -f dist/avatar-intake.html
           test -f dist/models/avatar001-personal/avatar001.glb
           # Legacy link is an exact copy of this build, never another code checkout.
           cp -a dist avatar-compat
           mv avatar-compat dist/avatar001
           cmp dist/index.html dist/avatar001/index.html
-      - name: Checkout personal-avatar review candidate
-        uses: actions/checkout@v4
-        with:
-          ref: f5a71eb7c215515ebb70667fb404c8073aa201c1
-          path: personal-candidate
-          persist-credentials: false
-      - name: Validate and build personal-avatar test route
-        working-directory: personal-candidate/simulator
+      - name: Publish personal route as identical tested build
+        working-directory: simulator
         run: |
-          python build-avatar001.py
-          echo "f61f4be4b2ed111be185168a5e033e4677196724fb7a081addd27b7efbae40bd  public/models/avatar001-personal/avatar001.glb" | sha256sum -c -
-          npm install --ignore-scripts --no-audit --no-fund
-          node audit-register.mjs --check
-          npm test
-          npm run build -- --base=./
-          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
-          # Existing browser runners use port 4173; stop the reviewed build's preview and run candidate there instead.
-          # Use isolated processes and explicitly verify the candidate package is served.
-          fuser -k 4173/tcp || true
-          npm run preview -- --port 4173 --strictPort >/tmp/tttc-personal-test.log 2>&1 &
-          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/models/avatar001-personal/validation.json >/tmp/personal-validation.json && break; sleep 1; done
-          node -e "if(require('/tmp/personal-validation.json').modelSha256!=='f61f4be4b2ed111be185168a5e033e4677196724fb7a081addd27b7efbae40bd')process.exit(1)"
-          node avatar-record-test.mjs
-          npm run test:browser
-          node character-studio-test.mjs
-          test -f dist/character-studio.html
-          mkdir -p ../../simulator/dist/personal
-          cp -a dist/. ../../simulator/dist/personal/
-          cp -a ../../simulator/dist/licenses ../../simulator/dist/personal/
-          test -f ../../simulator/dist/personal/models/avatar001-personal/avatar001.glb
-          test -f ../../simulator/dist/personal/character-studio.html
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: personal-avatar-gameplay-evidence
-          path: personal-candidate/simulator/avatar-evidence
-          if-no-files-found: warn
+          cp -a dist personal-compat
+          rm -rf personal-compat/avatar001
+          mv personal-compat dist/personal
+          cmp dist/index.html dist/personal/index.html
+          cmp dist/character-studio.html dist/personal/character-studio.html
+          cmp dist/models/avatar001-personal/avatar001.glb dist/personal/models/avatar001-personal/avatar001.glb
       - uses: actions/upload-artifact@v4
         if: always()
         with:
