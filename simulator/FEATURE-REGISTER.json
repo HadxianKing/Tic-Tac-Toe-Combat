@@ -28,8 +28,8 @@
         "main.ts",
         "index.html"
       ],
-      "acceptance": "One resolver for count, watch, teams, lives, AI, backend; retain current routing until mechanics pass parity.",
-      "verification": "AUD-M01 route-selection unit test passed CI 49069405999; browser pending at review",
+      "acceptance": "All normal Cannon modes route to scalable runtime in review candidate; original duel retained via explicit legacy comparison URL, Rapier remains solo diagnostic. Camera based on fighter count. Actual feel/parity acceptance pending.",
+      "verification": "Combined review candidate; CI and owner acceptance pending",
       "evidence": "MASTER-REQUIREMENTS; ROADMAP; V022; issue #2",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -552,8 +552,8 @@
         "core.ts",
         "crowd.ts"
       ],
-      "acceptance": "settings uses clinchScreenMovement only in duel; crowd uses screenMovement; identical replay needed. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial.",
-      "verification": "Shared-rule candidate; CI and matched gameplay review required",
+      "acceptance": "Shared standing/clinch/ground input and role-specific ground motion policy; 0.30s scoot cooldown. Prior directional candidate passed CI; combined build pending.",
+      "verification": "Combined review candidate; CI and owner acceptance pending",
       "evidence": "MASTER-REQUIREMENTS; FAVORITES-SEQUENCE-TRAINING; V024; issue #2 comments 7634495969/7638725153",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -967,8 +967,8 @@
         "core.ts",
         "crowd.ts"
       ],
-      "acceptance": "Procedural approximations only; actual physical balance, joint bounds and collision. Common Cannon foot planner/leg IK or range-dependent grip targets as applicable; root movement, physical constraints and actual visual parity remain open.",
-      "verification": "Shared reference geometry candidate; CI pending",
+      "acceptance": "Shared pose-based grounded obstacle sweep in duel/Cannon, scalable runtime and diagnostic Rapier; no precise individual foot collision or physical balance certification. Source-catalog blocker repaired; behavior tests pending.",
+      "verification": "Combined review candidate; CI and owner acceptance pending",
       "evidence": "COMBAT-v0.19; ROADMAP; V021; issue #2",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -2817,10 +2817,15 @@
         "main.ts",
         "core.ts",
         "crowd.ts",
-        "index.html"
+        "index.html",
+        "build-avatar001-personal.py",
+        "character-studio.html",
+        "character-studio.ts",
+        "vite.config.ts",
+        "character-studio-test.mjs"
       ],
-      "acceptance": "Avatar 001 default player on common build when generated package is available; off/player/all; detach before style/load; no combat writes. Visual contact, deformation and performance not accepted.",
-      "verification": "Integrated candidate, CI pending",
+      "acceptance": "Avatar 001 default player on common build when generated package is available; off/player/all; detach before style/load; no combat writes. Visual contact, deformation and performance not accepted. Personal v1 model stored and validated on prior branch; unified candidate must verify exact model hash and active skin. Likeness, mobile and full combat acceptance remain open. Character Studio exact-mesh inspection, local candidate comparison and review export implemented; browser review pending.",
+      "verification": "Personal asset and prior branch smoke passed CI 49094955015; unified candidate pending",
       "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -2877,10 +2882,12 @@
       "files": [
         "avatar-overlay.ts",
         "build-avatar001.py",
-        "rig-schema.ts"
+        "rig-schema.ts",
+        "build-avatar001-personal.py",
+        "character-studio.ts"
       ],
-      "acceptance": "Original or cleared CC0, rest/bone map, physical pose adapter; same skeleton all avatars. Original 53-joint weighted procedural reconstruction available; render transforms only, independent finger/toe motion, textures and physical constraints pending.",
-      "verification": "Open for complete acceptance",
+      "acceptance": "Original or cleared CC0, rest/bone map, physical pose adapter; same skeleton all avatars. Original 53-joint weighted procedural reconstruction available; render transforms only, independent finger/toe motion, textures and physical constraints pending. Personal v1 model stored and validated on prior branch; unified candidate must verify exact model hash and active skin. Likeness, mobile and full combat acceptance remain open. Hero v2 requires new sculpt, surface materials and deformation review; v1 remains rejected visual baseline.",
+      "verification": "Personal asset and prior branch smoke passed CI 49094955015; unified candidate pending",
       "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -3023,8 +3030,13 @@
       "duel": "O",
       "crowd": "O",
       "priority": "P2",
-      "files": [],
-      "acceptance": "Multi-view mesh/textures, optimization, consent, not talking avatar only.",
+      "files": [
+        "character-studio.html",
+        "character-studio.ts",
+        "avatar-intake.html",
+        "avatar-intake.ts"
+      ],
+      "acceptance": "Multi-view mesh/textures, optimization, consent, not talking avatar only. Local reference and replacement GLB comparison implemented; photo-to-mesh reconstruction still open. Private multi-view intake and explicit local job export added; automatic generation, retarget and activation still open.",
       "verification": "Open for complete acceptance",
       "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner",
       "modeEvidence": {
@@ -3753,10 +3765,11 @@
       "files": [
         "browser-test.mjs",
         "lab.test.ts",
-        "parity-replay.ts"
+        "parity-replay.ts",
+        "unified-runtime-test.mjs"
       ],
-      "acceptance": "Existing browser scripts; complete scenario recorder, actual event assertions and repeatable captures. Automated per-strike standing passive replay across duel, crowd 1/2 and sampled 20; report actual gaps, first contact time and target damage, preserve disagreements, no false parity certification.",
-      "verification": "New candidate; CI pending",
+      "acceptance": "Added browser routing and avatar actions at 2/3/6/20/21 fighters, retained legacy browser regression explicitly; common-runtime tests do not establish exact contact or visual equivalence.",
+      "verification": "Combined review candidate; CI and owner acceptance pending",
       "evidence": "issue #2; ARENA-PARITY-REGISTER; Dec 12 gameplay-recording owner request",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -4372,6 +4385,7 @@
       "action",
       "poseStrike",
       "step",
+      "knockdownPose",
       "sync",
       "faceBars",
       "metrics",

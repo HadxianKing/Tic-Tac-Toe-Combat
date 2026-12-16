@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "25c3bf11b50c05b57cdbbb79be24ad5094947567",
+  "registerBlob": "3c9f2507c3d344d43327a6f0d1eec0cc74a9ce0a",
   "files": [
     {
       "path": "academy.ts",
@@ -82,6 +82,20 @@
       ]
     },
     {
+      "path": "avatar-intake.html",
+      "blob": "5b8832198b1ee5eac2d47e74e637ff958d8c3482",
+      "features": [
+        "V10"
+      ]
+    },
+    {
+      "path": "avatar-intake.ts",
+      "blob": "f682bb00710039bc7c65127640e509e8ed1478ee",
+      "features": [
+        "V10"
+      ]
+    },
+    {
       "path": "avatar-overlay.ts",
       "blob": "e0e6c2ac5b146eb248b0caaacf5d21be15b53d0e",
       "features": [
@@ -91,14 +105,14 @@
     },
     {
       "path": "avatar-record-test.mjs",
-      "blob": "ba9f189c55bc91db4a5066a13953b3b96d04527b",
+      "blob": "1c336f50a85a3b0c49f3bb1a116f8eff2f8c0055",
       "features": [
         "Q04"
       ]
     },
     {
       "path": "browser-test.mjs",
-      "blob": "b72b136e616923dba81d2243d605423ea5b93c4d",
+      "blob": "3fdf76d2cfbed4fc44a916db3d179dbd685e812d",
       "features": [
         "Q01",
         "Q06"
@@ -133,6 +147,30 @@
         "A06",
         "V07",
         "V08"
+      ]
+    },
+    {
+      "path": "character-studio-test.mjs",
+      "blob": "9dbdbe19d98163a02f8ee90b1a0b4f258d948191",
+      "features": [
+        "V03"
+      ]
+    },
+    {
+      "path": "character-studio.html",
+      "blob": "b430f50881477db2671ac9ab5504457457459083",
+      "features": [
+        "V03",
+        "V10"
+      ]
+    },
+    {
+      "path": "character-studio.ts",
+      "blob": "ecbbc43aeef5a5898fb9e608deeea36b307e9310",
+      "features": [
+        "V03",
+        "V05",
+        "V10"
       ]
     },
     {
@@ -227,7 +265,7 @@
     },
     {
       "path": "crowd.ts",
-      "blob": "aafb5927cbf2cb5a1e19deb3a07714f143e2821b",
+      "blob": "c5a1d481ebe4b735cbb82d0070fa4def7a7384ae",
       "features": [
         "A01",
         "A02",
@@ -394,7 +432,7 @@
     },
     {
       "path": "index.html",
-      "blob": "42af82496b44d4378b5e2ca9e01342a9e29135dd",
+      "blob": "ba40a8806dbb828e6fd1a13b27ffda07ea65c247",
       "features": [
         "C03",
         "C08",
@@ -408,7 +446,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "0db7541241e060eb126e2dc6058ad8eb1af2ff76",
+      "blob": "cc573edd12257b3dc08af0cbd0874e30fbdd3d9f",
       "features": [
         "Q01",
         "Q03",
@@ -429,7 +467,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "899cd3749a7d4eedfe023348d3472c631fac2e1d",
+      "blob": "5a303332964c07deeb90a98392f45b3e2d2a3a58",
       "features": [
         "A03",
         "A05",
@@ -469,7 +507,7 @@
     },
     {
       "path": "match-config.ts",
-      "blob": "8cc5295e6da3a1699f7be4301414bf77fdf074d5",
+      "blob": "1855cf1b0752d0d9a37a7faa89e91651129d66f8",
       "features": [
         "A02",
         "A03",
@@ -620,10 +658,24 @@
       ]
     },
     {
+      "path": "unified-runtime-test.mjs",
+      "blob": "318fd6cd3d41232b28427bf9ceab28c162163269",
+      "features": [
+        "Q06"
+      ]
+    },
+    {
       "path": "vendor-manifest.json",
       "blob": "b72c9206065b3fa8f2c0a4cf6e7b4d62b2769e3c",
       "features": [
         "V12"
+      ]
+    },
+    {
+      "path": "vite.config.ts",
+      "blob": "3957baab1a5323693c50e5508a18e26ffd50b216",
+      "features": [
+        "V03"
       ]
     },
     {

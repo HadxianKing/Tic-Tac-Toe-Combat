@@ -17,7 +17,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 
 | ID | Feature | Duel | Crowd | Priority | Acceptance / next action |
 |---|---|---|---|---|---|
-| M01 | Unified match settings and backend routing | I | I | P0 | One resolver for count, watch, teams, lives, AI, backend; retain current routing until mechanics pass parity. |
+| M01 | Unified match settings and backend routing | I | I | P0 | All normal Cannon modes route to scalable runtime in review candidate; original duel retained via explicit legacy comparison URL, Rapier remains solo diagnostic. Camera based on fighter count. Actual feel/parity acceptance pending. |
 | M02 | Play practice and unlimited recovery | I | I | P0 | Same player commands and health semantics; compare matched fixtures. |
 | M03 | 1v1, 1v2 through 1v20, teams and melee | N | I | P0 | All 2–21 total; preserve smaller player team and no friendly fire. |
 | M04 | Watch, AI player and focus camera | N | I | P1 | No human combat inputs; selectable focus and ref camera; same combat rules. |
@@ -40,7 +40,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 | C06 | Stance switch, anatomical vs lead/rear semantics | O | O | P1 | Shared mirrored role mapping, side controls and stance-independent HQ. |
 | C07 | Unassigned commands, reset defaults, local persistence | I | I | P1 | None stays none in free context; contextual controls explicit. |
 | C08 | Live menu labels, grip/ground hold menu and dismissal | I | I | P1 | Correct labels and contextual availability; no extra physical buttons. |
-| C09 | Input dead zone, proportional movement, screen alignment | P | P | P0 | settings uses clinchScreenMovement only in duel; crowd uses screenMovement; identical replay needed. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial. |
+| C09 | Input dead zone, proportional movement, screen alignment | P | P | P0 | Shared standing/clinch/ground input and role-specific ground motion policy; 0.30s scoot cooldown. Prior directional candidate passed CI; combined build pending. |
 | C10 | Named fighter presets and skin/toughness/preferences | I | P | P1 | Human local profiles exist; per-slot AI assignments and full persistence not equivalent. |
 | C11 | Preset categories, share/import/export, cloud sync | O | O | P2 | Standard, Mix, Customize, Clear/None, defensive fallback; no hidden stats. |
 | C12 | Global favorites and searchable technique selectors | I | I | P1 | Separate clip/position namespaces, searchable starred items; verify every selector, anatomical alias. |
@@ -59,7 +59,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 | L02 | Forward/back/lateral circling and angle exits | P | P | P0 | Actual opponent-relative directions in all views; preserve approved small-fight feel. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial. |
 | L03 | Level change, down guard, diagonal slow movement | P | P | P0 | Compare pelvis, speed, guard stance, directional response. |
 | L04 | Fence radius, no walk-through, wall rotation/pressure | P | P | P0 | Circle collision unchanged; fence contact, no pin or teleport. |
-| L05 | Foot planting, COM/off-balance, limb/torso constraints | P | P | P0 | Procedural approximations only; actual physical balance, joint bounds and collision. Common Cannon foot planner/leg IK or range-dependent grip targets as applicable; root movement, physical constraints and actual visual parity remain open. |
+| L05 | Foot planting, COM/off-balance, limb/torso constraints | P | P | P0 | Shared pose-based grounded obstacle sweep in duel/Cannon, scalable runtime and diagnostic Rapier; no precise individual foot collision or physical balance certification. Source-catalog blocker repaired; behavior tests pending. |
 | L06 | Same simulated timing at all counts and frame rates | P | P | P0 | Cannon 60Hz, crowd 30Hz; equivalent seconds/contact tolerance, dropped-step checks. |
 
 ## Strikes
@@ -156,14 +156,14 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 |---|---|---|---|---|---|
 | V01 | Ten skins, color/hair/beard customization | I | I | P1 | Preserve original art; no altered physical ability; live crowd skin swap currently rebuilds. |
 | V02 | Original athletic smooth segmented prototype | I | I | P1 | 17 parts; automated swaps preserve state; visual and mobile signoff pending. |
-| V03 | Avatar 001 playable original detailed skin | I | I | P0 | Avatar 001 default player on common build when generated package is available; off/player/all; detach before style/load; no combat writes. Visual contact, deformation and performance not accepted. |
+| V03 | Avatar 001 playable original detailed skin | I | I | P0 | Avatar 001 default player on common build when generated package is available; off/player/all; detach before style/load; no combat writes. Visual contact, deformation and performance not accepted. Personal v1 model stored and validated on prior branch; unified candidate must verify exact model hash and active skin. Likeness, mobile and full combat acceptance remain open. Character Studio exact-mesh inspection, local candidate comparison and review export implemented; browser review pending. |
 | V04 | Canonical 17-part physical rig and full-body preview | P | P | P0 | Common segment dimensions; preview only, continuous weighted skin/hierarchy pending. |
-| V05 | Actual weighted humanoid, textures, twist, finger/toe joints | P | P | P0 | Original or cleared CC0, rest/bone map, physical pose adapter; same skeleton all avatars. Original 53-joint weighted procedural reconstruction available; render transforms only, independent finger/toe motion, textures and physical constraints pending. |
+| V05 | Actual weighted humanoid, textures, twist, finger/toe joints | P | P | P0 | Original or cleared CC0, rest/bone map, physical pose adapter; same skeleton all avatars. Original 53-joint weighted procedural reconstruction available; render transforms only, independent finger/toe motion, textures and physical constraints pending. Personal v1 model stored and validated on prior branch; unified candidate must verify exact model hash and active skin. Likeness, mobile and full combat acceptance remain open. Hero v2 requires new sculpt, surface materials and deformation review; v1 remains rejected visual baseline. |
 | V06 | Licensed imported animation viewer, actual track audit | I | I | P1 | 17 manifest entries audited separately; no static mesh treated as animation. |
 | V07 | Live full-body animation retarget, blend, locomotion | P | P | P0 | Most imported clips viewer only; procedural combat, arm-only celebration; foot lock. |
 | V08 | Celebration selection max3, per-profile and paired parity | P | P | P1 | Crowd actual playback partial; duel not equivalent, safe root/no immunity. |
 | V09 | Additional celebrations, backflip, bow, cage climb | O | O | P2 | Actual clips and contact, no compulsory celebration during attacks. |
-| V10 | Photo-to-avatar creator, personalized consenting likeness | O | O | P2 | Multi-view mesh/textures, optimization, consent, not talking avatar only. |
+| V10 | Photo-to-avatar creator, personalized consenting likeness | O | O | P2 | Multi-view mesh/textures, optimization, consent, not talking avatar only. Local reference and replacement GLB comparison implemented; photo-to-mesh reconstruction still open. Private multi-view intake and explicit local job export added; automatic generation, retarget and activation still open. |
 | V11 | Video/mocap-to-motion, paired retarget, phone pose feedback | O | O | P2 | Capture, reconstruct, validate root/contacts, original motion rights; coaching. |
 | V12 | Asset license gate and recovered asset exposure remediation | P | P | P0 | CC0 clip hashes present; full allowlist/raw rights gate missing; PR3 hold, owner remediation. |
 | V13 | Legacy source/asset private archive and originals | R | R | P1 | Agent reports local verified archive, no remote legacy source; private backup/readback pending. |
@@ -209,7 +209,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 | Q03 | Matched deterministic replay and metric comparison matrix | P | P | P0 | Initial common command fixture; same initial states, ticks, targets and all moves still to implement. Automated per-strike standing passive replay across duel, crowd 1/2 and sampled 20; report actual gaps, first contact time and target damage, preserve disagreements, no false parity certification. |
 | Q04 | Gameplay recording with actions, telemetry and screenshots | I | I | P0 | Manual silent canvas recording max 120s plus sampled timestamped telemetry; browser runner captures full page and action trace in duel/crowd. No auto upload. Mobile MediaRecorder, exact event synchronization and more scenarios pending. |
 | Q05 | Approved good/bad Gameplay Reference Library and regression video | O | O | P0 | Versioned clips, frame-by-frame review, exact inputs/settings and expected outcomes; preserve reference. |
-| Q06 | Automated crawler-style play, scripted scenarios, replay suite | P | P | P1 | Existing browser scripts; complete scenario recorder, actual event assertions and repeatable captures. Automated per-strike standing passive replay across duel, crowd 1/2 and sampled 20; report actual gaps, first contact time and target damage, preserve disagreements, no false parity certification. |
+| Q06 | Automated crawler-style play, scripted scenarios, replay suite | P | P | P1 | Added browser routing and avatar actions at 2/3/6/20/21 fighters, retained legacy browser regression explicitly; common-runtime tests do not establish exact contact or visual equivalence. |
 | Q07 | Mobile/iPhone physical controller, FPS and visual signoff | O | O | P0 | Real hardware; no claim from mocked Chromium tests. |
 | Q08 | Release version pin and isolated asset review | P | P | P0 | Main workflow pin generic and Avatar001 separately; release gating and single build later. |
 | Q09 | Single common runtime and no mode-specific mechanical forks | O | O | P0 | Preserve reference feel; separate match policy, rendering, AI targeting; incremental parity, no wholesale substitution. |
@@ -314,7 +314,7 @@ These identifiers are present in source, not proof of actual contact, animation,
 - Duel-only local imports: `./vendor/rfc/src/ai/FighterAI.js`, `./vendor/stick-steel/lib/rig/physics`.
 - Crowd-only local imports: `./celebrations`, `./core`, `./referee-blast`, `./roster`.
 - Duel named functions (47): boundedInput, relativeInput, seekInput, createLab, setSkin, setVisualStyle, rootRotation, rootPoint, initGait, gaitFeet, cannonGait, bodyPoints, footPositions, sync, handPositions, targetPair, attackState, sideIndex, toward, kickGoal, cannonClinch, cannonPush, rapierHands, bodyAt, strikeSample, fall, capturePose, applyRise, recover, advanceRise, checkPose, impact, sequenceTargetValid, sequenceStrike, action, beginGround, finishGround, refereeGround, startRefBreak, stepRefBreak, groundStep, step, release, perturb, pose, metrics, dispose.
-- Crowd named functions (27): crowdRoster, nearestTarget, bound, createCrowd, knockDown, unlink, link, direction, resetStrikeContacts, gripAllows, begin, startGround, rearEntry, sequenceTargetValid, beginSequence, endSequence, sequenceStrike, action, poseStrike, step, sync, faceBars, metrics, setVisualStyle, setSkin, bodyPoints, dispose.
+- Crowd named functions (28): crowdRoster, nearestTarget, bound, createCrowd, knockDown, unlink, link, direction, resetStrikeContacts, gripAllows, begin, startGround, rearEntry, sequenceTargetValid, beginSequence, endSequence, sequenceStrike, action, poseStrike, step, knockdownPose, sync, faceBars, metrics, setVisualStyle, setSkin, bodyPoints, dispose.
 
 ### Per-mode acceptance matrix
 
