@@ -1,0 +1,56 @@
+{
+  "version": "hero-anatomy-candidate-01",
+  "approval": "unapproved; inspection only",
+  "bodySource": "MakeHuman HM08 CC0 anatomical topology",
+  "vertices": 17062,
+  "triangles": 33768,
+  "bodyTriangles": 25334,
+  "shortTriangles": 1422,
+  "joints": 163,
+  "locStrands": 33,
+  "bodyHeightMetres": 1.81539,
+  "missingSourceWeights": 0,
+  "maxDiscardedWeight": 0.3,
+  "maxWeightError": 2.220446049250313e-16,
+  "bytes": 1527340,
+  "morphs": {
+    "male": 1,
+    "muscle": 0.45,
+    "lean": 0.12
+  },
+  "modelGitBlob": "7161b632377c8b9dfa21cccb009ee994fef4a17c",
+  "upstreamCommit": "a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
+  "sourceFiles": [
+    {
+      "path": "3dobjs/base.obj",
+      "blob": "d26635e9326e3cca30778fd7b9c00062b03cce09"
+    },
+    {
+      "path": "targets/macrodetails/african-male-young.target",
+      "blob": "dd5743e48700267d76596f575bf17b4b5cc3b3e0"
+    },
+    {
+      "path": "targets/macrodetails/universal-male-young-maxmuscle-averageweight.target",
+      "blob": "b7c039c7f463fe1f1721b9ab269c7248d9c4f2f7"
+    },
+    {
+      "path": "targets/macrodetails/universal-male-young-averagemuscle-minweight.target",
+      "blob": "0a53c15a2d6cf23120c786d95b36d7a618c61acf"
+    },
+    {
+      "path": "rigs/default.mhskel",
+      "blob": "b02cbecae00143856410d7561adf006d83bf9b3e"
+    },
+    {
+      "path": "rigs/default_weights.mhw",
+      "blob": "66185806afacf87749be8e5cf6dbf66496b2a6b0"
+    }
+  ],
+  "limitations": [
+    "Not a scan or exact personal likeness",
+    "Vertex colors; no UV/PBR skin textures",
+    "Approximate shorts shell and beard",
+    "No canonical TTTC retarget; no live combat approval",
+    "Source weights truncated to four influences"
+  ]
+}
