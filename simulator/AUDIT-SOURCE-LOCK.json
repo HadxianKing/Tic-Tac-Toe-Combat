@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "3c9f2507c3d344d43327a6f0d1eec0cc74a9ce0a",
+  "registerBlob": "43cf19a83b1d080e050e3d3dc1c85ce7b0584b98",
   "files": [
     {
       "path": "academy.ts",
@@ -97,7 +97,7 @@
     },
     {
       "path": "avatar-overlay.ts",
-      "blob": "e0e6c2ac5b146eb248b0caaacf5d21be15b53d0e",
+      "blob": "b32740a417e11d64f3a90b744ad82dbacfc2f5e1",
       "features": [
         "V03",
         "V05"
@@ -116,6 +116,14 @@
       "features": [
         "Q01",
         "Q06"
+      ]
+    },
+    {
+      "path": "build-avatar001-personal.py",
+      "blob": "5adfec3bf8ab71c2455be65345f6ec93df4e8a92",
+      "features": [
+        "V03",
+        "V05"
       ]
     },
     {
@@ -151,14 +159,14 @@
     },
     {
       "path": "character-studio-test.mjs",
-      "blob": "9dbdbe19d98163a02f8ee90b1a0b4f258d948191",
+      "blob": "7e320593cc5951ee7211342223d77de10fcba4a9",
       "features": [
         "V03"
       ]
     },
     {
       "path": "character-studio.html",
-      "blob": "b430f50881477db2671ac9ab5504457457459083",
+      "blob": "37c7be59344afd9a7bd39604a1796758801f0f4c",
       "features": [
         "V03",
         "V10"
@@ -166,7 +174,7 @@
     },
     {
       "path": "character-studio.ts",
-      "blob": "ecbbc43aeef5a5898fb9e608deeea36b307e9310",
+      "blob": "97d8d9ac60ee6c531420739e5aad19921ea9de34",
       "features": [
         "V03",
         "V05",
@@ -432,7 +440,7 @@
     },
     {
       "path": "index.html",
-      "blob": "ba40a8806dbb828e6fd1a13b27ffda07ea65c247",
+      "blob": "325f499e1072ebc9f9b24834d80bb32aed6ffdad",
       "features": [
         "C03",
         "C08",
@@ -467,7 +475,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "5a303332964c07deeb90a98392f45b3e2d2a3a58",
+      "blob": "1ec1be7180d18e60a24da29b226caf5f3abc49d0",
       "features": [
         "A03",
         "A05",
@@ -625,6 +633,21 @@
         "L05",
         "V04",
         "V05"
+      ]
+    },
+    {
+      "path": "roster-customizer-test.mjs",
+      "blob": "dc61bb7d63062d686091365626c4c9189e57d9f0",
+      "features": [
+        "Q06"
+      ]
+    },
+    {
+      "path": "roster-preview.ts",
+      "blob": "6d4ace4d090201823d106f709eba58d0f37d0794",
+      "features": [
+        "M03",
+        "V03"
       ]
     },
     {

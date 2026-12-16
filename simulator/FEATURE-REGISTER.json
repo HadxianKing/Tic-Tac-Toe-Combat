@@ -86,9 +86,10 @@
       "files": [
         "crowd.ts",
         "arena-rules.ts",
-        "roster.ts"
+        "roster.ts",
+        "roster-preview.ts"
       ],
-      "acceptance": "All 2–21 total; preserve smaller player team and no friendly fire.",
+      "acceptance": "All 2–21 total; preserve smaller player team and no friendly fire. Tested compact roster editor and actual 360-degree preview merged.",
       "verification": "Open for complete acceptance",
       "evidence": "MASTER-REQUIREMENTS; ROADMAP; V022; issue #2",
       "modeEvidence": {
@@ -2822,9 +2823,10 @@
         "character-studio.html",
         "character-studio.ts",
         "vite.config.ts",
-        "character-studio-test.mjs"
+        "character-studio-test.mjs",
+        "roster-preview.ts"
       ],
-      "acceptance": "Avatar 001 default player on common build when generated package is available; off/player/all; detach before style/load; no combat writes. Visual contact, deformation and performance not accepted. Personal v1 model stored and validated on prior branch; unified candidate must verify exact model hash and active skin. Likeness, mobile and full combat acceptance remain open. Character Studio exact-mesh inspection, local candidate comparison and review export implemented; browser review pending.",
+      "acceptance": "Avatar 001 default player on common build when generated package is available; off/player/all; detach before style/load; no combat writes. Visual contact, deformation and performance not accepted. Personal v1 model stored and validated on prior branch; unified candidate must verify exact model hash and active skin. Likeness, mobile and full combat acceptance remain open. Character Studio exact-mesh inspection, local candidate comparison and review export implemented; browser review pending. Tested active-avatar preview and separate unapproved anatomical mesh comparison merged.",
       "verification": "Personal asset and prior branch smoke passed CI 49094955015; unified candidate pending",
       "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner",
       "modeEvidence": {
@@ -3766,9 +3768,10 @@
         "browser-test.mjs",
         "lab.test.ts",
         "parity-replay.ts",
-        "unified-runtime-test.mjs"
+        "unified-runtime-test.mjs",
+        "roster-customizer-test.mjs"
       ],
-      "acceptance": "Added browser routing and avatar actions at 2/3/6/20/21 fighters, retained legacy browser regression explicitly; common-runtime tests do not establish exact contact or visual equivalence.",
+      "acceptance": "Added browser routing and avatar actions at 2/3/6/20/21 fighters, retained legacy browser regression explicitly; common-runtime tests do not establish exact contact or visual equivalence. Tested roster editor and photo intake plus hero inspection incorporated into combined regression.",
       "verification": "Combined review candidate; CI and owner acceptance pending",
       "evidence": "issue #2; ARENA-PARITY-REGISTER; Dec 12 gameplay-recording owner request",
       "modeEvidence": {
