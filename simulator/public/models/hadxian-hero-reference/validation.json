@@ -1,0 +1,22 @@
+{
+  "vertices": 17062,
+  "triangles": 33768,
+  "joints": 163,
+  "frontTexturedTriangles": 498,
+  "faceVertices": 1822,
+  "gloveVertices": 3038,
+  "weightError": 4.470348358154297e-8,
+  "bytes": 2072328,
+  "geometryAndRig": "unchanged from anatomical base",
+  "appearance": "reference-derived front garment UV and low-resolution blended facial colors; approximate glove color",
+  "status": "unapproved inspection candidate only",
+  "modelGitBlob": "f45511fe1b3b06a893e0cbc531c4992f48be7882",
+  "baseGitBlob": "7161b632377c8b9dfa21cccb009ee994fef4a17c",
+  "reference": "Owner-supplied studio portrait; derived front shorts crop and coarse face palette only",
+  "limitations": [
+    "Generic anatomical base, not a personalized sculpt",
+    "Low-resolution front photo projection, baked lighting",
+    "No faithful rear graphics, tattoo or glove geometry",
+    "Native 163-joint rig not TTTC-retargeted; no gameplay activation"
+  ]
+}
