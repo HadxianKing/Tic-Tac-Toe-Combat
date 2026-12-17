@@ -2,7 +2,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {CANONICAL_BODY_PARTS,RIG_LENGTHS} from './rig-schema';
 
-// Exact recovered asset only. No bundled binary, URL, upload or external fetch.
+// Exact recovered asset only. Local override or owner-enabled in-game resource.
 export const VANGUARD_SHA='dfb230fc1f942f259dd00281a1186953ad602fc5d69067ce63e24b2aa439736b';
 export const VANGUARD_BYTES=2160468;
 export type LocalCalibration={parts:string[],joints:{bone:string,part:string,linear:number[][],offset:number[]}[]};
@@ -69,4 +69,10 @@ export function calibrateVanguard(root:T.Group):LocalCalibration{
  if(!e.every(Number.isFinite)||Math.abs(m.determinant())<1e-12)throw Error('Invalid calibration '+o.name);
  joints.push({bone:o.name,part:anchor.part,linear:[[e[0],e[4],e[8]],[e[1],e[5],e[9]],[e[2],e[6],e[10]]],offset:[e[12],e[13],e[14]]});});
  return {parts:Object.values(CANONICAL_BODY_PARTS),joints};
+}
+
+// The virtual module is supplied by Vite; it is empty in builds without the asset.
+export async function builtInVanguard():Promise<File|null>{
+ const module=await import('virtual:tttc-vanguard-game');const encoded=module.default as string|null;if(!encoded)return null;
+ const binary=atob(encoded),bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));return new File([bytes],'Vanguard-game.glb',{type:'model/gltf-binary'});
 }
