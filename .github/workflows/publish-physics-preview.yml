@@ -14,7 +14,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
         with:
@@ -82,6 +82,40 @@ jobs:
           cmp dist/index.html dist/personal/index.html
           cmp dist/character-studio.html dist/personal/character-studio.html
           cmp dist/models/avatar001-personal/avatar001.glb dist/personal/models/avatar001-personal/avatar001.glb
+      - name: Checkout pinned hero appearance review
+        uses: actions/checkout@v4
+        with:
+          ref: 16ab2008e8ec9632e350f9b982c3e933b18d52b1
+          path: hero-review-source
+          persist-credentials: false
+      - name: Verify and build independent character review
+        working-directory: hero-review-source/simulator
+        run: |
+          node build-hadxian-reference.mjs
+          test "$(git hash-object public/models/hadxian-hero-reference/hadxian-hero.glb)" = "f45511fe1b3b06a893e0cbc531c4992f48be7882"
+          npm install --ignore-scripts --no-audit --no-fund
+          node audit-register.mjs --check
+          npm run build -- --base=./
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          fuser -k 4173/tcp || true
+          npm run preview -- --port 4173 --strictPort >/tmp/tttc-hero-review.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/models/hadxian-hero-reference/validation.json >/tmp/hero-validation.json && break; sleep 1; done
+          node -e "if(require('/tmp/hero-validation.json').modelGitBlob!=='f45511fe1b3b06a893e0cbc531c4992f48be7882')process.exit(1)"
+          node character-studio-test.mjs
+          dest=../../simulator/dist/hero-review
+          mkdir -p "$dest/models"
+          cp -a dist/assets "$dest/"
+          cp dist/character-studio.html "$dest/index.html"
+          cp dist/character-studio.html dist/avatar-intake.html "$dest/"
+          cp -a dist/models/avatar001-personal dist/models/avatar001-hero dist/models/hadxian-hero-reference "$dest/models/"
+          sed -i 's@href="./index.html">Return to combat@href="../index.html">Return to combat@g' "$dest/index.html" "$dest/character-studio.html"
+          test "$(git hash-object "$dest/models/hadxian-hero-reference/hadxian-hero.glb")" = "f45511fe1b3b06a893e0cbc531c4992f48be7882"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hadxian-hero-inspection-evidence
+          path: hero-review-source/simulator/avatar-evidence
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
         with:
