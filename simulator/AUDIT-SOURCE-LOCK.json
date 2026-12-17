@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "8897cc05962d9667cd86afbfeeb98d59e80752bf",
+  "registerBlob": "bd160276f76b5708b2a7641cae282f16d737ada1",
   "files": [
     {
       "path": "academy.ts",
@@ -174,14 +174,14 @@
     },
     {
       "path": "character-studio-test.mjs",
-      "blob": "f75cf093cc8ee4a5c9a5d7ceb9f472a021409dab",
+      "blob": "f569cffaa49989c981b5008c645cdadb42b3fabd",
       "features": [
         "V03"
       ]
     },
     {
       "path": "character-studio.html",
-      "blob": "bcd5f6c22c81037921c99a68d5291fe025d084d3",
+      "blob": "34d3004132d86e02a788972ead6f9fa1c57e19e1",
       "features": [
         "V03",
         "V10"
@@ -189,7 +189,7 @@
     },
     {
       "path": "character-studio.ts",
-      "blob": "aaa040e6adf0f5dc75714069493f527c301d179a",
+      "blob": "6d963373de166839d216c26a1b7757703f700322",
       "features": [
         "V03",
         "V05",
@@ -711,7 +711,7 @@
     },
     {
       "path": "vanguard-private-test.mjs",
-      "blob": "28d2d1ba7259d72e78b099ebb8855e6ed9342bed",
+      "blob": "6e486d9772d1adb6bc56b90b52035154f69059b4",
       "features": [
         "V03"
       ]
