@@ -2,7 +2,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
 import {CANONICAL_BODY_PARTS} from './rig-schema';
-import {inspectVanguard,calibrateVanguard} from './vanguard-local';
+import {inspectVanguard,calibrateVanguard,builtInVanguard} from './vanguard-local';
 
 // Local, render-only prototype. No external model requests or combat writes.
 // Only the exact original procedural v0.3 model and calibration are admitted.
@@ -62,14 +62,15 @@ export class AvatarOverlay{
  preview(f:any,slot:number){if(!this.template||this.scope==='off'||(this.scope==='player'&&slot!==0))return null;try{const entry=attach(f,this.template);return {identity:this.template.identity,dispose:()=>entry.dispose()};}catch{return null;}}
  detach(){this.entries.forEach(e=>e.dispose());this.entries=[];this.failed.clear();}
  async loadDefault(){let startupToken=this.token;for(const [path,personal] of [['models/avatar001-personal/avatar001-package.json',true],['models/avatar001-default.json',false]] as const){try{const r=await fetch(import.meta.env.BASE_URL+path,{credentials:'same-origin'});if(!r.ok)continue;const blob=await r.blob();if(startupToken!==this.token)return false;if(await this.load(new File([blob],'avatar001-package.json'),true,personal))return true;else if(this.token!==startupToken+1)return false;else startupToken=this.token;}catch{}}this.show('Avatar unavailable — original skin active');return false;}
- async loadVanguard(file:File){
-  const token=++this.token;this.show('Checking local Vanguard GLB…');let t:Template|undefined;let root:T.Group|undefined;
+ async loadBuiltInVanguard(){const file=await builtInVanguard();if(!file){this.show('Vanguard not included in this build');return false;}return this.loadVanguard(file,true);}
+ async loadVanguard(file:File,bundled=false){
+  const token=++this.token;this.show('Checking Vanguard game asset…');let t:Template|undefined;let root:T.Group|undefined;
   try{
    const asset=await inspectVanguard(file);root=asset.root;
-   const cal=calibrateVanguard(root);t={root,cal,identity:'Vanguard · local experimental',modelHash:asset.hash};
+   const cal=calibrateVanguard(root);t={root,cal,identity:bundled?'Vanguard · game asset experimental':'Vanguard · local experimental',modelHash:asset.hash};
    if(token!==this.token){releaseTemplate(t);return false;}
    this.detach();if(this.template)releaseTemplate(this.template);this.template=t;this.scope='player';
-   this.show('Vanguard loaded locally — experimental player skin');return true;
+   this.show('Vanguard loaded — experimental player skin');return true;
   }catch(e){if(root)releaseTemplate(t??{root,cal:{parts:[],joints:[]},identity:'rejected',modelHash:''});if(token===this.token)this.show('Vanguard rejected: '+String(e));return false;}
  }
  setScope(value:string){this.detach();this.scope=value==='all'?'all':value==='player'?'player':'off';if(this.scope==='off')this.show('Classic / athletic appearance active');}
