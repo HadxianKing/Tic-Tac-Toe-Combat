@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "43cf19a83b1d080e050e3d3dc1c85ce7b0584b98",
+  "registerBlob": "124fe291cad905192a5c587a880f571aff47ac9a",
   "files": [
     {
       "path": "academy.ts",
@@ -135,6 +135,13 @@
       ]
     },
     {
+      "path": "build-hadxian-reference.mjs",
+      "blob": "cbe0c9eb73ec92f7a3b4fda50eecc96bb2f16c20",
+      "features": [
+        "V05"
+      ]
+    },
+    {
       "path": "camera.ts",
       "blob": "52d7f5262532d4fa131305375987ae96ce3bc5f8",
       "features": [
@@ -159,14 +166,14 @@
     },
     {
       "path": "character-studio-test.mjs",
-      "blob": "7e320593cc5951ee7211342223d77de10fcba4a9",
+      "blob": "3bfedfa39e7a430502b249129c158d64e584345e",
       "features": [
         "V03"
       ]
     },
     {
       "path": "character-studio.html",
-      "blob": "37c7be59344afd9a7bd39604a1796758801f0f4c",
+      "blob": "1407b1e70ee45b8cf8b868185354b1b729879d02",
       "features": [
         "V03",
         "V10"
@@ -174,7 +181,7 @@
     },
     {
       "path": "character-studio.ts",
-      "blob": "97d8d9ac60ee6c531420739e5aad19921ea9de34",
+      "blob": "cea8e445d04b9530f9eacd33df16a38e83800e82",
       "features": [
         "V03",
         "V05",

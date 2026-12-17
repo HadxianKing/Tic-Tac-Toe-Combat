@@ -2886,9 +2886,10 @@
         "build-avatar001.py",
         "rig-schema.ts",
         "build-avatar001-personal.py",
-        "character-studio.ts"
+        "character-studio.ts",
+        "build-hadxian-reference.mjs"
       ],
-      "acceptance": "Original or cleared CC0, rest/bone map, physical pose adapter; same skeleton all avatars. Original 53-joint weighted procedural reconstruction available; render transforms only, independent finger/toe motion, textures and physical constraints pending. Personal v1 model stored and validated on prior branch; unified candidate must verify exact model hash and active skin. Likeness, mobile and full combat acceptance remain open. Hero v2 requires new sculpt, surface materials and deformation review; v1 remains rejected visual baseline.",
+      "acceptance": "Original or cleared CC0, rest/bone map, physical pose adapter; same skeleton all avatars. Original 53-joint weighted procedural reconstruction available; render transforms only, independent finger/toe motion, textures and physical constraints pending. Personal v1 model stored and validated on prior branch; unified candidate must verify exact model hash and active skin. Likeness, mobile and full combat acceptance remain open. Hero v2 requires new sculpt, surface materials and deformation review; v1 remains rejected visual baseline. Reference transfer 01 committed with front shorts UV and approximate face colors; not a finished likeness or gameplay skin.",
       "verification": "Personal asset and prior branch smoke passed CI 49094955015; unified candidate pending",
       "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner",
       "modeEvidence": {
