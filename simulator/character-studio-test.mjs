@@ -14,6 +14,13 @@ assert.equal(await page.locator('#shapeMode').getAttribute('aria-pressed'),'true
 assert.notEqual(await page.locator('#currentMeta').getAttribute('data-model-hash'),await page.locator('#candidateMeta').getAttribute('data-model-hash'));
 assert.match(await page.locator('#candidateMeta').textContent(),/0 joints.*rest pose only/);
 for(const angle of [0,90,180,-90,45]){await page.locator('[data-angle="'+angle+'"]').click();await page.screenshot({path:'avatar-evidence/body-ab-'+angle+'.png',fullPage:true});}
+assert.equal(await page.locator('#vanguardView canvas').count(),0);
+await page.locator('#vanguardStudioFile').setInputFiles({name:'fake.glb',mimeType:'model/gltf-binary',buffer:Buffer.from('invalid')});
+await page.waitForFunction(()=>document.querySelector('#studioStatus')?.textContent.includes('Vanguard rejected'));
+assert.equal(await page.locator('#vanguardView canvas').count(),0);
+await page.locator('#turntable').click();await page.waitForFunction(()=>document.querySelector('#turntable')?.textContent==='Stop rotation');await page.waitForTimeout(300);await page.locator('#turntable').click();
+assert.equal(await page.locator('#turntable').textContent(),'360° auto rotate');
+await page.screenshot({path:'avatar-evidence/three-slot-review.png',fullPage:true});
 await page.goto('http://127.0.0.1:4173/avatar-intake.html');
 assert.equal(await page.locator('#export').isDisabled(),true);
 await page.locator('#consent').check();
