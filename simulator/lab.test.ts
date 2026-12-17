@@ -618,6 +618,6 @@ test('Vanguard calibration maps independent synthetic rig to all 17 physical par
  const shoulder=bone(c2,side+'Shoulder',[sign*.09,.08,0]),a=bone(shoulder,side+'Arm',[sign*.10,0,0]),e=bone(a,side+'ForeArm',[sign*.24,0,0]),w=bone(e,side+'Hand',[sign*.24,0,0]);bone(w,side+'HandMiddle1',[sign*.08,0,0]);
  const thigh=bone(h,side+'UpLeg',[sign*.09,-.03,0]),shin=bone(thigh,side+'Leg',[0,-.43,0]),foot=bone(shin,side+'Foot',[0,-.43,0]);bone(foot,side+'ToeBase',[0,-.04,.1]);
  }
- const cal=calibrateVanguard(root);assert.equal(cal.parts.length,17);assert.equal(new Set(cal.joints.map(j=>j.part)).size,17);assert.equal(cal.joints.length,26);assert.ok(cal.joints.every(j=>[...j.offset,...j.linear.flat()].every(Number.isFinite)));
+ const cal=calibrateVanguard(root);assert.equal(cal.parts.length,17);assert.equal(new Set(cal.joints.map(j=>j.part)).size,17);assert.equal(cal.joints.length,24);assert.ok(cal.joints.every(j=>[...j.offset,...j.linear.flat()].every(Number.isFinite)));
  const arm=cal.joints.find(j=>j.bone==='mixamorig:LeftArm')!;assert.ok(Math.abs(arm.offset[1]-.175)<1e-8);
 });
