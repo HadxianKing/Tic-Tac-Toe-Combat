@@ -2824,10 +2824,14 @@
         "character-studio.ts",
         "vite.config.ts",
         "character-studio-test.mjs",
-        "roster-preview.ts"
+        "roster-preview.ts",
+        "build-hero-athletic-b.py",
+        "vanguard-local.ts",
+        "vanguard-private-test.mjs",
+        "build-hadxian-reference.mjs"
       ],
-      "acceptance": "Avatar 001 default player on common build when generated package is available; off/player/all; detach before style/load; no combat writes. Visual contact, deformation and performance not accepted. Personal v1 model stored and validated on prior branch; unified candidate must verify exact model hash and active skin. Likeness, mobile and full combat acceptance remain open. Character Studio exact-mesh inspection, local candidate comparison and review export implemented; browser review pending. Tested active-avatar preview and separate unapproved anatomical mesh comparison merged. Body-first two-slot comparison, shape-only view, 15-item owner review with corrections and asset identity; legacy local import subject to rights, no gameplay approval.",
-      "verification": "Personal asset and prior branch smoke passed CI 49094955015; unified candidate pending",
+      "acceptance": "Avatar 001 default player on common build when generated package is available; off/player/all; detach before style/load; no combat writes. Visual contact, deformation and performance not accepted. Personal v1 model stored and validated on prior branch; unified candidate must verify exact model hash and active skin. Likeness, mobile and full combat acceptance remain open. Character Studio exact-mesh inspection, local candidate comparison and review export implemented; browser review pending. Tested active-avatar preview and separate unapproved anatomical mesh comparison merged. Body-first two-slot comparison, shape-only view, 15-item owner review with corrections and asset identity; legacy local import subject to rights, no gameplay approval. Three synchronized A/B/C inspection slots; B01 static mesh; exact local Vanguard import and native clip playback; combat calibration experimental. No public Vanguard binary or approved combat deformation.",
+      "verification": "A/B/C browser checks and local Vanguard combat visual acceptance pending.",
       "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -4540,7 +4544,9 @@
       "AUD-S10 shared guard goal moves to body only for body/straight kicks",
       "AUD-S10 reference leg check uses bounded shin geometry and no automatic hit flag",
       "AUD-K01 reference grip shifts from nape to shoulder frame with distance",
-      "AUD-L01 common foot planner moves actual crowd steps "
+      "AUD-L01 common foot planner moves actual crowd steps ",
+      "Vanguard local importer rejects unrelated and forged same-size GLBs",
+      "Vanguard calibration maps independent synthetic rig to all 17 physical parts"
     ],
     "assetTestNames": [
       "all 17 registered CC0 clips match source manifest and contain humanoid animation"
