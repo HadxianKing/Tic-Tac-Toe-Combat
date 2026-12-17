@@ -2,6 +2,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
 import {CANONICAL_BODY_PARTS} from './rig-schema';
+import {inspectVanguard,calibrateVanguard} from './vanguard-local';
 
 // Local, render-only prototype. No external model requests or combat writes.
 // Only the exact original procedural v0.3 model and calibration are admitted.
@@ -14,7 +15,7 @@ type Template={root:T.Group,cal:Cal,identity:string,modelHash:string};
 type Entry={fighter:any,sync:()=>boolean,dispose:()=>void};
 async function sha(data:Uint8Array){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data as BufferSource)),b=>b.toString(16).padStart(2,'0')).join('');}
 function bytes(s:unknown){if(typeof s!=='string'||s.length>1500000)throw Error('Invalid package field');return Uint8Array.from(atob(s),c=>c.charCodeAt(0));}
-function releaseTemplate(t:Template){const g=new Set<T.BufferGeometry>(),m=new Set<T.Material>(),s=new Set<T.Skeleton>();t.root.traverse(o=>{if(o instanceof T.Mesh){g.add(o.geometry);for(const a of Array.isArray(o.material)?o.material:[o.material])m.add(a);}if(o instanceof T.SkinnedMesh)s.add(o.skeleton);});s.forEach(v=>v.dispose());g.forEach(v=>v.dispose());m.forEach(v=>v.dispose());}
+function releaseTemplate(t:Template){const g=new Set<T.BufferGeometry>(),m=new Set<T.Material>(),s=new Set<T.Skeleton>(),textures=new Set<T.Texture>();t.root.traverse(o=>{if(o instanceof T.Mesh){g.add(o.geometry);for(const a of Array.isArray(o.material)?o.material:[o.material])m.add(a);}if(o instanceof T.SkinnedMesh)s.add(o.skeleton);});s.forEach(v=>v.dispose());g.forEach(v=>v.dispose());m.forEach(v=>{for(const x of Object.values(v))if(x instanceof T.Texture)textures.add(x);v.dispose();});textures.forEach(v=>v.dispose());}
 const PERSONAL_MODEL='f61f4be4b2ed111be185168a5e033e4677196724fb7a081addd27b7efbae40bd';
 const PERSONAL_CAL='0929c453eb75eea0c1219d15836fa4fb3438b13e7b9b61e4c9c908b0a60ff8c4';
 async function readPackage(file:File,bundled=false,personal=false):Promise<Template>{
@@ -60,7 +61,17 @@ export class AvatarOverlay{
  // Isolated preview uses the active template without modifying live fighters or HUD.
  preview(f:any,slot:number){if(!this.template||this.scope==='off'||(this.scope==='player'&&slot!==0))return null;try{const entry=attach(f,this.template);return {identity:this.template.identity,dispose:()=>entry.dispose()};}catch{return null;}}
  detach(){this.entries.forEach(e=>e.dispose());this.entries=[];this.failed.clear();}
- async loadDefault(){for(const [path,personal] of [['models/avatar001-personal/avatar001-package.json',true],['models/avatar001-default.json',false]] as const){try{const r=await fetch(import.meta.env.BASE_URL+path,{credentials:'same-origin'});if(!r.ok)continue;if(await this.load(new File([await r.blob()],'avatar001-package.json'),true,personal))return true;}catch{}}this.show('Avatar unavailable — original skin active');return false;}
+ async loadDefault(){let startupToken=this.token;for(const [path,personal] of [['models/avatar001-personal/avatar001-package.json',true],['models/avatar001-default.json',false]] as const){try{const r=await fetch(import.meta.env.BASE_URL+path,{credentials:'same-origin'});if(!r.ok)continue;const blob=await r.blob();if(startupToken!==this.token)return false;if(await this.load(new File([blob],'avatar001-package.json'),true,personal))return true;else if(this.token!==startupToken+1)return false;else startupToken=this.token;}catch{}}this.show('Avatar unavailable — original skin active');return false;}
+ async loadVanguard(file:File){
+  const token=++this.token;this.show('Checking local Vanguard GLB…');let t:Template|undefined;let root:T.Group|undefined;
+  try{
+   const asset=await inspectVanguard(file);root=asset.root;
+   const cal=calibrateVanguard(root);t={root,cal,identity:'Vanguard · local experimental',modelHash:asset.hash};
+   if(token!==this.token){releaseTemplate(t);return false;}
+   this.detach();if(this.template)releaseTemplate(this.template);this.template=t;this.scope='player';
+   this.show('Vanguard loaded locally — experimental player skin');return true;
+  }catch(e){if(root)releaseTemplate(t??{root,cal:{parts:[],joints:[]},identity:'rejected',modelHash:''});if(token===this.token)this.show('Vanguard rejected: '+String(e));return false;}
+ }
  setScope(value:string){this.detach();this.scope=value==='all'?'all':value==='player'?'player':'off';if(this.scope==='off')this.show('Classic / athletic appearance active');}
  async load(file:File,bundled=false,personal=false){const token=++this.token;this.show('Checking Avatar 001 package…');try{const t=await readPackage(file,bundled,personal);if(token!==this.token){releaseTemplate(t);return false;}this.detach();if(this.template)releaseTemplate(this.template);this.template=t;this.scope='player';this.show('Avatar 001 '+t.identity+' ready — player only');return true;}catch(e){if(token===this.token)this.show('Avatar rejected: '+String(e));return false;}}
  sync(fighters:any[]){
@@ -70,6 +81,6 @@ export class AvatarOverlay{
   this.entries=this.entries.filter(e=>wanted.includes(e.fighter));
   for(const f of wanted){if(this.failed.has(f)||this.entries.some(e=>e.fighter===f))continue;try{this.entries.push(attach(f,this.template));}catch{this.failed.add(f);}}
   let ok=0;for(const e of this.entries)if(e.sync())ok++;
-  const active=wanted.length>0&&ok===wanted.length;const message=wanted.length?('Avatar 001: '+ok+'/'+wanted.length+' visible · '+(active?(this.template.identity==='Personal v1'?'Hadxian · Personal v1':this.template.identity)+' · same combat rig':'original skin fallback active')):'Avatar 001 requires Cannon combat mode';this.show(message,active);
+  const active=wanted.length>0&&ok===wanted.length;const message=wanted.length?((this.template.identity.startsWith('Vanguard')?'Vanguard: ':'Avatar 001: ')+ok+'/'+wanted.length+' visible · '+(active?(this.template.identity==='Personal v1'?'Hadxian · Personal v1':this.template.identity)+' · same combat rig':'original skin fallback active')):'Avatar 001 requires Cannon combat mode';this.show(message,active);
  }
 }
