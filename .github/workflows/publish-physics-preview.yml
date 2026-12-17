@@ -85,13 +85,12 @@ jobs:
       - name: Checkout pinned hero appearance review
         uses: actions/checkout@v4
         with:
-          ref: d0e6f5b6cfe95ff474bfe50038a32de6caa41330
+          ref: c2f68d279c85e15cda7d13ae1a30e951822e8e9f
           path: hero-review-source
           persist-credentials: false
       - name: Verify and build independent character review
         working-directory: hero-review-source/simulator
         run: |
-          python build-hero-athletic-b.py public/models/hero-athletic-b/hero-athletic-b01.glb
           node build-hadxian-reference.mjs
           test "$(git hash-object public/models/hadxian-hero-reference/hadxian-hero.glb)" = "f45511fe1b3b06a893e0cbc531c4992f48be7882"
           npm install --ignore-scripts --no-audit --no-fund
@@ -112,7 +111,7 @@ jobs:
           cp "$dest/index.html" "$dest/combat.html"
           cp "$dest/character-studio.html" "$dest/index.html"
           sed -i 's@href="./index.html">Return to combat@href="./combat.html">Return to combat@g' "$dest/index.html" "$dest/character-studio.html"
-          test -f "$dest/models/hero-athletic-b/hero-athletic-b01.glb"
+          test ! -e "$dest/models/hero-athletic-b"
           test "$(git hash-object "$dest/models/hadxian-hero-reference/hadxian-hero.glb")" = "f45511fe1b3b06a893e0cbc531c4992f48be7882"
       - uses: actions/upload-artifact@v4
         if: always()
