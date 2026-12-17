@@ -85,16 +85,18 @@ jobs:
       - name: Checkout pinned hero appearance review
         uses: actions/checkout@v4
         with:
-          ref: 16ab2008e8ec9632e350f9b982c3e933b18d52b1
+          ref: d0e6f5b6cfe95ff474bfe50038a32de6caa41330
           path: hero-review-source
           persist-credentials: false
       - name: Verify and build independent character review
         working-directory: hero-review-source/simulator
         run: |
+          python build-hero-athletic-b.py public/models/hero-athletic-b/hero-athletic-b01.glb
           node build-hadxian-reference.mjs
           test "$(git hash-object public/models/hadxian-hero-reference/hadxian-hero.glb)" = "f45511fe1b3b06a893e0cbc531c4992f48be7882"
           npm install --ignore-scripts --no-audit --no-fund
           node audit-register.mjs --check
+          npm test
           npm run build -- --base=./
           export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
           fuser -k 4173/tcp || true
@@ -103,12 +105,14 @@ jobs:
           node -e "if(require('/tmp/hero-validation.json').modelGitBlob!=='f45511fe1b3b06a893e0cbc531c4992f48be7882')process.exit(1)"
           node character-studio-test.mjs
           dest=../../simulator/dist/hero-review
-          mkdir -p "$dest/models"
-          cp -a dist/assets "$dest/"
-          cp dist/character-studio.html "$dest/index.html"
-          cp dist/character-studio.html dist/avatar-intake.html "$dest/"
-          cp -a dist/models/avatar001-personal dist/models/avatar001-hero dist/models/hadxian-hero-reference "$dest/models/"
-          sed -i 's@href="./index.html">Return to combat@href="../index.html">Return to combat@g' "$dest/index.html" "$dest/character-studio.html"
+          mkdir -p "$dest"
+          # Explicitly reject the original recovered Vanguard binary before publishing.
+          if find dist -type f -name '*.glb' -exec sha256sum {} + | grep -q '^dfb230fc1f942f259dd00281a1186953ad602fc5d69067ce63e24b2aa439736b '; then exit 1; fi
+          cp -a dist/. "$dest/"
+          cp "$dest/index.html" "$dest/combat.html"
+          cp "$dest/character-studio.html" "$dest/index.html"
+          sed -i 's@href="./index.html">Return to combat@href="./combat.html">Return to combat@g' "$dest/index.html" "$dest/character-studio.html"
+          test -f "$dest/models/hero-athletic-b/hero-athletic-b01.glb"
           test "$(git hash-object "$dest/models/hadxian-hero-reference/hadxian-hero.glb")" = "f45511fe1b3b06a893e0cbc531c4992f48be7882"
       - uses: actions/upload-artifact@v4
         if: always()
