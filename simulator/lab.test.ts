@@ -604,3 +604,20 @@ test('AUD-S10 reference leg check uses bounded shin geometry and no automatic hi
 import {rangedGripTargets} from './grips';
 test('AUD-K01 reference grip shifts from nape to shoulder frame with distance',()=>{const head=new T.Vector3(1,1.7,0),neck=new T.Vector3(1,1.5,0),chest=new T.Vector3(1,1.3,0),fore=new T.Vector3(.8,1.25,.2),elbow=new T.Vector3(.9,1.3,.2),other={head,neck,chest,abdomen:new T.Vector3(1,1,0),leftWrist:fore,rightWrist:fore,leftBiceps:elbow,rightBiceps:elbow},d=new T.Vector3(1,0,0);const close=rangedGripTargets('classic',true,other,elbow,fore,d,.88),long=rangedGripTargets('classic',true,other,elbow,fore,d,1.18);assert.ok(close[1].y>long[1].y);assert.deepEqual(long[0].toArray(),fore.clone().addScaledVector(d,-.08).toArray());assert.equal(neck.y,1.5);});
 for(const count of [1,2,20])test('AUD-L01 common foot planner moves actual crowd steps '+count,()=>{const l=createCrowd(new T.Scene(),count,'classic','classic',['classic'],'idle');try{const start=l.position(0);for(let n=0;n<60;n++)l.step({x:0,z:1},'idle');const m=l.metrics();assert.ok(m.finite);assert.ok(l.position(0).distanceTo(start)>.1);assert.ok(m.steps[0]>0,JSON.stringify(m));}finally{l.dispose();}});
+
+import {calibrateVanguard,inspectVanguard,VANGUARD_BYTES} from './vanguard-local';
+test('Vanguard local importer rejects unrelated and forged same-size GLBs',async()=>{
+ await assert.rejects(inspectVanguard(new File(['not a glb'],'fake.glb')),/exact recovered/);
+ await assert.rejects(inspectVanguard(new File([new Uint8Array(VANGUARD_BYTES)],'fake.glb')),/SHA-256 mismatch/);
+});
+test('Vanguard calibration maps independent synthetic rig to all 17 physical parts',()=>{
+ const root=new T.Group();
+ const bone=(parent:T.Object3D,name:string,p:number[])=>{const b=new T.Bone();b.name='mixamorig:'+name;b.position.fromArray(p);parent.add(b);return b;};
+ const h=bone(root,'Hips',[0,1,0]),s=bone(h,'Spine',[0,.12,0]),c=bone(s,'Spine1',[0,.12,0]),c2=bone(c,'Spine2',[0,.12,0]),n=bone(c2,'Neck',[0,.12,0]);bone(n,'Head',[0,.12,0]);
+ for(const [side,sign] of [['Left',1],['Right',-1]] as const){
+ const shoulder=bone(c2,side+'Shoulder',[sign*.09,.08,0]),a=bone(shoulder,side+'Arm',[sign*.10,0,0]),e=bone(a,side+'ForeArm',[sign*.24,0,0]),w=bone(e,side+'Hand',[sign*.24,0,0]);bone(w,side+'HandMiddle1',[sign*.08,0,0]);
+ const thigh=bone(h,side+'UpLeg',[sign*.09,-.03,0]),shin=bone(thigh,side+'Leg',[0,-.43,0]),foot=bone(shin,side+'Foot',[0,-.43,0]);bone(foot,side+'ToeBase',[0,-.04,.1]);
+ }
+ const cal=calibrateVanguard(root);assert.equal(cal.parts.length,17);assert.equal(new Set(cal.joints.map(j=>j.part)).size,17);assert.equal(cal.joints.length,26);assert.ok(cal.joints.every(j=>[...j.offset,...j.linear.flat()].every(Number.isFinite)));
+ const arm=cal.joints.find(j=>j.bone==='mixamorig:LeftArm')!;assert.ok(Math.abs(arm.offset[1]-.175)<1e-8);
+});
