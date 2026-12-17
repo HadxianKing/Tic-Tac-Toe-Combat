@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "3a648ae3627d0d103886da4b01519094ff2f396f",
+  "registerBlob": "8897cc05962d9667cd86afbfeeb98d59e80752bf",
   "files": [
     {
       "path": "academy.ts",
@@ -97,7 +97,7 @@
     },
     {
       "path": "avatar-overlay.ts",
-      "blob": "b32740a417e11d64f3a90b744ad82dbacfc2f5e1",
+      "blob": "c3691d5fa6f54938c6122a30816ae1ab7bfaf493",
       "features": [
         "V03",
         "V05"
@@ -138,7 +138,15 @@
       "path": "build-hadxian-reference.mjs",
       "blob": "cbe0c9eb73ec92f7a3b4fda50eecc96bb2f16c20",
       "features": [
+        "V03",
         "V05"
+      ]
+    },
+    {
+      "path": "build-hero-athletic-b.py",
+      "blob": "a6f562dfef2c143f228baa77c2ff0f29ad5156cb",
+      "features": [
+        "V03"
       ]
     },
     {
@@ -166,14 +174,14 @@
     },
     {
       "path": "character-studio-test.mjs",
-      "blob": "7ef540dd23fb007e469e2b6f1a1ece8d5a77b32e",
+      "blob": "f75cf093cc8ee4a5c9a5d7ceb9f472a021409dab",
       "features": [
         "V03"
       ]
     },
     {
       "path": "character-studio.html",
-      "blob": "96a6109584524515f315a3c7aa81a6bc17f2c700",
+      "blob": "bcd5f6c22c81037921c99a68d5291fe025d084d3",
       "features": [
         "V03",
         "V10"
@@ -181,7 +189,7 @@
     },
     {
       "path": "character-studio.ts",
-      "blob": "c76f6948e00c59f6297cd6d1995cfff7400817fc",
+      "blob": "aaa040e6adf0f5dc75714069493f527c301d179a",
       "features": [
         "V03",
         "V05",
@@ -447,7 +455,7 @@
     },
     {
       "path": "index.html",
-      "blob": "325f499e1072ebc9f9b24834d80bb32aed6ffdad",
+      "blob": "d3357ba635b24df54b2f85c7a6f7fa613ffade14",
       "features": [
         "C03",
         "C08",
@@ -461,7 +469,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "cc573edd12257b3dc08af0cbd0874e30fbdd3d9f",
+      "blob": "564a5320aece358996a57240ffbfa89e13bd0f83",
       "features": [
         "Q01",
         "Q03",
@@ -482,7 +490,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "1ec1be7180d18e60a24da29b226caf5f3abc49d0",
+      "blob": "a0ac503d180ab44732548e4ca6ba22beea8c1daf",
       "features": [
         "A03",
         "A05",
@@ -692,6 +700,20 @@
       "blob": "318fd6cd3d41232b28427bf9ceab28c162163269",
       "features": [
         "Q06"
+      ]
+    },
+    {
+      "path": "vanguard-local.ts",
+      "blob": "319512d3c5a491acd3daff56581e44facad8494b",
+      "features": [
+        "V03"
+      ]
+    },
+    {
+      "path": "vanguard-private-test.mjs",
+      "blob": "28d2d1ba7259d72e78b099ebb8855e6ed9342bed",
+      "features": [
+        "V03"
       ]
     },
     {
