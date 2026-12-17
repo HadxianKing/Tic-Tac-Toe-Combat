@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {VANGUARD_SHA,VANGUARD_BYTES} from './vanguard-local';
+import {VANGUARD_SHA,VANGUARD_BYTES,builtInVanguard} from './vanguard-local';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 
 const $=(id:string)=>document.getElementById(id)!;
@@ -93,7 +93,7 @@ function resetReview(){for(let i=0;i<checks.length;i++){($('check'+i) as HTMLSel
 $('shapeMode').onclick=()=>{shapeOnly=!shapeOnly;$('shapeMode').setAttribute('aria-pressed',String(shapeOnly));$('shapeMode').textContent=shapeOnly?'Show textures':'Shape only';sync();};
 function download(blob:Blob,name:string){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
 $('saveReview').onclick=()=>download(new Blob([JSON.stringify({format:'TTTC-character-review-v2',timestamp:new Date().toISOString(),currentHash:current?.asset?.hash,candidateHash:candidate?.asset?.hash??null,vanguardHash:vanguard?.asset?.hash??null,referenceFilename:refName,camera:{...state,shapeOnly},baselineLabel,candidateLabel,checks:checks.map(([label,criteria],i)=>({label,criteria,status:($('check'+i) as HTMLSelectElement).value,note:($('note'+i) as HTMLInputElement).value})),notes:($('notes') as HTMLTextAreaElement).value,scope:'visual inspection only; not combat signoff'},null,2)],{type:'application/json'}),'TTTC-character-review.json');
-$('capture').onclick=()=>{try{const out=document.createElement('canvas');const legacy=!$('candidatePanel').hidden;out.width=legacy?2400:1800;out.height=1100;const c=out.getContext('2d')!;c.fillStyle='#10151d';c.fillRect(0,0,out.width,out.height);c.fillStyle='#eaf0f5';c.font='24px sans-serif';c.fillText('TTTC Character Studio · '+state.pose+' · yaw '+Math.round(state.yaw)+'°',24,38);const imgs=[current?.renderer.domElement,...(legacy?[candidate?.renderer.domElement]:[]),vanguard?.renderer.domElement,$('refView').querySelector('img')];const labels=[baselineLabel,...(legacy?[candidateLabel]:[]),'Vanguard · local only','Reference'];for(let i=0;i<imgs.length;i++){c.fillText(labels[i],i*600+24,80);const img=imgs[i];if(img){const w=img instanceof HTMLImageElement?img.naturalWidth:img.width,h=img instanceof HTMLImageElement?img.naturalHeight:img.height,k=Math.min(560/w,960/h);c.drawImage(img,i*600+(600-w*k)/2,100+(960-h*k)/2,w*k,h*k);}else c.fillText('Not loaded',i*600+24,130);}out.toBlob(b=>{if(b)download(b,'TTTC-character-comparison.png');},'image/png');}catch(e){say('Capture failed: '+String(e),true);}};
+$('capture').onclick=()=>{try{const out=document.createElement('canvas');const legacy=!$('candidatePanel').hidden;out.width=legacy?2400:1800;out.height=1100;const c=out.getContext('2d')!;c.fillStyle='#10151d';c.fillRect(0,0,out.width,out.height);c.fillStyle='#eaf0f5';c.font='24px sans-serif';c.fillText('TTTC Character Studio · '+state.pose+' · yaw '+Math.round(state.yaw)+'°',24,38);const imgs=[current?.renderer.domElement,...(legacy?[candidate?.renderer.domElement]:[]),vanguard?.renderer.domElement,$('refView').querySelector('img')];const labels=[baselineLabel,...(legacy?[candidateLabel]:[]),'Vanguard · Model C','Reference'];for(let i=0;i<imgs.length;i++){c.fillText(labels[i],i*600+24,80);const img=imgs[i];if(img){const w=img instanceof HTMLImageElement?img.naturalWidth:img.width,h=img instanceof HTMLImageElement?img.naturalHeight:img.height,k=Math.min(560/w,960/h);c.drawImage(img,i*600+(600-w*k)/2,100+(960-h*k)/2,w*k,h*k);}else c.fillText('Not loaded',i*600+24,130);}out.toBlob(b=>{if(b)download(b,'TTTC-character-comparison.png');},'image/png');}catch(e){say('Capture failed: '+String(e),true);}};
 ($('referenceFile') as HTMLInputElement).onchange=e=>{const file=(e.target as HTMLInputElement).files?.[0];if(!file)return;if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>25*1024*1024){say('Choose PNG/JPEG/WebP up to 25 MB',true);return;}if(refURL)URL.revokeObjectURL(refURL);refURL=URL.createObjectURL(file);refName=file.name;const img=document.createElement('img');img.alt='Locally selected approved character reference';img.src=refURL;$('refView').replaceChildren(img);};
 ($('candidateFile') as HTMLInputElement).onchange=async e=>{const file=(e.target as HTMLInputElement).files?.[0],serial=++loadSerial;if(!file)return;try{say('Checking candidate…');if(file.size>30*1024*1024)throw Error('Candidate exceeds 30 MB');const a=await parse(await file.arrayBuffer());if(serial!==loadSerial){disposeRoot(a.root);return;}try{if(!candidate)candidate=makeView($('candidateView'));setAsset(candidate,a);}catch(err){disposeRoot(a.root);throw err;}candidateLabel=file.name;resetReview();$('candidateMeta').textContent=meta(a);$('candidateMeta').dataset.modelHash=a.hash;delete $('candidateMeta').dataset.gitBlob;($('clearCandidate') as HTMLButtonElement).disabled=false;say('Candidate loaded for visual comparison only.');sync();}catch(err){say('Candidate rejected: '+String(err),true);}finally{(e.target as HTMLInputElement).value='';}};
 $('clearCandidate').onclick=()=>{stopClip();loadSerial++;candidateLabel='No candidate';resetReview();if(candidate){candidate.observer.disconnect();if(candidate.asset)disposeRoot(candidate.asset.root);candidate.renderer.dispose();candidate.renderer.forceContextLoss();candidate=null;}const p=document.createElement('span');p.className='empty';p.textContent='No hero mesh loaded';$('candidateView').replaceChildren(p);$('candidateMeta').textContent='Not approved · no model loaded';delete $('candidateMeta').dataset.modelHash;delete $('candidateMeta').dataset.gitBlob;($('clearCandidate') as HTMLButtonElement).disabled=true;refreshClips();};
@@ -111,7 +111,7 @@ async function compareBodies(){
  $('clearCandidate').click();$('candidatePanel').hidden=true;
  ($('clipSlot') as HTMLSelectElement).value='c';
  await loadBaseline('anatomy');poseChanged();
- if(current?.asset&&baselineLabel==='Anatomical base'){status.dataset.ready='true';say('Model A loaded; choose your authorized local Vanguard GLB for Model C.');}
+ if(current?.asset&&baselineLabel==='Anatomical base'){status.dataset.ready='true';say('Model A loaded; loading Vanguard…');if(!vanguard?.asset)await loadGameVanguard();}
 }
 $('compareBodies').onclick=()=>void compareBodies();
 let clipMixer:T.AnimationMixer|null=null,clipView:View|null=null,clipFrame=0,clipTime=0;
@@ -140,20 +140,30 @@ $('clipPlay').onclick=()=>{
  clipFrame=requestAnimationFrame(frame);
 };
 refreshClips();
-($('vanguardStudioFile') as HTMLInputElement).onchange=async e=>{
- const el=e.target as HTMLInputElement,file=el.files?.[0],serial=++vanguardSerial;if(!file)return;
+async function loadVanguardStudio(file:File,source:string,serial=++vanguardSerial){
  try{
   if(file.size!==VANGUARD_BYTES)throw Error('Choose recovered Vanguard fighter.glb');
   const a=await parse(await file.arrayBuffer(),VANGUARD_SHA);
-  if(serial!==vanguardSerial){disposeRoot(a.root);return;}
+  if(serial!==vanguardSerial){disposeRoot(a.root);return false;}
   if(a.joints!==49||!['Idle','Walk','Run','TPose'].every(name=>a.clips.some(c=>c.name===name))){disposeRoot(a.root);throw Error('Unexpected rig or clips');}
   if(!vanguard)vanguard=makeView($('vanguardView'));setAsset(vanguard,a);
-  $('vanguardMeta').textContent=meta(a)+' · private inspection only';$('vanguardMeta').dataset.modelHash=a.hash;
+  $('vanguardMeta').textContent=meta(a)+' · '+source;$('vanguardMeta').dataset.modelHash=a.hash;
   ($('clipSlot') as HTMLSelectElement).value='c';refreshClips();resetReview();sync();
-  say('Vanguard verified locally; all loaded slots share camera.');
- }catch(err){say('Vanguard rejected: '+String(err),true);}finally{el.value='';}
+  say('Vanguard loaded; both active models share camera.');return true;
+ }catch(err){say('Vanguard rejected: '+String(err),true);return false;}
+}
+async function loadGameVanguard(){
+ const serial=++vanguardSerial;
+ try{const file=await builtInVanguard();if(serial!==vanguardSerial)return;
+ if(!file){say('Model A loaded; Vanguard is not included in this build. Optional local import available.');return;}
+ await loadVanguardStudio(file,'built-in game character',serial);
+ }catch(e){if(serial===vanguardSerial)say('Vanguard unavailable: '+String(e),true);}
+}
+$('loadGameVanguard').onclick=()=>void loadGameVanguard();
+($('vanguardStudioFile') as HTMLInputElement).onchange=async e=>{
+ const el=e.target as HTMLInputElement,file=el.files?.[0];if(file)await loadVanguardStudio(file,'local override');el.value='';
 };
-$('clearVanguard').onclick=()=>{vanguardSerial++;stopClip();if(vanguard){vanguard.observer.disconnect();if(vanguard.asset)disposeRoot(vanguard.asset.root);vanguard.renderer.dispose();vanguard.renderer.forceContextLoss();vanguard=null;} $('vanguardView').textContent='Choose authorized local GLB';$('vanguardMeta').textContent='No local asset';delete $('vanguardMeta').dataset.modelHash;resetReview();refreshClips();};
+$('clearVanguard').onclick=()=>{vanguardSerial++;stopClip();if(vanguard){vanguard.observer.disconnect();if(vanguard.asset)disposeRoot(vanguard.asset.root);vanguard.renderer.dispose();vanguard.renderer.forceContextLoss();vanguard=null;} $('vanguardView').textContent='Select Load Vanguard to restore model C';$('vanguardMeta').textContent='No local asset';delete $('vanguardMeta').dataset.modelHash;resetReview();refreshClips();};
 let orbitFrame=0,orbitLast=0;
 $('turntable').onclick=()=>{if(orbitFrame){cancelAnimationFrame(orbitFrame);orbitFrame=0;$('turntable').textContent='360° auto rotate';return;}orbitLast=performance.now();$('turntable').textContent='Stop rotation';const rotate=(now:number)=>{state.yaw=(state.yaw+Math.min(.05,(now-orbitLast)/1000)*28)%360;orbitLast=now;sync();orbitFrame=requestAnimationFrame(rotate);};orbitFrame=requestAnimationFrame(rotate);};
 if(new URLSearchParams(location.search).get('compare')==='legacy'){
