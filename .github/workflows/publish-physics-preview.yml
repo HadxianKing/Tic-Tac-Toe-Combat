@@ -85,11 +85,21 @@ jobs:
       - name: Checkout pinned hero appearance review
         uses: actions/checkout@v4
         with:
-          ref: c2f68d279c85e15cda7d13ae1a30e951822e8e9f
+          ref: 8eb8fa393ac41fc14abd69f2dacd2de110f4ec8b
           path: hero-review-source
           persist-credentials: false
+      - name: Checkout pinned original Vanguard game asset
+        uses: actions/checkout@v4
+        with:
+          ref: dbaa0ebaaac11e283286da0e687c0ab2ba3b2274
+          path: vanguard-source
+          persist-credentials: false
+          sparse-checkout: character-library/characters/vanguard/models
       - name: Verify and build independent character review
         working-directory: hero-review-source/simulator
+        env:
+          TTTC_VANGUARD_GLB: ${{ github.workspace }}/vanguard-source/character-library/characters/vanguard/models/fighter.glb
+          TTTC_EXPECT_VANGUARD: '1'
         run: |
           node build-hadxian-reference.mjs
           test "$(git hash-object public/models/hadxian-hero-reference/hadxian-hero.glb)" = "f45511fe1b3b06a893e0cbc531c4992f48be7882"
@@ -103,9 +113,10 @@ jobs:
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/models/hadxian-hero-reference/validation.json >/tmp/hero-validation.json && break; sleep 1; done
           node -e "if(require('/tmp/hero-validation.json').modelGitBlob!=='f45511fe1b3b06a893e0cbc531c4992f48be7882')process.exit(1)"
           node character-studio-test.mjs
+          node vanguard-private-test.mjs
           dest=../../simulator/dist/hero-review
           mkdir -p "$dest"
-          # Explicitly reject the original recovered Vanguard binary before publishing.
+          # The asset is included in the game bundle, not as a standalone GLB download.
           if find dist -type f -name '*.glb' -exec sha256sum {} + | grep -q '^dfb230fc1f942f259dd00281a1186953ad602fc5d69067ce63e24b2aa439736b '; then exit 1; fi
           cp -a dist/. "$dest/"
           cp "$dest/index.html" "$dest/combat.html"
