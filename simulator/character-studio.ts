@@ -7,7 +7,7 @@ const MODEL='f61f4be4b2ed111be185168a5e033e4677196724fb7a081addd27b7efbae40bd';
 const loader=new GLTFLoader();
 const norm=(s:string)=>s.replace(/^mixamorig[:_]?/i,'').replace(/[^a-zA-Z0-9]/g,'').toLowerCase();
 type Pose='rest'|'relaxed'|'guard';
-type Asset={root:T.Group,hash:string,triangles:number,vertices:number,joints:number,height:number,bones:Map<string,T.Bone>,rest:Map<T.Bone,T.Quaternion>,compatible:boolean};
+type Asset={root:T.Group,hash:string,triangles:number,vertices:number,joints:number,height:number,bones:Map<string,T.Bone>,rest:Map<T.Bone,T.Quaternion>,compatible:boolean,clips:T.AnimationClip[]};
 type View={scene:T.Scene,renderer:T.WebGLRenderer,camera:T.PerspectiveCamera,asset:Asset|null,host:HTMLElement,observer:ResizeObserver};
 const state={yaw:0,pitch:0,zoom:1,focus:'full',pose:'rest' as Pose};
 let current:View|null=null,candidate:View|null=null,refURL='',refName='',loadSerial=0;
@@ -36,7 +36,7 @@ async function parse(b:ArrayBuffer,expected?:string):Promise<Asset>{
  const center=box.getCenter(new T.Vector3());root.position.add(new T.Vector3(-center.x,-box.min.y,-center.z));root.updateMatrixWorld(true);
  const required=['hips','leftarm','leftforearm','lefthand','rightarm','rightforearm','righthand','leftupleg','leftleg','rightupleg','rightleg'];
  const compatible=joints===53&&required.every(k=>bones.has(k))&&bones.get('leftforearm')!.position.x>.15&&bones.get('rightforearm')!.position.x<-.15;
- return {root,hash,triangles,vertices,joints,height,bones,rest,compatible};
+ return {root,hash,triangles,vertices,joints,height,bones,rest,compatible,clips:gltf.animations.filter(c=>c.tracks.length&&c.duration>0)};
 }
 function disposeRoot(root:T.Object3D){const geom=new Set<T.BufferGeometry>(),mats=new Set<T.Material>(),tex=new Set<T.Texture>(),sk=new Set<T.Skeleton>();root.traverse(o=>{if(o instanceof T.Mesh){geom.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material]){mats.add(m);for(const v of Object.values(m))if(v instanceof T.Texture)tex.add(v);}}if(o instanceof T.SkinnedMesh)sk.add(o.skeleton);});geom.forEach(v=>v.dispose());mats.forEach(v=>v.dispose());tex.forEach(v=>v.dispose());sk.forEach(v=>v.dispose());}
 function makeView(host:HTMLElement):View{
@@ -54,7 +54,7 @@ function makeView(host:HTMLElement):View{
  renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();state.zoom=T.MathUtils.clamp(state.zoom*Math.exp(-e.deltaY*.001),.65,2.8);sync();},{passive:false});
  return v;
 }
-function setAsset(v:View,a:Asset){if(v.asset){v.scene.remove(v.asset.root);disposeRoot(v.asset.root);}v.asset=a;v.scene.add(a.root);applyPose(a,state.pose);draw(v);}
+function setAsset(v:View,a:Asset){stopClip();if(v.asset){v.scene.remove(v.asset.root);disposeRoot(v.asset.root);}v.asset=a;v.scene.add(a.root);applyPose(a,state.pose);draw(v);refreshClips();}
 function aim(a:Asset,bone:string,child:string,direction:number[]){
  const b=a.bones.get(bone),c=a.bones.get(child);if(!b||!c||c.parent!==b||!b.parent)return;
  a.root.updateMatrixWorld(true);const world=b.getWorldQuaternion(new T.Quaternion()),parent=b.parent.getWorldQuaternion(new T.Quaternion());
@@ -80,8 +80,8 @@ function draw(v:View){const w=Math.max(1,v.host.clientWidth),h=Math.max(1,v.host
  v.camera.position.set(radius*Math.sin(yaw)*Math.cos(pitch),focus+radius*Math.sin(pitch),radius*Math.cos(yaw)*Math.cos(pitch));v.camera.lookAt(0,focus,0);v.camera.updateProjectionMatrix();const originals=new Map<T.Mesh,T.Material|T.Material[]>();if(shapeOnly)v.asset?.root.traverse(o=>{if(o instanceof T.Mesh){originals.set(o,o.material);o.material=clay;}});try{v.renderer.render(v.scene,v.camera);}finally{for(const [o,m] of originals)o.material=m;}
 }
 function sync(){($('zoom') as HTMLInputElement).value=String(state.zoom);document.querySelectorAll<HTMLButtonElement>('[data-angle]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.angle)===state.yaw&&state.pitch===0)));document.querySelectorAll<HTMLButtonElement>('[data-focus]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.focus===state.focus)));document.querySelectorAll<HTMLButtonElement>('[data-pose]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pose===state.pose)));for(const v of [current,candidate])if(v)draw(v);}
-function meta(a:Asset){return a.triangles.toLocaleString()+' triangles · '+a.vertices.toLocaleString()+' vertices · '+a.joints+' joints · '+a.height.toFixed(3)+' m · '+(a.compatible?'TTTC inspection poses available':'rest pose only')+' · SHA-256 '+a.hash.slice(0,12);}
-function poseChanged(){for(const v of [current,candidate])if(v?.asset)applyPose(v.asset,state.pose);sync();}
+function meta(a:Asset){return a.triangles.toLocaleString()+' triangles · '+a.vertices.toLocaleString()+' vertices · '+a.joints+' joints · '+a.height.toFixed(3)+' m · '+(a.compatible?'TTTC inspection poses available':'rest pose only')+' · '+a.clips.length+' embedded clips · SHA-256 '+a.hash.slice(0,12);}
+function poseChanged(){stopClip();for(const v of [current,candidate])if(v?.asset)applyPose(v.asset,state.pose);sync();}
 document.querySelectorAll<HTMLButtonElement>('[data-angle]').forEach(b=>b.onclick=()=>{state.yaw=Number(b.dataset.angle);state.pitch=0;sync();});
 document.querySelectorAll<HTMLButtonElement>('[data-focus]').forEach(b=>b.onclick=()=>{state.focus=b.dataset.focus!;state.zoom=1;sync();});
 document.querySelectorAll<HTMLButtonElement>('[data-pose]').forEach(b=>b.onclick=()=>{state.pose=b.dataset.pose as Pose;poseChanged();});
@@ -95,7 +95,7 @@ $('saveReview').onclick=()=>download(new Blob([JSON.stringify({format:'TTTC-char
 $('capture').onclick=()=>{try{const out=document.createElement('canvas');out.width=1800;out.height=1100;const c=out.getContext('2d')!;c.fillStyle='#10151d';c.fillRect(0,0,out.width,out.height);c.fillStyle='#eaf0f5';c.font='24px sans-serif';c.fillText('TTTC Character Studio · '+state.pose+' · yaw '+Math.round(state.yaw)+'°',24,38);const imgs=[current?.renderer.domElement,candidate?.renderer.domElement,$('refView').querySelector('img')];const labels=[baselineLabel,candidateLabel,'Reference'];for(let i=0;i<3;i++){c.fillText(labels[i],i*600+24,80);const img=imgs[i];if(img){const w=img instanceof HTMLImageElement?img.naturalWidth:img.width,h=img instanceof HTMLImageElement?img.naturalHeight:img.height,k=Math.min(560/w,960/h);c.drawImage(img,i*600+(600-w*k)/2,100+(960-h*k)/2,w*k,h*k);}else c.fillText('Not loaded',i*600+24,130);}out.toBlob(b=>{if(b)download(b,'TTTC-character-comparison.png');},'image/png');}catch(e){say('Capture failed: '+String(e),true);}};
 ($('referenceFile') as HTMLInputElement).onchange=e=>{const file=(e.target as HTMLInputElement).files?.[0];if(!file)return;if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>25*1024*1024){say('Choose PNG/JPEG/WebP up to 25 MB',true);return;}if(refURL)URL.revokeObjectURL(refURL);refURL=URL.createObjectURL(file);refName=file.name;const img=document.createElement('img');img.alt='Locally selected approved character reference';img.src=refURL;$('refView').replaceChildren(img);};
 ($('candidateFile') as HTMLInputElement).onchange=async e=>{const file=(e.target as HTMLInputElement).files?.[0],serial=++loadSerial;if(!file)return;try{say('Checking candidate…');if(file.size>30*1024*1024)throw Error('Candidate exceeds 30 MB');const a=await parse(await file.arrayBuffer());if(serial!==loadSerial){disposeRoot(a.root);return;}try{if(!candidate)candidate=makeView($('candidateView'));setAsset(candidate,a);}catch(err){disposeRoot(a.root);throw err;}candidateLabel=file.name;resetReview();$('candidateMeta').textContent=meta(a);$('candidateMeta').dataset.modelHash=a.hash;delete $('candidateMeta').dataset.gitBlob;($('clearCandidate') as HTMLButtonElement).disabled=false;say('Candidate loaded for visual comparison only.');sync();}catch(err){say('Candidate rejected: '+String(err),true);}finally{(e.target as HTMLInputElement).value='';}};
-$('clearCandidate').onclick=()=>{loadSerial++;candidateLabel='No candidate';resetReview();if(candidate){candidate.observer.disconnect();if(candidate.asset)disposeRoot(candidate.asset.root);candidate.renderer.dispose();candidate.renderer.forceContextLoss();candidate=null;}const p=document.createElement('span');p.className='empty';p.textContent='No hero mesh loaded';$('candidateView').replaceChildren(p);$('candidateMeta').textContent='Not approved · no model loaded';delete $('candidateMeta').dataset.modelHash;delete $('candidateMeta').dataset.gitBlob;($('clearCandidate') as HTMLButtonElement).disabled=true;};
+$('clearCandidate').onclick=()=>{stopClip();loadSerial++;candidateLabel='No candidate';resetReview();if(candidate){candidate.observer.disconnect();if(candidate.asset)disposeRoot(candidate.asset.root);candidate.renderer.dispose();candidate.renderer.forceContextLoss();candidate=null;}const p=document.createElement('span');p.className='empty';p.textContent='No hero mesh loaded';$('candidateView').replaceChildren(p);$('candidateMeta').textContent='Not approved · no model loaded';delete $('candidateMeta').dataset.modelHash;delete $('candidateMeta').dataset.gitBlob;($('clearCandidate') as HTMLButtonElement).disabled=true;refreshClips();};
 async function init(){try{const response=await fetch(import.meta.env.BASE_URL+'models/avatar001-personal/avatar001.glb');if(!response.ok)throw Error('Current model unavailable');const asset=await parse(await response.arrayBuffer(),MODEL);current=makeView($('currentView'));setAsset(current,asset);$('currentMeta').textContent=meta(asset);status.dataset.currentHash=asset.hash;status.dataset.ready='true';say('Verified current game mesh. Drag to inspect; load a replacement for comparison.');sync();}catch(e){say('Studio unavailable: '+String(e)+' — try a WebGL-enabled browser.',true);}}
 const HERO_BLOB='7161b632377c8b9dfa21cccb009ee994fef4a17c';
 async function loadBundledHero(personal=false){const serial=++loadSerial;try{say('Loading anatomical hero review candidate…');const r=await fetch(import.meta.env.BASE_URL+(personal?'models/hadxian-hero-reference/hadxian-hero.glb':'models/avatar001-hero/hero-anatomy.glb'));if(!r.ok)throw Error('Hero candidate missing');const bytes=await r.arrayBuffer();const header=new TextEncoder().encode('blob '+bytes.byteLength+'\0');const gitBytes=new Uint8Array(header.length+bytes.byteLength);gitBytes.set(header);gitBytes.set(new Uint8Array(bytes),header.length);const id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',gitBytes)),x=>x.toString(16).padStart(2,'0')).join('');if(id!==(personal?'f45511fe1b3b06a893e0cbc531c4992f48be7882':HERO_BLOB))throw Error('Hero asset identity mismatch');const a=await parse(bytes);if(serial!==loadSerial){disposeRoot(a.root);return;}if(!candidate)candidate=makeView($('candidateView'));setAsset(candidate,a);let maps=0;a.root.traverse(o=>{if(o instanceof T.Mesh){for(const m of Array.isArray(o.material)?o.material:[o.material])if((m as T.MeshStandardMaterial).map?.image)maps++;}});if(personal&&!maps)throw Error('Reference texture not decoded');candidateLabel=personal?'Hadxian reference transfer 01':'Anatomical base';resetReview();$('candidateMeta').textContent=meta(a)+(personal?' · Hadxian reference transfer 01 — unapproved':' · anatomical base, unapproved likeness');$('candidateMeta').dataset.textureMaps=String(maps);$('candidateMeta').dataset.modelHash=a.hash;$('candidateMeta').dataset.gitBlob=id;($('clearCandidate') as HTMLButtonElement).disabled=false;say(personal?'Hadxian reference transfer loaded — review only, not playable.':'Hero anatomy candidate loaded — native rest pose, not live combat.');sync();}catch(e){say('Hero candidate unavailable: '+String(e),true);}}
@@ -130,4 +130,30 @@ async function compareBodies(){
 }
 $('compareBodies').onclick=()=>void compareBodies();
 $('loadAthleticB').onclick=()=>void loadAthleticB();
+let clipMixer:T.AnimationMixer|null=null,clipView:View|null=null,clipFrame=0,clipTime=0;
+const selectedView=()=>($('clipSlot') as HTMLSelectElement).value==='a'?current:candidate;
+function refreshClips(){
+ const select=$('clipName') as HTMLSelectElement,previous=select.value,a=selectedView()?.asset;select.replaceChildren();
+ for(const [i,c] of (a?.clips??[]).entries())select.add(new Option(c.name+' · '+c.duration.toFixed(2)+' s',String(i)));
+ if(Array.from(select.options).some(o=>o.value===previous))select.value=previous;
+ ($('clipPlay') as HTMLButtonElement).disabled=!select.options.length;
+ ($('clipStop') as HTMLButtonElement).disabled=!clipMixer;
+ $('clipStatus').textContent=select.options.length?'Native clips · inspection only':'No embedded animation clips in this slot';
+}
+function stopClip(){
+ if(clipFrame)cancelAnimationFrame(clipFrame);clipFrame=0;
+ if(clipMixer&&clipView?.asset){clipMixer.stopAllAction();clipMixer.uncacheRoot(clipView.asset.root);applyPose(clipView.asset,state.pose);draw(clipView);}
+ clipMixer=null;clipView=null;refreshClips();
+}
+$('clipSlot').onchange=()=>{stopClip();refreshClips();};
+$('clipName').onchange=()=>stopClip();
+$('clipStop').onclick=()=>stopClip();
+$('clipPlay').onclick=()=>{
+ stopClip();const v=selectedView(),a=v?.asset,clip=a?.clips[Number(($('clipName') as HTMLSelectElement).value)];if(!v||!a||!clip)return;
+ clipView=v;clipMixer=new T.AnimationMixer(a.root);clipMixer.clipAction(clip).reset().play();clipTime=performance.now();
+ ($('clipStop') as HTMLButtonElement).disabled=false;$('clipStatus').textContent='Playing '+clip.name+' — native animation, not combat motion';
+ const frame=(now:number)=>{if(!clipMixer||!clipView)return;clipMixer.update(Math.min(.05,(now-clipTime)/1000));clipTime=now;draw(clipView);clipFrame=requestAnimationFrame(frame);};
+ clipFrame=requestAnimationFrame(frame);
+};
+refreshClips();
 void init().then(()=>{if(current?.asset){if(new URLSearchParams(location.search).get('compare')==='ab')void compareBodies();else void loadBundledHero();}});
