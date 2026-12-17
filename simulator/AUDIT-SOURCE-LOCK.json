@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "bd160276f76b5708b2a7641cae282f16d737ada1",
+  "registerBlob": "9ee574cc045a3c6673fd1cc0664287524cf2aef2",
   "files": [
     {
       "path": "academy.ts",
@@ -97,7 +97,7 @@
     },
     {
       "path": "avatar-overlay.ts",
-      "blob": "c3691d5fa6f54938c6122a30816ae1ab7bfaf493",
+      "blob": "acd3d5aa5015e80e917921b28abc91ab4b040c16",
       "features": [
         "V03",
         "V05"
@@ -174,14 +174,14 @@
     },
     {
       "path": "character-studio-test.mjs",
-      "blob": "f569cffaa49989c981b5008c645cdadb42b3fabd",
+      "blob": "5b9192f9286dc5e4fa3b4178ab319269c57add18",
       "features": [
         "V03"
       ]
     },
     {
       "path": "character-studio.html",
-      "blob": "34d3004132d86e02a788972ead6f9fa1c57e19e1",
+      "blob": "6810e232a8ef451b2226954b6b624f83d8f90cdc",
       "features": [
         "V03",
         "V10"
@@ -189,7 +189,7 @@
     },
     {
       "path": "character-studio.ts",
-      "blob": "6d963373de166839d216c26a1b7757703f700322",
+      "blob": "1655bd3002474fd5aa90f13984ab2bb2623c9807",
       "features": [
         "V03",
         "V05",
@@ -455,7 +455,7 @@
     },
     {
       "path": "index.html",
-      "blob": "d3357ba635b24df54b2f85c7a6f7fa613ffade14",
+      "blob": "0ea174a7ef77e29fac06f826f3a3877e208f68fc",
       "features": [
         "C03",
         "C08",
@@ -490,7 +490,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "a0ac503d180ab44732548e4ca6ba22beea8c1daf",
+      "blob": "8c6bcfdbc8aa5f067bee8b8202a7449642c3feb3",
       "features": [
         "A03",
         "A05",
@@ -704,14 +704,14 @@
     },
     {
       "path": "vanguard-local.ts",
-      "blob": "319512d3c5a491acd3daff56581e44facad8494b",
+      "blob": "4afa7737eb5d00925c0d49f8efddde1ed9dc0c47",
       "features": [
         "V03"
       ]
     },
     {
       "path": "vanguard-private-test.mjs",
-      "blob": "6e486d9772d1adb6bc56b90b52035154f69059b4",
+      "blob": "22b4f612bd57cacea1551270b61c83f8b9e2af46",
       "features": [
         "V03"
       ]
@@ -725,7 +725,7 @@
     },
     {
       "path": "vite.config.ts",
-      "blob": "3957baab1a5323693c50e5508a18e26ffd50b216",
+      "blob": "3a51ccfd3f55f5ff1ab2e85db8eb8df5a6b59989",
       "features": [
         "V03"
       ]
