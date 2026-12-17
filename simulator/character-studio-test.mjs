@@ -12,11 +12,14 @@ await page.locator('#clearCandidate').click();assert.equal(await page.locator('#
 await page.waitForFunction(()=>document.querySelector('#studioStatus')?.dataset.ready==='true'&&document.querySelector('#currentMeta')?.textContent.startsWith('Anatomical base'),{},{timeout:60000});
 assert.equal(await page.locator('#candidatePanel').isHidden(),true);assert.equal(await page.locator('#loadAthleticB').count(),0);
 assert.equal(await page.locator('#shapeMode').getAttribute('aria-pressed'),'true');
+const bundled=process.env.TTTC_EXPECT_VANGUARD==='1';
+if(bundled)await page.waitForFunction(()=>document.querySelector('#vanguardMeta')?.dataset.modelHash==='dfb230fc1f942f259dd00281a1186953ad602fc5d69067ce63e24b2aa439736b',{},{timeout:60000});
+else await page.waitForFunction(()=>document.querySelector('#studioStatus')?.textContent.includes('not included in this build'));
 for(const angle of [0,90,180,-90,45]){await page.locator('[data-angle="'+angle+'"]').click();await page.screenshot({path:'avatar-evidence/body-ac-'+angle+'.png',fullPage:true});}
-assert.equal(await page.locator('#vanguardView canvas').count(),0);
+assert.equal(await page.locator('#vanguardView canvas').count(),bundled?1:0);
 await page.locator('#vanguardStudioFile').setInputFiles({name:'fake.glb',mimeType:'model/gltf-binary',buffer:Buffer.from('invalid')});
 await page.waitForFunction(()=>document.querySelector('#studioStatus')?.textContent.includes('Vanguard rejected'));
-assert.equal(await page.locator('#vanguardView canvas').count(),0);
+assert.equal(await page.locator('#vanguardView canvas').count(),bundled?1:0);
 await page.locator('#turntable').click();await page.waitForFunction(()=>document.querySelector('#turntable')?.textContent==='Stop rotation');await page.waitForTimeout(300);await page.locator('#turntable').click();
 assert.equal(await page.locator('#turntable').textContent(),'360° auto rotate');
 await page.screenshot({path:'avatar-evidence/ac-review.png',fullPage:true});
