@@ -16,8 +16,8 @@ try{
  page.on('pageerror',e=>errors.push(e.message));
  await page.goto(base+'character-studio.html');
  await page.waitForFunction(()=>document.querySelector('#studioStatus')?.dataset.ready==='true');
- await page.locator('#candidateFile').setInputFiles(file);
- await page.waitForFunction(h=>document.querySelector('#candidateMeta')?.dataset.modelHash===h,sha,{timeout:60000});
+ await page.locator('#vanguardStudioFile').setInputFiles(file);
+ await page.waitForFunction(h=>document.querySelector('#vanguardMeta')?.dataset.modelHash===h,sha,{timeout:60000});
  const names=await page.locator('#clipName option').allTextContents();
  for(const name of ['Idle','Walk','Run','TPose'])assert.ok(names.some(n=>n.startsWith(name+' ·')));
  for(const name of ['Idle','Walk','Run','TPose']){
