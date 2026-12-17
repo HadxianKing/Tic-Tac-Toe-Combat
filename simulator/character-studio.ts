@@ -104,4 +104,30 @@ $('loadReferenceCandidate').onclick=()=>void loadBundledHero(true);
 async function loadBaseline(key:string,file?:File){const serial=++baselineSerial;try{say('Loading comparison A…');let bytes:ArrayBuffer,expected:string|undefined,label:string;if(file){if(file.size>30*1024*1024)throw Error('Model exceeds 30 MB');bytes=await file.arrayBuffer();label=file.name;}else{const assets:Record<string,[string,string,string]>={original:['avatar001-personal/avatar001.glb',MODEL,'Playable Hadxian v1'],anatomy:['avatar001-hero/hero-anatomy.glb',HERO_BLOB,'Anatomical base'],personal:['hadxian-hero-reference/hadxian-hero.glb','f45511fe1b3b06a893e0cbc531c4992f48be7882','Hadxian reference transfer 01']};const [path,hash,title]=assets[key];const r=await fetch(import.meta.env.BASE_URL+'models/'+path);if(!r.ok)throw Error('Model unavailable');bytes=await r.arrayBuffer();label=title;if(key==='original')expected=hash;else{const h=new TextEncoder().encode('blob '+bytes.byteLength+'\0'),buf=new Uint8Array(h.length+bytes.byteLength);buf.set(h);buf.set(new Uint8Array(bytes),h.length);const id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',buf)),x=>x.toString(16).padStart(2,'0')).join('');if(id!==hash)throw Error('Model identity mismatch');}}const a=await parse(bytes,expected);if(serial!==baselineSerial){disposeRoot(a.root);return;}if(!current)current=makeView($('currentView'));setAsset(current,a);baselineLabel=label;resetReview();$('currentMeta').textContent=label+' · '+meta(a);$('currentMeta').dataset.modelHash=a.hash;status.dataset.currentHash=a.hash;const sel=$('baselineModel') as HTMLSelectElement;if(file){sel.querySelector('option[value="local"]')?.remove();sel.add(new Option('Local: '+file.name,'local'));sel.value='local';}else{sel.querySelector('option[value="local"]')?.remove();sel.value=key;}say('Comparison A loaded. Review only.');sync();}catch(e){say('Comparison A rejected: '+String(e),true);}}
 ($('baselineModel') as HTMLSelectElement).onchange=e=>{const key=(e.target as HTMLSelectElement).value;if(key!=='local')void loadBaseline(key);};
 ($('baselineFile') as HTMLInputElement).onchange=e=>{const el=e.target as HTMLInputElement,file=el.files?.[0];if(file)void loadBaseline('local',file);el.value='';};
-void init().then(()=>{if(current?.asset)void loadBundledHero();});
+async function loadAthleticB(){
+ const serial=++loadSerial;
+ try{
+  say('Loading independent athletic body B01…');
+  const base=import.meta.env.BASE_URL+'models/hero-athletic-b/';
+  const [response,metadata]=await Promise.all([fetch(base+'hero-athletic-b01.glb'),fetch(base+'hero-athletic-b01.json')]);
+  if(!response.ok||!metadata.ok)throw Error('B01 is not generated; run python build-hero-athletic-b.py public/models/hero-athletic-b/hero-athletic-b01.glb or import the GLB locally');
+  const report=await metadata.json();
+  const a=await parse(await response.arrayBuffer(),report.sha256);
+  if(serial!==loadSerial){disposeRoot(a.root);return;}
+  if(a.joints!==0||a.triangles!==report.triangles||Math.abs(a.height-1.81539)>.002){disposeRoot(a.root);throw Error('B01 geometry mismatch');}
+  if(!candidate)candidate=makeView($('candidateView'));
+  setAsset(candidate,a);candidateLabel='Athletic humanoid B01';
+  resetReview();$('candidateMeta').textContent=candidateLabel+' · '+meta(a)+' · unrigged body study';
+  $('candidateMeta').dataset.modelHash=a.hash;delete $('candidateMeta').dataset.gitBlob;delete $('candidateMeta').dataset.textureMaps;
+  ($('clearCandidate') as HTMLButtonElement).disabled=false;
+  say('B01 loaded — original static body, not approved for combat.');sync();
+ }catch(e){say('B01 unavailable: '+String(e),true);}
+}
+async function compareBodies(){
+ Object.assign(state,{yaw:0,pitch:0,zoom:1,focus:'full',pose:'rest'});
+ shapeOnly=true;$('shapeMode').setAttribute('aria-pressed','true');$('shapeMode').textContent='Show textures';
+ await loadBaseline('anatomy');await loadAthleticB();poseChanged();
+}
+$('compareBodies').onclick=()=>void compareBodies();
+$('loadAthleticB').onclick=()=>void loadAthleticB();
+void init().then(()=>{if(current?.asset){if(new URLSearchParams(location.search).get('compare')==='ab')void compareBodies();else void loadBundledHero();}});
