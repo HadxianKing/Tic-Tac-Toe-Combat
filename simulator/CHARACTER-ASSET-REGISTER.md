@@ -54,3 +54,6 @@ Implemented local-only exact recovered asset import through Fighter appearance �
 
 ## Owner selection — 2026-12-16
 Retire Model B01 from active development, default viewer, build generation and public preview. Keep source and historical evidence; do not delete original records. Active candidates: A (MakeHuman anatomy plus its appearance derivative) and C (Vanguard local-only). A is the primary likeness/anatomy track; C is the native animation and rig comparison track. Neither is approved for gameplay. Preserve stable Hadxian fallback. No new public raw Vanguard delivery authorized.
+
+## Owner deployment direction — 2026-12-16 (supersedes local-only development decision)
+Owner explicitly directed hosted game use and automatic comparison display of Vanguard, asserting game usage rights. Implement integrated build resource from exact pinned recovered asset, no standalone GLB download or new raw binary commit. Browser-delivered resource can still be extracted; packaging does not establish a new license or prevent extraction. No additional Adobe-specific browser distribution clearance obtained. Verify original SHA-256, studio rendering, four native clips, one-click player selection and fallback; owner visual acceptance remains pending. A/C only. Stable game stays unchanged until separately reviewed.
