@@ -27,6 +27,7 @@ const $=(id:string)=>document.getElementById(id) as any;
 const avatarOverlay=new AvatarOverlay($('avatarStatus'));
 $('avatarFile').onchange=async()=>{const file=$('avatarFile').files?.[0];if(file&&await avatarOverlay.load(file))$('avatarScope').value='player';$('avatarFile').value='';};
 $('vanguardFile').onchange=async()=>{const file=$('vanguardFile').files?.[0];if(file){$('vanguardStatus').textContent='Checking local file…';if(await avatarOverlay.loadVanguard(file)){$('avatarScope').value='player';$('vanguardStatus').textContent='Verified Vanguard loaded in this session — check live HUD for render status.';}else $('vanguardStatus').textContent='Import rejected: '+$('avatarStatus').textContent;}$('vanguardFile').value='';};
+$('selectVanguard').onclick=async()=>{const button=$('selectVanguard');button.disabled=true;$('vanguardStatus').textContent='Loading Vanguard…';try{if(await avatarOverlay.loadBuiltInVanguard()){$('avatarScope').value='player';$('vanguardStatus').textContent='Vanguard selected — experimental combat skin.';}else $('vanguardStatus').textContent='Vanguard unavailable: '+$('avatarStatus').textContent;}catch(e){$('vanguardStatus').textContent='Vanguard unavailable: '+String(e);}finally{button.disabled=false;}};
 $('restoreAvatar').onclick=async()=>{if(await avatarOverlay.loadDefault()){$('avatarScope').value='player';$('vanguardStatus').textContent='Hadxian restored.';}};
 $('avatarScope').onchange=()=>avatarOverlay.setScope($('avatarScope').value);
 void avatarOverlay.loadDefault().then(ok=>{if(ok)$('avatarScope').value='player';});
