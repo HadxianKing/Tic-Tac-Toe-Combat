@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "124fe291cad905192a5c587a880f571aff47ac9a",
+  "registerBlob": "3a648ae3627d0d103886da4b01519094ff2f396f",
   "files": [
     {
       "path": "academy.ts",
@@ -166,14 +166,14 @@
     },
     {
       "path": "character-studio-test.mjs",
-      "blob": "3bfedfa39e7a430502b249129c158d64e584345e",
+      "blob": "7ef540dd23fb007e469e2b6f1a1ece8d5a77b32e",
       "features": [
         "V03"
       ]
     },
     {
       "path": "character-studio.html",
-      "blob": "1407b1e70ee45b8cf8b868185354b1b729879d02",
+      "blob": "96a6109584524515f315a3c7aa81a6bc17f2c700",
       "features": [
         "V03",
         "V10"
@@ -181,7 +181,7 @@
     },
     {
       "path": "character-studio.ts",
-      "blob": "cea8e445d04b9530f9eacd33df16a38e83800e82",
+      "blob": "c76f6948e00c59f6297cd6d1995cfff7400817fc",
       "features": [
         "V03",
         "V05",
