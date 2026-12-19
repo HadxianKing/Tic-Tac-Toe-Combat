@@ -85,7 +85,7 @@ jobs:
       - name: Checkout pinned hero appearance review
         uses: actions/checkout@v4
         with:
-          ref: 8eb8fa393ac41fc14abd69f2dacd2de110f4ec8b
+          ref: e4cab6a8fff49aebfdda585a00e68c72d21d02c4
           path: hero-review-source
           persist-credentials: false
       - name: Checkout pinned original Vanguard game asset
