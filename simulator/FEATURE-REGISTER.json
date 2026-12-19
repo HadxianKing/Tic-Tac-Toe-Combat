@@ -1126,9 +1126,9 @@
         "crowd.ts",
         "melee-contact.ts"
       ],
-      "acceptance": "Lead teep jab reach, rear longer, support pivot/high hip and head/shin contact; same timing. Shared full reference Cannon leg trajectory, support foot and hip rotation, nearest low-kick target, target eligibility and radii; sampling frequency/physical pose and measured effective range remain open.",
-      "verification": "Common leg geometry and reference contact lanes candidate; CI pending",
-      "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2",
+      "acceptance": "Lead teep jab reach, rear longer, support pivot/high hip and head/shin contact; same timing. Shared full reference Cannon leg trajectory, support foot and hip rotation, nearest low-kick target, target eligibility and radii; sampling frequency/physical pose and measured effective range remain open. KP-HK-001: at head-kick apex, mirrored side-on chest, counter-swing of kicking-side arm, target-facing head, articulated kicking foot, and contact-capped rotation; verify visual deformation.",
+      "verification": "Shared Cannon key-position candidate: local 179/179 tests passed, including mirrored apex, opponent gaze, arm reach, contact cap, recovery, and clean/blocked high kicks in standard 1v1 and 1v2; hosted browser and owner visual review pending.",
+      "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2; KEY-POSITIONS.md (KP-HK-001, owner reference)",
       "modeEvidence": {
         "duel-1v1": "not certified",
         "crowd-1v1": "not certified",
@@ -4546,7 +4546,10 @@
       "AUD-K01 reference grip shifts from nape to shoulder frame with distance",
       "AUD-L01 common foot planner moves actual crowd steps ",
       "Vanguard local importer rejects unrelated and forged same-size GLBs",
-      "Vanguard calibration maps independent synthetic rig to all 17 physical parts"
+      "Vanguard calibration maps independent synthetic rig to all 17 physical parts",
+      "KP-HK-001 mirrored high-kick apex turns torso, counter-swings arm and keeps gaze on target",
+      "KP-HK-001 confirmed contact limits head-kick axial turn until recovery and resets for next strike",
+      "KP-HK-001 unified game lead/rear kicks preserve head hits and real guard interceptions"
     ],
     "assetTestNames": [
       "all 17 registered CC0 clips match source manifest and contain humanoid animation"

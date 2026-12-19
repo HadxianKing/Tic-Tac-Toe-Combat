@@ -1,4 +1,4 @@
-import {solve2BoneIK,safeLimbQuat} from './vendor/rfc/src/fighter/kinematics/LimbKinematics.js';
+import {solve2BoneIK,safeLimbQuat,solveArticulatedFoot} from './vendor/rfc/src/fighter/kinematics/LimbKinematics.js';
 import type {BodyPose} from './recovery';
 import * as T from 'three';
 // Shared attack movement and contact radius; values copied from the two-fighter reference.
@@ -27,8 +27,40 @@ export function kneeTrajectory(hip:T.Vector3,oldKnee:T.Vector3,target:T.Vector3,
 // Anatomical side mapping is independent of camera and shared across adapters.
 export function strikeSideIndex(strike:string,southpaw=false):0|1{return (((strike.startsWith('lead')||['jab','hook','shortPunch'].includes(strike))?0:1)^(southpaw?1:0)) as 0|1;}
 
+// KP-HK-001: owner-supplied head-kick impact/apex reference (LFA 248).
+// All values are animation calibration estimates, not measured joint angles.
+// Keep the opponent-facing gaze independent of axial rotation and rebuild both
+// arm chains from their rotated shoulders; no detached gloves or extra reach.
+export const HEAD_KICK_APEX={pelvisYaw:1.36,chestYaw:1.57,armBack:.31,armDown:.44,armOut:.16} as const;
+function applyHeadKickUpperPose(p:BodyPose,j:0|1,w:number,dir:T.Vector3,goal:T.Vector3){
+ const up=new T.Vector3(0,1,0),lateral=new T.Vector3(-dir.z,0,dir.x),sign=j===0?-1:1;
+ // +X is the canonical rig's facial forward axis. Keep the gaze on the
+ // opponent even while the chest opens nearly perpendicular to that line.
+ const gaze=goal.clone().sub(p.head.p);
+ if(gaze.lengthSq()>1e-6){
+  const yaw=Math.atan2(-gaze.z,gaze.x),pitch=T.MathUtils.clamp(Math.atan2(gaze.y,Math.hypot(gaze.x,gaze.z)),-.30,.30);
+  const look=new T.Quaternion().setFromEuler(new T.Euler(0,yaw,pitch,'YXZ'));
+  p.head.q.slerp(look,w);p.neck.q.slerp(look,.55*w);
+ }
+ // Kicking-side hand travels back and down, opposite the kick's forward
+ // extension; the other hand stays nearer the opponent and upper body.
+ for(const k of [0,1]){
+  const side=k===0?'left':'right',upper=p[side+'UpperArm'],glove=p[side+'Glove'];
+  const shoulder=upper.p.clone().add(new T.Vector3(0,.175,0).applyQuaternion(upper.q));
+  const goal=k===j?shoulder.clone().addScaledVector(dir,-HEAD_KICK_APEX.armBack).addScaledVector(up,-HEAD_KICK_APEX.armDown).addScaledVector(lateral,sign*HEAD_KICK_APEX.armOut):
+   p.head.p.clone().addScaledVector(dir,.20).addScaledVector(up,-.14).addScaledVector(lateral,-sign*.20);
+  const end=glove.p.clone().lerp(goal,w),reach=end.clone().sub(shoulder);
+  if(reach.length()>.65)end.copy(shoulder).add(reach.setLength(.65));
+  if(reach.length()<.09)end.copy(shoulder).addScaledVector(up,-.09);
+  const elbow=solve2BoneIK(shoulder,end,.35,.31,lateral.clone().multiplyScalar(k===0?-1:1).addScaledVector(up,-.55));
+  p[side+'UpperArm']={p:shoulder.clone().lerp(elbow,.5),q:safeLimbQuat(shoulder,elbow,dir,up)};
+  p[side+'Forearm']={p:elbow.clone().lerp(end,.5),q:safeLimbQuat(elbow,end,dir,up)};
+  p[side+'Glove']={p:end,q:glove.q};
+ }
+}
 // Reference Cannon leg-pose geometry shared with the crowd adapter. Bone lengths and radii unchanged.
-export function applyLegStrikePose(p:BodyPose,strike:string,j:0|1,w:number,phase:number,dir:T.Vector3,forward:T.Vector3,target:()=>T.Vector3){
+export function applyLegStrikePose(p:BodyPose,strike:string,j:0|1,w:number,phase:number,dir:T.Vector3,forward:T.Vector3,target:()=>T.Vector3,turnWeight=w){
+ if(w<=1e-6)return;
  const s=j===0?'left':'right',up=new T.Vector3(0,1,0);
       if(/knee/i.test(strike)){
         const drive=.17*w;for(const n of ['pelvis','abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove'])p[n].p.addScaledVector(dir,drive);
@@ -44,7 +76,7 @@ export function applyLegStrikePose(p:BodyPose,strike:string,j:0|1,w:number,phase
         supportAnkle.y+=.125*w*lift; // rise onto the ball of the supporting foot
         const sideAxis=new T.Vector3(0,0,j===0?-1:1).applyQuaternion(p.pelvis.q).setY(0).normalize();
         const rollAxis=new T.Vector3().crossVectors(sideAxis,up).normalize(),pivot=p.pelvis.p.clone();
-        const roll=new T.Quaternion().setFromAxisAngle(rollAxis,.96*w*lift),yaw=new T.Quaternion().setFromAxisAngle(up,(j===0?-1:1)*1.36*w);
+        const roll=new T.Quaternion().setFromAxisAngle(rollAxis,.96*w*lift),yaw=new T.Quaternion().setFromAxisAngle(up,(j===0?-1:1)*(high?HEAD_KICK_APEX.pelvisYaw*turnWeight:1.36*w));
         const twist=yaw.clone().multiply(roll);
         p.pelvis.q.premultiply(twist);p.pelvis.p.addScaledVector(dir,.14*w).addScaledVector(up,.175*w*lift);
         const sh=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?.15:-.15).applyQuaternion(p.pelvis.q));
@@ -56,8 +88,10 @@ export function applyLegStrikePose(p:BodyPose,strike:string,j:0|1,w:number,phase
         const sk=solve2BoneIK(actualHip,supportAnkle,.42,.40,forward);
         p[support+'Thigh']={p:actualHip.clone().lerp(sk,.5),q:safeLimbQuat(actualHip,sk,forward,up)};p[support+'Shin']={p:sk.clone().lerp(supportAnkle,.5),q:safeLimbQuat(sk,supportAnkle,forward,up)};
         const supportFoot=p[support+'Foot'],toeDir=forward.clone().applyQuaternion(yaw).setY(0).normalize(),heelAxis=new T.Vector3().crossVectors(up,toeDir).normalize();supportFoot.p.addScaledVector(up,.06*w);supportFoot.q.premultiply(yaw).premultiply(new T.Quaternion().setFromAxisAngle(heelAxis,.60*w));
-        const counter=new T.Quaternion().setFromAxisAngle(new T.Vector3().crossVectors(up,dir).normalize(),-.66*w*lift).multiply(yaw);
+        const chestYaw=high?new T.Quaternion().setFromAxisAngle(up,(j===0?-1:1)*HEAD_KICK_APEX.chestYaw*turnWeight):yaw;
+        const counter=new T.Quaternion().setFromAxisAngle(new T.Vector3().crossVectors(up,dir).normalize(),-.66*w*lift).multiply(chestYaw);
         for(const n of ['abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove']){p[n].p.sub(pivot).applyQuaternion(counter).add(p.pelvis.p);p[n].q.premultiply(counter);}
+        if(high)applyHeadKickUpperPose(p,j,w,dir,headGoal);
       }
       if(!round&&!/LowKick|knee/i.test(strike)){const drive=(j===0?.13:.24)*w;for(const n of ['pelvis','abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove'])p[n].p.addScaledVector(dir,drive);const support=j===0?'right':'left',sh=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?.15:-.15).applyQuaternion(p.pelvis.q)),ank=p[support+'Shin'].p.clone().add(new T.Vector3(0,-.20,0).applyQuaternion(p[support+'Shin'].q));const offset=sh.clone().sub(ank);if(offset.length()>.817){const fix=ank.clone().add(offset.setLength(.817)).sub(sh);for(const n of ['pelvis','abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove'])p[n].p.add(fix);}const h=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?.15:-.15).applyQuaternion(p.pelvis.q)),k=solve2BoneIK(h,ank,.42,.40,forward);p[support+'Thigh']={p:h.clone().lerp(k,.5),q:safeLimbQuat(h,k,forward,up)};p[support+'Shin']={p:k.clone().lerp(ank,.5),q:safeLimbQuat(k,ank,forward,up)};}
       const hip=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?-.15:.15).applyQuaternion(p.pelvis.q));
@@ -73,7 +107,12 @@ export function applyLegStrikePose(p:BodyPose,strike:string,j:0|1,w:number,phase
       }
       p[s+'Thigh']={p:hip.clone().lerp(knee,.5),q:safeLimbQuat(hip,knee,forward,up)};
       p[s+'Shin']={p:knee.clone().lerp(ankle,.5),q:safeLimbQuat(knee,ankle,forward,up)};
-      p[s+'Foot']={p:ankle.clone().addScaledVector(dir,/kick/i.test(strike)?.08*w:0).add(new T.Vector3(0,-.035,0)),q:p[s+'Foot'].q};
+      const foot={p:ankle.clone().addScaledVector(dir,/kick/i.test(strike)?.08*w:0).add(new T.Vector3(0,-.035,0)),q:p[s+'Foot'].q};
+      if(high){
+        const articulated=solveArticulatedFoot(ankle,knee,p[s+'Shin'].q,foot.p,foot.q,true,'ROUNDHOUSE',w,dir,up);
+        foot.p.lerp(articulated.p,w);foot.q=foot.q.clone().slerp(articulated.q,w);
+      }
+      p[s+'Foot']=foot;
 
 }
 export function nearestLegTarget(a:T.Vector3,b:T.Vector3,attacker:T.Vector3){return (a.distanceToSquared(attacker)<b.distanceToSquared(attacker)?a:b).clone();}

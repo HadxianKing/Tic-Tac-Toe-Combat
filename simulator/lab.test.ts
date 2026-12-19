@@ -621,3 +621,52 @@ test('Vanguard calibration maps independent synthetic rig to all 17 physical par
  const cal=calibrateVanguard(root);assert.equal(cal.parts.length,17);assert.equal(new Set(cal.joints.map(j=>j.part)).size,17);assert.equal(cal.joints.length,24);assert.ok(cal.joints.every(j=>[...j.offset,...j.linear.flat()].every(Number.isFinite)));
  const arm=cal.joints.find(j=>j.bone==='mixamorig:LeftArm')!;assert.ok(Math.abs(arm.offset[1]-.175)<1e-8);
 });
+
+import {applyLegStrikePose,HEAD_KICK_APEX} from './combat-shared';
+import type {BodyPose} from './recovery';
+test('KP-HK-001 mirrored high-kick apex turns torso, counter-swings arm and keeps gaze on target',async()=>{
+ const l=await createLab('cannon');try{
+  for(let i=0;i<24;i++)l.step();
+  const base=l.rigPose() as BodyPose,copy=()=>Object.fromEntries(Object.entries(base).map(([k,v])=>[k,{p:v.p.clone(),q:v.q.clone()}]));
+  const forward=new T.Vector3(1,0,0).applyQuaternion(base.pelvis.q).setY(0).normalize(),lateral=new T.Vector3(-forward.z,0,forward.x);
+  const goal=base.head.p.clone().addScaledVector(forward,1.03);
+  for(const j of [0,1] as const){
+   const p=copy(),strike=j===0?'leadHighKick':'rearHighKick',side=j===0?'left':'right',sign=j===0?-1:1;
+   applyLegStrikePose(p,strike,j,1,.5,forward,forward,()=>goal.clone());
+   const chest=new T.Vector3(1,0,0).applyQuaternion(p.chest.q).setY(0).normalize(),face=new T.Vector3(1,0,0).applyQuaternion(p.head.q),target=goal.clone().sub(p.head.p).normalize();
+   assert.ok(chest.dot(lateral)*-sign>.65,'torso opens to the correct mirrored side');
+   assert.ok(face.dot(target)>.94,'head follows opponent independently of chest');
+   const shoulder=p[side+'UpperArm'].p.clone().add(new T.Vector3(0,.175,0).applyQuaternion(p[side+'UpperArm'].q));
+   const counter=p[side+'Glove'].p.clone().sub(shoulder);
+   assert.ok(counter.dot(forward)<-.27&&counter.y<-.39,'same-side hand sweeps back and down');
+   assert.ok(Math.abs(counter.length()-Math.hypot(HEAD_KICK_APEX.armBack,HEAD_KICK_APEX.armDown,HEAD_KICK_APEX.armOut))<.01,'arm remains within anatomical reach');
+   for(const v of Object.values(p))assert.ok([...v.p.toArray(),...v.q.toArray()].every(Number.isFinite));
+   const restored=copy();applyLegStrikePose(restored,strike,j,0,1,forward,forward,()=>goal.clone());assert.deepEqual(restored,base,'recovery restores original stance');
+   const capped=copy();applyLegStrikePose(capped,strike,j,1,.5,forward,forward,()=>goal.clone(),.80);
+   const cappedChest=new T.Vector3(1,0,0).applyQuaternion(capped.chest.q).setY(0).normalize();
+   assert.ok(cappedChest.dot(forward)>chest.dot(forward)+.10,'confirmed contact cap prevents further axial turn at apex');
+  }
+ }finally{l.dispose();}
+});
+test('KP-HK-001 confirmed contact limits head-kick axial turn until recovery and resets for next strike',()=>{
+ const a=new Actions();a.start('rearHighKick');a.time=a.duration*.30;a.noteHighKickContact();const cap=a.envelope;
+ a.time=a.duration*.50;assert.equal(a.highKickTurnWeight,cap);assert.equal(a.envelope,1,'extension timing unchanged by contact');
+ a.time=a.duration*.90;assert.equal(a.highKickTurnWeight,a.envelope);
+ a.start('leadHighKick');a.time=a.duration*.50;assert.equal(a.highKickTurnWeight,1);
+ a.start('rearBodyKick');a.time=a.duration*.30;a.noteHighKickContact();a.time=a.duration*.50;assert.equal(a.highKickTurnWeight,1);
+});
+test('KP-HK-001 unified game lead/rear kicks preserve head hits and real guard interceptions',()=>{
+ for(const count of [1,2])for(const mode of ['idle','defensive'] as const)for(const button of ['leadKick','rearKick'] as const){
+  const l=createCrowd(new T.Scene(),count,'classic','classic',['classic'],'idle');try{
+   for(let n=0;n<180&&l.position(0).distanceTo(l.position(1))>1.06;n++){const d=l.position(1).sub(l.position(0)).setY(0).normalize();l.step({x:d.x,z:d.z});}
+   for(let n=0;n<12;n++)l.step();
+   if(mode==='defensive')l.setMode(mode);
+   l.action(button,'up');assert.ok(l.metrics().action.punch?.endsWith('HighKick'));
+   assert.equal(l.metrics().totalHits,0,'the key pose does not award a hit at issuance');
+   for(let n=0;n<27;n++)l.step();
+   const m=l.metrics();assert.equal(m.totalHits,1);
+   assert.match(m.practice.last,mode==='defensive'?/blocked guard|blocked head/:/· head$/);
+   assert.equal(m.practice.health[1],mode==='defensive'?95:80);
+  }finally{l.dispose();}
+ }
+});

@@ -29,6 +29,10 @@ export const HOLD_MS=220;
 export class Actions {
  mode:'free'|'entering'|'clinch'|'exiting'='free';
  punch:Strike|null=null;queued:Strike|null=null;time=0;modeTime=0;close=false;clinchRange:'close'|'extended'='extended';extending=false;last='Ready';count=0;
+ // First confirmed high-kick contact arrests additional axial rotation, not recovery.
+ private highKickTurnCap=1;
+ get highKickTurnWeight(){return Math.min(this.envelope,this.highKickTurnCap);}
+ noteHighKickContact(){if(/HighKick$/.test(this.punch??''))this.highKickTurnCap=Math.min(this.highKickTurnCap,this.envelope);}
  press(a:Action,gesture:Gesture='neutral',held=false,override?:Strike){
   if(a==='clinch'){
    this.punch=null;this.queued=null;this.time=0;
@@ -46,7 +50,7 @@ export class Actions {
  }
  // Preserve the reference single buffered slot (latest eligible input wins).
  requestStrike(a:Strike){if(this.punch){this.queued=a;return false;}this.start(a);return true;}
- start(a:Strike){this.punch=a;this.time=0;this.count++;this.last=strikeLabels[a];}
+ start(a:Strike){this.highKickTurnCap=1;this.punch=a;this.time=0;this.count++;this.last=strikeLabels[a];}
  update(dt:number,gap:number,standing:boolean,canSeparate=true,pressure=false){
   this.modeTime+=dt;
   this.close=standing&&(this.close?gap<1.00:gap<=.91);

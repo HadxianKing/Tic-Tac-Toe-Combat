@@ -162,7 +162,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
       p[s+'Forearm']={p:elbow.clone().lerp(end,.5),q:safeLimbQuat(elbow,end,forward,up)};
       p[s+'Glove']={p:end.clone(),q:glove.q};
     });
-    if(strike&&legStrike(strike)){applyLegStrikePose(p,strike,sideIndex(i,strike),w,a.time/a.duration,dir,forward,()=>kickGoal(i,strike));gaitStates[i].suspended=true;}
+    if(strike&&legStrike(strike)){applyLegStrikePose(p,strike,sideIndex(i,strike),w,a.time/a.duration,dir,forward,()=>kickGoal(i,strike),a.highKickTurnWeight);gaitStates[i].suspended=true;}
   }
   function cannonPush(i:number){const f=fighters[i],p=f.currentPoseTarget;if(!p||f.ragdollMode!=='HYBRID')return;const forward=toward(i),w=Math.sin(Math.PI*Math.min(1,actions.modeTime/.45));for(const [j,s] of sides.entries()){const upper=p[s+'UpperArm'],shoulder=upper.p.clone().add(new T.Vector3(0,.175,0).applyQuaternion(upper.q)),goal=p[s+'Glove'].p.clone().lerp(bodyAt(1-i,'chest').addScaledVector(forward,-.08),w);const d=goal.clone().sub(shoulder);if(d.length()>.64)goal.copy(shoulder).add(d.setLength(.64));const elbow=solve2BoneIK(shoulder,goal,.35,.31,new T.Vector3(0,-1,j===0?-.3:.3));p[s+'UpperArm']={p:shoulder.clone().lerp(elbow,.5),q:safeLimbQuat(shoulder,elbow,forward,up)};p[s+'Forearm']={p:elbow.clone().lerp(goal,.5),q:safeLimbQuat(elbow,goal,forward,up)};p[s+'Glove'].p.copy(goal);}}
   function rapierHands(i:number){
@@ -245,6 +245,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
     const j=checkLeg[defender],checkBlocked=j>=0&&/LowKick/.test(strike)&&(()=>{const center=bodyAt(defender,engine==='cannon'?sides[j]+'Shin':sides[j]+' shin'),target={zone:'check',center,radius:.13};return guardInterception(before,after,hit,[target],.12);})();const blocked=armBlocked||checkBlocked;
     if(!hit&&!blocked)return;const zone=hit?.zone??(checkBlocked?'check':'guard');
     if(!practice.land(i,serial,blocked?'blocked '+zone:zone,(blocked?guardChip(false):baseStrikeDamage(strike))*(grapple.active?grapple.damageScale(i):actions.mode==='clinch'?turnDamageScale(turnIntent[defender]):1)))return;
+    if(engine==='cannon')attackState(i).noteHighKickContact();
     if(grapple.active){groundDamage=true;if(defender===grapple.bottom)grapple.noteBottomHit();}
     const f=fighters[1-i],d=position(1-i).sub(position(i));d.y=0;d.normalize();
     if(practice.health[1-i]<=0){if(grapple.active)finishGround(false);fall(1-i);return;}
