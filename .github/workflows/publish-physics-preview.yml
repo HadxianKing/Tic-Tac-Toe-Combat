@@ -19,8 +19,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           # Explicitly pinned test build; update only after review.
-          ref: f7c6230c37f7becff384be6924cf38b074775d8c
+          ref: dc3770961f67a436c9e220bafa165468512fab90
           persist-credentials: false
+      - name: Checkout pinned original Vanguard game asset
+        uses: actions/checkout@v4
+        with:
+          ref: dbaa0ebaaac11e283286da0e687c0ab2ba3b2274
+          path: vanguard-source
+          persist-credentials: false
+          sparse-checkout: character-library/characters/vanguard/models
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -35,7 +42,11 @@ jobs:
           echo "f61f4be4b2ed111be185168a5e033e4677196724fb7a081addd27b7efbae40bd  public/models/avatar001-personal/avatar001.glb" | sha256sum -c -
       - name: Install, test and build the unified simulator
         working-directory: simulator
+        env:
+          TTTC_VANGUARD_GLB: ${{ github.workspace }}/vanguard-source/character-library/characters/vanguard/models/fighter.glb
         run: |
+          node build-hadxian-reference.mjs
+          test "$(git hash-object public/models/hadxian-hero-reference/hadxian-hero.glb)" = "f45511fe1b3b06a893e0cbc531c4992f48be7882"
           npm install --ignore-scripts --no-audit --no-fund
           node audit-register.mjs --check
           npm test
@@ -56,13 +67,17 @@ jobs:
           test -f dist/index.html
       - name: Browser and gameplay evidence on the single build
         working-directory: simulator
+        env:
+          TTTC_EXPECT_VANGUARD: '1'
         run: |
           export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
           npm run preview -- --port 4173 >/tmp/tttc-preview.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           npx playwright-core install ffmpeg
+          node unified-runtime-test.mjs
           node roster-customizer-test.mjs
           node character-studio-test.mjs
+          node vanguard-private-test.mjs
           node avatar-record-test.mjs
           npm run test:browser
           test -f dist/models/avatar001-default.json
@@ -82,53 +97,24 @@ jobs:
           cmp dist/index.html dist/personal/index.html
           cmp dist/character-studio.html dist/personal/character-studio.html
           cmp dist/models/avatar001-personal/avatar001.glb dist/personal/models/avatar001-personal/avatar001.glb
-      - name: Checkout pinned hero appearance review
-        uses: actions/checkout@v4
-        with:
-          ref: e4cab6a8fff49aebfdda585a00e68c72d21d02c4
-          path: hero-review-source
-          persist-credentials: false
-      - name: Checkout pinned original Vanguard game asset
-        uses: actions/checkout@v4
-        with:
-          ref: dbaa0ebaaac11e283286da0e687c0ab2ba3b2274
-          path: vanguard-source
-          persist-credentials: false
-          sparse-checkout: character-library/characters/vanguard/models
-      - name: Verify and build independent character review
-        working-directory: hero-review-source/simulator
-        env:
-          TTTC_VANGUARD_GLB: ${{ github.workspace }}/vanguard-source/character-library/characters/vanguard/models/fighter.glb
-          TTTC_EXPECT_VANGUARD: '1'
+      - name: Publish character studio route from the same tested game
+        working-directory: simulator
         run: |
-          node build-hadxian-reference.mjs
-          test "$(git hash-object public/models/hadxian-hero-reference/hadxian-hero.glb)" = "f45511fe1b3b06a893e0cbc531c4992f48be7882"
-          npm install --ignore-scripts --no-audit --no-fund
-          node audit-register.mjs --check
-          npm test
-          npm run build -- --base=./
-          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
-          fuser -k 4173/tcp || true
-          npm run preview -- --port 4173 --strictPort >/tmp/tttc-hero-review.log 2>&1 &
-          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/models/hadxian-hero-reference/validation.json >/tmp/hero-validation.json && break; sleep 1; done
-          node -e "if(require('/tmp/hero-validation.json').modelGitBlob!=='f45511fe1b3b06a893e0cbc531c4992f48be7882')process.exit(1)"
-          node character-studio-test.mjs
-          node vanguard-private-test.mjs
-          dest=../../simulator/dist/hero-review
-          mkdir -p "$dest"
-          # The asset is included in the game bundle, not as a standalone GLB download.
+          # Same compiled assets at every route. No standalone Vanguard GLB.
           if find dist -type f -name '*.glb' -exec sha256sum {} + | grep -q '^dfb230fc1f942f259dd00281a1186953ad602fc5d69067ce63e24b2aa439736b '; then exit 1; fi
-          cp -a dist/. "$dest/"
+          cp -a dist/personal dist/hero-review
+          dest=dist/hero-review
           cp "$dest/index.html" "$dest/combat.html"
           cp "$dest/character-studio.html" "$dest/index.html"
           sed -i 's@href="./index.html">Return to combat@href="./combat.html">Return to combat@g' "$dest/index.html" "$dest/character-studio.html"
           test ! -e "$dest/models/hero-athletic-b"
           test "$(git hash-object "$dest/models/hadxian-hero-reference/hadxian-hero.glb")" = "f45511fe1b3b06a893e0cbc531c4992f48be7882"
+          cmp dist/index.html "$dest/combat.html"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: hadxian-hero-inspection-evidence
-          path: hero-review-source/simulator/avatar-evidence
+          path: simulator/avatar-evidence
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         if: always()
