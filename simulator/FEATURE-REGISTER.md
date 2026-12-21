@@ -156,7 +156,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 |---|---|---|---|---|---|
 | V01 | Ten skins, color/hair/beard customization | I | I | P1 | Preserve original art; no altered physical ability; live crowd skin swap currently rebuilds. |
 | V02 | Original athletic smooth segmented prototype | I | I | P1 | 17 parts; automated swaps preserve state; visual and mobile signoff pending. |
-| V03 | Avatar 001 playable original detailed skin | I | I | P0 | Avatar 001 default player on common build when generated package is available; off/player/all; detach before style/load; no combat writes. Visual contact, deformation and performance not accepted. Personal v1 model stored and validated on prior branch; unified candidate must verify exact model hash and active skin. Likeness, mobile and full combat acceptance remain open. Character Studio exact-mesh inspection, local candidate comparison and review export implemented; browser review pending. Tested active-avatar preview and separate unapproved anatomical mesh comparison merged. Body-first two-slot comparison, shape-only view, 15-item owner review with corrections and asset identity; legacy local import subject to rights, no gameplay approval. Owner selected A and C only; B01 retired from active generation, publishing and selection, historical source retained. Synchronized A/C inspection with automatic Vanguard game-asset loading, native clips and one-click experimental gameplay; optional exact local override. Owner directed hosted game integration on 2026-12-16. No standalone original GLB download; browser game asset remains extractable, Adobe-specific browser delivery clarification not obtained. No approved combat deformation. |
+| V03 | Avatar 001 playable original detailed skin | I | I | P0 | Avatar 001 default player on common build when generated package is available; off/player/all; detach before style/load; no combat writes. Visual contact, deformation and performance not accepted. Personal v1 model stored and validated on prior branch; unified candidate must verify exact model hash and active skin. Likeness, mobile and full combat acceptance remain open. Character Studio exact-mesh inspection, local candidate comparison and review export implemented; browser review pending. Tested active-avatar preview and separate unapproved anatomical mesh comparison merged. Body-first two-slot comparison, shape-only view, 15-item owner review with corrections and asset identity; legacy local import subject to rights, no gameplay approval. Owner selected A and C only; B01 retired from active generation, publishing and selection, historical source retained. Synchronized A/C inspection with automatic Vanguard game-asset loading, native clips and one-click experimental gameplay; optional exact local override. Owner directed hosted game integration on 2026-12-16. No standalone original GLB download; browser game asset remains extractable, Adobe-specific browser delivery clarification not obtained. No approved combat deformation. On 2026-12-21 owner authorized Model A and C gameplay exposure; exact anatomical source and appearance derivative share 163-to-17 mapping, direct distinct matchup/swap, original fallback, no physics changes. Independent deformation and physical-mobile checks remain open; reusable body components are not separated yet. |
 | V04 | Canonical 17-part physical rig and full-body preview | P | P | P0 | Common segment dimensions; preview only, continuous weighted skin/hierarchy pending. |
 | V05 | Actual weighted humanoid, textures, twist, finger/toe joints | P | P | P0 | Original or cleared CC0, rest/bone map, physical pose adapter; same skeleton all avatars. Original 53-joint weighted procedural reconstruction available; render transforms only, independent finger/toe motion, textures and physical constraints pending. Personal v1 model stored and validated on prior branch; unified candidate must verify exact model hash and active skin. Likeness, mobile and full combat acceptance remain open. Hero v2 requires new sculpt, surface materials and deformation review; v1 remains rejected visual baseline. Reference transfer 01 committed with front shorts UV and approximate face colors; not a finished likeness or gameplay skin. Body-first two-slot comparison, shape-only view, 15-item owner review with corrections and asset identity; legacy local import subject to rights, no gameplay approval. |
 | V06 | Licensed imported animation viewer, actual track audit | I | I | P1 | 17 manifest entries audited separately; no static mesh treated as animation. |
@@ -289,7 +289,8 @@ These identifiers are present in source, not proof of actual contact, animation,
 | `camera` | arcade, cinematic, fixed, orbit, referee |
 | `toughness` | 1, 2, 3, 4, 5 |
 | `fighterVisual` | arcade, athletic |
-| `avatarScope` | off, player, all |
+| `modelAVariant` | personal, base |
+| `avatarScope` | off, player, all, compare |
 | `lessonSelect` | Generated at runtime |
 | `fighterPreset` | Generated at runtime |
 | `preGrip` | Generated at runtime |
@@ -324,7 +325,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (147 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (148 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -473,4 +474,5 @@ Source-derived literal-name extraction (147 simulator literals, 1 asset literals
 - KP-HK-001 mirrored high-kick apex turns torso, counter-swings arm and keeps gaze on target
 - KP-HK-001 confirmed contact limits head-kick axial turn until recovery and resets for next strike
 - KP-HK-001 unified game lead/rear kicks preserve head hits and real guard interceptions
+- Model A exact source maps 163 native joints to 17 physical parts and follows live head-kick geometry
 - all 17 registered CC0 clips match source manifest and contain humanoid animation

@@ -25,12 +25,18 @@ import {LOADOUT_BUTTONS,LOADOUT_MODES,defaultLoadout,cleanLoadout,customStrike,u
 import {combatFrame,combatAzimuth,cameraDirection,screenMovement,combatMovement,groundScreenMovement,followGoal,trackingYaw,sideForView,type CameraMode} from './camera';
 const $=(id:string)=>document.getElementById(id) as any;
 const avatarOverlay=new AvatarOverlay($('avatarStatus'));
+const compareRequested=new URLSearchParams(location.search).get('models')==='compare';
+const modelVariant=()=> $('modelAVariant').value==='base'?'base' as const:'personal' as const;
+async function selectImportedMatchup(swap=false){const buttons=['selectModelA','selectVanguard','compareModels','swapModels','restoreAvatar'].map(id=>$(id));buttons.forEach(b=>b.disabled=true);try{if(await avatarOverlay.loadComparison(swap,modelVariant())){$('avatarScope').value='compare';$('vanguardStatus').textContent='Model A and Vanguard selected for this match.';return true;}return false;}finally{buttons.forEach(b=>b.disabled=false);}}
+$('selectModelA').onclick=async()=>{if(await avatarOverlay.loadModelA(modelVariant())){$('avatarScope').value='player';$('vanguardStatus').textContent='Model A selected.';}};
+$('compareModels').onclick=()=>selectImportedMatchup(false);
+$('swapModels').onclick=()=>selectImportedMatchup(true);
 $('avatarFile').onchange=async()=>{const file=$('avatarFile').files?.[0];if(file&&await avatarOverlay.load(file))$('avatarScope').value='player';$('avatarFile').value='';};
 $('vanguardFile').onchange=async()=>{const file=$('vanguardFile').files?.[0];if(file){$('vanguardStatus').textContent='Checking local file…';if(await avatarOverlay.loadVanguard(file)){$('avatarScope').value='player';$('vanguardStatus').textContent='Verified Vanguard loaded in this session — check live HUD for render status.';}else $('vanguardStatus').textContent='Import rejected: '+$('avatarStatus').textContent;}$('vanguardFile').value='';};
 $('selectVanguard').onclick=async()=>{const button=$('selectVanguard');button.disabled=true;$('vanguardStatus').textContent='Loading Vanguard…';try{if(await avatarOverlay.loadBuiltInVanguard()){$('avatarScope').value='player';$('vanguardStatus').textContent='Vanguard selected — experimental combat skin.';}else $('vanguardStatus').textContent='Vanguard unavailable: '+$('avatarStatus').textContent;}catch(e){$('vanguardStatus').textContent='Vanguard unavailable: '+String(e);}finally{button.disabled=false;}};
-$('restoreAvatar').onclick=async()=>{if(await avatarOverlay.loadDefault()){$('avatarScope').value='player';$('vanguardStatus').textContent='Hadxian restored.';}};
+$('restoreAvatar').onclick=async()=>{if(await avatarOverlay.loadDefault()){$('avatarScope').value='player';$('vanguardStatus').textContent='Original Hadxian restored.';}};
 $('avatarScope').onchange=()=>avatarOverlay.setScope($('avatarScope').value);
-void avatarOverlay.loadDefault().then(ok=>{if(ok)$('avatarScope').value='player';});
+if(compareRequested){$('fighterVisualPanel').open=true;void selectImportedMatchup().then(ok=>{if(!ok)void avatarOverlay.loadDefault().then(loaded=>{if(loaded)$('avatarScope').value='player';});});}else void avatarOverlay.loadDefault().then(ok=>{if(ok)$('avatarScope').value='player';});
 const diagnosticMode=new URLSearchParams(location.search).has('diagnostics');if(diagnosticMode)$('diagnosticEngine').style.display='';else $('engine').value='cannon';
 const scene=new T.Scene();scene.background=new T.Color(0x202c39);
 const camera=new T.PerspectiveCamera(48,1,.05,50);camera.position.set(4,2.9,5.5);

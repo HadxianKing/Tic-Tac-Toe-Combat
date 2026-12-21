@@ -670,3 +670,33 @@ test('KP-HK-001 unified game lead/rear kicks preserve head hits and real guard i
   }finally{l.dispose();}
  }
 });
+
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {readFileSync} from 'node:fs';
+import {calibrateAnatomy,ANATOMY_ASSETS} from './anatomy-rig';
+import {attachAvatar} from './avatar-overlay';
+test('Model A exact source maps 163 native joints to 17 physical parts and follows live head-kick geometry',async()=>{
+ const data=readFileSync(new URL('./public/'+ANATOMY_ASSETS.base.path,import.meta.url));
+ assert.equal(data.length,ANATOMY_ASSETS.base.bytes);
+ const {scene}=await new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'');
+ const cal=calibrateAnatomy(scene);assert.equal(cal.joints.length,163);assert.equal(cal.parts.length,17);
+ assert.equal(new Set(cal.joints.map(j=>j.bone)).size,163);assert.equal(new Set(cal.joints.map(j=>j.part)).size,17);
+ for(const side of ['left','right'])for(const [key,length] of [['UpperArm',.35],['Forearm',.31],['Thigh',.42],['Shin',.40]] as const){
+  const name=({UpperArm:'upperarm01',Forearm:'lowerarm01',Thigh:'upperleg01',Shin:'lowerleg01'} as const)[key]+(side==='left'?'L':'R');
+  const j=cal.joints.find(j=>j.bone===name)!;assert.equal(j.part,side+key);assert.ok(Math.abs(j.offset[1]-length/2)<1e-6);
+ }
+ const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{
+  for(let n=0;n<180&&l.position(0).distanceTo(l.position(1))>1.06;n++)l.step({x:1,z:0});
+  for(let n=0;n<12;n++)l.step();l.sync();
+  const f=l.avatarFighters()[0],before=l.metrics().positions[0],entry=attachAvatar(f,{root:scene,cal,identity:'Model A',modelHash:'test'});
+  try{
+   let mesh:T.SkinnedMesh|undefined;f.meshGroup.children.at(-1).traverse((o:T.Object3D)=>{if(o instanceof T.SkinnedMesh)mesh=o;});assert.ok(mesh);
+   assert.ok(cal.parts.every(p=>!f[p+'Mesh'].visible));
+   const geometry=mesh.geometry,position=geometry.getAttribute('position'),sample=new T.Vector3();
+   const scan=()=>{l.sync();assert.ok(entry.sync());const box=new T.Box3();let sum=0;for(let i=0;i<position.count;i++){mesh!.getVertexPosition(i,sample);assert.ok(sample.toArray().every(Number.isFinite));box.expandByPoint(sample);sum+=sample.x*sample.x+sample.y*sample.y+sample.z*sample.z;}return {box,sum};};
+   const neutral=scan();assert.ok(neutral.box.max.y>1.3&&neutral.box.max.y<2.15&&neutral.box.min.y>-.18);
+   for(const button of ['leadKick','rearKick'] as const){l.action(button,'up');assert.ok(l.metrics().action.punch?.endsWith('HighKick'));for(let n=0;n<12;n++)l.step();const apex=scan();assert.ok(apex.box.max.y>1.3&&apex.box.max.y<2.45);assert.ok(Math.abs(apex.sum-neutral.sum)>1,'visible skin follows combat pose');for(let n=0;n<16;n++)l.step();scan();}
+   assert.ok(l.metrics().finite);assert.ok(l.metrics().totalHits>=1);assert.ok(l.metrics().positions[0].every(Number.isFinite));assert.ok(before.every(Number.isFinite));
+  }finally{entry.dispose();assert.ok(cal.parts.every(p=>f[p+'Mesh'].visible),'restores original mesh on detach');}
+ }finally{l.dispose();}
+});

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "d268374b116b2137b6b844a2b12da11b1d8fb156",
+  "registerBlob": "00a785813de4791525f5ad6f3b676075b9a6406e",
   "files": [
     {
       "path": "academy.ts",
@@ -29,6 +29,13 @@
         "S04",
         "S05",
         "S06"
+      ]
+    },
+    {
+      "path": "anatomy-rig.ts",
+      "blob": "5670cc24fc34aa907de397f10cfabd9f2dbb002a",
+      "features": [
+        "V03"
       ]
     },
     {
@@ -97,7 +104,7 @@
     },
     {
       "path": "avatar-overlay.ts",
-      "blob": "acd3d5aa5015e80e917921b28abc91ab4b040c16",
+      "blob": "66fa93814d0f25818b4f5b637d9830bd948a3b18",
       "features": [
         "V03",
         "V05"
@@ -455,7 +462,7 @@
     },
     {
       "path": "index.html",
-      "blob": "0ea174a7ef77e29fac06f826f3a3877e208f68fc",
+      "blob": "54ae199ae8263c8917895c284175809a1aedd560",
       "features": [
         "C03",
         "C08",
@@ -469,7 +476,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "825c423a9c6d9677f5db8115f900d2bbfefd2f2b",
+      "blob": "e2b48311892649554630f2e999efbe42ddcd851c",
       "features": [
         "Q01",
         "Q03",
@@ -490,7 +497,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "8c6bcfdbc8aa5f067bee8b8202a7449642c3feb3",
+      "blob": "8aebec903e979b89807f00ce404e3f5d0e55a0a1",
       "features": [
         "A03",
         "A05",
@@ -711,7 +718,7 @@
     },
     {
       "path": "vanguard-private-test.mjs",
-      "blob": "22b4f612bd57cacea1551270b61c83f8b9e2af46",
+      "blob": "9ac42aeac0b484cd6357f932b9b6046f4fcd6f2f",
       "features": [
         "V03"
       ]

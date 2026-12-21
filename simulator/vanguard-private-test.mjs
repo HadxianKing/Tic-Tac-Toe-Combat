@@ -35,5 +35,25 @@ try{
  assert.equal(after.runtime,before.runtime);assert.equal(after.count,before.count);assert.ok(after.finite);
  await fs.mkdir('avatar-evidence',{recursive:true});await page.screenshot({path:'avatar-evidence/vanguard-combat.png'});
  await page.click('#restoreAvatar');await page.waitForFunction(()=>document.querySelector('#avatarLiveStatus')?.dataset.avatarIdentity==='Personal v1',{},{timeout:60000});
- assert.deepEqual(errors,[]);console.log('Vanguard asset import, native animation selection, combat overlay and restore passed; visual deformation review still required.');
+ if(bundled){
+  const personal='cbf638c189544ca9ad05bc383521606e1c5562bd70830336bd777f40e744f59d',baseHash='5e43cab4b91f8e456107cd4dbf2dd525a41896a59f51d0294564a89f294a2f48';
+  const matchup=async(player,opponent)=>page.waitForFunction(([a,c])=>{const hud=document.querySelector('#avatarLiveStatus');return hud?.dataset.modelHash===a&&hud?.dataset.opponentModelHash===c&&hud.textContent.includes('2/2 visible');},[player,opponent],{timeout:60000});
+  await page.click('#compareModels');await matchup(personal,sha);
+  assert.equal(await page.locator('#avatarScope').inputValue(),'compare');
+  assert.equal((await page.evaluate(()=>window.__TTTC_STATE__().metrics)).runtime,before.runtime);
+  await page.screenshot({path:'avatar-evidence/model-a-vs-vanguard-combat.png'});
+  await page.click('#swapModels');await matchup(sha,personal);
+  await page.screenshot({path:'avatar-evidence/vanguard-vs-model-a-combat.png'});
+  await page.selectOption('#modelAVariant','base');await page.click('#selectModelA');
+  await page.waitForFunction(h=>document.querySelector('#avatarLiveStatus')?.dataset.modelHash===h,baseHash,{timeout:60000});
+  assert.equal(await page.locator('#avatarScope').inputValue(),'player');
+  await page.click('#restoreAvatar');await page.waitForFunction(()=>document.querySelector('#avatarLiveStatus')?.dataset.avatarIdentity==='Personal v1',{},{timeout:60000});
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(base+'?models=compare&diagnostics=1');
+  await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready,{},{timeout:60000});await matchup(personal,sha);
+  await page.locator('#fighterVisualPanel').evaluate(e=>e.open=false);
+  await page.screenshot({path:'avatar-evidence/model-a-vanguard-mobile.png'});
+  assert.ok((await page.evaluate(()=>window.__TTTC_STATE__().metrics)).finite);
+ }
+ assert.deepEqual(errors,[]);console.log('Vanguard asset, native animation selection, Model A player skin, two-model combat matchup, swap and restore passed; visual deformation review still required.');
 }finally{await browser.close();}
