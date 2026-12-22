@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           # Explicitly pinned test build; update only after review.
-          ref: f575c0dbef20383e850fd7374676b6a6a3c21850
+          ref: a36500d1faf9566d378b1de11d1a0274e881455b
           persist-credentials: false
       - name: Checkout pinned original Vanguard game asset
         uses: actions/checkout@v4
