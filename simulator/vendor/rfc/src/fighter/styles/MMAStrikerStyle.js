@@ -150,10 +150,10 @@ export class MMAStrikerStyle extends FightingStyle {
     const slipDip = isSlipBack ? (slipWeight * 0.10) : (isSlipDown ? (slipWeight * 0.38) : (slipWeight * 0.22)); // Deep knee bend under punches
     const jumpDip = fighter.jumpCompression || 0;
     // Deep combat stance with dynamic jelly legs buckling:
-    const baseHeight = 0.782 + fighter.rootPosition.y - crouchDrop - slipDip - jumpDip - jellyLegsDrop + idleOsc * 0.016;
+    const baseHeight = 0.845 + fighter.rootPosition.y - crouchDrop - slipDip - jumpDip - jellyLegsDrop + idleOsc * 0.016;
 
     // D. Lead hand measuring / framing micro-oscillation (UFC hand fighting)
-    const leadHandPump = (!fighter.isMoving && rockIntensity < 0.3) ? Math.sin(time * 3.8) * 0.032 : 0;
+    const leadHandPump = (!fighter.isMoving && rockIntensity < 0.3) ? Math.sin(time * 3.0) * 0.016 : 0;
 
     // -------------------------------------------------------------------------
     // 4. SKELETAL ROTATION & POSITION VARIABLES
@@ -910,8 +910,8 @@ export class MMAStrikerStyle extends FightingStyle {
       : (0.04 + fighter.rootPosition.y);
 
     // Deep Combat Stance (Deep, wide athletic stance inspired by UFC / Boxing)
-    const leadFwdL = 0.02 + 0.32 * stanceSign;
-    const leadFwdR = 0.02 - 0.26 * stanceSign;
+    const leadFwdL = 0.02 + 0.25 * stanceSign;
+    const leadFwdR = 0.02 - 0.20 * stanceSign;
     const lateralOffsetL = 0.06 * stanceSign;
     const lateralOffsetR = -0.12 * stanceSign;
 
@@ -1132,12 +1132,12 @@ export class MMAStrikerStyle extends FightingStyle {
     if (fighter.isBlocking) {
       // UFC 4 High Double-Shield Guard (Hands up tight to temples, elbows tucked protecting ribs)
       leftWristPos = leftShoulder.clone()
-        .addScaledVector(F, 0.22)
+        .addScaledVector(F, 0.26)
         .addScaledVector(L, isOrthodox ? 0.05 : -0.05)
         .addScaledVector(U, 0.10);
 
       rightWristPos = rightShoulder.clone()
-        .addScaledVector(F, 0.22)
+        .addScaledVector(F, 0.26)
         .addScaledVector(R, isOrthodox ? 0.05 : -0.05)
         .addScaledVector(U, 0.10);
 
@@ -1169,22 +1169,22 @@ export class MMAStrikerStyle extends FightingStyle {
       // Authentic UFC Striking Stance: Hands held up at chest/sternum level protecting the chest
       if (isOrthodox) {
         leftWristPos = leftShoulder.clone()
-          .addScaledVector(F, 0.26 + leadHandPump)
+          .addScaledVector(F, 0.34 + leadHandPump)
           .addScaledVector(L, 0.025)
-          .addScaledVector(U, -0.01); // Natural lead guard, below eye level
+          .addScaledVector(U, 0.025); // Natural lead guard, below eye level
         rightWristPos = rightShoulder.clone()
-          .addScaledVector(F, 0.14)
+          .addScaledVector(F, 0.26)
           .addScaledVector(R, 0.025)
-          .addScaledVector(U, 0.035); // Rear guard near chin
+          .addScaledVector(U, 0.065); // Rear guard near chin
       } else {
         leftWristPos = leftShoulder.clone()
-          .addScaledVector(F, 0.14)
+          .addScaledVector(F, 0.26)
           .addScaledVector(L, 0.025)
-          .addScaledVector(U, 0.035); // Rear guard near chin
+          .addScaledVector(U, 0.065); // Rear guard near chin
         rightWristPos = rightShoulder.clone()
-          .addScaledVector(F, 0.26 + leadHandPump)
+          .addScaledVector(F, 0.34 + leadHandPump)
           .addScaledVector(R, 0.025)
-          .addScaledVector(U, -0.01); // Mid-chest level
+          .addScaledVector(U, 0.025); // Mid-chest level
       }
 
       // Authentic EA Sports UFC 4 Pull Slip Arm Pose (Dustin Poirier Style)

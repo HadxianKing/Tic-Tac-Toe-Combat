@@ -54,6 +54,12 @@ try{
   await page.locator('#fighterVisualPanel').evaluate(e=>e.open=false);
   await page.screenshot({path:'avatar-evidence/model-a-vanguard-mobile.png'});
   assert.ok((await page.evaluate(()=>window.__TTTC_STATE__().metrics)).finite);
+  await page.goto(base+'?models=compare&review=1&diagnostics=1');
+  await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready,{},{timeout:60000});await matchup(personal,sha);
+  assert.equal(await page.locator('#crowdCount').inputValue(),'1');assert.equal(await page.locator('#ai').inputValue(),'idle');assert.equal(await page.locator('#referee').isChecked(),false);
+  await page.locator('#play').click();await page.waitForFunction(()=>window.__TTTC_STATE__?.().metrics?.ticks>8);
+  await page.locator('#play').click();await page.screenshot({path:'avatar-evidence/model-a-vanguard-clear-guard.png'});
+
  }
  assert.deepEqual(errors,[]);console.log('Vanguard asset, native animation selection, Model A player skin, two-model combat matchup, swap and restore passed; visual deformation review still required.');
 }finally{await browser.close();}

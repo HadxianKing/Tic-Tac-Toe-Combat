@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "edd469b985d2a8e81561b74df2e200bd3b7bc321",
+  "registerBlob": "efffac2b57f69d1cc385130588d3740b9a8ce6c7",
   "files": [
     {
       "path": "academy.ts",
@@ -33,7 +33,7 @@
     },
     {
       "path": "anatomy-rig.ts",
-      "blob": "60d00e4b2416d1725d93ac91b8845ca489062dfd",
+      "blob": "1a0dfc7e77e4269ea9e8ba25d2cd995ab05b5f0f",
       "features": [
         "V03"
       ]
@@ -104,7 +104,7 @@
     },
     {
       "path": "avatar-overlay.ts",
-      "blob": "72f3c5be64ce8e214d9ac05db573f411e9c94998",
+      "blob": "a799f337ce4443dd44fdb35685071567fb4bf8d6",
       "features": [
         "V03",
         "V05"
@@ -295,7 +295,7 @@
     },
     {
       "path": "crowd.ts",
-      "blob": "4b3fb11f50ffbf2e7eb20f1117ccb1120271ee81",
+      "blob": "2817aa1fcf8f3a6277416f9726992d86f60f49b0",
       "features": [
         "A01",
         "A02",
@@ -476,7 +476,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "d28ebac4e92e9cfd1b4a0a9eb6217c61cc604411",
+      "blob": "152ded23435a1b478e21f85b769873e5f99990c0",
       "features": [
         "Q01",
         "Q03",
@@ -497,7 +497,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "8aebec903e979b89807f00ce404e3f5d0e55a0a1",
+      "blob": "bc4bb41a0e19e7613ab2a7a385828903fb152162",
       "features": [
         "A03",
         "A05",
@@ -711,14 +711,14 @@
     },
     {
       "path": "vanguard-local.ts",
-      "blob": "8fa8a0de73d3579538f54093fbe4759177de98dd",
+      "blob": "6b88e5e0d7457d0e106b583755069bc7db37065d",
       "features": [
         "V03"
       ]
     },
     {
       "path": "vanguard-private-test.mjs",
-      "blob": "9ac42aeac0b484cd6357f932b9b6046f4fcd6f2f",
+      "blob": "8ec0dd6003d36ecf8aa3a69e429e7540173b81cc",
       "features": [
         "V03"
       ]
@@ -732,7 +732,7 @@
     },
     {
       "path": "visual-rig.ts",
-      "blob": "5e1096b6e228154a85a2dde5158b3f68f94ec832",
+      "blob": "b0e1b7c3e6edc7a7c0be8b9376297b25c8f279b9",
       "features": [
         "V03"
       ]

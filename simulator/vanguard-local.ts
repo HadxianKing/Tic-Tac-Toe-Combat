@@ -1,12 +1,12 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {CANONICAL_BODY_PARTS,RIG_LENGTHS} from './rig-schema';
-import {handFrame,curlDigits} from './visual-rig';
+import {handFrame,curlDigits,type GirdleBinding} from './visual-rig';
 
 // Exact recovered asset only. Local override or owner-enabled in-game resource.
 export const VANGUARD_SHA='dfb230fc1f942f259dd00281a1186953ad602fc5d69067ce63e24b2aa439736b';
 export const VANGUARD_BYTES=2160468;
-export type LocalCalibration={parts:string[],visualHands?:boolean,joints:{bone:string,part:string,linear:number[][],offset:number[]}[]};
+export type LocalCalibration={parts:string[],visualHands?:boolean,girdles?:GirdleBinding[],joints:{bone:string,part:string,linear:number[][],offset:number[]}[]};
 const n=(s:string)=>s.replace(/^mixamorig[:_]?/i,'').toLowerCase();
 const up=new T.Vector3(0,1,0);
 export async function inspectVanguard(file:File){
@@ -61,10 +61,12 @@ export function calibrateVanguard(root:T.Group):LocalCalibration{
   if(s.distal){const side=key.startsWith('left')?'left':'right',f=handFrame(center,pos(side+'handmiddle1'),bones.has(side+'handindex1')?pos(side+'handindex1'):undefined,bones.has(side+'handpinky1')?pos(side+'handpinky1'):undefined,side,forward);x=f.x;z=f.z;axis.copy(f.y);handBacks.set(side,z.clone());}
   if(x.lengthSq()<.9||z.lengthSq()<.9)throw Error('Degenerate source frame');
   const frame=new T.Matrix4().makeBasis(x,axis,z).setPosition(center);
-  const depth=key==='hips'?1.10:key.startsWith('spine')?1.14:1;
-  const adjust=new T.Matrix4().makeScale(s.distal?.84:depth,s.distal?.75:stretch,s.distal?.84:1).setPosition(new T.Vector3(...s.offset as [number,number,number]));
+  const depth=key==='hips'?1.14:key.startsWith('spine')?1.21:1;
+  const radial=(key.endsWith('arm')&&!s.distal)?1.08:1;
+  const adjust=new T.Matrix4().makeScale(s.distal?.84:depth*radial,s.distal?.75:stretch,s.distal?.84:radial).setPosition(new T.Vector3(...s.offset as [number,number,number]));
   anchors.set(b,{part:s.part,matrix:adjust.multiply(frame.invert())});
  }
+ const girdles:GirdleBinding[]=[];for(const side of ['left','right']){const arm=bones.get(side+'arm'),helper=bones.get(side+'shoulder'),chest=bones.get('spine2');if(arm&&helper&&chest)girdles.push({arm:arm.name,reference:pos(side+'arm').applyMatrix4(anchors.get(chest)!.matrix).toArray() as [number,number,number],helpers:[{bone:helper.name,weight:.55}]});}
  const restoreHands:(()=>void)[]=[];
  for(const [side,z] of handBacks){const chains=['index','middle','ring','pinky'].map(d=>[1,2,3].map(j=>bones.get(side+'hand'+d+j)).filter((b):b is T.Bone=>!!b));restoreHands.push(curlDigits(root,chains,z,[.72,.88]));}
  const joints:LocalCalibration['joints']=[];
@@ -74,7 +76,7 @@ export function calibrateVanguard(root:T.Group):LocalCalibration{
  if(!e.every(Number.isFinite)||Math.abs(m.determinant())<1e-12)throw Error('Invalid calibration '+o.name);
  joints.push({bone:o.name,part:anchor.part,linear:[[e[0],e[4],e[8]],[e[1],e[5],e[9]],[e[2],e[6],e[10]]],offset:[e[12],e[13],e[14]]});});
  restoreHands.reverse().forEach(restore=>restore());
- return {parts:Object.values(CANONICAL_BODY_PARTS),joints,visualHands:true};
+ return {parts:Object.values(CANONICAL_BODY_PARTS),joints,visualHands:true,girdles};
 }
 
 // The virtual module is supplied by Vite; it is empty in builds without the asset.

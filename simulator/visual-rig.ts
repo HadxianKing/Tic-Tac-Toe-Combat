@@ -40,3 +40,39 @@ export function alignedVisualHand(forearm:T.Vector3,forearmQ:T.Quaternion,gloveQ
  const q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z));
  return {p:forearm.clone().addScaledVector(y,halfLength+wristOffset),q,wrist:forearm.clone().addScaledVector(y,halfLength)};
 }
+
+// A chest-driven shoulder helper must follow the humeral head when the
+// shoulder girdle moves. Preserve the chest anchor nearest the sternum,
+// distribute the motion along the clavicle, and rotate the helper towards the
+// actual upper-arm joint without changing the combat shoulder or elbow.
+export type GirdleBinding={arm:string,reference:[number,number,number],helpers:{bone:string,weight:number}[]};
+export function followShoulderGirdle(targets:T.Matrix4[],indices:Map<string,number>,chest:T.Matrix4,binding:GirdleBinding){
+ const armIndex=indices.get(binding.arm);if(armIndex===undefined)return;
+ const arm=new T.Vector3().setFromMatrixPosition(targets[armIndex]),reference=new T.Vector3().fromArray(binding.reference).applyMatrix4(chest),delta=arm.clone().sub(reference);
+ // Large separation means an unusual ragdoll or grapple pose. Prevent extreme
+ // skin expansion while remaining continuous and preserving attachment.
+ if(delta.length()>.18)delta.setLength(.18);
+ for(const h of binding.helpers){
+  const i=indices.get(h.bone);if(i===undefined)continue;
+  const m=targets[i],origin=new T.Vector3().setFromMatrixPosition(m),end=origin.clone().addScaledVector(delta,h.weight);
+  const old=reference.clone().sub(origin),next=arm.clone().sub(end);
+  if(old.lengthSq()>1e-5&&next.lengthSq()>1e-5){
+   const q=new T.Quaternion().setFromUnitVectors(old.normalize(),next.normalize());
+   const angle=2*Math.acos(T.MathUtils.clamp(q.w,-1,1)),amount=angle>.65?.65/angle:1;
+   m.premultiply(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().slerp(q,amount*.75)));
+  }
+  m.setPosition(end);
+ }
+}
+
+// Use body-forward as the anatomical upper-arm roll reference so that flexed
+// elbows do not twist the entire biceps skin towards the floor. This changes
+// only twist about the long axis, leaving the physical joint endpoints intact.
+export function relaxedUpperArmTwist(rotation:T.Quaternion,chestRotation:T.Quaternion){
+ const y=new T.Vector3(0,1,0).applyQuaternion(rotation).normalize();
+ const x=new T.Vector3(1,0,0).applyQuaternion(chestRotation);x.addScaledVector(y,-x.dot(y));
+ const n=x.length();if(n<.15)return rotation.clone();
+ x.multiplyScalar(1/n);const z=new T.Vector3().crossVectors(x,y).normalize();x.crossVectors(y,z).normalize();
+ const q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z));
+ return rotation.clone().slerp(q,.52*Math.min(1,n/.5));
+}

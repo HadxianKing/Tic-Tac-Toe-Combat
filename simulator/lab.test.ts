@@ -730,3 +730,20 @@ test('Model A native wrist anchors meet the visual forearm endpoints and the sou
   }}finally{entry.dispose();}
  }finally{l.dispose();}
 });
+
+import {followShoulderGirdle,relaxedUpperArmTwist} from './visual-rig';
+test('natural default fight guard bounds elbow flexion and feet stay planted over idle oscillation',()=>{
+ const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');
+ try{for(let i=0;i<180;i++){l.step();if(i<15||i%12)continue;l.sync();const f=l.avatarFighters()[0],axis=(g:any)=>new T.Vector3(0,1,0).applyQuaternion(g.quaternion);for(const s of ['left','right']){
+   const elbow=axis(f[s+'UpperArmMesh']).angleTo(axis(f[s+'ForearmMesh']))*180/Math.PI,knee=axis(f[s+'ThighMesh']).angleTo(axis(f[s+'ShinMesh']))*180/Math.PI;
+   assert.ok(elbow>=80&&elbow<=142,'idle guard elbow '+elbow);assert.ok(knee>=15&&knee<=72,'idle knee '+knee);assert.ok(Math.abs(f[s+'FootMesh'].position.y-.04)<.055,'planted feet');
+  }
+ }}finally{l.dispose();}
+});
+test('shoulder girdle follows displaced arm and anatomical upper arm twist preserves both endpoints',()=>{
+ const shoulder=new T.Matrix4().makeTranslation(0,.1,0),arm=new T.Matrix4().makeTranslation(.1,.1,-.2),sternum=new T.Matrix4();
+ const bindings={arm:'arm',reference:[0,.1,-.2] as [number,number,number],helpers:[{bone:'helper',weight:.7}]},ts=[arm.clone(),shoulder.clone()],p=new T.Vector3().setFromMatrixPosition(shoulder);
+ followShoulderGirdle(ts,new Map([['arm',0],['helper',1]]),sternum,bindings);
+ const after=new T.Vector3().setFromMatrixPosition(ts[1]);assert.ok(Math.abs(after.x-.07)<1e-8);assert.ok(after.distanceTo(new T.Vector3().setFromMatrixPosition(arm))<p.distanceTo(new T.Vector3().setFromMatrixPosition(arm)));assert.deepEqual(ts[0].elements,arm.elements);
+ for(const roll of [-2,-1,0,1,2]){const q=new T.Quaternion().setFromEuler(new T.Euler(.7,roll,.4)),out=relaxedUpperArmTwist(q,new T.Quaternion());assert.ok(new T.Vector3(0,1,0).applyQuaternion(q).distanceTo(new T.Vector3(0,1,0).applyQuaternion(out))<1e-7);}
+});

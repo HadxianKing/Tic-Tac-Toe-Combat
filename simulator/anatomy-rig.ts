@@ -2,7 +2,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {CANONICAL_BODY_PARTS,RIG_LENGTHS} from './rig-schema';
 import type {LocalCalibration} from './vanguard-local';
-import {handFrame,curlDigits} from './visual-rig';
+import {handFrame,curlDigits,type GirdleBinding} from './visual-rig';
 
 // A frozen anatomical source and its existing appearance derivative use the same
 // native skeleton; calibration is render-only. Native weights and source GLBs
@@ -33,20 +33,22 @@ export function calibrateAnatomy(root:T.Group):LocalCalibration{
  const middle=pos('upperleg01L').lerp(pos('upperleg01R'),.5);
  // Source has a longer neutral torso than the compact combat stance. Anchor
  // its sections around authoritative physical centers, not source root height.
- torso(['root','spine05','spine04'],'pelvis',middle.clone().addScaledVector(up,.06),new T.Vector3(1.13,.87,1.25));
- torso(['spine03','spine02'],'abdomen',pos('spine02').clone().addScaledVector(forward,.025),new T.Vector3(1.20,.87,1.10));
- torso(['spine01'],'chest',pos('spine01').clone().addScaledVector(up,.065).addScaledVector(forward,.045),new T.Vector3(1.22,.87,1.08));
+ torso(['root','spine05','spine04'],'pelvis',middle.clone().addScaledVector(up,.06),new T.Vector3(1.18,.87,1.25));
+ torso(['spine03','spine02'],'abdomen',pos('spine02').clone().addScaledVector(forward,.025),new T.Vector3(1.27,.87,1.12));
+ torso(['spine01'],'chest',pos('spine01').clone().addScaledVector(up,.065).addScaledVector(forward,.045),new T.Vector3(1.32,.87,1.12));
  torso(['neck01','neck02','neck03'],'neck',pos('neck02'),new T.Vector3(1,.90,1));
  torso(['head'],'head',pos('head').clone().addScaledVector(up,.075).addScaledVector(forward,.035),new T.Vector3(1,1,1));
  const limb=(key:string,end:string,part:string,length:number)=>{
   const center=pos(key),v=center.clone().sub(pos(end)),nativeLength=v.length();if(nativeLength<.05)throw Error('Invalid anatomy limb '+key);
   const y=v.normalize(),x=forward.clone().addScaledVector(y,-forward.dot(y)).normalize(),z=new T.Vector3().crossVectors(x,y).normalize(),stretch=length/nativeLength;
   if(stretch<.5||stretch>2||x.lengthSq()<.9)throw Error('Implausible anatomy limb '+key);
-  add([key],part,center,x,y,z,new T.Vector3(1,stretch,1),new T.Vector3(0,length/2,0));
+  const radius=part.endsWith('UpperArm')?1.15:part.endsWith('Forearm')?1.12:part.endsWith('Thigh')?1.10:1.07;
+  add([key],part,center,x,y,z,new T.Vector3(radius,stretch,radius),new T.Vector3(0,length/2,0));
  };
- const restoreHands:(()=>void)[]=[];
+ const restoreHands:(()=>void)[]=[],girdles:GirdleBinding[]=[];
  for(const [suffix,side] of [['L','left'],['R','right']]){
   limb('upperarm01'+suffix,'lowerarm01'+suffix,side+'UpperArm',RIG_LENGTHS.cannon[0]);
+  girdles.push({arm:bone('upperarm01'+suffix).name,reference:pos('upperarm01'+suffix).applyMatrix4(anchors.get(bone('spine01'))!.matrix).toArray() as [number,number,number],helpers:[{bone:bone('clavicle'+suffix).name,weight:.20},{bone:bone('shoulder01'+suffix).name,weight:.72}]});
   limb('lowerarm01'+suffix,'wrist'+suffix,side+'Forearm',RIG_LENGTHS.cannon[1]);
   limb('upperleg01'+suffix,'lowerleg01'+suffix,side+'Thigh',RIG_LENGTHS.cannon[2]);
   limb('lowerleg01'+suffix,'foot'+suffix,side+'Shin',RIG_LENGTHS.cannon[3]);
@@ -66,7 +68,7 @@ export function calibrateAnatomy(root:T.Group):LocalCalibration{
  });
  restoreHands.reverse().forEach(restore=>restore());
  const parts=Object.values(CANONICAL_BODY_PARTS);if(joints.length!==163||parts.some(part=>!joints.some(j=>j.part===part)))throw Error('Incomplete anatomy calibration');
- return {parts,joints,visualHands:true};
+ return {parts,joints,visualHands:true,girdles};
 }
 export async function loadAnatomy(variant:AnatomyVariant){
  const spec=ANATOMY_ASSETS[variant],res=await fetch(import.meta.env.BASE_URL+spec.path,{credentials:'same-origin'});if(!res.ok)throw Error('Model A asset unavailable');

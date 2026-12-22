@@ -26,6 +26,11 @@ import {combatFrame,combatAzimuth,cameraDirection,screenMovement,combatMovement,
 const $=(id:string)=>document.getElementById(id) as any;
 const avatarOverlay=new AvatarOverlay($('avatarStatus'));
 const compareRequested=new URLSearchParams(location.search).get('models')==='compare';
+// Optional uncluttered visual review starts the real game in a passive 1v1.
+// The standard 1v2 game and every control remain unchanged.
+if(compareRequested&&new URLSearchParams(location.search).get('review')==='1'){
+ $('crowdCount').value='1';$('ai').value='idle';$('referee').checked=false;$('matchTeams').checked=false;
+}
 const modelVariant=()=> $('modelAVariant').value==='base'?'base' as const:'personal' as const;
 async function selectImportedMatchup(swap=false){const buttons=['selectModelA','selectVanguard','compareModels','swapModels','restoreAvatar'].map(id=>$(id));buttons.forEach(b=>b.disabled=true);try{if(await avatarOverlay.loadComparison(swap,modelVariant())){$('avatarScope').value='compare';$('vanguardStatus').textContent='Model A and Vanguard selected for this match.';return true;}return false;}finally{buttons.forEach(b=>b.disabled=false);}}
 $('selectModelA').onclick=async()=>{if(await avatarOverlay.loadModelA(modelVariant())){$('avatarScope').value='player';$('vanguardStatus').textContent='Model A selected.';}};
