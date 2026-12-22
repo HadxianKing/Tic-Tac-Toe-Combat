@@ -38,3 +38,6 @@ The second owner rejection covers both shared animation and skin deformation. Re
 
 ## Build 57 — head-kick owner correction
 Build 56 numerical knee flex check was insufficient: owner identified nearly horizontal shin on displayed high kick and wrist across leg. Add KP-HK-001 native rendered joint and toe elevation checks across impact window, both sides, at range and on misses. Counter-hand target must be outside and slightly rearward/down of kicking hip, not camera-fixed. Both exact pinned models tested for native joint placement; full skin visual and physical-mobile sign-off remains OPEN.
+
+## Build 58 — head-kick full sequence review
+Pending owner visual approval, not a mesh redesign: see KP-HK-002. Both native models now follow the shared support step, shoulder/forearm counter-coil, hips-first opening, arm sweep and near-extended head-height apex. Added preparatory native wrist/toe measurements and mirrored live 1v1/1v2 tests; full 190-test local suite passes. Root-lunge, hitbox, damage and animation duration unchanged. Evaluate the whole clip at quarter speed; owner feedback on likeness and other motions remains open.

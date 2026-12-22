@@ -43,7 +43,19 @@ function highKickKnee(hip:T.Vector3,ankle:T.Vector3,hint:T.Vector3){
  if(bend.lengthSq()<.001)bend.set(0,1,0).addScaledVector(axis,-axis.y).normalize();
  return hip.clone().addScaledVector(axis,along).addScaledVector(bend,perp);
 }
-function applyHeadKickUpperPose(p:BodyPose,j:0|1,w:number,dir:T.Vector3,goal:T.Vector3){
+// KP-HK-002: phase markers from the owner's Dec 22 video. The step and
+// counter-coil precede leg lift; pelvis release leads chest/arm release.
+// Keep the existing action length and contact-limited apex intact.
+export function highKickSequence(phase:number){
+ const f=(a:number,b:number)=>T.MathUtils.smoothstep(phase,a,b);
+ const settle=1-f(.76,.91),step=f(.015,.15)*(1-f(.91,.995));
+ return {step,stepLift:.045*Math.sin(Math.PI*f(.015,.15))+.025*Math.sin(Math.PI*f(.91,.995)),
+  load:f(0,.12)*(1-f(.15,.31)),cross:f(.01,.13)*(1-f(.19,.35)),
+  leg:f(.13,.30)*settle,hips:f(.12,.27)*settle,chest:f(.18,.34)*settle,arm:f(.19,.36),
+  sweep:f(.18,.255)*(1-f(.27,.36))};
+}
+type HighKickSequence=ReturnType<typeof highKickSequence>;
+function applyHeadKickUpperPose(p:BodyPose,j:0|1,w:number,dir:T.Vector3,goal:T.Vector3,seq:HighKickSequence,rawWeight:number){
  const up=new T.Vector3(0,1,0),lateral=new T.Vector3(-dir.z,0,dir.x),sign=j===0?-1:1;
  // +X is the canonical rig's facial forward axis. Keep the gaze on the
  // opponent even while the chest opens nearly perpendicular to that line.
@@ -51,7 +63,7 @@ function applyHeadKickUpperPose(p:BodyPose,j:0|1,w:number,dir:T.Vector3,goal:T.V
  if(gaze.lengthSq()>1e-6){
   const yaw=Math.atan2(-gaze.z,gaze.x),pitch=T.MathUtils.clamp(Math.atan2(gaze.y,Math.hypot(gaze.x,gaze.z)),-.30,.30);
   const look=new T.Quaternion().setFromEuler(new T.Euler(0,yaw,pitch,'YXZ'));
-  p.head.q.slerp(look,w);p.neck.q.slerp(look,.55*w);
+  const gazeWeight=Math.max(rawWeight,seq.load);p.head.q.slerp(look,gazeWeight);p.neck.q.slerp(look,.55*gazeWeight);
  }
  // The owner's corrected reference: let the kicking-side arm descend
  // beside the ipsilateral hip, not behind the back. Work in chest space,
@@ -59,54 +71,81 @@ function applyHeadKickUpperPose(p:BodyPose,j:0|1,w:number,dir:T.Vector3,goal:T.V
  const kickingHip=p.pelvis.p.clone().add(new T.Vector3(0,-.06,sign*.15).applyQuaternion(p.pelvis.q));
  const torsoFront=new T.Vector3(1,0,0).applyQuaternion(p.chest.q);
  for(const k of [0,1]){
-  const side=k===0?'left':'right',upper=p[side+'UpperArm'],glove=p[side+'Glove'];
+  const side=k===0?'left':'right',upper=p[side+'UpperArm'],glove=p[side+'Glove'],armActivity=Math.max(w,seq.cross,seq.sweep,seq.load);
   const shoulder=upper.p.clone().add(new T.Vector3(0,.175,0).applyQuaternion(upper.q));
+  if(k===j)shoulder.addScaledVector(dir,.035*seq.load).addScaledVector(up,.025*seq.load);
   const outward=new T.Vector3(0,0,k===0?-1:1).applyQuaternion(p.chest.q);
   const goal=k===j?kickingHip.clone().addScaledVector(up,-HEAD_KICK_APEX.armHipDrop).addScaledVector(lateral,sign*HEAD_KICK_APEX.armHipOut).addScaledVector(dir,-HEAD_KICK_APEX.armHipBack):
    p.head.p.clone().addScaledVector(dir,.20).addScaledVector(up,-.14).addScaledVector(lateral,-sign*.20);
-  const wristRest=p[side+'Forearm'].p.clone().add(new T.Vector3(0,-.155,0).applyQuaternion(p[side+'Forearm'].q)),end=wristRest.lerp(goal,w),reach=end.clone().sub(shoulder);
+  const wristRest=p[side+'Forearm'].p.clone().add(new T.Vector3(0,-.155,0).applyQuaternion(p[side+'Forearm'].q)),neutralOffset=glove.p.clone().sub(wristRest);
+  let end:T.Vector3;
+  if(k===j){
+   // Cross the forearm in front of the lower face during loading, then
+   // send it out along a continuous arc before the low ipsilateral finish.
+   const cross=p.head.p.clone().addScaledVector(dir,.155).addScaledVector(up,-.105).addScaledVector(lateral,-sign*.125);
+   const arc=p.head.p.clone().addScaledVector(dir,.23).addScaledVector(lateral,sign*.38).addScaledVector(up,-.30);
+   end=wristRest.lerp(cross,seq.cross).lerp(goal,w*seq.arm).lerp(arc,seq.sweep*.73);
+  }else end=wristRest.lerp(goal,Math.max(w,seq.load*.75));
+  const reach=end.clone().sub(shoulder);
   if(reach.length()>.65)end.copy(shoulder).add(reach.setLength(.65));
-  if(reach.length()<.09)end.copy(shoulder).addScaledVector(up,-.09);
-  const elbow=solve2BoneIK(shoulder,end,.35,.31,k===j?lateral.clone().multiplyScalar(sign).addScaledVector(dir,-.25):outward.clone().addScaledVector(up,-.65));
+  if(reach.length()<.145)end.copy(shoulder).add(reach.lengthSq()>1e-8?reach.setLength(.145):up.clone().multiplyScalar(-.145));
+  const neutralElbow=upper.p.clone().add(new T.Vector3(0,-.175,0).applyQuaternion(upper.q)).sub(shoulder).normalize();
+  const bend=k===j?lateral.clone().multiplyScalar(sign).addScaledVector(dir,-.25):outward.clone().addScaledVector(up,-.65);
+  const elbow=solve2BoneIK(shoulder,end,.35,.31,neutralElbow.lerp(bend.normalize(),T.MathUtils.smoothstep(armActivity,0,.65)));
   p[side+'UpperArm']={p:shoulder.clone().lerp(elbow,.5),q:safeLimbQuat(shoulder,elbow,torsoFront,up)};
   p[side+'Forearm']={p:elbow.clone().lerp(end,.5),q:safeLimbQuat(elbow,end,torsoFront,up)};
   // Recalculate the wrist roll from the new arm, rather than carrying the
   // old guard quaternion through a large rotation.
-  p[side+'Glove']={p:end,q:safeGloveQuat(elbow,end,k===j?torsoFront:dir)};
+  // At the loaded/extended frames the glove follows the IK wrist; fade
+  // back to the neutral mesh offset and roll as the arm returns to guard.
+  const active=T.MathUtils.smoothstep(armActivity,0,.4);
+  p[side+'Glove']={p:end.clone().addScaledVector(neutralOffset,1-active),q:glove.q.clone().slerp(safeGloveQuat(elbow,end,k===j?torsoFront:dir),active)};
  }
 }
 // Reference Cannon leg-pose geometry shared with the crowd adapter. Bone lengths and radii unchanged.
 export function applyLegStrikePose(p:BodyPose,strike:string,j:0|1,w:number,phase:number,dir:T.Vector3,forward:T.Vector3,target:()=>T.Vector3,turnWeight=w){
  if(w<=1e-6)return;
- const s=j===0?'left':'right',up=new T.Vector3(0,1,0);
+ const s=j===0?'left':'right',up=new T.Vector3(0,1,0),high=/HighKick/.test(strike),seq=high?highKickSequence(phase):null,rawWeight=w;
+ const originalAnkle=high?p[s+'Shin'].p.clone().add(new T.Vector3(0,-.20,0).applyQuaternion(p[s+'Shin'].q)):null;
+ if(seq)w*=seq.leg;
       if(/knee/i.test(strike)){
         const drive=.17*w;for(const n of ['pelvis','abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove'])p[n].p.addScaledVector(dir,drive);
         const support=j===0?'right':'left',supportHip=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?.15:-.15).applyQuaternion(p.pelvis.q)),supportAnkle=p[support+'Shin'].p.clone().add(new T.Vector3(0,-.20,0).applyQuaternion(p[support+'Shin'].q));
         const sk=solve2BoneIK(supportHip,supportAnkle,.42,.40,forward);p[support+'Thigh']={p:supportHip.clone().lerp(sk,.5),q:safeLimbQuat(supportHip,sk,forward,up)};p[support+'Shin']={p:sk.clone().lerp(supportAnkle,.5),q:safeLimbQuat(sk,supportAnkle,forward,up)};
       }
-      const high=/HighKick/.test(strike);
       const round=/BodyKick/.test(strike)||high, lift=high?1:.55;
       if(round){
         // Pivot over the planted foot, elevate the kicking hip by rolling the pelvis,
         // and counter-lean the upper body. No artificial leg length increase.
         const support=j===0?'right':'left',supportAnkle=p[support+'Shin'].p.clone().add(new T.Vector3(0,-.20,0).applyQuaternion(p[support+'Shin'].q));
+        // The support-foot step is a local, bounded animated plant, not
+        // extra character-root advance or an automatic range bonus.
+        const stepOffset=seq?dir.clone().multiplyScalar(.105*seq.step).addScaledVector(new T.Vector3(-dir.z,0,dir.x), (j===0?1:-1)*.025*seq.step).addScaledVector(up,seq.stepLift):new T.Vector3();
+        supportAnkle.add(stepOffset);
         supportAnkle.y+=.125*w*lift; // rise onto the ball of the supporting foot
         const sideAxis=new T.Vector3(0,0,j===0?-1:1).applyQuaternion(p.pelvis.q).setY(0).normalize();
         const rollAxis=new T.Vector3().crossVectors(sideAxis,up).normalize(),pivot=p.pelvis.p.clone();
-        const roll=new T.Quaternion().setFromAxisAngle(rollAxis,.96*w*lift),yaw=new T.Quaternion().setFromAxisAngle(up,(j===0?-1:1)*(high?HEAD_KICK_APEX.pelvisYaw*turnWeight:1.36*w));
+        const roll=new T.Quaternion().setFromAxisAngle(rollAxis,.96*w*lift),yaw=new T.Quaternion().setFromAxisAngle(up,(j===0?-1:1)*(high?HEAD_KICK_APEX.pelvisYaw*Math.min(turnWeight,rawWeight*seq!.hips)-.23*seq!.load:1.36*w));
         const twist=yaw.clone().multiply(roll);
         p.pelvis.q.premultiply(twist);p.pelvis.p.addScaledVector(dir,.14*w).addScaledVector(up,.175*w*lift);
+        if(seq)p.pelvis.p.addScaledVector(dir,.065*seq.step*(1-w)).addScaledVector(up,-.035*seq.load);
         const sh=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?.15:-.15).applyQuaternion(p.pelvis.q));
         const reach=sh.clone().sub(supportAnkle);if(reach.length()>.817)p.pelvis.p.add(supportAnkle.clone().add(reach.setLength(.817)).sub(sh));
         // Find a feasible small hip correction toward head height, respecting both leg lengths.
         const supportOffset=new T.Vector3(0,-.06,j===0?.15:-.15).applyQuaternion(p.pelvis.q),kickOffset=new T.Vector3(0,-.06,j===0?-.15:.15).applyQuaternion(p.pelvis.q),headGoal=target(),baseHip=p.pelvis.p.clone();let best=baseHip.clone(),cost=Math.max(0,baseHip.clone().add(kickOffset).distanceTo(headGoal)-.80);
         if(cost>.005&&w>.20){for(const dx of [0,.045,.09,.135,.18])for(const dy of [0,.045,.09,.135]){const candidate=baseHip.clone().addScaledVector(dir,dx*w).addScaledVector(up,dy*w);const sh=candidate.clone().add(supportOffset),reach=sh.clone().sub(supportAnkle);if(reach.length()>.817)candidate.add(supportAnkle.clone().add(reach.setLength(.817)).sub(sh));const error=Math.max(0,candidate.clone().add(kickOffset).distanceTo(headGoal)-.80)+candidate.distanceTo(baseHip)*.035;if(error<cost&&candidate.distanceTo(baseHip)<.23){cost=error;best=candidate;}}p.pelvis.p.copy(best);}
+        // While the second foot still rests on the floor, limit the load
+        // shift using both leg reach constraints. The support stays planted.
+        if(seq&&w<.05&&originalAnkle)for(let pass=0;pass<4;pass++)for(const [offset,ank] of [[supportOffset,supportAnkle],[kickOffset,originalAnkle]] as const){
+          const h=p.pelvis.p.clone().add(offset),r=h.clone().sub(ank);
+          if(r.length()>.815)p.pelvis.p.add(ank.clone().add(r.setLength(.815)).sub(h));
+        }
         const actualHip=p.pelvis.p.clone().add(supportOffset);
         const sk=solve2BoneIK(actualHip,supportAnkle,.42,.40,forward);
         p[support+'Thigh']={p:actualHip.clone().lerp(sk,.5),q:safeLimbQuat(actualHip,sk,forward,up)};p[support+'Shin']={p:sk.clone().lerp(supportAnkle,.5),q:safeLimbQuat(sk,supportAnkle,forward,up)};
-        const supportFoot=p[support+'Foot'],toeDir=forward.clone().applyQuaternion(yaw).setY(0).normalize(),heelAxis=new T.Vector3().crossVectors(up,toeDir).normalize();supportFoot.p.addScaledVector(up,.06*w);supportFoot.q.premultiply(yaw).premultiply(new T.Quaternion().setFromAxisAngle(heelAxis,.60*w));
-        const chestYaw=high?new T.Quaternion().setFromAxisAngle(up,(j===0?-1:1)*HEAD_KICK_APEX.chestYaw*turnWeight):yaw;
-        const counter=new T.Quaternion().setFromAxisAngle(new T.Vector3().crossVectors(up,dir).normalize(),-(high?.525:.66)*w*lift).multiply(chestYaw);
+        const supportFoot=p[support+'Foot'],toeDir=forward.clone().applyQuaternion(yaw).setY(0).normalize(),heelAxis=new T.Vector3().crossVectors(up,toeDir).normalize();supportFoot.p.add(stepOffset).addScaledVector(up,.06*w);supportFoot.q.premultiply(yaw).premultiply(new T.Quaternion().setFromAxisAngle(heelAxis,.60*w));
+        const chestYaw=high?new T.Quaternion().setFromAxisAngle(up,(j===0?-1:1)*(HEAD_KICK_APEX.chestYaw*Math.min(turnWeight,rawWeight*seq!.chest)-.48*seq!.load)):yaw;
+        const counter=new T.Quaternion().setFromAxisAngle(new T.Vector3().crossVectors(up,dir).normalize(),-(high?.525:.66)*w*lift+(seq?.load??0)*.105).multiply(chestYaw);
         for(const n of ['abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove']){p[n].p.sub(pivot).applyQuaternion(counter).add(p.pelvis.p);p[n].q.premultiply(counter);}
         if(high){
           // Blend the lumbar flexion between the rotated hips and rib cage,
@@ -116,7 +155,7 @@ export function applyLegStrikePose(p:BodyPose,strike:string,j:0|1,w:number,phase
           rest.applyQuaternion(new T.Quaternion().setFromUnitVectors(upOld,upNew));
           a.p.copy(p.pelvis.p).add(rest);a.q.copy(q);
           const fix=a.p.clone().sub(old);for(const n of ['chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove'])p[n].p.add(fix);
-          applyHeadKickUpperPose(p,j,w,dir,headGoal);
+          applyHeadKickUpperPose(p,j,w,dir,headGoal,seq!,rawWeight);
         }
       }
       if(!round&&!/LowKick|knee/i.test(strike)){const drive=(j===0?.13:.24)*w;for(const n of ['pelvis','abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove'])p[n].p.addScaledVector(dir,drive);const support=j===0?'right':'left',sh=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?.15:-.15).applyQuaternion(p.pelvis.q)),ank=p[support+'Shin'].p.clone().add(new T.Vector3(0,-.20,0).applyQuaternion(p[support+'Shin'].q));const offset=sh.clone().sub(ank);if(offset.length()>.817){const fix=ank.clone().add(offset.setLength(.817)).sub(sh);for(const n of ['pelvis','abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove'])p[n].p.add(fix);}const h=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?.15:-.15).applyQuaternion(p.pelvis.q)),k=solve2BoneIK(h,ank,.42,.40,forward);p[support+'Thigh']={p:h.clone().lerp(k,.5),q:safeLimbQuat(h,k,forward,up)};p[support+'Shin']={p:k.clone().lerp(ank,.5),q:safeLimbQuat(k,ank,forward,up)};}
@@ -141,7 +180,7 @@ export function applyLegStrikePose(p:BodyPose,strike:string,j:0|1,w:number,phase
           const q=new T.Quaternion().slerp(new T.Quaternion().setFromUnitVectors(from,aim),rise);
           const reach=T.MathUtils.lerp(T.MathUtils.lerp(restReach,.49,T.MathUtils.smoothstep(w,0,.46)),HEAD_KICK_APEX.legReach,extend);
           ankle=hip.clone().addScaledVector(from.applyQuaternion(q),reach);
-          const bend=new T.Vector3(0,1,0).lerp(lateral.clone().multiplyScalar(j===0?-1:1).addScaledVector(up,.15),extend);
+          const bend=forward.clone().lerp(up,T.MathUtils.smoothstep(w,.06,.36)).lerp(lateral.clone().multiplyScalar(j===0?-1:1).addScaledVector(up,.15),extend);
           knee=highKickKnee(hip,ankle,bend);
         }else{
           const v=goal.sub(hip);v.setLength(Math.min(.80,v.length()));ankle=rest.lerp(hip.clone().add(v),w);const off=ankle.clone().sub(hip);if(off.length()>.815)ankle.copy(hip).add(off.setLength(.815));
@@ -154,6 +193,10 @@ export function applyLegStrikePose(p:BodyPose,strike:string,j:0|1,w:number,phase
       p[s+'Shin']={p:knee.clone().lerp(ankle,.5),q:safeLimbQuat(knee,ankle,forward,up)};
       const foot={p:ankle.clone().addScaledVector(dir,/kick/i.test(strike)?.08*w:0).add(new T.Vector3(0,-.035,0)),q:p[s+'Foot'].q};
       if(high){
+        // Keep the neutral foot placement continuous while the other foot
+        // steps; blend into the articulated striking foot during leg lift.
+        const neutralFoot=p[s+'Foot'].p.clone().add(ankle.clone().sub(originalAnkle!));
+        foot.p.copy(neutralFoot.lerp(foot.p.clone(),T.MathUtils.smoothstep(w,0,.25)));
         const articulated=solveArticulatedFoot(ankle,knee,p[s+'Shin'].q,foot.p,foot.q,true,'ROUNDHOUSE',w,dir,up);
         // The visual foot's canonical forward axis is +X, whereas the
         // distal shin is -Y. Near extension, articulate the ankle so toes

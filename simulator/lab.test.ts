@@ -654,6 +654,37 @@ test('KP-HK-001 revised mirrored high-kick apex extends leg, lowers same-side ar
   }
  }finally{l.dispose();}
 });
+test('KP-HK-002 live mirrored head kick steps, counter-coils, releases hips before chest, then settles before support-step return',()=>{
+ for(const count of [1,2])for(const j of [0,1] as const){
+  const l=createCrowd(new T.Scene(),count,'classic','classic',['classic'],'idle');try{
+   for(let n=0;n<24;n++)l.step();const rest=copyAuditPose(l.rigPose()!),dir=l.position(1).sub(l.position(0)).setY(0).normalize(),lat=new T.Vector3(-dir.z,0,dir.x),sign=j===0?-1:1,kick=j===0?'left':'right',support=j===0?'right':'left';
+   const axis=(q:T.Quaternion)=>new T.Vector3(1,0,0).applyQuaternion(q).setY(0).normalize();
+   const yaw=(a:T.Quaternion,b:T.Quaternion)=>sign*Math.atan2(new T.Vector3().crossVectors(axis(a),axis(b)).y,axis(a).dot(axis(b)));
+   const a=new Actions();a.start(j===0?'leadHighKick':'rearHighKick');l.action(j===0?'leadKick':'rearKick','up');let load=0,release=0,apex=0,settled=0;
+   for(let n=1;n<=Math.ceil(a.duration/l.fixed);n++){
+    l.step();const phase=n*l.fixed/a.duration,p=l.rigPose()!,wr=p[kick+'Glove'].p.clone().sub(p.head.p),step=p[support+'Foot'].p.clone().sub(rest[support+'Foot'].p),hipYaw=yaw(rest.pelvis.q,p.pelvis.q),chestYaw=yaw(rest.chest.q,p.chest.q);
+    if(phase>.105&&phase<.17){
+     assert.ok(step.dot(dir)>.045,'preparation moves support foot forward');
+     assert.ok(Math.abs(p[kick+'Foot'].p.y-rest[kick+'Foot'].p.y)<.035,'kicking foot remains on mat during load');
+     assert.ok(hipYaw<-.05&&chestYaw<-.30,'hips and chest visibly counter-coil');
+     assert.ok(wr.dot(lat)*sign<-.07&&wr.y>-.18&&wr.dot(dir)>.07,'same-side glove crosses the front of the lower face');
+     assert.ok(p.pelvis.p.y<rest.pelvis.p.y-.01,'weight visibly loads');assert.equal(l.metrics().totalHits,0);load++;
+    }
+    if(phase>.19&&phase<.23){
+     assert.ok(hipYaw>.20&&chestYaw<0,'hips initiate opening while chest remains coiled');
+     assert.ok(p[kick+'Foot'].p.y>rest[kick+'Foot'].p.y+.08,'leg rises after the preparatory step');release++;
+    }
+    if(phase>.36&&phase<.64){
+     const hip=p[kick+'Thigh'].p.clone().add(new T.Vector3(0,.21,0).applyQuaternion(p[kick+'Thigh'].q)),r=p[kick+'Glove'].p.clone().sub(hip);
+     assert.ok(chestYaw>.95&&r.dot(lat)*sign>.06&&r.y<-.06,'opened chest and arm finish at own hip');apex++;
+    }
+    if(phase>.91&&phase<.95){assert.ok(Math.abs(p[kick+'Foot'].p.y-rest[kick+'Foot'].p.y)<.035&&Math.abs(chestYaw)<.10,'kicking foot returns to mat before the support step returns');settled++;}
+   }
+   assert.ok(load>=1&&release>=1&&apex>=5&&settled>=1);
+   assert.equal(l.metrics().totalHits,0,'no impact awarded for phase choreography at distance');
+  }finally{l.dispose();}
+ }
+});
 test('KP-HK-001 confirmed contact limits head-kick axial turn until recovery and resets for next strike',()=>{
  const a=new Actions();a.start('rearHighKick');a.time=a.duration*.30;a.noteHighKickContact();const cap=a.envelope;
  a.time=a.duration*.50;assert.equal(a.highKickTurnWeight,cap);assert.equal(a.envelope,1,'extension timing unchanged by contact');
@@ -833,9 +864,10 @@ test('KP-HK-001 pinned Hadxian and Vanguard native joint and toe alignment in li
     for(let n=0;n<24;n++)l.step();l.sync();const f=l.avatarFighters()[0],entry=attachAvatar(f,template);
     try{
      l.action(button,'up');const a=new Actions();a.start(button==='leadKick'?'leadHighKick':'rearHighKick');
-     for(let n=1;n<=Math.ceil(a.duration/l.fixed);n++){l.step();const phase=n*l.fixed/a.duration;if(phase<.36||phase>.64)continue;
+     for(let n=1;n<=Math.ceil(a.duration/l.fixed);n++){l.step();const phase=n*l.fixed/a.duration;if((phase<.105||phase>.17)&&(phase<.36||phase>.64))continue;
       l.sync();assert.ok(entry.sync());const root=f.meshGroup.children.at(-1),b=(kind:string)=>root.getObjectByName(template.identity==='Vanguard'?'mixamorig'+(suffix==='L'?'Left':'Right')+({hip:'UpLeg',knee:'Leg',toe:'Toe_End',wrist:'Hand'} as Record<string,string>)[kind]:({hip:'upperleg01',knee:'lowerleg01',toe:'toe1-2',wrist:'wrist'} as Record<string,string>)[kind]+suffix).getWorldPosition(new T.Vector3());
       const hip=b('hip'),knee=b('knee'),toe=b('toe'),wrist=b('wrist'),dir=l.position(1).sub(l.position(0)).setY(0).normalize(),lat=new T.Vector3(-dir.z,0,dir.x);
+      if(phase<.17){const head=root.getObjectByName(template.identity==='Vanguard'?'mixamorigHead':'head').getWorldPosition(new T.Vector3()),r=wrist.clone().sub(head);assert.ok(sign*r.dot(lat)<-.035,template.identity+' native wrist crosses face, '+(sign*r.dot(lat)));assert.ok(toe.y<.18,template.identity+' planted kick foot during load');continue;}
       assert.ok(elevation(knee.clone().sub(hip))>35&&elevation(toe.clone().sub(knee))>35,template.identity+' rising native leg and toes '+elevation(knee.clone().sub(hip))+'/'+elevation(toe.clone().sub(knee)));
       const rel=wrist.sub(hip);assert.ok(sign*rel.dot(lat)>.06&&rel.dot(dir)<.025&&rel.dot(dir)>-.18&&rel.y<-.06,template.identity+' outside-hip native wrist');
      }
