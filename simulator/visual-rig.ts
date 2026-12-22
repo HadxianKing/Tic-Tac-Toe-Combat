@@ -51,14 +51,14 @@ export function followShoulderGirdle(targets:T.Matrix4[],indices:Map<string,numb
  const arm=new T.Vector3().setFromMatrixPosition(targets[armIndex]),reference=new T.Vector3().fromArray(binding.reference).applyMatrix4(chest),delta=arm.clone().sub(reference);
  // Large separation means an unusual ragdoll or grapple pose. Prevent extreme
  // skin expansion while remaining continuous and preserving attachment.
- if(delta.length()>.18)delta.setLength(.18);
+ if(delta.length()>.10)delta.setLength(.10);
  for(const h of binding.helpers){
   const i=indices.get(h.bone);if(i===undefined)continue;
   const m=targets[i],origin=new T.Vector3().setFromMatrixPosition(m),end=origin.clone().addScaledVector(delta,h.weight);
   const old=reference.clone().sub(origin),next=arm.clone().sub(end);
   if(old.lengthSq()>1e-5&&next.lengthSq()>1e-5){
    const q=new T.Quaternion().setFromUnitVectors(old.normalize(),next.normalize());
-   const angle=2*Math.acos(T.MathUtils.clamp(q.w,-1,1)),amount=angle>.65?.65/angle:1;
+   const angle=2*Math.acos(T.MathUtils.clamp(q.w,-1,1)),amount=angle>.35?.35/angle:1;
    m.premultiply(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().slerp(q,amount*.75)));
   }
   m.setPosition(end);

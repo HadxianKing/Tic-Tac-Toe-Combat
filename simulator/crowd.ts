@@ -5,11 +5,11 @@ import {sequenceStrikeAllowed} from './combinations';
 import * as T from 'three';
 import * as C from 'cannon-es';
 import {RagdollFighter} from './vendor/rfc/src/fighter/RagdollFighter.js';
-import {solve2BoneIK,safeLimbQuat} from './vendor/rfc/src/fighter/kinematics/LimbKinematics.js';
+import {solve2BoneIK,safeLimbQuat,safeGloveQuat} from './vendor/rfc/src/fighter/kinematics/LimbKinematics.js';
 import {maxHealth,MAX_FIGHTERS} from './roster';
 import {SKINS,skinById,disposeVisual,applyCannonSkin,type VisualStyle} from './skins';
 import {Actions,contextualStrike,strikeLabels,leapingStrike,type Action,type Gesture,type Strike} from './actions';
-import {attackDrive,strikeContactRadius,strikeContactSpec,applyLegStrikePose,nearestLegTarget,strikeSideIndex,armStrikeTrajectory,handStrikeTarget,applyLegCheckPose} from './combat-shared';
+import {attackDrive,strikeContactRadius,strikeContactSpec,applyLegStrikePose,nearestLegTarget,strikeSideIndex,armStrikeTrajectory,handStrikeTarget,applyLegCheckPose,applyHandStrikeTorsoPose} from './combat-shared';
 import {sweptContact,type Sample} from './impact';
 import {boundedInput,type Input} from './core';
 import {ArenaMatch,RefereePolicy,ArcadeOfficial,blastHealth,selectRoamTarget,clearanceDirection,arenaRadius,eligibleEnemy,turnDamageScale,type ArenaOptions} from './arena-rules';
@@ -80,10 +80,9 @@ export function createCrowd(scene:T.Scene,count:number,skin:string,playerSkin:st
   if(!aim&&ties[i]<0&&(i===0&&!watch?guarding:mode==='defensive'))for(const [k,side] of ['left','right'].entries()){if(s&&!/knee|kick/i.test(s)&&strikeSideIndex(s,f.stance==='SOUTHPAW')===k)continue;arm(side,guardGoal(p.head.p,p.abdomen.p,dir,k,actions[j].punch),false,true);}
   if(!s)return;const side=strikeSideIndex(s,fighters[i].stance==='SOUTHPAW')===0?'left':'right';
   if(/knee|kick/i.test(s)){const k=strikeSideIndex(s,f.stance==='SOUTHPAW'),forward=new T.Vector3(1,0,0).applyQuaternion(p.pelvis.q);applyLegStrikePose(p,s,k,w,a.time/a.duration,dir,forward,()=>/HighKick/.test(s)?target.head.p.clone():/LowKick/.test(s)?nearestLegTarget(target.leftShin.p,target.rightShin?.p??target.leftShin.p,pos(i)):target.abdomen.p.clone(),a.highKickTurnWeight);return;}
-  const k=strikeSideIndex(s,f.stance==='SOUTHPAW'),axis=new T.Vector3().crossVectors(up,dir).normalize(),tied=ties[i]===j,turn=new T.Quaternion().setFromAxisAngle(axis,(tied?.075:0)+(tied?.28:.48)*w),pivot=p.pelvis.p;
-  if(/Elbow|Hook$|Extended$|Overhand/.test(s))turn.premultiply(new T.Quaternion().setFromAxisAngle(up,(k===0?-1:1)*(/Elbow/.test(s)?.66:.78)*w));
-  for(const n of ['abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove']){p[n].p.sub(pivot).applyQuaternion(turn).add(pivot).addScaledVector(dir,(tied?.025:0)+(tied?.10:.16)*w);p[n].q.premultiply(turn);}
-  const u=p[side+'UpperArm'],shoulder=u.p.clone().add(new T.Vector3(0,.175,0).applyQuaternion(u.q)),end=p[side+'Glove'].p.clone(),offset=end.clone().sub(shoulder);if(offset.length()>.635)end.copy(shoulder).add(offset.setLength(.635));const initial=solve2BoneIK(shoulder,end,.35,.31,new T.Vector3(0,-1,k===0?-.3:.3)),goal=(target[handStrikeTarget(s)]??target.abdomen).p.clone(),{elbow}=armStrikeTrajectory(s,k,w,a.time/a.duration,dir,shoulder,end,initial,goal);p[side+'UpperArm']={p:shoulder.clone().lerp(elbow,.5),q:safeLimbQuat(shoulder,elbow,dir,up)};p[side+'Forearm']={p:elbow.clone().lerp(end,.5),q:safeLimbQuat(elbow,end,dir,up)};p[side+'Glove'].p.copy(end);
+  const k=strikeSideIndex(s,fighters[i].stance==='SOUTHPAW'),tied=ties[i]===j;
+  applyHandStrikeTorsoPose(p,s,k,w,dir,tied);
+  const u=p[side+'UpperArm'],shoulder=u.p.clone().add(new T.Vector3(0,.175,0).applyQuaternion(u.q)),end=p[side+'Glove'].p.clone(),offset=end.clone().sub(shoulder);if(offset.length()>.635)end.copy(shoulder).add(offset.setLength(.635));const initial=solve2BoneIK(shoulder,end,.35,.31,new T.Vector3(0,-1,k===0?-.3:.3)),goal=(target[handStrikeTarget(s)]??target.abdomen).p.clone(),{elbow}=armStrikeTrajectory(s,k,w,a.time/a.duration,dir,shoulder,end,initial,goal);p[side+'UpperArm']={p:shoulder.clone().lerp(elbow,.5),q:safeLimbQuat(shoulder,elbow,dir,up)};p[side+'Forearm']={p:elbow.clone().lerp(end,.5),q:safeLimbQuat(elbow,end,dir,up)};p[side+'Glove'].p.copy(end);p[side+'Glove'].q.copy(safeGloveQuat(elbow,end,dir));
  }
  const downIntents=ids.map(()=>new ClinchDownIntent());let grappleFeedback=emptyFeedback();
  function step(input:Input={x:0,z:0},_opponent?:string,_strength=.6,gesture:Gesture='neutral'){

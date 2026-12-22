@@ -11,7 +11,7 @@ import { RagdollFighter } from './vendor/rfc/src/fighter/RagdollFighter.js';
 import { FighterAI } from './vendor/rfc/src/ai/FighterAI.js';
 import { RigSimulation, initPhysics, STEP } from './vendor/stick-steel/lib/rig/physics';
 import {FootPlanner,clampWalk,constrainArena,fenceBehind,ARENA_RADIUS,initCannonGait,applyCannonGait,groundFootprint,clipGroundRoot,resolveGroundMovement} from './gait';
-import {solve2BoneIK,safeLimbQuat} from './vendor/rfc/src/fighter/kinematics/LimbKinematics.js';
+import {solve2BoneIK,safeLimbQuat,safeGloveQuat} from './vendor/rfc/src/fighter/kinematics/LimbKinematics.js';
 import {GET_UP_DURATION,recoveryFrames,recoveryPose,recoveryStage,type BodyPose} from './recovery';
 import {PracticeHealth,sweptContact,type Sample} from './impact';
 import {applyCannonSkin,applyRapierSkin,skinById,type VisualStyle} from './skins';
@@ -26,7 +26,7 @@ import {Grapple,type AdvancedGround,type GrappleIntent} from './grapple';
 import {grapplePose,blendPose} from './grapple-poses';
 import {profileFor,choice} from './profiles';
 import {Actions,contextualStrike,type Action,type Strike,type Gesture} from './actions';
-import {attackDrive,strikeContactRadius,strikeContactSpec,applyLegStrikePose,nearestLegTarget,strikeSideIndex,armStrikeTrajectory,handStrikeTarget,applyLegCheckPose} from './combat-shared';
+import {attackDrive,strikeContactRadius,strikeContactSpec,applyLegStrikePose,nearestLegTarget,strikeSideIndex,armStrikeTrajectory,handStrikeTarget,applyLegCheckPose,applyHandStrikeTorsoPose} from './combat-shared';
 const YUKA = (Y as any).Vehicle ? Y : (Y as any).default;
 export const DT=1/120;
 export const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
@@ -143,11 +143,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
     const targets=tied?targetPair(i):sides.map(s=>p[s+'Glove'].p.clone()),forward=new T.Vector3(1,0,0).applyQuaternion(rootRotation(i));
     const a=attackState(i),strike=a.punch,w=a.envelope,dir=toward(i),nativeStraight=i===0&&!tied&&(strike==='jab'||strike==='cross');
     if(tied||(strike&&!legStrike(strike)&&!nativeStraight)){
-      const axis=new T.Vector3().crossVectors(up,dir).normalize(),isElbow=!!strike&&strike.includes('Elbow'),isHook=!!strike&&/Hook$/.test(strike),isExtended=!!strike&&/Extended$/.test(strike),turn=new T.Quaternion().setFromAxisAngle(axis,(tied?.075:0)+(strike&&!legStrike(strike)?(tied?.28:.48)*w:0)),pivot=p.pelvis.p;
-      if(isElbow||isHook||isExtended||strike==='rearOverhand'){const sign=sideIndex(i,strike!)===0?-1:1;turn.premultiply(new T.Quaternion().setFromAxisAngle(up,sign*(isElbow?.66:.78)*w));}
-      for(const part of ['abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove']){
-        p[part].p.sub(pivot).applyQuaternion(turn).add(pivot).addScaledVector(dir,(tied?.025:0)+(strike&&!legStrike(strike)?(tied?.10:.16)*w:0));p[part].q.premultiply(turn);
-      }
+      applyHandStrikeTorsoPose(p,strike&&!legStrike(strike)?strike:null,strike?sideIndex(i,strike):0,w,dir,tied);
     }
     sides.forEach((s,j)=>{
       if(nativeStraight&&j===sideIndex(i,strike!))return;
@@ -160,7 +156,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
       if(strike&&!legStrike(strike)&&j===sideIndex(i,strike)){const target=handStrikeTarget(strike)==='abdomen'?abdomen(1-i):bodyAt(1-i,handStrikeTarget(strike));({elbow}=armStrikeTrajectory(strike,j,w,a.time/a.duration,dir,shoulder,end,elbow,target));}
       p[s+'UpperArm']={p:shoulder.clone().lerp(elbow,.5),q:safeLimbQuat(shoulder,elbow,forward,up)};
       p[s+'Forearm']={p:elbow.clone().lerp(end,.5),q:safeLimbQuat(elbow,end,forward,up)};
-      p[s+'Glove']={p:end.clone(),q:glove.q};
+      p[s+'Glove']={p:end.clone(),q:safeGloveQuat(elbow,end,dir)};
     });
     if(strike&&legStrike(strike)){applyLegStrikePose(p,strike,sideIndex(i,strike),w,a.time/a.duration,dir,forward,()=>kickGoal(i,strike),a.highKickTurnWeight);gaitStates[i].suspended=true;}
   }

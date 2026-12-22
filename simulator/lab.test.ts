@@ -487,7 +487,7 @@ import {defaultCelebration,CELEBRATIONS} from './celebrations';
 test('canonical rig mapping recognizes KayKit and assigns celebration to each existing skin',()=>{assert.equal(canonicalBone('upperarm.l'),'leftUpperArm');assert.equal(canonicalBone('foot.r'),'rightFoot');assert.deepEqual(rigAudit(REQUIRED_HUMANOID).missing,[]);assert.ok(rigAudit(['hips']).missing.includes('head'));assert.ok(SKINS.every(s=>CELEBRATIONS.includes(defaultCelebration(s.id))));});
 
 import {attackDrive,strikeContactRadius} from './combat-shared';
-test('shared reference strike drive preserves exact duel coefficients and context',()=>{const base={x:.2,z:0},d={x:1,z:0};assert.deepEqual(attackDrive(base,'rearLeap',.1,true,d),{x:1.8,z:0});assert.deepEqual(attackDrive(base,'leadKick',.1,true,d),{x:.53,z:0});assert.deepEqual(attackDrive(base,'rearKick',.1,true,d),{x:1.25,z:0});assert.ok(Math.abs(attackDrive(base,'rearExtended',.1,true,d).x-.98)<1e-9);assert.equal(attackDrive(base,'rearExtended',.1,true,d,false),base);assert.equal(attackDrive(base,'rearLeap',.1,false,d),base);assert.equal(attackDrive(base,'rearLeap',.36,true,d),base);assert.deepEqual(attackDrive(base,'rearHighKick',.5,false,d),{x:0,z:0});assert.equal(strikeContactRadius('leadElbow'),.095);assert.equal(strikeContactRadius('leadKnee'),.12);assert.equal(strikeContactRadius('jab'),.105);});
+test('shared strike drive preserves calibrated lead teep parity and original remaining coefficients',()=>{const base={x:.2,z:0},d={x:1,z:0};assert.deepEqual(attackDrive(base,'rearLeap',.1,true,d),{x:1.8,z:0});assert.deepEqual(attackDrive(base,'leadKick',.1,true,d),{x:.20,z:0});assert.deepEqual(attackDrive(base,'rearKick',.1,true,d),{x:1.25,z:0});assert.ok(Math.abs(attackDrive(base,'rearExtended',.1,true,d).x-.98)<1e-9);assert.equal(attackDrive(base,'rearExtended',.1,true,d,false),base);assert.equal(attackDrive(base,'rearLeap',.1,false,d),base);assert.equal(attackDrive(base,'rearLeap',.36,true,d),base);assert.deepEqual(attackDrive(base,'rearHighKick',.5,false,d),{x:0,z:0});assert.equal(strikeContactRadius('leadElbow'),.095);assert.equal(strikeContactRadius('leadKnee'),.12);assert.equal(strikeContactRadius('jab'),.105);});
 for(const count of [1,2,20])test('crowd '+count+' opponents buffers second strike with same action queue',()=>{const l=createCrowd(new T.Scene(),count,'classic','classic',SKINS.map(s=>s.id),'idle');try{l.step();l.action('jab');const first=l.metrics().action.count;l.action('cross');assert.ok(l.metrics().action.queued,JSON.stringify(l.metrics().action));for(let i=0;i<Math.ceil(.48/l.fixed);i++)l.step();assert.equal(l.metrics().action.count,first+1);assert.equal(l.metrics().action.queued,null);}finally{l.dispose();}});
 
 import {unassignedBinding} from './loadouts';
@@ -624,7 +624,7 @@ test('Vanguard calibration maps independent synthetic rig to all 17 physical par
 
 import {applyLegStrikePose,HEAD_KICK_APEX} from './combat-shared';
 import type {BodyPose} from './recovery';
-test('KP-HK-001 mirrored high-kick apex turns torso, counter-swings arm and keeps gaze on target',async()=>{
+test('KP-HK-001 revised mirrored high-kick apex extends leg, lowers same-side arm and keeps gaze on target',async()=>{
  const l=await createLab('cannon');try{
   for(let i=0;i<24;i++)l.step();
   const base=l.rigPose() as BodyPose,copy=()=>Object.fromEntries(Object.entries(base).map(([k,v])=>[k,{p:v.p.clone(),q:v.q.clone()}]));
@@ -638,8 +638,13 @@ test('KP-HK-001 mirrored high-kick apex turns torso, counter-swings arm and keep
    assert.ok(face.dot(target)>.94,'head follows opponent independently of chest');
    const shoulder=p[side+'UpperArm'].p.clone().add(new T.Vector3(0,.175,0).applyQuaternion(p[side+'UpperArm'].q));
    const counter=p[side+'Glove'].p.clone().sub(shoulder);
-   assert.ok(counter.dot(forward)<-.27&&counter.y<-.39,'same-side hand sweeps back and down');
-   assert.ok(Math.abs(counter.length()-Math.hypot(HEAD_KICK_APEX.armBack,HEAD_KICK_APEX.armDown,HEAD_KICK_APEX.armOut))<.01,'arm remains within anatomical reach');
+   const local=counter.clone().applyQuaternion(p.chest.q.clone().invert());
+   assert.ok(local.y<-.60&&local.x>=-.055&&Math.abs(local.z)<.12,'same-side hand descends beside hip, not behind the back');
+   assert.ok(Math.abs(counter.length()-Math.hypot(HEAD_KICK_APEX.armForward,HEAD_KICK_APEX.armDown,HEAD_KICK_APEX.armOut))<.01,'arm remains within anatomical reach');
+   const flex=new T.Vector3(0,1,0).applyQuaternion(p[side+'Thigh'].q).angleTo(new T.Vector3(0,1,0).applyQuaternion(p[side+'Shin'].q))*180/Math.PI;
+   assert.ok(flex>0&&flex<=15,'kicking leg near straight, not hyperextended');
+   assert.ok(Math.abs(p.pelvis.p.distanceTo(p.abdomen.p)-base.pelvis.p.distanceTo(base.abdomen.p))<1e-6,'lumbar chain length preserved');
+   assert.ok(Math.abs(p.abdomen.p.distanceTo(p.chest.p)-base.abdomen.p.distanceTo(base.chest.p))<1e-6,'thoracic chain length preserved');
    for(const v of Object.values(p))assert.ok([...v.p.toArray(),...v.q.toArray()].every(Number.isFinite));
    const restored=copy();applyLegStrikePose(restored,strike,j,0,1,forward,forward,()=>goal.clone());assert.deepEqual(restored,base,'recovery restores original stance');
    const capped=copy();applyLegStrikePose(capped,strike,j,1,.5,forward,forward,()=>goal.clone(),.80);
@@ -746,4 +751,32 @@ test('shoulder girdle follows displaced arm and anatomical upper arm twist prese
  followShoulderGirdle(ts,new Map([['arm',0],['helper',1]]),sternum,bindings);
  const after=new T.Vector3().setFromMatrixPosition(ts[1]);assert.ok(Math.abs(after.x-.07)<1e-8);assert.ok(after.distanceTo(new T.Vector3().setFromMatrixPosition(arm))<p.distanceTo(new T.Vector3().setFromMatrixPosition(arm)));assert.deepEqual(ts[0].elements,arm.elements);
  for(const roll of [-2,-1,0,1,2]){const q=new T.Quaternion().setFromEuler(new T.Euler(.7,roll,.4)),out=relaxedUpperArmTwist(q,new T.Quaternion());assert.ok(new T.Vector3(0,1,0).applyQuaternion(q).distanceTo(new T.Vector3(0,1,0).applyQuaternion(out))<1e-7);}
+});
+
+import {motionPoseMetrics,motionReviewFlags} from './motion-audit';
+import {strikeLabels,type Strike} from './actions';
+const copyAuditPose=(p:BodyPose):BodyPose=>Object.fromEntries(Object.entries(p).map(([k,v])=>[k,{p:v.p.clone(),q:v.q.clone()}]));
+test('motion audit detects the previous stretched waist or detached elbow rather than relying on finite numbers',async()=>{
+ const l=await createLab('cannon');try{for(let i=0;i<18;i++)l.step();const rest=copyAuditPose(l.rigPose()! as BodyPose),bad=copyAuditPose(rest);bad.abdomen.p.x+=.15;bad.abdomen.p.y+=.12;bad.leftForearm.p.z+=.12;
+ const flags=motionReviewFlags(motionPoseMetrics(bad,rest));assert.ok(flags.some(f=>f.metric==='pelvisToabdomenLengthChange'));assert.ok(flags.some(f=>f.metric==='leftElbowGap'));
+ }finally{l.dispose();}
+});
+test('standing jab and cross use connected ribcage rotation instead of stretching the lower torso',async()=>{
+ for(const kind of ['legacy','crowd1','crowd2'] as const)for(const button of ['jab','cross'] as const){
+  const l=kind==='legacy'?await createLab('cannon'):createCrowd(new T.Scene(),kind==='crowd1'?1:2,'classic','classic',['classic'],'idle');
+  try{for(let n=0;n<24;n++)l.step();const rest=copyAuditPose(l.rigPose()! as BodyPose),a=new Actions();a.start(button);l.action(button);let maxTurn=0;
+   for(let n=0;n<Math.ceil(a.duration/l.fixed);n++){l.step();const p=l.rigPose()! as BodyPose,m=motionPoseMetrics(p,rest);assert.ok(m.pelvisToabdomenLengthChange<.024,kind+' '+button+' lumbar stretch '+m.pelvisToabdomenLengthChange);assert.ok(m.abdomenTochestLengthChange<.035,kind+' '+button+' chest stretch '+m.abdomenTochestLengthChange);assert.ok(m.pelvisToabdomenBend<25,kind+' '+button+' lumbar bend');const f=new T.Vector3(1,0,0).applyQuaternion(p.chest.q).setY(0).normalize(),old=new T.Vector3(1,0,0).applyQuaternion(rest.chest.q).setY(0).normalize();maxTurn=Math.max(maxTurn,f.angleTo(old));}
+   assert.ok(maxTurn>.25,kind+' '+button+' rotates chest');assert.ok(l.metrics().finite);
+  }finally{l.dispose();}
+ }
+});
+test('full standing motion audit samples every registered strike in actual 1v1 and 1v2 game loops',()=>{
+ const strikes=Object.keys(strikeLabels) as Strike[];
+ assert.equal(strikes.length,32);
+ for(const count of [1,2])for(const strike of strikes){
+  const l=createCrowd(new T.Scene(),count,'classic','classic',['classic'],'idle');try{for(let i=0;i<24;i++)l.step();const rest=copyAuditPose(l.rigPose()!),a=new Actions();a.start(strike);l.action('jab','neutral',false,strike);assert.equal(l.metrics().action.punch,strike);let samples=0;
+   for(let n=0;n<Math.ceil(a.duration/l.fixed);n++){l.step();const p=l.rigPose()!,flags=motionReviewFlags(motionPoseMetrics(p,rest));assert.deepEqual(flags,[],count+' '+strike+' sample '+n+': '+JSON.stringify(flags));samples++;}
+   assert.equal(samples,Math.ceil(a.duration/l.fixed));assert.ok(samples>=12,strike+" audit samples "+samples);assert.ok(l.metrics().finite);
+  }finally{l.dispose();}
+ }
 });

@@ -1028,10 +1028,11 @@
         "combat-shared.ts",
         "core.ts",
         "crowd.ts",
-        "defense.ts"
+        "defense.ts",
+        "motion-audit.ts"
       ],
-      "acceptance": "Shared drive; compare reach/damage/timing, stiff cross >= jab, preserve long variants. Shared elbow/hook/extended/uppercut geometry and reference guard destinations; native duel straight punches, contact sample cadence, leg checks and measured physical parity remain open.",
-      "verification": "Common upper-limb path and guard target candidate; CI pending",
+      "acceptance": "Shared drive; compare reach/damage/timing, stiff cross >= jab, preserve long variants. Shared elbow/hook/extended/uppercut geometry and reference guard destinations; native duel straight punches, contact sample cadence, leg checks and measured physical parity remain open. KP-JAB-001: preserve trunk link lengths, rotate ribcage, bounded shoulder protraction.",
+      "verification": "Common upper-limb path and guard target candidate; CI pending Build 56 standing trajectory anatomy review candidate; mobile mesh approval remains open.",
       "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -1124,10 +1125,11 @@
         "combat-shared.ts",
         "core.ts",
         "crowd.ts",
-        "melee-contact.ts"
+        "melee-contact.ts",
+        "motion-audit.ts"
       ],
-      "acceptance": "Lead teep jab reach, rear longer, support pivot/high hip and head/shin contact; same timing. Shared full reference Cannon leg trajectory, support foot and hip rotation, nearest low-kick target, target eligibility and radii; sampling frequency/physical pose and measured effective range remain open. KP-HK-001: at head-kick apex, mirrored side-on chest, counter-swing of kicking-side arm, target-facing head, articulated kicking foot, and contact-capped rotation; verify visual deformation.",
-      "verification": "Shared Cannon key-position candidate: local 179/179 tests passed, including mirrored apex, opponent gaze, arm reach, contact cap, recovery, and clean/blocked high kicks in standard 1v1 and 1v2; hosted browser and owner visual review pending.",
+      "acceptance": "Lead teep jab reach, rear longer, support pivot/high hip and head/shin contact; same timing. Shared full reference Cannon leg trajectory, support foot and hip rotation, nearest low-kick target, target eligibility and radii; sampling frequency/physical pose and measured effective range remain open. KP-HK-001: at head-kick apex, mirrored side-on chest, counter-swing of kicking-side arm, target-facing head, articulated kicking foot, and contact-capped rotation; verify visual deformation. Dec 21 owner amendment: nearly straight apex knee, counter arm beside hip in rotated torso frame; connected spine. Lead-teep automatic advance recalibrated 0.53→0.20 to maintain earlier jab/teep effective-range requirement after removing artificial jab reach.",
+      "verification": "Shared Cannon key-position candidate: local 179/179 tests passed, including mirrored apex, opponent gaze, arm reach, contact cap, recovery, and clean/blocked high kicks in standard 1v1 and 1v2; hosted browser and owner visual review pending. Build 56 standing trajectory anatomy review candidate; mobile mesh approval remains open. Controlled legacy contact measurement: jab 1.23 m, lead teep 1.27 m, rear teep 1.74 m.",
       "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2; KEY-POSITIONS.md (KP-HK-001, owner reference)",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -2831,10 +2833,11 @@
         "build-hadxian-reference.mjs",
         "anatomy-rig.ts",
         "visual-rig.ts",
-        "vendor/rfc/src/fighter/styles/MMAStrikerStyle.js"
+        "vendor/rfc/src/fighter/styles/MMAStrikerStyle.js",
+        "motion-audit.ts"
       ],
-      "acceptance": "Avatar 001 default player on common build when generated package is available; off/player/all; detach before style/load; no combat writes. Visual contact, deformation and performance not accepted. Personal v1 model stored and validated on prior branch; unified candidate must verify exact model hash and active skin. Likeness, mobile and full combat acceptance remain open. Character Studio exact-mesh inspection, local candidate comparison and review export implemented; browser review pending. Tested active-avatar preview and separate unapproved anatomical mesh comparison merged. Body-first two-slot comparison, shape-only view, 15-item owner review with corrections and asset identity; legacy local import subject to rights, no gameplay approval. Owner selected A and C only; B01 retired from active generation, publishing and selection, historical source retained. Synchronized A/C inspection with automatic Vanguard game-asset loading, native clips and one-click experimental gameplay; optional exact local override. Owner directed hosted game integration on 2026-12-16. No standalone original GLB download; browser game asset remains extractable, Adobe-specific browser delivery clarification not obtained. No approved combat deformation. On 2026-12-21 owner authorized Model A and C gameplay exposure; exact anatomical source and appearance derivative share 163-to-17 mapping, direct distinct matchup/swap, original fallback, no physics changes. Independent deformation and physical-mobile checks remain open; reusable body components are not separated yet. Build 53 owner visual rejection: side-profile volume, wrists and guard require revision. Candidate adds anatomical hand frames, relaxed curled fingers, wrist/forearm continuity, modest sagittal volume and a tucked default stance while retaining sources and collision shapes. Owner visual reapproval required. Build 55 candidate corrects over-flexed default elbows and squat, improves chest/limb side volume and shoulder girdle coupling, and provides optional clear 1v1 real-game review; visual approval remains open.",
-      "verification": "184/184 local gameplay and rig tests passed, including measured idle elbow/knee bounds, planted feet, and shoulder continuity. Exact imported A/C moving mesh scan and browser review remain distinct from owner aesthetic approval.",
+      "acceptance": "Avatar 001 default player on common build when generated package is available; off/player/all; detach before style/load; no combat writes. Visual contact, deformation and performance not accepted. Personal v1 model stored and validated on prior branch; unified candidate must verify exact model hash and active skin. Likeness, mobile and full combat acceptance remain open. Character Studio exact-mesh inspection, local candidate comparison and review export implemented; browser review pending. Tested active-avatar preview and separate unapproved anatomical mesh comparison merged. Body-first two-slot comparison, shape-only view, 15-item owner review with corrections and asset identity; legacy local import subject to rights, no gameplay approval. Owner selected A and C only; B01 retired from active generation, publishing and selection, historical source retained. Synchronized A/C inspection with automatic Vanguard game-asset loading, native clips and one-click experimental gameplay; optional exact local override. Owner directed hosted game integration on 2026-12-16. No standalone original GLB download; browser game asset remains extractable, Adobe-specific browser delivery clarification not obtained. No approved combat deformation. On 2026-12-21 owner authorized Model A and C gameplay exposure; exact anatomical source and appearance derivative share 163-to-17 mapping, direct distinct matchup/swap, original fallback, no physics changes. Independent deformation and physical-mobile checks remain open; reusable body components are not separated yet. Build 53 owner visual rejection: side-profile volume, wrists and guard require revision. Candidate adds anatomical hand frames, relaxed curled fingers, wrist/forearm continuity, modest sagittal volume and a tucked default stance while retaining sources and collision shapes. Owner visual reapproval required. Build 55 candidate corrects over-flexed default elbows and squat, improves chest/limb side volume and shoulder girdle coupling, and provides optional clear 1v1 real-game review; visual approval remains open. Build 55 owner rejects lumbar extension, kick apex and clavicle folding. Build 56 shared motion correction and bounded shoulder helper; no final rig sign-off.",
+      "verification": "184/184 local gameplay and rig tests passed, including measured idle elbow/knee bounds, planted feet, and shoulder continuity. Exact imported A/C moving mesh scan and browser review remain distinct from owner aesthetic approval. Build 56 standing trajectory anatomy review candidate; mobile mesh approval remains open. New 32-profile standing audit in both 1v1 and 1v2 passes; synthetic exaggerated waist and detached elbow detected.",
       "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner; MODEL-A-C-GAMEPLAY.md",
       "modeEvidence": {
         "duel-1v1": "not certified",
@@ -4512,7 +4515,7 @@
       "custom gesture requires button, matches longest valid direction sequence, expires, and rejects invalid steps",
       "contextual takedown combinations do not skip range or positional steps",
       "canonical rig mapping recognizes KayKit and assigns celebration to each existing skin",
-      "shared reference strike drive preserves exact duel coefficients and context",
+      "shared strike drive preserves calibrated lead teep parity and original remaining coefficients",
       "crowd ",
       "unassigned manual slots preserve independent universal sequence IDs",
       "crowd ",
@@ -4558,14 +4561,17 @@
       "AUD-L01 common foot planner moves actual crowd steps ",
       "Vanguard local importer rejects unrelated and forged same-size GLBs",
       "Vanguard calibration maps independent synthetic rig to all 17 physical parts",
-      "KP-HK-001 mirrored high-kick apex turns torso, counter-swings arm and keeps gaze on target",
+      "KP-HK-001 revised mirrored high-kick apex extends leg, lowers same-side arm and keeps gaze on target",
       "KP-HK-001 confirmed contact limits head-kick axial turn until recovery and resets for next strike",
       "KP-HK-001 unified game lead/rear kicks preserve head hits and real guard interceptions",
       "Model A exact source maps 163 native joints to 17 physical parts and follows live head-kick geometry",
       "visual guard derives a straight wrist from the forearm even when the combat glove is rotated sideways",
       "Model A native wrist anchors meet the visual forearm endpoints and the source rest skeleton is preserved",
       "natural default fight guard bounds elbow flexion and feet stay planted over idle oscillation",
-      "shoulder girdle follows displaced arm and anatomical upper arm twist preserves both endpoints"
+      "shoulder girdle follows displaced arm and anatomical upper arm twist preserves both endpoints",
+      "motion audit detects the previous stretched waist or detached elbow rather than relying on finite numbers",
+      "standing jab and cross use connected ribcage rotation instead of stretching the lower torso",
+      "full standing motion audit samples every registered strike in actual 1v1 and 1v2 game loops"
     ],
     "assetTestNames": [
       "all 17 registered CC0 clips match source manifest and contain humanoid animation"

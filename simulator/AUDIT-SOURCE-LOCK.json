@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "efffac2b57f69d1cc385130588d3740b9a8ce6c7",
+  "registerBlob": "aa884175aa2f25932b50eaab1b80d1a50977314a",
   "files": [
     {
       "path": "academy.ts",
@@ -215,7 +215,7 @@
     },
     {
       "path": "combat-shared.ts",
-      "blob": "1f2cc7102deb76a5ca1e0abe16d6920d1fc47529",
+      "blob": "677c39cb49d5b1247fc3c1b1f586be81b74e20af",
       "features": [
         "S01",
         "S02",
@@ -239,7 +239,7 @@
     },
     {
       "path": "core.ts",
-      "blob": "54d44455032296364ef978a63661640e3d4dfa12",
+      "blob": "6ed7824d49d2c72cff81f6e8770a3e96f719a18a",
       "features": [
         "A01",
         "A02",
@@ -295,7 +295,7 @@
     },
     {
       "path": "crowd.ts",
-      "blob": "2817aa1fcf8f3a6277416f9726992d86f60f49b0",
+      "blob": "ddc1ed4e24a29d734ddc1b4caec91f1f5de07ec5",
       "features": [
         "A01",
         "A02",
@@ -476,7 +476,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "152ded23435a1b478e21f85b769873e5f99990c0",
+      "blob": "349fa713ee387465a503d68794580e7cdbcc3c37",
       "features": [
         "Q01",
         "Q03",
@@ -554,6 +554,15 @@
         "S05",
         "S07",
         "S08"
+      ]
+    },
+    {
+      "path": "motion-audit.ts",
+      "blob": "26623cdc298e1d1f79a3438378bb5c7a6d9963e0",
+      "features": [
+        "S01",
+        "S04",
+        "V03"
       ]
     },
     {
@@ -732,7 +741,7 @@
     },
     {
       "path": "visual-rig.ts",
-      "blob": "b0e1b7c3e6edc7a7c0be8b9376297b25c8f279b9",
+      "blob": "5a4d9972c8d73ef8c038b7608db39f41c65b64fe",
       "features": [
         "V03"
       ]

@@ -321,31 +321,31 @@ export class MMAStrikerStyle extends FightingStyle {
       }
 
       // Authentic Human Proportions: Resting Guard at chest level
-      const restLeadFwd = 0.24 + leadHandPump;
+      const restLeadFwd = 0.34 + leadHandPump;
       const restLeadLat = isOrthodox ? -0.08 : 0.08;
-      const restLeadUp = -0.08; // Mid-chest level
+      const restLeadUp = 0.025; // Mid-chest level
 
-      const restRearFwd = 0.14;
+      const restRearFwd = 0.26;
       const restRearLat = isOrthodox ? 0.08 : -0.08;
-      const restRearUp = -0.05; // Upper-chest level protecting chin
+      const restRearUp = 0.065; // Upper-chest level protecting chin
 
       switch (fighter.strikeType) {
         // ---------------------------------------------------------------------
         // A. JAB: Snappy Lead Jab down the pipe (UFC Scapular Thrust & Forward Shoulder Drive)
         // ---------------------------------------------------------------------
         case 'JAB': {
-          pelvisFwd += 0.09 * kineticWave - 0.02 * coil;
+          pelvisFwd += 0.18 * kineticWave - 0.02 * coil;
           pelvisYaw -= 0.18 * kineticWave * stanceSign - 0.03 * coil * stanceSign;
           lumbarYaw -= 0.22 * kineticWave * stanceSign; // Core obliques twist into the punch
           lumbarPitch += 0.04 * kineticWave;
-          chestFwd += 0.14 * kineticWave; // Whole thoracic ribcage drives aggressively forward
+          chestFwd += 0.025 * kineticWave; // Minor chest translation; reach comes from rotation
           chestYaw -= 0.64 * kineticWave * stanceSign; // Rotates lead shoulder far forward across centerline
           chestPitch += 0.06 * kineticWave; // Slight forward athletic lean
 
           if (isOrthodox) {
             // Orthodox: Left Lead Jab - Explosive scapular protraction & chin tuck
-            leftShoulderFwd += 0.18 * kineticWave; // Scapula glides 18cm forward into opponent
-            leftShoulderUp += 0.08 * kineticWave;  // Shoulder shrugs up tight to shield the chin
+            leftShoulderFwd += 0.065 * kineticWave; // Modest shoulder-girdle protraction
+            leftShoulderUp += 0.025 * kineticWave;  // Small shoulder elevation
             leftGlovePronation = -pronate;
 
             leftGloveTarget = new THREE.Vector3()
@@ -363,8 +363,8 @@ export class MMAStrikerStyle extends FightingStyle {
             customRightElbowHint = new THREE.Vector3().addScaledVector(U, -0.88).addScaledVector(R, 0.25).normalize();
           } else {
             // Southpaw: Right Lead Jab
-            rightShoulderFwd += 0.18 * kineticWave;
-            rightShoulderUp += 0.08 * kineticWave;
+            rightShoulderFwd += 0.065 * kineticWave;
+            rightShoulderUp += 0.025 * kineticWave;
             rightGlovePronation = pronate;
 
             rightGloveTarget = new THREE.Vector3()
@@ -399,8 +399,8 @@ export class MMAStrikerStyle extends FightingStyle {
           if (isOrthodox) {
             footLiftR = 0.035 * kineticWave;
             footPitchR = -0.38 * kineticWave;
-            rightShoulderFwd += 0.09 * kineticWave;
-            rightShoulderUp += 0.06 * kineticWave;
+            rightShoulderFwd += 0.07 * kineticWave;
+            rightShoulderUp += 0.025 * kineticWave;
             rightGlovePronation = pronate;
 
             rightGloveTarget = new THREE.Vector3()
@@ -419,8 +419,8 @@ export class MMAStrikerStyle extends FightingStyle {
           } else {
             footLiftL = 0.035 * kineticWave;
             footPitchL = -0.38 * kineticWave;
-            leftShoulderFwd += 0.09 * kineticWave;
-            leftShoulderUp += 0.06 * kineticWave;
+            leftShoulderFwd += 0.07 * kineticWave;
+            leftShoulderUp += 0.025 * kineticWave;
             leftGlovePronation = -pronate;
 
             leftGloveTarget = new THREE.Vector3()

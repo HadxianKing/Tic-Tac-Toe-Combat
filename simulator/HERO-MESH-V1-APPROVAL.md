@@ -32,3 +32,6 @@ Owner rejected B01 as an active development direction. Preserve its historical g
 - [ ] **Deformation readiness** — Inspect shoulder, elbow, wrist, spine, hip, knee and ankle through strike, clinch and ground poses; no stretching or bulges. Requires moving rig tests.
 ## Evidence
 Each exported JSON identifies the active asset hashes, view/pose, reference filename, per-item Pass/Revise/Unreviewed and correction notes. Export before model changes; never infer pass from missing evidence. Shape-only screenshot, textured screenshot and actual movement recording are separate evidence. Review does not automatically activate a fighter. 
+
+## Dec 21 — Build 56 anatomical movement gate
+The second owner rejection covers both shared animation and skin deformation. Require reference pose checks for straight punches (connected spine, rotation, shoulder socket) and both high kicks (near-extended apex, hip-side counter arm, target gaze). Require full-trajectory standing strikes to pass canonical joint-continuity audit before publishing; this does not certify skinned visual appearance, locomotion, clinch or ground deformation. Keep rig and owner visual approval OPEN. See KEY-POSITIONS.md and MODEL-A-C-GAMEPLAY.md.
