@@ -35,3 +35,6 @@ Each exported JSON identifies the active asset hashes, view/pose, reference file
 
 ## Dec 21 — Build 56 anatomical movement gate
 The second owner rejection covers both shared animation and skin deformation. Require reference pose checks for straight punches (connected spine, rotation, shoulder socket) and both high kicks (near-extended apex, hip-side counter arm, target gaze). Require full-trajectory standing strikes to pass canonical joint-continuity audit before publishing; this does not certify skinned visual appearance, locomotion, clinch or ground deformation. Keep rig and owner visual approval OPEN. See KEY-POSITIONS.md and MODEL-A-C-GAMEPLAY.md.
+
+## Build 57 — head-kick owner correction
+Build 56 numerical knee flex check was insufficient: owner identified nearly horizontal shin on displayed high kick and wrist across leg. Add KP-HK-001 native rendered joint and toe elevation checks across impact window, both sides, at range and on misses. Counter-hand target must be outside and slightly rearward/down of kicking hip, not camera-fixed. Both exact pinned models tested for native joint placement; full skin visual and physical-mobile sign-off remains OPEN.

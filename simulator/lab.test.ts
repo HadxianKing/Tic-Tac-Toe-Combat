@@ -637,12 +637,13 @@ test('KP-HK-001 revised mirrored high-kick apex extends leg, lowers same-side ar
    assert.ok(chest.dot(lateral)*-sign>.65,'torso opens to the correct mirrored side');
    assert.ok(face.dot(target)>.94,'head follows opponent independently of chest');
    const shoulder=p[side+'UpperArm'].p.clone().add(new T.Vector3(0,.175,0).applyQuaternion(p[side+'UpperArm'].q));
-   const counter=p[side+'Glove'].p.clone().sub(shoulder);
-   const local=counter.clone().applyQuaternion(p.chest.q.clone().invert());
-   assert.ok(local.y<-.60&&local.x>=-.055&&Math.abs(local.z)<.12,'same-side hand descends beside hip, not behind the back');
-   assert.ok(Math.abs(counter.length()-Math.hypot(HEAD_KICK_APEX.armForward,HEAD_KICK_APEX.armDown,HEAD_KICK_APEX.armOut))<.01,'arm remains within anatomical reach');
+   const hip=p[side+'Thigh'].p.clone().add(new T.Vector3(0,.21,0).applyQuaternion(p[side+'Thigh'].q));
+   const counter=p[side+'Glove'].p.clone().sub(hip);
+   assert.ok(counter.dot(lateral)*sign>.10&&counter.y<-.09&&counter.y>-.24,'same-side hand descends outside kicking hip, not across leg');
+   assert.ok(counter.dot(forward)>-.16&&counter.dot(forward)<.02,'arm stays slightly behind hip without arrested pose');
+   assert.ok(p[side+'Glove'].p.distanceTo(shoulder)<.66,'arm remains within anatomical reach');
    const flex=new T.Vector3(0,1,0).applyQuaternion(p[side+'Thigh'].q).angleTo(new T.Vector3(0,1,0).applyQuaternion(p[side+'Shin'].q))*180/Math.PI;
-   assert.ok(flex>0&&flex<=15,'kicking leg near straight, not hyperextended');
+   assert.ok(flex>0&&flex<=9,'kicking leg near straight, not hyperextended');
    assert.ok(Math.abs(p.pelvis.p.distanceTo(p.abdomen.p)-base.pelvis.p.distanceTo(base.abdomen.p))<1e-6,'lumbar chain length preserved');
    assert.ok(Math.abs(p.abdomen.p.distanceTo(p.chest.p)-base.abdomen.p.distanceTo(base.chest.p))<1e-6,'thoracic chain length preserved');
    for(const v of Object.values(p))assert.ok([...v.p.toArray(),...v.q.toArray()].every(Number.isFinite));
@@ -677,7 +678,7 @@ test('KP-HK-001 unified game lead/rear kicks preserve head hits and real guard i
 });
 
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {readFileSync} from 'node:fs';
+import {readFileSync,existsSync} from 'node:fs';
 import {calibrateAnatomy,ANATOMY_ASSETS} from './anatomy-rig';
 import {attachAvatar} from './avatar-overlay';
 test('Model A exact source maps 163 native joints to 17 physical parts and follows live head-kick geometry',async()=>{
@@ -779,4 +780,68 @@ test('full standing motion audit samples every registered strike in actual 1v1 a
    assert.equal(samples,Math.ceil(a.duration/l.fixed));assert.ok(samples>=12,strike+" audit samples "+samples);assert.ok(l.metrics().finite);
   }finally{l.dispose();}
  }
+});
+
+test('KP-HK-001 real rendered high kicks retain an upward aligned leg and outside-hip arm throughout impact window',async()=>{
+ const data=readFileSync(new URL('./public/'+ANATOMY_ASSETS.base.path,import.meta.url));
+ const {scene}=await new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'');
+ const cal=calibrateAnatomy(scene),elevation=(v:T.Vector3)=>Math.atan2(v.y,Math.hypot(v.x,v.z))*180/Math.PI;
+ for(const count of [1,2])for(const close of [false,true])for(const [button,side,suffix,sign] of [['leadKick','left','L',-1],['rearKick','right','R',1]] as const){
+  const l=createCrowd(new T.Scene(),count,'classic','classic',['classic'],'idle');try{
+   if(close)for(let n=0;n<180&&l.position(0).distanceTo(l.position(1))>1.06;n++){const d=l.position(1).sub(l.position(0)).setY(0).normalize();l.step({x:d.x,z:d.z});}
+   for(let n=0;n<24;n++)l.step();l.sync();const f=l.avatarFighters()[0],entry=attachAvatar(f,{root:scene,cal,identity:'Model A',modelHash:'test'});
+   try{
+    const a=new Actions();a.start(button==='leadKick'?'leadHighKick':'rearHighKick');l.action(button,'up');let samples=0;
+    for(let n=1;n<=Math.ceil(a.duration/l.fixed);n++){
+     l.step();const phase=n*l.fixed/a.duration;if(phase<.36||phase>.64)continue;
+     l.sync();assert.ok(entry.sync());const p=l.rigPose()!,root=f.meshGroup.children.at(-1),b=(name:string)=>root.getObjectByName(name+suffix).getWorldPosition(new T.Vector3());
+     const hip=b('upperleg01'),knee=b('lowerleg01'),ankle=b('foot'),toe=b('toe1-2'),wrist=b('wrist'),thigh=knee.clone().sub(hip),shin=ankle.clone().sub(knee),dir=l.position(1).sub(l.position(0)).setY(0).normalize(),lat=new T.Vector3(-dir.z,0,dir.x);
+     const why=count+' '+button+' '+(close?'contact':'miss')+' phase '+phase.toFixed(3);
+     assert.ok(elevation(thigh)>35&&elevation(shin)>34,why+' native thigh/shin elevation '+elevation(thigh)+'/'+elevation(shin));
+     assert.ok(thigh.angleTo(shin)<.23,why+' rendered thigh and shin must align within ~13°');
+     assert.ok(elevation(toe.clone().sub(knee))>35,why+' knee-to-toe alignment must continue upward '+elevation(toe.clone().sub(knee)));
+     assert.ok(ankle.y>l.avatarFighters()[1].currentPoseTarget.head.p.y-.12,why+' native ankle must reach head height even on a miss');
+     const rel=wrist.clone().sub(hip);
+     assert.ok(sign*rel.dot(lat)>.06&&rel.dot(dir)<.025&&rel.dot(dir)>-.18&&rel.y<-.06,why+' hand must be outside and slightly behind hip');
+     const canonicalFlex=new T.Vector3(0,1,0).applyQuaternion(p[side+'Thigh'].q).angleTo(new T.Vector3(0,1,0).applyQuaternion(p[side+'Shin'].q));
+     assert.ok(canonicalFlex<.19,why+' canonical knee flex near straight');
+     samples++;
+    }
+    assert.ok(samples>=5);if(!close)assert.equal(l.metrics().totalHits,0,'out of range kick remains a genuine miss');
+   }finally{entry.dispose();}
+  }finally{l.dispose();}
+ }
+});
+
+test('KP-HK-001 pinned Hadxian and Vanguard native joint and toe alignment in live gameplay',async(t)=>{
+ // Image decoding is not needed to measure native bone positions. Keep the
+ // exact GLB mesh and skeleton; the actual browser tests load real textures.
+ const globals=globalThis as any,priorSelf=globals.self,priorBitmap=globals.createImageBitmap;
+ globals.self=globals;globals.createImageBitmap=async()=>({width:1,height:1,close(){}});
+ try{
+  const personal=readFileSync(new URL('./public/'+ANATOMY_ASSETS.personal.path,import.meta.url));
+  const {scene}=await new GLTFLoader().parseAsync(personal.buffer.slice(personal.byteOffset,personal.byteOffset+personal.byteLength),'');
+  const templates=[{root:scene,cal:calibrateAnatomy(scene),identity:'Hadxian',modelHash:ANATOMY_ASSETS.personal.blob}];
+  const path=process.env.TTTC_VANGUARD_GLB??'../vanguard-source/character-library/characters/vanguard/models/fighter.glb';
+  if(existsSync(path)){
+   const asset=await inspectVanguard(new File([readFileSync(path)],'fighter.glb'));
+   templates.push({root:asset.root,cal:calibrateVanguard(asset.root),identity:'Vanguard',modelHash:asset.hash});
+  }else t.diagnostic('Pinned Vanguard source unavailable; exact Hadxian rig tested, Vanguard requires bundled CI/local source.');
+  const elevation=(v:T.Vector3)=>Math.atan2(v.y,Math.hypot(v.x,v.z))*180/Math.PI;
+  for(const template of templates)for(const [button,suffix,sign] of [['leadKick','L',-1],['rearKick','R',1]] as const){
+   const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{
+    for(let n=0;n<24;n++)l.step();l.sync();const f=l.avatarFighters()[0],entry=attachAvatar(f,template);
+    try{
+     l.action(button,'up');const a=new Actions();a.start(button==='leadKick'?'leadHighKick':'rearHighKick');
+     for(let n=1;n<=Math.ceil(a.duration/l.fixed);n++){l.step();const phase=n*l.fixed/a.duration;if(phase<.36||phase>.64)continue;
+      l.sync();assert.ok(entry.sync());const root=f.meshGroup.children.at(-1),b=(kind:string)=>root.getObjectByName(template.identity==='Vanguard'?'mixamorig'+(suffix==='L'?'Left':'Right')+({hip:'UpLeg',knee:'Leg',toe:'Toe_End',wrist:'Hand'} as Record<string,string>)[kind]:({hip:'upperleg01',knee:'lowerleg01',toe:'toe1-2',wrist:'wrist'} as Record<string,string>)[kind]+suffix).getWorldPosition(new T.Vector3());
+      const hip=b('hip'),knee=b('knee'),toe=b('toe'),wrist=b('wrist'),dir=l.position(1).sub(l.position(0)).setY(0).normalize(),lat=new T.Vector3(-dir.z,0,dir.x);
+      assert.ok(elevation(knee.clone().sub(hip))>35&&elevation(toe.clone().sub(knee))>35,template.identity+' rising native leg and toes '+elevation(knee.clone().sub(hip))+'/'+elevation(toe.clone().sub(knee)));
+      const rel=wrist.sub(hip);assert.ok(sign*rel.dot(lat)>.06&&rel.dot(dir)<.025&&rel.dot(dir)>-.18&&rel.y<-.06,template.identity+' outside-hip native wrist');
+     }
+     assert.equal(l.metrics().totalHits,0);
+    }finally{entry.dispose();}
+   }finally{l.dispose();}
+  }
+ }finally{if(priorSelf===undefined)delete globals.self;else globals.self=priorSelf;if(priorBitmap===undefined)delete globals.createImageBitmap;else globals.createImageBitmap=priorBitmap;}
 });
