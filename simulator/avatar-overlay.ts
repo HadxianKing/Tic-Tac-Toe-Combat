@@ -1,7 +1,8 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
-import {CANONICAL_BODY_PARTS} from './rig-schema';
+import {CANONICAL_BODY_PARTS,RIG_LENGTHS} from './rig-schema';
+import {alignedVisualHand} from './visual-rig';
 import {inspectVanguard,calibrateVanguard,builtInVanguard} from './vanguard-local';
 import {loadAnatomy,type AnatomyVariant} from './anatomy-rig';
 
@@ -11,7 +12,7 @@ const MODEL='8b7bf9f4f18299c29eaad2f12999d8583e97ff49d33bc4cd48d52efadcd03907';
 const CAL='2d4ba13b93f0edf7212693ac7daa940c355b34117a947b1c7da5341a465a913e';
 const parts=Object.values(CANONICAL_BODY_PARTS);
 const name=(s:string)=>s.replace(/[^a-zA-Z0-9_]/g,'');
-type Cal={parts:string[],joints:{bone:string,part:string,linear:number[][],offset:number[]}[]};
+type Cal={parts:string[],visualHands?:boolean,joints:{bone:string,part:string,linear:number[][],offset:number[]}[]};
 type Template={root:T.Group,cal:Cal,identity:string,modelHash:string};
 type Entry={fighter:any,template:Template,sync:()=>boolean,dispose:()=>void};
 async function sha(data:Uint8Array){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data as BufferSource)),b=>b.toString(16).padStart(2,'0')).join('');}
@@ -47,6 +48,11 @@ export function attachAvatar(f:any,t:Template):Entry{
  function sync(){if(disposed)return false;try{
   f.meshGroup.updateWorldMatrix(true,false);
   for(let i=0;i<groups.length;i++){const g=groups[i];if(![g.position.x,g.position.y,g.position.z,g.quaternion.x,g.quaternion.y,g.quaternion.z,g.quaternion.w].every(Number.isFinite)||g.quaternion.lengthSq()<1e-8)throw Error('Invalid render pose');base[i].compose(g.position,q.copy(g.quaternion).normalize(),unit).premultiply(f.meshGroup.matrixWorld);}
+  if(t.cal.visualHands)for(const side of ['left','right']){
+   const fore=t.cal.parts.indexOf(side+'Forearm'),hand=t.cal.parts.indexOf(side+'Glove');
+   const g=groups[fore],h=groups[hand],pose=alignedVisualHand(g.position,g.quaternion,h.quaternion,RIG_LENGTHS.cannon[1]/2,.0465);
+   base[hand].compose(pose.p,pose.q,unit).premultiply(f.meshGroup.matrixWorld);
+  }
   root.updateMatrixWorld(true);
   bones.forEach((b,i)=>targets[i].multiplyMatrices(base[partIndex[i]],offsets[i]));
   for(let i=0;i<bones.length;i++){const b=bones[i],p=b.parent;if(!p)throw Error('Detached bone');const pi=index.get(p);const parent=pi===undefined?p.matrixWorld:targets[pi];if(Math.abs(parent.determinant())<1e-10)throw Error('Invalid parent');b.matrixAutoUpdate=false;b.matrix.multiplyMatrices(inverse.copy(parent).invert(),targets[i]);b.matrixWorldNeedsUpdate=true;}

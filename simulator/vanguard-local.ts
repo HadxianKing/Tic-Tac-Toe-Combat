@@ -1,11 +1,12 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {CANONICAL_BODY_PARTS,RIG_LENGTHS} from './rig-schema';
+import {handFrame,curlDigits} from './visual-rig';
 
 // Exact recovered asset only. Local override or owner-enabled in-game resource.
 export const VANGUARD_SHA='dfb230fc1f942f259dd00281a1186953ad602fc5d69067ce63e24b2aa439736b';
 export const VANGUARD_BYTES=2160468;
-export type LocalCalibration={parts:string[],joints:{bone:string,part:string,linear:number[][],offset:number[]}[]};
+export type LocalCalibration={parts:string[],visualHands?:boolean,joints:{bone:string,part:string,linear:number[][],offset:number[]}[]};
 const n=(s:string)=>s.replace(/^mixamorig[:_]?/i,'').toLowerCase();
 const up=new T.Vector3(0,1,0);
 export async function inspectVanguard(file:File){
@@ -50,25 +51,30 @@ export function calibrateVanguard(root:T.Group):LocalCalibration{
  const left=pos('leftupleg').sub(pos('rightupleg')).setY(0).normalize();
  const forward=new T.Vector3().crossVectors(left,up).normalize();
  if(forward.lengthSq()<.9)throw Error('Invalid source orientation');
- const anchors=new Map<T.Bone,{part:string,matrix:T.Matrix4}>();
+ const anchors=new Map<T.Bone,{part:string,matrix:T.Matrix4}>(),handBacks=new Map<string,T.Vector3>();
  for(const [key,s] of Object.entries(spec)){
   const b=bones.get(key);if(!b)throw Error('Missing required bone '+key);
   const center=pos(key),axis=up.clone();let stretch=1;
   if(s.direction){const d=pos(s.direction).sub(center),len=d.length();if(len<.005)throw Error('Degenerate source limb');axis.copy(d).multiplyScalar((s.distal?1:-1)/len);if(s.length)stretch=s.length/len;}
   if(stretch<.5||stretch>2)throw Error('Implausible limb scale');
-  const x=forward.clone().addScaledVector(axis,-forward.dot(axis)).normalize(),z=new T.Vector3().crossVectors(x,axis).normalize();
+  let x=forward.clone().addScaledVector(axis,-forward.dot(axis)).normalize(),z=new T.Vector3().crossVectors(x,axis).normalize();
+  if(s.distal){const side=key.startsWith('left')?'left':'right',f=handFrame(center,pos(side+'handmiddle1'),bones.has(side+'handindex1')?pos(side+'handindex1'):undefined,bones.has(side+'handpinky1')?pos(side+'handpinky1'):undefined,side,forward);x=f.x;z=f.z;axis.copy(f.y);handBacks.set(side,z.clone());}
   if(x.lengthSq()<.9||z.lengthSq()<.9)throw Error('Degenerate source frame');
   const frame=new T.Matrix4().makeBasis(x,axis,z).setPosition(center);
-  const adjust=new T.Matrix4().makeScale(1,stretch,1).setPosition(new T.Vector3(...s.offset as [number,number,number]));
+  const depth=key==='hips'?1.10:key.startsWith('spine')?1.14:1;
+  const adjust=new T.Matrix4().makeScale(s.distal?.84:depth,s.distal?.75:stretch,s.distal?.84:1).setPosition(new T.Vector3(...s.offset as [number,number,number]));
   anchors.set(b,{part:s.part,matrix:adjust.multiply(frame.invert())});
  }
+ const restoreHands:(()=>void)[]=[];
+ for(const [side,z] of handBacks){const chains=['index','middle','ring','pinky'].map(d=>[1,2,3].map(j=>bones.get(side+'hand'+d+j)).filter((b):b is T.Bone=>!!b));restoreHands.push(curlDigits(root,chains,z,[.72,.88]));}
  const joints:LocalCalibration['joints']=[];
  // Map every descendant (including fingers, toes, and helper bones), in parent-first order.
  root.traverse(o=>{if(!(o instanceof T.Bone))return;let parent:T.Object3D|null=o;while(parent&&!anchors.has(parent as T.Bone))parent=parent.parent;const anchor=parent&&anchors.get(parent as T.Bone);if(!anchor)throw Error('Unmapped bone '+o.name);
  const m=anchor.matrix.clone().multiply(o.matrixWorld),e=m.elements;
  if(!e.every(Number.isFinite)||Math.abs(m.determinant())<1e-12)throw Error('Invalid calibration '+o.name);
  joints.push({bone:o.name,part:anchor.part,linear:[[e[0],e[4],e[8]],[e[1],e[5],e[9]],[e[2],e[6],e[10]]],offset:[e[12],e[13],e[14]]});});
- return {parts:Object.values(CANONICAL_BODY_PARTS),joints};
+ restoreHands.reverse().forEach(restore=>restore());
+ return {parts:Object.values(CANONICAL_BODY_PARTS),joints,visualHands:true};
 }
 
 // The virtual module is supplied by Vite; it is empty in builds without the asset.

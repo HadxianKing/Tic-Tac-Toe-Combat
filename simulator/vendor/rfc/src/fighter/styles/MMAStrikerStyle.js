@@ -1169,22 +1169,22 @@ export class MMAStrikerStyle extends FightingStyle {
       // Authentic UFC Striking Stance: Hands held up at chest/sternum level protecting the chest
       if (isOrthodox) {
         leftWristPos = leftShoulder.clone()
-          .addScaledVector(F, 0.24 + leadHandPump)
-          .addScaledVector(L, 0.08)
-          .addScaledVector(U, -0.08); // Mid-chest / sternum level
+          .addScaledVector(F, 0.26 + leadHandPump)
+          .addScaledVector(L, 0.025)
+          .addScaledVector(U, -0.01); // Natural lead guard, below eye level
         rightWristPos = rightShoulder.clone()
           .addScaledVector(F, 0.14)
-          .addScaledVector(R, 0.08)
-          .addScaledVector(U, -0.05); // Upper-chest level protecting chin & ribs
+          .addScaledVector(R, 0.025)
+          .addScaledVector(U, 0.035); // Rear guard near chin
       } else {
         leftWristPos = leftShoulder.clone()
           .addScaledVector(F, 0.14)
-          .addScaledVector(L, 0.08)
-          .addScaledVector(U, -0.05); // Upper-chest level
+          .addScaledVector(L, 0.025)
+          .addScaledVector(U, 0.035); // Rear guard near chin
         rightWristPos = rightShoulder.clone()
-          .addScaledVector(F, 0.24 + leadHandPump)
-          .addScaledVector(R, 0.08)
-          .addScaledVector(U, -0.08); // Mid-chest level
+          .addScaledVector(F, 0.26 + leadHandPump)
+          .addScaledVector(R, 0.025)
+          .addScaledVector(U, -0.01); // Mid-chest level
       }
 
       // Authentic EA Sports UFC 4 Pull Slip Arm Pose (Dustin Poirier Style)
@@ -1315,8 +1315,8 @@ export class MMAStrikerStyle extends FightingStyle {
         : (isUppercut && !isOrthodox)
         ? new THREE.Vector3().addScaledVector(F, 0.65).addScaledVector(U, -0.68).addScaledVector(L, 0.25).normalize()
         : isOrthodox
-        ? new THREE.Vector3().addScaledVector(U, -0.75).addScaledVector(L, 0.55).addScaledVector(F, 0.25).normalize()
-        : new THREE.Vector3().addScaledVector(U, -0.88).addScaledVector(L, 0.35).addScaledVector(F, 0.10).normalize()
+        ? new THREE.Vector3().addScaledVector(U, -0.94).addScaledVector(L, 0.18).addScaledVector(F, 0.25).normalize()
+        : new THREE.Vector3().addScaledVector(U, -0.97).addScaledVector(L, 0.15).addScaledVector(F, 0.10).normalize()
     );
 
     const rightElbowHint = customRightElbowHint || (
@@ -1325,8 +1325,8 @@ export class MMAStrikerStyle extends FightingStyle {
         : (isUppercut && isOrthodox)
         ? new THREE.Vector3().addScaledVector(F, 0.65).addScaledVector(U, -0.68).addScaledVector(R, 0.25).normalize()
         : !isOrthodox
-        ? new THREE.Vector3().addScaledVector(U, -0.75).addScaledVector(R, 0.55).addScaledVector(F, 0.25).normalize()
-        : new THREE.Vector3().addScaledVector(U, -0.88).addScaledVector(R, 0.35).addScaledVector(F, 0.10).normalize()
+        ? new THREE.Vector3().addScaledVector(U, -0.94).addScaledVector(R, 0.18).addScaledVector(F, 0.25).normalize()
+        : new THREE.Vector3().addScaledVector(U, -0.97).addScaledVector(R, 0.15).addScaledVector(F, 0.10).normalize()
     );
 
     const leftElbowSolved = solve2BoneIK(leftShoulder, leftWristPos, 0.35, 0.31, leftElbowHint);

@@ -2,6 +2,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {CANONICAL_BODY_PARTS,RIG_LENGTHS} from './rig-schema';
 import type {LocalCalibration} from './vanguard-local';
+import {handFrame,curlDigits} from './visual-rig';
 
 // A frozen anatomical source and its existing appearance derivative use the same
 // native skeleton; calibration is render-only. Native weights and source GLBs
@@ -32,9 +33,9 @@ export function calibrateAnatomy(root:T.Group):LocalCalibration{
  const middle=pos('upperleg01L').lerp(pos('upperleg01R'),.5);
  // Source has a longer neutral torso than the compact combat stance. Anchor
  // its sections around authoritative physical centers, not source root height.
- torso(['root','spine05','spine04'],'pelvis',middle.clone().addScaledVector(up,.06),new T.Vector3(1,.87,1.25));
- torso(['spine03','spine02'],'abdomen',pos('spine02').clone().addScaledVector(forward,.025),new T.Vector3(1,.87,1.10));
- torso(['spine01'],'chest',pos('spine01').clone().addScaledVector(up,.065).addScaledVector(forward,.045),new T.Vector3(1,.87,1.08));
+ torso(['root','spine05','spine04'],'pelvis',middle.clone().addScaledVector(up,.06),new T.Vector3(1.13,.87,1.25));
+ torso(['spine03','spine02'],'abdomen',pos('spine02').clone().addScaledVector(forward,.025),new T.Vector3(1.20,.87,1.10));
+ torso(['spine01'],'chest',pos('spine01').clone().addScaledVector(up,.065).addScaledVector(forward,.045),new T.Vector3(1.22,.87,1.08));
  torso(['neck01','neck02','neck03'],'neck',pos('neck02'),new T.Vector3(1,.90,1));
  torso(['head'],'head',pos('head').clone().addScaledVector(up,.075).addScaledVector(forward,.035),new T.Vector3(1,1,1));
  const limb=(key:string,end:string,part:string,length:number)=>{
@@ -43,14 +44,16 @@ export function calibrateAnatomy(root:T.Group):LocalCalibration{
   if(stretch<.5||stretch>2||x.lengthSq()<.9)throw Error('Implausible anatomy limb '+key);
   add([key],part,center,x,y,z,new T.Vector3(1,stretch,1),new T.Vector3(0,length/2,0));
  };
+ const restoreHands:(()=>void)[]=[];
  for(const [suffix,side] of [['L','left'],['R','right']]){
   limb('upperarm01'+suffix,'lowerarm01'+suffix,side+'UpperArm',RIG_LENGTHS.cannon[0]);
   limb('lowerarm01'+suffix,'wrist'+suffix,side+'Forearm',RIG_LENGTHS.cannon[1]);
   limb('upperleg01'+suffix,'lowerleg01'+suffix,side+'Thigh',RIG_LENGTHS.cannon[2]);
   limb('lowerleg01'+suffix,'foot'+suffix,side+'Shin',RIG_LENGTHS.cannon[3]);
   // Glove local +Y = wrist-to-knuckle direction, +Z = strike-facing plane.
-  const wrist=pos('wrist'+suffix),y=pos('finger3-1'+suffix).sub(wrist).normalize(),knuckle=forward.clone().addScaledVector(y,-forward.dot(y)).normalize(),x=new T.Vector3().crossVectors(y,knuckle).normalize(),z=new T.Vector3().crossVectors(x,y).normalize();
-  add(['wrist'+suffix],side+'Glove',wrist,x,y,z,new T.Vector3(.88,.70,.88),new T.Vector3(0,-.0465,0));
+  const wrist=pos('wrist'+suffix),{x,y,z}=handFrame(wrist,pos('finger3-1'+suffix),pos('finger2-1'+suffix),pos('finger5-1'+suffix),side,forward);
+  add(['wrist'+suffix],side+'Glove',wrist,x,y,z,new T.Vector3(.94,.85,.94),new T.Vector3(0,-.0465,0));
+  restoreHands.push(curlDigits(root,[2,3,4,5].map(d=>[1,2,3].map(j=>bone('finger'+d+'-'+j+suffix))),z,[.38,.50]));
   add(['foot'+suffix],side+'Foot',pos('foot'+suffix),forward,up,right,new T.Vector3(.82,.90,.9),new T.Vector3(-.045,.035,0));
  }
  // Distal native helper joints (fingers, toes, facial bones and twist joints)
@@ -61,8 +64,9 @@ export function calibrateAnatomy(root:T.Group):LocalCalibration{
   if(!e.every(Number.isFinite)||Math.abs(m.determinant())<1e-12)throw Error('Invalid anatomy transform '+o.name);
   joints.push({bone:o.name,part:a.part,linear:[[e[0],e[4],e[8]],[e[1],e[5],e[9]],[e[2],e[6],e[10]]],offset:[e[12],e[13],e[14]]});
  });
+ restoreHands.reverse().forEach(restore=>restore());
  const parts=Object.values(CANONICAL_BODY_PARTS);if(joints.length!==163||parts.some(part=>!joints.some(j=>j.part===part)))throw Error('Incomplete anatomy calibration');
- return {parts,joints};
+ return {parts,joints,visualHands:true};
 }
 export async function loadAnatomy(variant:AnatomyVariant){
  const spec=ANATOMY_ASSETS[variant],res=await fetch(import.meta.env.BASE_URL+spec.path,{credentials:'same-origin'});if(!res.ok)throw Error('Model A asset unavailable');

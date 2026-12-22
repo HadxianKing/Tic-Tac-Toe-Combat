@@ -700,3 +700,33 @@ test('Model A exact source maps 163 native joints to 17 physical parts and follo
   }finally{entry.dispose();assert.ok(cal.parts.every(p=>f[p+'Mesh'].visible),'restores original mesh on detach');}
  }finally{l.dispose();}
 });
+
+import {alignedVisualHand,handFrame} from './visual-rig';
+test('visual guard derives a straight wrist from the forearm even when the combat glove is rotated sideways',()=>{
+ for(const side of ['left','right'])for(const roll of [0,.8,1.7,3.1]){
+  const fore=new T.Vector3(1,1.2,.2),q=new T.Quaternion().setFromEuler(new T.Euler(.7,roll,.4)),g=new T.Quaternion().setFromEuler(new T.Euler(2.1,-roll,.3));
+  const hand=alignedVisualHand(fore,q,g,.155,.0465),axis=new T.Vector3(0,1,0).applyQuaternion(hand.q),direction=new T.Vector3(0,-1,0).applyQuaternion(q);
+  assert.ok(axis.dot(direction)>.999999);assert.ok(hand.p.clone().addScaledVector(axis,-.0465).distanceTo(hand.wrist)<1e-9);
+  assert.ok(Math.abs(hand.wrist.distanceTo(fore)-.155)<1e-9);
+  const sign=side==='left'?-1:1,h=handFrame(new T.Vector3(),new T.Vector3(sign,.0,0),new T.Vector3(sign,0,-.1),new T.Vector3(sign,0,.1),side,new T.Vector3(0,0,1));assert.ok(h.z.y>.9999);
+ }
+});
+test('Model A native wrist anchors meet the visual forearm endpoints and the source rest skeleton is preserved',async()=>{
+ const data=readFileSync(new URL('./public/'+ANATOMY_ASSETS.base.path,import.meta.url));
+ const {scene}=await new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'');
+ const source=scene.getObjectByName('finger3-1L')!,before=source.quaternion.clone(),cal=calibrateAnatomy(scene);
+ assert.ok(Math.abs(before.dot(source.quaternion))>.999999);assert.ok(cal.visualHands);
+ const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{
+  for(let i=0;i<18;i++)l.step();l.sync();const f=l.avatarFighters()[0],entry=attachAvatar(f,{root:scene,cal,identity:'Model A',modelHash:'test'});
+  try{for(const button of ['idle','jab','leadKick','rearKick'] as const){
+   if(button!=='idle')l.action(button,button==='jab'?'neutral':'up');
+   for(let i=0;i<10;i++)l.step();l.sync();assert.ok(entry.sync());
+   const root=f.meshGroup.children.at(-1);
+   for(const [suffix,side] of [['L','left'],['R','right']]){
+    const wrist=root.getObjectByName('wrist'+suffix),forearm=f[side+'ForearmMesh'],end=forearm.position.clone().add(new T.Vector3(0,-.155,0).applyQuaternion(forearm.quaternion));f.meshGroup.localToWorld(end);
+    assert.ok(wrist.getWorldPosition(new T.Vector3()).distanceTo(end)<1e-5,'visual wrist meets forearm');
+   }
+   for(let i=0;i<35;i++)l.step();
+  }}finally{entry.dispose();}
+ }finally{l.dispose();}
+});
