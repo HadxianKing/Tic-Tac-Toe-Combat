@@ -41,3 +41,6 @@ Build 56 numerical knee flex check was insufficient: owner identified nearly hor
 
 ## Build 58 — head-kick full sequence review
 Pending owner visual approval, not a mesh redesign: see KP-HK-002. Both native models now follow the shared support step, shoulder/forearm counter-coil, hips-first opening, arm sweep and near-extended head-height apex. Added preparatory native wrist/toe measurements and mirrored live 1v1/1v2 tests; full 190-test local suite passes. Root-lunge, hitbox, damage and animation duration unchanged. Evaluate the whole clip at quarter speed; owner feedback on likeness and other motions remains open.
+
+## Build 61 — body baseline owner-approved for universal roster
+The Dec 22 owner approved the demo human body as sufficient for replacing the segmented generic fighters, with per-fighter hair/shorts/etc. and existing fight styles retained. Freeze the Model A body and weights as the standard human foundation; Hadxian remains personalized and Vanguard separate. Generic loc tubes are removed and existing appearance presets applied. This is explicit practical body-direction approval; do not mark every detailed likeness, native deformation, garment, or physical-device checkbox as passed without evidence. See MODEL-A-C-GAMEPLAY.md.

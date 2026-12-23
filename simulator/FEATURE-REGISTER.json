@@ -148,7 +148,7 @@
         "main.ts",
         "profiles.ts"
       ],
-      "acceptance": "Sequential opponents; retain selection; later campaign progression.",
+      "acceptance": "Sequential opponents; retain selection; later campaign progression. Build 61: original opponent tactical IDs unchanged; individual anatomy across all matches.",
       "verification": "Open for complete acceptance",
       "evidence": "MASTER-REQUIREMENTS; ROADMAP; V022; issue #2",
       "modeEvidence": {
@@ -583,7 +583,7 @@
         "main.ts",
         "roster.ts"
       ],
-      "acceptance": "Human local profiles exist; per-slot AI assignments and full persistence not equivalent.",
+      "acceptance": "Human local profiles exist; per-slot AI assignments and full persistence not equivalent. Build 61: select personalized Hadxian or any existing independently styled human preset; preserve saved roster selection, health and existing tactics.",
       "verification": "Open for complete acceptance",
       "evidence": "MASTER-REQUIREMENTS; FAVORITES-SEQUENCE-TRAINING; V024; issue #2 comments 7634495969/7638725153",
       "modeEvidence": {
@@ -2756,11 +2756,12 @@
       "files": [
         "skins.ts",
         "main.ts",
-        "roster.ts"
+        "roster.ts",
+        "roster-anatomy.ts"
       ],
-      "acceptance": "Preserve original art; no altered physical ability; live crowd skin swap currently rebuilds.",
+      "acceptance": "Preserve original art; no altered physical ability; live crowd skin swap currently rebuilds. Build 61: owner approved Model A as ordinary human body. Ten independent appearance palettes, no locs except personal Hadxian, existing profile IDs and physics retained; actual roster preview and all canonical gameplay slots use the same weighted source. Fine individuality, visual deformation and physical-mobile acceptance remain open.",
       "verification": "Open for complete acceptance",
-      "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner",
+      "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner; MODEL-A-C-GAMEPLAY.md Build 61 and 196-test local regression",
       "modeEvidence": {
         "duel-1v1": "not certified",
         "crowd-1v1": "not certified",
@@ -2834,11 +2835,12 @@
         "anatomy-rig.ts",
         "visual-rig.ts",
         "vendor/rfc/src/fighter/styles/MMAStrikerStyle.js",
-        "motion-audit.ts"
+        "motion-audit.ts",
+        "roster-anatomy.ts"
       ],
-      "acceptance": "Avatar 001 default player on common build when generated package is available; off/player/all; detach before style/load; no combat writes. Visual contact, deformation and performance not accepted. Personal v1 model stored and validated on prior branch; unified candidate must verify exact model hash and active skin. Likeness, mobile and full combat acceptance remain open. Character Studio exact-mesh inspection, local candidate comparison and review export implemented; browser review pending. Tested active-avatar preview and separate unapproved anatomical mesh comparison merged. Body-first two-slot comparison, shape-only view, 15-item owner review with corrections and asset identity; legacy local import subject to rights, no gameplay approval. Owner selected A and C only; B01 retired from active generation, publishing and selection, historical source retained. Synchronized A/C inspection with automatic Vanguard game-asset loading, native clips and one-click experimental gameplay; optional exact local override. Owner directed hosted game integration on 2026-12-16. No standalone original GLB download; browser game asset remains extractable, Adobe-specific browser delivery clarification not obtained. No approved combat deformation. On 2026-12-21 owner authorized Model A and C gameplay exposure; exact anatomical source and appearance derivative share 163-to-17 mapping, direct distinct matchup/swap, original fallback, no physics changes. Independent deformation and physical-mobile checks remain open; reusable body components are not separated yet. Build 53 owner visual rejection: side-profile volume, wrists and guard require revision. Candidate adds anatomical hand frames, relaxed curled fingers, wrist/forearm continuity, modest sagittal volume and a tucked default stance while retaining sources and collision shapes. Owner visual reapproval required. Build 55 candidate corrects over-flexed default elbows and squat, improves chest/limb side volume and shoulder girdle coupling, and provides optional clear 1v1 real-game review; visual approval remains open. Build 55 owner rejects lumbar extension, kick apex and clavicle folding. Build 56 shared motion correction and bounded shoulder helper; no final rig sign-off. Build 60: native Hadxian/Vanguard arm/foot lead ordering and shared Cannon stance correction; owner visual evaluation still required.",
+      "acceptance": "Avatar 001 default player on common build when generated package is available; off/player/all; detach before style/load; no combat writes. Visual contact, deformation and performance not accepted. Personal v1 model stored and validated on prior branch; unified candidate must verify exact model hash and active skin. Likeness, mobile and full combat acceptance remain open. Character Studio exact-mesh inspection, local candidate comparison and review export implemented; browser review pending. Tested active-avatar preview and separate unapproved anatomical mesh comparison merged. Body-first two-slot comparison, shape-only view, 15-item owner review with corrections and asset identity; legacy local import subject to rights, no gameplay approval. Owner selected A and C only; B01 retired from active generation, publishing and selection, historical source retained. Synchronized A/C inspection with automatic Vanguard game-asset loading, native clips and one-click experimental gameplay; optional exact local override. Owner directed hosted game integration on 2026-12-16. No standalone original GLB download; browser game asset remains extractable, Adobe-specific browser delivery clarification not obtained. No approved combat deformation. On 2026-12-21 owner authorized Model A and C gameplay exposure; exact anatomical source and appearance derivative share 163-to-17 mapping, direct distinct matchup/swap, original fallback, no physics changes. Independent deformation and physical-mobile checks remain open; reusable body components are not separated yet. Build 53 owner visual rejection: side-profile volume, wrists and guard require revision. Candidate adds anatomical hand frames, relaxed curled fingers, wrist/forearm continuity, modest sagittal volume and a tucked default stance while retaining sources and collision shapes. Owner visual reapproval required. Build 55 candidate corrects over-flexed default elbows and squat, improves chest/limb side volume and shoulder girdle coupling, and provides optional clear 1v1 real-game review; visual approval remains open. Build 55 owner rejects lumbar extension, kick apex and clavicle folding. Build 56 shared motion correction and bounded shoulder helper; no final rig sign-off. Build 60: native Hadxian/Vanguard arm/foot lead ordering and shared Cannon stance correction; owner visual evaluation still required. Build 61: owner approved Model A as ordinary human body. Ten independent appearance palettes, no locs except personal Hadxian, existing profile IDs and physics retained; actual roster preview and all canonical gameplay slots use the same weighted source. Fine individuality, visual deformation and physical-mobile acceptance remain open.",
       "verification": "184/184 local gameplay and rig tests passed, including measured idle elbow/knee bounds, planted feet, and shoulder continuity. Exact imported A/C moving mesh scan and browser review remain distinct from owner aesthetic approval. Build 56 standing trajectory anatomy review candidate; mobile mesh approval remains open. New 32-profile standing audit in both 1v1 and 1v2 passes; synthetic exaggerated waist and detached elbow detected. Build 57: native bone elevation and outside hip wrist checks supplement canonical numeric pose checks; owner visual approval open. Build 58: 190/190 local tests, native Hadxian/Vanguard cross-face wrist and planted toe during preparatory step, previous native apex retained; owner visual approval pending.",
-      "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner; MODEL-A-C-GAMEPLAY.md; KEY-POSITIONS.md KP-GUARD-001 (Dec 22 owner recording and regression)",
+      "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner; MODEL-A-C-GAMEPLAY.md; KEY-POSITIONS.md KP-GUARD-001 (Dec 22 owner recording and regression); MODEL-A-C-GAMEPLAY.md Build 61 and 196-test local regression",
       "modeEvidence": {
         "duel-1v1": "not certified",
         "crowd-1v1": "not certified",
@@ -4102,7 +4104,8 @@
       "topknot",
       "undercut",
       "chinstrap",
-      "mustache"
+      "mustache",
+      "hadxian"
     ],
     "selectors": [
       {
@@ -4218,6 +4221,7 @@
       {
         "id": "avatarScope",
         "staticOptions": [
+          "roster",
           "off",
           "player",
           "all",
@@ -4600,7 +4604,8 @@
       "KP-HK-001 real rendered high kicks retain an upward aligned leg and outside-hip arm throughout impact window",
       "KP-HK-001 pinned Hadxian and Vanguard native joint and toe alignment in live gameplay",
       "KP-GUARD-001 standing lead foot, hip, shoulder and glove project forward together, and jab extends from the lead side",
-      "head-kick balance doubles clean and intercepted damage only"
+      "head-kick balance doubles clean and intercepted damage only",
+      "approved anatomical roster derives ten independent appearances without locs or changing body rig and strategy"
     ],
     "assetTestNames": [
       "all 17 registered CC0 clips match source manifest and contain humanoid animation"

@@ -406,7 +406,7 @@ test('held straight punches reuse long-extension types, tap and modifiers retain
 test('Cannon held jab/cross preserve preexisting hook trajectory contact',async()=>{for(const a of ['jab','cross'] as const){const l=await createLab('cannon');try{for(let n=0;n<900&&l.metrics().arenaGap>1.05;n++)l.step({x:1,z:0});for(let n=0;n<24;n++)l.step();l.action(a,'neutral',true);assert.equal(l.metrics().action.punch,a==='jab'?'leadExtended':'rearExtended');for(let n=0;n<38;n++)l.step();assert.ok(l.metrics().practice.hits[0]>0,JSON.stringify(l.metrics()));assert.ok(l.metrics().practice.last.includes('head'));}finally{l.dispose();}}});
 
 import {Grapple} from './grapple';
-import {PROFILES} from './profiles';
+import {PROFILES,profileFor} from './profiles';
 const gi=(down=false,up=false,striking=false)=>({down,up,striking});
 test('grapple contested takedown, interrupted hold, all four escape stages and inactivity',()=>{
  const g=new Grapple();for(let i=0;i<240;i++)g.updateStanding(1/60,true,[gi(true),gi(false,true)]);assert.equal(g.active,false);
@@ -956,4 +956,46 @@ test('head-kick balance doubles clean and intercepted damage only',()=>{
   const old=s==='jab'||s==='leadLeap'?14:s==='cross'||s==='rearLeap'?18:s==='rearExtended'?25:s==='shortPunch'?10:20;
   assert.equal(baseStrikeDamage(s),old);assert.equal(guardChip(false,s),5);assert.equal(guardChip(true,s),2.5);
  }
+});
+
+import {deriveRosterAnatomy,ANATOMY_BODY_VERTICES,ANATOMY_TOTAL_VERTICES,rosterAppearanceKey} from './roster-anatomy';
+import {HADXIAN_SKIN,registerSkin} from './skins';
+test('approved anatomical roster derives ten independent appearances without locs or changing body rig and strategy',async()=>{
+ const bytes=readFileSync(new URL('./public/'+ANATOMY_ASSETS.base.path,import.meta.url));
+ const {scene}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
+ const source={root:scene,cal:calibrateAnatomy(scene),identity:'Model A',modelHash:'base-hash'};
+ const native=(r:T.Object3D)=>{let m:T.SkinnedMesh|undefined;r.traverse(x=>{if(x instanceof T.SkinnedMesh)m=x;});assert.ok(m);return m!;};
+ const original=native(scene),originalIndices=Array.from(original.geometry.index!.array),originalColors=Array.from(original.geometry.getAttribute('color').array);
+ const originals=SKINS.map(s=>({...s})),variants=SKINS.map((s,i)=>deriveRosterAnatomy(source,s,i));
+ const signatures=new Set<string>(),expectedStyles=new Set<string>();
+ for(const [i,v] of variants.entries()){
+  const s=SKINS[i],m=native(v.root),g=m.geometry,p=g.getAttribute('position'),color=g.getAttribute('color');
+  assert.equal(p.count,ANATOMY_BODY_VERTICES);assert.equal(original.geometry.getAttribute('position').count,ANATOMY_TOTAL_VERTICES);
+  assert.equal(v.cal,source.cal);assert.equal(m.skeleton.bones.length,163);
+  assert.ok(Array.from(g.index!.array).every(a=>a<ANATOMY_BODY_VERTICES),'all loc geometry excluded');
+  assert.deepEqual(Array.from(g.getAttribute('skinIndex').array),Array.from(original.geometry.getAttribute('skinIndex').array).slice(0,ANATOMY_BODY_VERTICES*4));
+  assert.deepEqual(Array.from(g.getAttribute('skinWeight').array),Array.from(original.geometry.getAttribute('skinWeight').array).slice(0,ANATOMY_BODY_VERTICES*4));
+  assert.ok(Array.from(color.array).every(Number.isFinite));assert.equal(v.root.userData.rosterAppearance.id,s.id);
+  assert.equal(v.root.userData.rosterAppearance.style,s.style);assert.equal(v.root.userData.rosterAppearance.beard,s.beard);
+  assert.equal(!!v.root.getObjectByName('TTTC topknot accessory'),s.style==='SAMURAI_TOPKNOT');
+  for(let j=0;j<p.count;j++)if(original.geometry.getAttribute('position').getY(j)<1.70){assert.equal(p.getX(j),original.geometry.getAttribute('position').getX(j));assert.equal(p.getY(j),original.geometry.getAttribute('position').getY(j));assert.equal(p.getZ(j),original.geometry.getAttribute('position').getZ(j));}
+  signatures.add(Array.from(color.array).reduce((sum,c,j)=>sum+c*(1+j%11),0).toFixed(5));expectedStyles.add(s.style);
+ }
+ assert.equal(signatures.size,10,'all ten palettes distinct');assert.ok(expectedStyles.size>=5);
+ assert.deepEqual(Array.from(original.geometry.index!.array),originalIndices);assert.deepEqual(Array.from(original.geometry.getAttribute('color').array),originalColors);assert.deepEqual(SKINS,originals);
+ assert.equal(profileFor(HADXIAN_SKIN.id),profileFor('classic'));
+ assert.notEqual(rosterAppearanceKey('classic',0),rosterAppearanceKey('classic',1));
+ const custom=registerSkin(99,{skin:0x996644,shorts:0x1245aa,hair:0x333333,style:'SHAVED',beard:'CLEAN_SHAVEN'});
+ const customT=deriveRosterAnatomy(source,skinById(custom),0);assert.equal(customT.root.userData.rosterAppearance.style,'SHAVED');assert.equal(customT.root.userData.rosterAppearance.shorts,0x1245aa);
+ const roster=Array.from({length:21},(_,i)=>({skin:SKINS[i%SKINS.length].id,toughness:1}));
+ const l=createCrowd(new T.Scene(),20,'classic','classic',SKINS.map(s=>s.id),'idle',{roster});
+ try{
+  const before=l.metrics(),fighters=l.avatarFighters(),entries=fighters.map((f,i)=>attachAvatar(f,variants[i%variants.length]));
+  try{
+   assert.deepEqual(l.metrics().skins,before.skins);assert.deepEqual(l.metrics().allHealth,before.allHealth);
+   for(const [i,f] of fighters.entries()){assert.equal(f.tttcSkinId,roster[i].skin);assert.ok(entries[i].sync());assert.ok(f.meshGroup.children.at(-1).visible);assert.equal(f.headMesh.visible,false);}
+   l.action('jab');for(let i=0;i<15;i++){l.step();l.sync();for(const e of entries)assert.ok(e.sync());}
+   assert.ok(l.metrics().finite);assert.deepEqual(l.metrics().skins,before.skins);
+  }finally{entries.forEach(e=>e.dispose());}
+ }finally{l.dispose();}
 });

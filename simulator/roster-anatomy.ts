@@ -1,0 +1,105 @@
+import * as T from 'three';
+import {clone} from 'three/addons/utils/SkeletonUtils.js';
+import {skinById,type Appearance} from './skins';
+import type {LocalCalibration} from './vanguard-local';
+
+// Pinned Model A asset: body/shorts/eyes are vertices 0..13629, then
+// thirty-three independent 104-vertex loc tubes. Remove their triangles,
+// not the head or skinning. Native source is never overwritten.
+export const ANATOMY_BODY_VERTICES=13630;
+export const ANATOMY_TOTAL_VERTICES=17062;
+type Source={root:T.Group,cal:LocalCalibration,identity:string,modelHash:string};
+const smooth=(a:number,b:number,x:number)=>T.MathUtils.smoothstep(x,a,b);
+export const rosterAppearanceKey=(id:string,slot:number)=>{const a=skinById(id);return [a.id,a.skin,a.shorts,a.hair,a.style,a.beard,a.id==='classic'?(slot===0?'red':'blue'):''].join('|');};
+
+function hairBlend(style:string,y:number,z:number,x:number){
+ if(style==='SHAVED')return 0;
+ // +Z is the source's face direction. Preserve the forehead and ears.
+ const front=smooth(.02,.115,z),sides=smooth(.042,.075,Math.abs(x));
+ const scalp=1.705+.055*front+.020*sides;
+ const crown=style==='SLICK_UNDERCUT'?scalp+.020:style==='SAMURAI_TOPKNOT'?scalp+.014:style==='BLEACHED_BLONDE'?scalp+.003:scalp;
+ return smooth(crown,crown+.017,y);
+}
+function beardBlend(a:Appearance,x:number,y:number,z:number){
+ if(a.beard==='CLEAN_SHAVEN'||z<.065||y>1.684||y<1.548)return 0;
+ const front=smooth(.065,.112,z),ax=Math.abs(x),mouth=smooth(1.657,1.663,y)*(1-smooth(1.675,1.684,y))*(1-smooth(.032,.055,ax));
+ const jaw=(1-smooth(1.625,1.65,y))*smooth(1.548,1.574,y);
+ const chin=jaw*(1-smooth(.021,.044,ax));
+ const strap=jaw*Math.max(smooth(.025,.054,ax),(1-smooth(.022,.04,ax))*(1-smooth(1.595,1.622,y)));
+ switch(a.beard){
+  case 'MUSTACHE_STUBBLE': return Math.max(mouth,.22*jaw)*front;
+  case 'LEAN_GOATEE': return Math.max(mouth,chin*.85)*front;
+  case 'TRIMMED_GOATEE': return Math.max(mouth,chin)*front;
+  case 'SAMURAI_TUFT': return Math.max(mouth*.6,chin*(1-smooth(1.59,1.62,y)))*front;
+  case 'DAGESTANI_CHINSTRAP': return strap*front;
+  case 'RUGGED_TRIMMED': return Math.max(mouth,jaw*.82)*front;
+  case 'FULL_GINGER_BEARD': return Math.max(mouth,jaw)*front;
+  default:return 0;
+ }
+}
+export function deriveRosterAnatomy(source:Source,a:Appearance,slot:number):Source{
+ const root=clone(source.root);let mesh:T.SkinnedMesh|undefined;root.traverse(o=>{if(o instanceof T.SkinnedMesh)mesh=o;});
+ if(!mesh)throw Error('Shared anatomical skin missing');
+ const original=mesh.geometry,pos=original.getAttribute('position'),colors=original.getAttribute('color'),normals=original.getAttribute('normal'),index=original.index;
+ if(pos.count!==ANATOMY_TOTAL_VERTICES||!colors||colors.itemSize!==4||!normals||!index)throw Error('Unexpected pinned anatomy topology');
+ const geometry=new T.BufferGeometry();
+ // Keep all non-loc vertex data and four original influences. Compact buffers
+ // so unused loc vertices never enter the generic skinning draw.
+ for(const [name,attribute] of Object.entries(original.attributes)){
+  const typed=attribute.array.slice(0,ANATOMY_BODY_VERTICES*attribute.itemSize);
+  geometry.setAttribute(name,new T.BufferAttribute(typed,attribute.itemSize,attribute.normalized));
+ }
+ const triangles:number[]=[],shortsMask=new Uint8Array(ANATOMY_BODY_VERTICES);
+ // The garment is its own topological component. Locate it by a white
+ // garment vertex within the known shorts elevation, then flood adjacency.
+ const parent=Int32Array.from({length:ANATOMY_BODY_VERTICES},(_,i)=>i);
+ const find=(i:number)=>{while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i];}return i;};
+ for(let i=0;i<index.count;i+=3){const u=index.getX(i),v=index.getX(i+1),w=index.getX(i+2);if(u>=ANATOMY_BODY_VERTICES||v>=ANATOMY_BODY_VERTICES||w>=ANATOMY_BODY_VERTICES)continue;triangles.push(u,v,w);const r=find(u);parent[find(v)]=r;parent[find(w)]=r;}
+ const seed=Array.from({length:ANATOMY_BODY_VERTICES},(_,i)=>i).find(i=>pos.getY(i)>.65&&pos.getY(i)<1.075&&colors.getX(i)>.75&&colors.getY(i)>.75);if(seed===undefined)throw Error('Shorts region missing');
+ const cloth=find(seed);for(let i=0;i<shortsMask.length;i++)shortsMask[i]=find(i)===cloth?1:0;
+ if(shortsMask.reduce((a,b)=>a+b,0)!==763||triangles.length>=index.count)throw Error('Unexpected shorts or loc topology');
+ geometry.setIndex(triangles);
+ const output=geometry.getAttribute('color'),positions=geometry.getAttribute('position'),skin=new T.Color(a.skin),hair=new T.Color(a.hair),shorts=new T.Color(a.id==='classic'?(slot===0?0xb74b45:0x457bb7):a.shorts);
+ const trim=new T.Color(0x171c22),accent=shorts.clone().lerp(new T.Color(0xdce1e3),.63),black=new T.Color(0x20252d);
+ const c=new T.Color(),t=new T.Color(),joints=original.getAttribute('skinIndex'),weights=original.getAttribute('skinWeight'),handBone=mesh.skeleton.bones.map(b=>/^(wrist|finger|thumb|index|middle|ring|pinky|hand)/i.test(b.name)),lip=new T.Color(0x543028);
+ for(let i=0;i<ANATOMY_BODY_VERTICES;i++){
+  const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),r=colors.getX(i),g=colors.getY(i),b=colors.getZ(i);
+  c.setRGB(r,g,b);
+  if(shortsMask[i]){
+   const dark=r<.1,side=smooth(.115,.166,Math.abs(x)),hem=1-smooth(.666,.718,y),waist=smooth(1.011,1.065,y);
+   c.copy(shorts).lerp(accent,side*.78).lerp(trim,Math.max(hem*.75,waist*.86,dark?.78:0));c.multiplyScalar(.91+.09*smooth(-.10,.12,z));
+  }else{
+   // Eyes and pupils are separate components; keep their original colors.
+   const facePaint=y>1.548&&y<1.686&&z>.065&&r<.08;
+   const skinSurface=r>.19&&r<.4&&g>.065&&g<.22&&b>.025&&b<.12;
+   if(skinSurface||facePaint){
+    c.copy(skin).multiplyScalar(skinSurface?T.MathUtils.clamp(r/.28,.75,1.25):.92);
+    // Bare skin/short-beard colors are independent of the original locs.
+    const beard=beardBlend(a,x,y,z);
+    t.copy(hair).multiplyScalar(.78);
+    c.lerp(t,beard);
+    // Preserve a small mouth line, not the original broad facial-hair paint.
+    if(facePaint&&y>1.657&&y<1.663&&Math.abs(x)<.032)c.lerp(lip,.38);
+    const blend=hairBlend(a.style,y,z,x);
+    if(blend>0){c.lerp(hair,blend);const depth=(a.style==='BLEACHED_BLONDE'?.008:a.style==='SLICK_UNDERCUT'?.010:a.style==='SAMURAI_TOPKNOT'?.006:.004)*blend*blend;positions.setXYZ(i,x+normals.getX(i)*depth,y+normals.getY(i)*depth,z+normals.getZ(i)*depth);}
+    // Subtle MMA glove treatment on native hands, no new hit geometry.
+    if(y<1.42&&Math.abs(x)>.30&&skinSurface){let hand=0;for(let k=0;k<4;k++)if(handBone[joints.getComponent(i,k)])hand+=weights.getComponent(i,k);c.lerp(black,smooth(.20,.85,hand)*.93);}
+   }
+  }
+  output.setXYZW(i,c.r,c.g,c.b,1);
+ }
+ positions.needsUpdate=true;output.needsUpdate=true;geometry.computeBoundingBox();geometry.computeBoundingSphere();
+ mesh.geometry=geometry;mesh.material=new T.MeshStandardMaterial({vertexColors:true,roughness:.83,metalness:0});
+ mesh.name='TTTC shared anatomical body · '+a.id;mesh.castShadow=true;
+ root.updateMatrixWorld(true);
+ if(a.style==='SAMURAI_TOPKNOT'){
+  const head=root.getObjectByName('head');if(!head)throw Error('Native head joint missing');
+  // Small separate hair accessory in source-head local space; follows the
+  // same native head bone without introducing an additional physical body.
+  const knot=new T.Mesh(new T.SphereGeometry(1,12,8),new T.MeshStandardMaterial({color:a.hair,roughness:.9}));
+  knot.name='TTTC topknot accessory';knot.scale.set(.036,.040,.037);
+  knot.position.copy(head.worldToLocal(new T.Vector3(0,1.825,.004)));head.add(knot);
+ }
+ root.userData.rosterAppearance={id:a.id,skin:a.skin,shorts:a.shorts,hair:a.hair,style:a.style,beard:a.beard,locVerticesRemoved:ANATOMY_TOTAL_VERTICES-ANATOMY_BODY_VERTICES};
+ return {root,cal:source.cal,identity:'Model A · '+a.label,modelHash:source.modelHash};
+}

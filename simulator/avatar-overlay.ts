@@ -5,6 +5,8 @@ import {CANONICAL_BODY_PARTS,RIG_LENGTHS} from './rig-schema';
 import {alignedVisualHand,followShoulderGirdle,relaxedUpperArmTwist,type GirdleBinding} from './visual-rig';
 import {inspectVanguard,calibrateVanguard,builtInVanguard} from './vanguard-local';
 import {loadAnatomy,type AnatomyVariant} from './anatomy-rig';
+import {deriveRosterAnatomy,rosterAppearanceKey} from './roster-anatomy';
+import {skinById} from './skins';
 
 // Local, render-only prototype. No external model requests or combat writes.
 // Only the exact original procedural v0.3 model and calibration are admitted.
@@ -43,10 +45,13 @@ export function attachAvatar(f:any,t:Template):Entry{
  const partIndex=t.cal.joints.map(j=>t.cal.parts.indexOf(j.part)),visible=groups.map(g=>g.visible);
  const inverse=new T.Matrix4(),q=new T.Quaternion(),unit=new T.Vector3(1,1,1);
  f.meshGroup.add(root);root.visible=false;
- let disposed=false;
- function fallback(){root.visible=false;groups.forEach((g,i)=>g.visible=visible[i]);}
+ let disposed=false,poseValid=false;const saved=new Float64Array(groups.length*7+16);
+ function fallback(){poseValid=false;root.visible=false;groups.forEach((g,i)=>g.visible=visible[i]);}
  function sync(){if(disposed)return false;try{
   f.meshGroup.updateWorldMatrix(true,false);
+  let same=poseValid,k=0;for(const v of f.meshGroup.matrixWorld.elements){if(saved[k]!==v)same=false;saved[k++]=v;}
+  for(const g of groups)for(const v of [g.position.x,g.position.y,g.position.z,g.quaternion.x,g.quaternion.y,g.quaternion.z,g.quaternion.w]){if(saved[k]!==v)same=false;saved[k++]=v;}
+  if(same&&root.visible)return true;
   for(let i=0;i<groups.length;i++){const g=groups[i];if(![g.position.x,g.position.y,g.position.z,g.quaternion.x,g.quaternion.y,g.quaternion.z,g.quaternion.w].every(Number.isFinite)||g.quaternion.lengthSq()<1e-8)throw Error('Invalid render pose');base[i].compose(g.position,q.copy(g.quaternion).normalize(),unit).premultiply(f.meshGroup.matrixWorld);}
   if(t.cal.girdles)for(const side of ['left','right']){
    const i=t.cal.parts.indexOf(side+'UpperArm'),c=groups[t.cal.parts.indexOf('chest')],g=groups[i];
@@ -61,18 +66,40 @@ export function attachAvatar(f:any,t:Template):Entry{
   bones.forEach((b,i)=>targets[i].multiplyMatrices(base[partIndex[i]],offsets[i]));
   for(const binding of t.cal.girdles??[])followShoulderGirdle(targets,nativeIndices,base[t.cal.parts.indexOf('chest')],binding);
   for(let i=0;i<bones.length;i++){const b=bones[i],p=b.parent;if(!p)throw Error('Detached bone');const pi=index.get(p);const parent=pi===undefined?p.matrixWorld:targets[pi];if(Math.abs(parent.determinant())<1e-10)throw Error('Invalid parent');b.matrixAutoUpdate=false;b.matrix.multiplyMatrices(inverse.copy(parent).invert(),targets[i]);b.matrixWorldNeedsUpdate=true;}
-  root.updateMatrixWorld(true);root.visible=true;groups.forEach(g=>g.visible=false);return true;
+  root.updateMatrixWorld(true);root.visible=true;poseValid=true;groups.forEach(g=>g.visible=false);return true;
  }catch{fallback();return false;}}
  function dispose(){if(disposed)return;disposed=true;fallback();f.meshGroup.remove(root);root.traverse(o=>{if(o instanceof T.SkinnedMesh)o.skeleton.dispose();});}
  if(!sync()){dispose();throw Error('Initial avatar pose rejected');}return {fighter:f,template:t,sync,dispose};
 }
 export class AvatarOverlay{
- private template:Template|null=null;private opponentTemplate:Template|null=null;private entries:Entry[]=[];private scope='off';private token=0;private failed=new Set<any>();
+ private template:Template|null=null;private opponentTemplate:Template|null=null;private entries:Entry[]=[];private scope='roster';private token=0;private failed=new Set<any>();
+ private rosterBase:Awaited<ReturnType<typeof loadAnatomy>>|null=null;
+ private rosterPersonal:Template|null=null;private rosterPromise:Promise<boolean>|null=null;
+ private variants=new Map<string,Template>();
  constructor(private status:HTMLElement){}
- private show(message:string,active=false){if(this.status.textContent!==message)this.status.textContent=message;const hud=document.getElementById('avatarLiveStatus');if(hud){if(hud.textContent!==message)hud.textContent=message;hud.dataset.avatarIdentity=active?(this.template?.identity??''):'inactive';hud.dataset.modelHash=active?(this.template?.modelHash??''):'';hud.dataset.opponentIdentity=active&&this.scope==='compare'?(this.opponentTemplate?.identity??''):'';hud.dataset.opponentModelHash=active&&this.scope==='compare'?(this.opponentTemplate?.modelHash??''):'';}}
- // Isolated preview uses the active template without modifying live fighters or HUD.
- preview(f:any,slot:number){const template=this.forSlot(slot);if(!template)return null;try{const entry=attachAvatar(f,template);return {identity:template.identity,dispose:()=>entry.dispose()};}catch{return null;}}
- private forSlot(slot:number){return this.scope==='off'?null:slot===0||this.scope==='all'?this.template:this.scope==='compare'&&slot===1?this.opponentTemplate:null;}
+ private show(message:string,active=false,player:Template|null=this.template,opponent:Template|null=this.opponentTemplate,visible=0,count=0,identities:string[]=[]){if(this.status.textContent!==message)this.status.textContent=message;const hud=document.getElementById('avatarLiveStatus');if(hud){if(hud.textContent!==message)hud.textContent=message;hud.dataset.avatarIdentity=active?(player?.identity??''):'inactive';hud.dataset.modelHash=active?(player?.modelHash??''):'';hud.dataset.opponentIdentity=active?(opponent?.identity??''):'';hud.dataset.opponentModelHash=active?(opponent?.modelHash??''):'';hud.dataset.rosterVisible=String(visible);hud.dataset.rosterCount=String(count);hud.dataset.rosterIdentities=JSON.stringify(identities);}}
+ // Same verified source and appearance assignment for preview and actual game.
+ preview(f:any,slot:number,id:string){const template=this.forSlot(slot,id);if(!template)return null;try{const entry=attachAvatar(f,template);return {identity:template.identity,dispose:()=>entry.dispose()};}catch{return null;}}
+ private rosterFor(id:string,slot:number):Template|null{
+  if(id==='hadxian')return this.rosterPersonal;
+  if(!this.rosterBase)return null;
+  const key=rosterAppearanceKey(id,slot);let t=this.variants.get(key);
+  if(!t){t=deriveRosterAnatomy(this.rosterBase,skinById(id),slot);this.variants.set(key,t);}
+  return t;
+ }
+ private forSlot(slot:number,id:string):Template|null{
+  if(this.scope==='off')return null;
+  if(this.scope==='all'&&this.template)return this.template;
+  if(slot===0&&this.scope!=='roster'&&this.template)return this.template;
+  if(slot===1&&this.scope==='compare'&&this.opponentTemplate)return this.opponentTemplate;
+  return this.rosterFor(id,slot);
+ }
+ loadRoster(){
+  if(this.rosterPromise)return this.rosterPromise;
+  this.show('Loading shared anatomical roster…');
+  this.rosterPromise=Promise.all([loadAnatomy('base'),loadAnatomy('personal')]).then(([base,personal])=>{this.rosterBase=base;this.rosterPersonal=personal;this.show('Shared anatomical roster ready');return true;}).catch(e=>{this.rosterPromise=null;this.show('Shared anatomical roster unavailable: '+String(e));return false;});
+  return this.rosterPromise;
+ }
  private install(player:Template,opponent:Template|null=null){this.detach();if(this.template)releaseTemplate(this.template);if(this.opponentTemplate)releaseTemplate(this.opponentTemplate);this.template=player;this.opponentTemplate=opponent;this.scope=opponent?'compare':'player';}
  async loadModelA(variant:AnatomyVariant='personal'){const token=++this.token;this.show('Loading Model A…');try{const t=await loadAnatomy(variant);if(token!==this.token){releaseTemplate(t);return false;}this.install(t);this.show(t.identity+' ready — player only');return true;}catch(e){if(token===this.token)this.show('Model A unavailable: '+String(e));return false;}}
  async loadComparison(swap=false,variant:AnatomyVariant='personal'){const token=++this.token;this.show('Loading Model A and Vanguard…');let a:Template|null=null,c:Template|null=null;try{
@@ -81,7 +108,7 @@ export class AvatarOverlay{
  }catch(e){if(a)releaseTemplate(a);if(c)releaseTemplate(c);if(token===this.token)this.show('Matchup unavailable: '+String(e));return false;}}
 
  detach(){this.entries.forEach(e=>e.dispose());this.entries=[];this.failed.clear();}
- async loadDefault(){let startupToken=this.token;for(const [path,personal] of [['models/avatar001-personal/avatar001-package.json',true],['models/avatar001-default.json',false]] as const){try{const r=await fetch(import.meta.env.BASE_URL+path,{credentials:'same-origin'});if(!r.ok)continue;const blob=await r.blob();if(startupToken!==this.token)return false;if(await this.load(new File([blob],'avatar001-package.json'),true,personal))return true;else if(this.token!==startupToken+1)return false;else startupToken=this.token;}catch{}}this.show('Avatar unavailable — original skin active');return false;}
+ async loadDefault(){++this.token;const ok=await this.loadRoster();if(ok){this.setScope('roster');this.show('Individual anatomical roster ready');}return ok;}
  async loadBuiltInVanguard(){const file=await builtInVanguard();if(!file){this.show('Vanguard not included in this build');return false;}return this.loadVanguard(file,true);}
  async loadVanguard(file:File,bundled=false){
   const token=++this.token;this.show('Checking Vanguard game asset…');let t:Template|undefined;let root:T.Group|undefined;
@@ -93,17 +120,22 @@ export class AvatarOverlay{
    this.show('Vanguard loaded — experimental player skin');return true;
   }catch(e){if(root)releaseTemplate(t??{root,cal:{parts:[],joints:[]},identity:'rejected',modelHash:''});if(token===this.token)this.show('Vanguard rejected: '+String(e));return false;}
  }
- setScope(value:string){this.detach();this.scope=value==='compare'&&this.opponentTemplate?'compare':value==='all'?'all':value==='player'||value==='compare'?'player':'off';if(this.scope==='off')this.show('Classic / athletic appearance active');}
+ setScope(value:string){this.detach();this.scope=value==='off'?'off':value==='compare'&&this.opponentTemplate?'compare':value==='all'&&this.template?'all':value==='player'&&this.template?'player':'roster';if(this.scope==='off')this.show('Legacy diagnostic geometry active');}
  async load(file:File,bundled=false,personal=false){const token=++this.token;this.show('Checking Avatar 001 package…');try{const t=await readPackage(file,bundled,personal);if(token!==this.token){releaseTemplate(t);return false;}this.install(t);this.show('Avatar 001 '+t.identity+' ready — player only');return true;}catch(e){if(token===this.token)this.show('Avatar rejected: '+String(e));return false;}}
  sync(fighters:any[]){
-  if(!this.template||this.scope==='off')return;
-  const wanted=fighters.map((f,i)=>({fighter:f,template:this.forSlot(i)})).filter((v):v is {fighter:any,template:Template}=>v.template!==null);
+  if(this.scope==='off')return;
+  if(!this.rosterBase&&!this.template)return;
+  let wanted:{fighter:any,template:Template|null}[];
+  try{wanted=fighters.map((f,i)=>({fighter:f,template:this.forSlot(i,f.tttcSkinId??'classic')}));}catch(e){this.show('Roster appearance unavailable: '+String(e));return;}
   const matches=(e:Entry)=>wanted.some(v=>v.fighter===e.fighter&&v.template===e.template);
   for(const e of this.entries.filter(e=>!matches(e)))e.dispose();
   this.entries=this.entries.filter(matches);
-  for(const v of wanted){if(this.failed.has(v.fighter)||this.entries.some(e=>e.fighter===v.fighter))continue;try{this.entries.push(attachAvatar(v.fighter,v.template));}catch{this.failed.add(v.fighter);}}
+  for(const v of wanted){if(!v.template||this.failed.has(v.fighter)||this.entries.some(e=>e.fighter===v.fighter))continue;try{this.entries.push(attachAvatar(v.fighter,v.template));}catch{this.failed.add(v.fighter);}}
   let ok=0;for(const e of this.entries)if(e.sync())ok++;
-  const active=wanted.length>0&&ok===wanted.length&&(this.scope!=='compare'||wanted.length===2);const label=this.template.identity.startsWith('Vanguard')?'Vanguard':this.template.identity.startsWith('Model A')?'Model A':'Avatar 001';
-  const message=wanted.length?(this.scope==='compare'?'Matchup':label)+': '+ok+'/'+wanted.length+' visible · '+(active?(this.scope==='compare'?this.template.identity+' vs '+this.opponentTemplate!.identity:this.template.identity==='Personal v1'?'Hadxian · Personal v1':this.template.identity)+' · same combat rig':'original skin fallback active'):'Imported fighters require Cannon combat mode';this.show(message,active);
+  const active=fighters.length>0&&ok===fighters.length;
+  const player=wanted[0]?.template??null,opponent=wanted[1]?.template??null;
+  const label=this.scope==='compare'?'Matchup':this.scope==='roster'?'Roster':player?.identity.startsWith('Vanguard')?'Vanguard':'Imported + roster';
+  const message=fighters.length?label+': '+ok+'/'+fighters.length+' visible · '+(active?(this.scope==='compare'?player!.identity+' vs '+opponent!.identity:player!.identity)+' · shared combat rig':'legacy fallback active'):'Anatomical roster requires Cannon combat mode';
+  this.show(message,active,player,opponent,ok,fighters.length,wanted.map(v=>v.template?.identity??'fallback'));
  }
 }
