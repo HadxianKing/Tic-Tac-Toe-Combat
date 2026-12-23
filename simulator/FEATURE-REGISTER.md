@@ -4,7 +4,7 @@ Generated from FEATURE-REGISTER.json. Update JSON then run `node audit-register.
 
 Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c57fb09c42063b17ff0d2acf23a4b26f`; Avatar test `a6356414c57fb09c42063b17ff0d2acf23a4b26f`. Active simulator + published generic and isolated Avatar branch + review policies + Studio/legacy boundary. Not exhaustive historical chat access; unknowns stay open. I is code presence, not proof of parity.
 
-**135 feature groups** (not a count of individual tests). I: 27 · mixed: 11 · O: 32 · P: 57 · R: 6 · X: 2. No full parity signoff claimed.
+**135 feature groups** (not a count of individual tests). I: 28 · mixed: 11 · O: 31 · P: 57 · R: 6 · X: 2. No full parity signoff claimed.
 
 - I = Implemented (candidate)
 - P = Partial / discrepancy
@@ -174,8 +174,8 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 | ID | Feature | Duel | Crowd | Priority | Acceptance / next action |
 |---|---|---|---|---|---|
 | U01 | Full body/feet camera, portrait/landscape, lock sides | I | I | P0 | Framing and directional consistency; no camera effect on mechanics. |
-| U02 | Arcade/cinematic/fixed/orbit and referee camera | I | I | P1 | All views common; fit distance and no clipping. |
-| U03 | Fighter first-person POV | O | O | P2 | Play/Watch POV, awareness and accessibility; not Ref Cam. |
+| U02 | Arcade/cinematic/fixed-close/orbit and referee camera | I | I | P1 | All views common; Fixed (close) tracks player plus current combat/ground/sequence target, excludes other fighters from fit but leaves them active and visible. Retain full-body fit on portrait/landscape and arena-wide Arcade/Cinematic; Ref Cam unchanged. |
+| U03 | Fighter first-person POV | I | I | P1 | Fighter POV from player native head position/facial direction, stable horizon and wider lens, live forward movement and unchanged combat gestures. Keep external Ref Cam independent. Rapier diagnostic uses physical head and opponent-facing approximation. |
 | U04 | MMA octagon, posts/top rail, diamond mesh and sizes | I | I | P1 | No changed physics boundary; fade camera side, physical visual approval pending. |
 | U05 | Tiered stands, animated audience, takedown/KO/low HP | I | I | P1 | 480 instanced audience, event counters; audio gesture/volume/mute. |
 | U06 | Recorded licensed cheers, claps, chants and arena lighting | O | O | P2 | Synthesized ambience only currently; mobile audio mix. |
@@ -286,7 +286,7 @@ These identifiers are present in source, not proof of actual contact, animation,
 | `arenaSize` | small, medium, large |
 | `matchLives` | 0, 3 |
 | `ai` | idle, profile, defensive, grappler, clinch-attacker, ground-pound, retreat, pressure, hunt, nearest, refhunt, active, seek, vendor |
-| `camera` | arcade, cinematic, fixed, orbit, referee |
+| `camera` | arcade, cinematic, fixed, orbit, referee, firstperson |
 | `toughness` | 1, 2, 3, 4, 5 |
 | `fighterVisual` | arcade, athletic |
 | `modelAVariant` | personal, base |
@@ -314,8 +314,8 @@ These identifiers are present in source, not proof of actual contact, animation,
 - Shared local imports (21): `./actions`, `./arena-rules`, `./clinch-motion`, `./combat-shared`, `./combinations`, `./defense`, `./gait`, `./grapple`, `./grapple-policy`, `./grapple-poses`, `./grips`, `./impact`, `./melee-contact`, `./official`, `./official-contact`, `./profiles`, `./recovery`, `./skins`, `./vendor/rfc/src/fighter/RagdollFighter.js`, `./vendor/rfc/src/fighter/kinematics/LimbKinematics.js`, `./wrestling-intent`.
 - Duel-only local imports: `./vendor/rfc/src/ai/FighterAI.js`, `./vendor/stick-steel/lib/rig/physics`.
 - Crowd-only local imports: `./celebrations`, `./core`, `./referee-blast`, `./roster`.
-- Duel named functions (47): boundedInput, relativeInput, seekInput, createLab, setSkin, setVisualStyle, rootRotation, rootPoint, initGait, gaitFeet, cannonGait, bodyPoints, footPositions, sync, handPositions, targetPair, attackState, sideIndex, toward, kickGoal, cannonClinch, cannonPush, rapierHands, bodyAt, strikeSample, fall, capturePose, applyRise, recover, advanceRise, checkPose, impact, sequenceTargetValid, sequenceStrike, action, beginGround, finishGround, refereeGround, startRefBreak, stepRefBreak, groundStep, step, release, perturb, pose, metrics, dispose.
-- Crowd named functions (28): crowdRoster, nearestTarget, bound, createCrowd, knockDown, unlink, link, direction, resetStrikeContacts, gripAllows, begin, startGround, rearEntry, sequenceTargetValid, beginSequence, endSequence, sequenceStrike, action, poseStrike, step, knockdownPose, sync, faceBars, metrics, setVisualStyle, setSkin, bodyPoints, dispose.
+- Duel named functions (50): boundedInput, relativeInput, seekInput, createLab, setSkin, setVisualStyle, rootRotation, rootPoint, initGait, gaitFeet, cannonGait, cameraBodyPoints, bodyPoints, cameraFocus, fighterEye, footPositions, sync, handPositions, targetPair, attackState, sideIndex, toward, kickGoal, cannonClinch, cannonPush, rapierHands, bodyAt, strikeSample, fall, capturePose, applyRise, recover, advanceRise, checkPose, impact, sequenceTargetValid, sequenceStrike, action, beginGround, finishGround, refereeGround, startRefBreak, stepRefBreak, groundStep, step, release, perturb, pose, metrics, dispose.
+- Crowd named functions (31): crowdRoster, nearestTarget, bound, createCrowd, knockDown, unlink, link, direction, resetStrikeContacts, gripAllows, begin, startGround, rearEntry, sequenceTargetValid, beginSequence, endSequence, sequenceStrike, action, poseStrike, step, knockdownPose, sync, faceBars, metrics, setVisualStyle, setSkin, cameraBodyPoints, bodyPoints, cameraFocus, fighterEye, dispose.
 
 ### Per-mode acceptance matrix
 
@@ -325,7 +325,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (158 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (161 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -343,6 +343,9 @@ Source-derived literal-name extraction (158 simulator literals, 1 asset literals
 - swept proxy checks contact and misses
 - Cannon repeated recovery restores visual and physical feet and stays standing
 - close camera zooms in with full-body margin at both screen orientations
+- fighter POV follows native head position and gaze with stable floor clearance
+- close fixed focus in 1v1 through 1v20 follows the live pair rather than the arena
+- legacy Cannon and Rapier camera adapters retain pair and eye data without stepping the simulation
 - clinch context preserves both hook buttons before and after release
 - Cannon clinch lead and rear elbows must register real contact and damage
 - Cannon active clinch cycles opposing punches, knees and elbows and lands damage

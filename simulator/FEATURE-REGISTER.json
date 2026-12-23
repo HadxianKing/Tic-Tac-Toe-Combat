@@ -3212,17 +3212,23 @@
     {
       "id": "U02",
       "domain": "Presentation",
-      "title": "Arcade/cinematic/fixed/orbit and referee camera",
+      "title": "Arcade/cinematic/fixed-close/orbit and referee camera",
       "duel": "I",
       "crowd": "I",
       "priority": "P1",
       "files": [
         "camera.ts",
-        "main.ts"
+        "main.ts",
+        "crowd.ts",
+        "core.ts",
+        "index.html",
+        "lab.test.ts",
+        "unified-runtime-test.mjs",
+        "browser-test.mjs"
       ],
-      "acceptance": "All views common; fit distance and no clipping.",
-      "verification": "Open for complete acceptance",
-      "evidence": "ARENA-PARITY-REGISTER; V022; historical TTTC logo/controls",
+      "acceptance": "All views common; Fixed (close) tracks player plus current combat/ground/sequence target, excludes other fighters from fit but leaves them active and visible. Retain full-body fit on portrait/landscape and arena-wide Arcade/Cinematic; Ref Cam unchanged.",
+      "verification": "Build 59: 193 local gameplay/anatomy tests pass; camera adapter and 1v1, 1v2, 1v5, 1v20 pair-fit assertions pass. Added browser regression and native mobile screenshots to CI; owner visual review pending.",
+      "evidence": "ARENA-PARITY-REGISTER; V022; historical TTTC logo/controls; Dec 22 owner camera request; MASTER-REQUIREMENTS.md Build 59",
       "modeEvidence": {
         "duel-1v1": "not certified",
         "crowd-1v1": "not certified",
@@ -3242,15 +3248,23 @@
       "id": "U03",
       "domain": "Presentation",
       "title": "Fighter first-person POV",
-      "duel": "O",
-      "crowd": "O",
-      "priority": "P2",
+      "duel": "I",
+      "crowd": "I",
+      "priority": "P1",
       "files": [
-        "camera.ts"
+        "camera.ts",
+        "main.ts",
+        "index.html",
+        "crowd.ts",
+        "core.ts",
+        "lab.test.ts",
+        "browser-test.mjs",
+        "unified-runtime-test.mjs",
+        "vanguard-private-test.mjs"
       ],
-      "acceptance": "Play/Watch POV, awareness and accessibility; not Ref Cam.",
-      "verification": "Open for complete acceptance",
-      "evidence": "ARENA-PARITY-REGISTER; V022; historical TTTC logo/controls",
+      "acceptance": "Fighter POV from player native head position/facial direction, stable horizon and wider lens, live forward movement and unchanged combat gestures. Keep external Ref Cam independent. Rapier diagnostic uses physical head and opponent-facing approximation.",
+      "verification": "Build 59: direct gaze/eye clearance, movement projection, floor clearance, two-adapter scene tests; native Hadxian/Vanguard idle center ray clear, existing full kick tests retained. Browser gameplay switch/movement and portrait native screenshots added; owner visual approval open.",
+      "evidence": "ARENA-PARITY-REGISTER; V022; historical TTTC logo/controls; Dec 22 owner first-person request; MASTER-REQUIREMENTS.md Build 59",
       "modeEvidence": {
         "duel-1v1": "not certified",
         "crowd-1v1": "not certified",
@@ -4173,7 +4187,8 @@
           "cinematic",
           "fixed",
           "orbit",
-          "referee"
+          "referee",
+          "firstperson"
         ]
       },
       {
@@ -4349,7 +4364,10 @@
       "initGait",
       "gaitFeet",
       "cannonGait",
+      "cameraBodyPoints",
       "bodyPoints",
+      "cameraFocus",
+      "fighterEye",
       "footPositions",
       "sync",
       "handPositions",
@@ -4413,7 +4431,10 @@
       "metrics",
       "setVisualStyle",
       "setSkin",
+      "cameraBodyPoints",
       "bodyPoints",
+      "cameraFocus",
+      "fighterEye",
       "dispose"
     ],
     "testNames": [
@@ -4433,6 +4454,9 @@
       "swept proxy checks contact and misses",
       "Cannon repeated recovery restores visual and physical feet and stays standing",
       "close camera zooms in with full-body margin at both screen orientations",
+      "fighter POV follows native head position and gaze with stable floor clearance",
+      "close fixed focus in 1v1 through 1v20 follows the live pair rather than the arena",
+      "legacy Cannon and Rapier camera adapters retain pair and eye data without stepping the simulation",
       "clinch context preserves both hook buttons before and after release",
       "Cannon clinch lead and rear elbows must register real contact and damage",
       "Cannon active clinch cycles opposing punches, knees and elbows and lands damage",

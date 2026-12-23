@@ -59,6 +59,10 @@ try{
   assert.equal(await page.locator('#crowdCount').inputValue(),'1');assert.equal(await page.locator('#ai').inputValue(),'idle');assert.equal(await page.locator('#referee').isChecked(),false);
   await page.locator('#play').click();await page.waitForFunction(()=>window.__TTTC_STATE__?.().metrics?.ticks>8);
   await page.locator('#play').click();await page.screenshot({path:'avatar-evidence/model-a-vanguard-clear-guard.png'});
+  const state=()=>page.evaluate(()=>window.__TTTC_STATE__());
+  await page.selectOption('#camera','fixed');const fixed=await state();assert.ok(fixed.framed&&fixed.cameraFocusPoints===34);await page.locator('#view').screenshot({path:'avatar-evidence/model-a-vanguard-fixed-mobile.png'});
+  await page.selectOption('#camera','firstperson');const pov=await state();assert.equal(pov.cameraMode,'firstperson');assert.ok(pov.cameraFov>70);assert.ok(Math.hypot(...pov.cameraPosition.map((v,i)=>v-pov.headPosition[i]))<.30);await page.locator('#view').screenshot({path:'avatar-evidence/hadxian-pov-vanguard-mobile.png'});
+  await page.click('#swapModels');await matchup(sha,personal);const swapped=await state();assert.equal(swapped.cameraMode,'firstperson');assert.ok(Math.hypot(...swapped.cameraPosition.map((v,i)=>v-swapped.headPosition[i]))<.30);await page.locator('#view').screenshot({path:'avatar-evidence/vanguard-pov-hadxian-mobile.png'});await page.selectOption('#camera','arcade');assert.equal((await state()).cameraFov,48);
 
  }
  assert.deepEqual(errors,[]);console.log('Vanguard asset, native animation selection, Model A player skin, two-model combat matchup, swap and restore passed; visual deformation review still required.');

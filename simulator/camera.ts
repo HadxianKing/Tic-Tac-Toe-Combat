@@ -13,7 +13,21 @@ export function screenMovement(input:{x:number,z:number},azimuth:number){
  return {x:input.x*c+input.z*s,z:-input.x*s+input.z*c};
 }
 
-export type CameraMode='arcade'|'cinematic'|'fixed'|'orbit'|'referee';
+export type CameraMode='arcade'|'cinematic'|'fixed'|'orbit'|'referee'|'firstperson';
+export type CameraFocus={target:number|null;player:T.Vector3;opponent:T.Vector3|null;points:T.Vector3[]};
+export type FighterEye={position:T.Vector3;rotation:T.Quaternion;fallback:T.Vector3};
+export function firstPersonFov(aspect:number){return aspect<1?82:74;}
+// Canonical Cannon head faces +X. The eye sits just outside the rendered
+// face so the native mesh, hair and gloves can remain visible naturally.
+// Stabilize roll against the mat without changing the actual head movement.
+export function fighterEyeView(head:FighterEye){
+ const up=new T.Vector3(0,1,0),forward=new T.Vector3(1,0,0).applyQuaternion(head.rotation).normalize();
+ const horizontal=forward.clone().setY(0);if(horizontal.lengthSq()<1e-6)horizontal.copy(head.fallback).setY(0);if(horizontal.lengthSq()<1e-6)horizontal.set(1,0,0);horizontal.normalize();
+ const pitch=T.MathUtils.clamp(Math.atan2(forward.y,Math.hypot(forward.x,forward.z)),-1.12,1.12);
+ const direction=horizontal.multiplyScalar(Math.cos(pitch)).addScaledVector(up,Math.sin(pitch));
+ const eye=head.position.clone().addScaledVector(forward,.185).addScaledVector(up.applyQuaternion(head.rotation),.035);eye.y=Math.max(.10,eye.y);
+ return {eye,direction,focus:eye.clone().addScaledVector(direction,2.0)};
+}
 export function angleDelta(from:number,to:number){return Math.atan2(Math.sin(to-from),Math.cos(to-from));}
 export function sideForView(pairYaw:number,viewYaw:number):1|-1{return Math.cos(pairYaw-viewYaw)>=0?1:-1;}
 export function followGoal(pairYaw:number,mode:'arcade'|'cinematic',locked:boolean,side:1|-1,anchor:number){

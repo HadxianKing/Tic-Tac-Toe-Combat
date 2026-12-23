@@ -107,7 +107,7 @@ test('Cannon repeated recovery restores visual and physical feet and stays stand
  }finally{l.dispose();}
 });
 
-import {combatFrame,cameraDirection} from './camera';
+import {combatFrame,cameraDirection,fighterEyeView,firstPersonFov} from './camera';
 test('close camera zooms in with full-body margin at both screen orientations',()=>{
  const pair=(gap:number)=>[-gap/2,gap/2].flatMap(x=>[new T.Vector3(x,.06,0),new T.Vector3(x,1.85,0),new T.Vector3(x+.2,.9,.15)]);
  for(const aspect of [.9,1.8]){
@@ -115,6 +115,43 @@ test('close camera zooms in with full-body margin at both screen orientations',(
   assert.ok(close.distance<wide.distance);
   const camera=new T.PerspectiveCamera(48,aspect,.05,50);camera.position.copy(close.center).addScaledVector(dir,close.distance);camera.lookAt(close.center);camera.updateMatrixWorld();
   for(const p of pair(.72)){const v=p.clone().project(camera);assert.ok(Math.abs(v.x)<.90&&Math.abs(v.y)<.90);}
+ }
+});
+test('fighter POV follows native head position and gaze with stable floor clearance',()=>{
+ for(const yaw of [0,.75,Math.PI,-2.2])for(const pitch of [-.8,0,.8]){
+  const rotation=new T.Quaternion().setFromEuler(new T.Euler(0,yaw,pitch,'YXZ')),head=new T.Vector3(1,1.65,2),forward=new T.Vector3(1,0,0).applyQuaternion(rotation);
+  const view=fighterEyeView({position:head,rotation,fallback:new T.Vector3(1,0,0)});
+  assert.ok(view.direction.dot(forward)>.99);assert.ok(view.eye.clone().sub(head).dot(forward)>.17);assert.ok(view.eye.distanceTo(head)<.23);assert.ok(view.focus.distanceTo(view.eye)>1.99);
+  const backYaw=Math.atan2(-view.direction.x,-view.direction.z),walk=screenMovement({x:0,z:-1},backYaw),heading=forward.clone().setY(0).normalize();
+  assert.ok(walk.x*heading.x+walk.z*heading.z>.99,'up walks along visible forward direction');
+ }
+ const floor=fighterEyeView({position:new T.Vector3(0,.07,0),rotation:new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),-Math.PI/2),fallback:new T.Vector3(0,0,-1)});
+ assert.ok(floor.eye.y>=.10&&floor.direction.toArray().every(Number.isFinite));assert.ok(firstPersonFov(.65)>firstPersonFov(2));assert.ok(firstPersonFov(2)>48);
+});
+test('close fixed focus in 1v1 through 1v20 follows the live pair rather than the arena',()=>{
+ for(const count of [1,2,5,20]){
+  const l=createCrowd(new T.Scene(),count,'classic','classic',['classic'],'idle');
+  try{
+   for(let i=0;i<24;i++)l.step();l.sync();const metrics=l.metrics(),focus=l.cameraFocus(),all=l.bodyPoints(),head=l.fighterEye();
+   assert.equal(focus.target,metrics.playerTarget);assert.ok(focus.target!==null);assert.equal(focus.points.length,34,'only two canonical body chains');
+   assert.equal(all.length,17*(count+1));assert.ok(head.position.y>1.3&&head.position.y<2.05);assert.ok(head.position.distanceTo(l.rigPose()!.head.p)<.15);
+   for(const aspect of [.65,1.8]){
+    const pairDir=cameraDirection(combatAzimuth(focus.player,focus.opponent!)),f=combatFrame(focus.points,aspect,48,pairDir,.25);
+    if(count>=5){const wide=combatFrame(all,aspect,48,new T.Vector3(0,.95,1).normalize(),.25);assert.ok(f.distance<wide.distance,'pair focus never fits distant unrelated avatars');}
+    const camera=new T.PerspectiveCamera(48,aspect,.05,50);camera.position.copy(f.center).addScaledVector(pairDir,f.distance);camera.lookAt(f.center);camera.updateMatrixWorld();
+    assert.ok(focus.points.every(p=>{const v=p.clone().project(camera);return Math.abs(v.x)<.98&&Math.abs(v.y)<.98&&v.z>-1&&v.z<1;}));
+   }
+   // A real sequence lock is not replaced by another nearby fighter or by
+   // camera changes; the camera never changes combat state.
+   assert.ok(l.beginSequence());const target=l.metrics().sequenceTarget;l.step();assert.equal(l.cameraFocus().target,target);l.endSequence();
+  }finally{l.dispose();}
+ }
+});
+test('legacy Cannon and Rapier camera adapters retain pair and eye data without stepping the simulation',async()=>{
+ for(const engine of ['cannon','rapier'] as const){
+  const l=await createLab(engine);try{for(let i=0;i<12;i++)l.step();l.sync();const ticks=l.metrics().ticks,focus=l.cameraFocus(),head=l.fighterEye(),view=fighterEyeView(head);
+   assert.equal(focus.target,1);assert.ok(focus.points.length>=28);assert.ok(head.position.y>1.1&&head.position.y<2.2,engine+' head height '+head.position.y);assert.ok(view.eye.toArray().every(Number.isFinite));assert.equal(l.metrics().ticks,ticks);
+  }finally{l.dispose();}
  }
 });
 test('clinch context preserves both hook buttons before and after release',()=>{
@@ -863,6 +900,7 @@ test('KP-HK-001 pinned Hadxian and Vanguard native joint and toe alignment in li
    const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{
     for(let n=0;n<24;n++)l.step();l.sync();const f=l.avatarFighters()[0],entry=attachAvatar(f,template);
     try{
+     const eyeView=fighterEyeView(l.fighterEye()),ray=new T.Raycaster(eyeView.eye,eyeView.direction,.035,.09);assert.ok(entry.sync());assert.equal(ray.intersectObject(f.meshGroup.children.at(-1),true).length,0,template.identity+' idle central eye ray clears the native face');
      l.action(button,'up');const a=new Actions();a.start(button==='leadKick'?'leadHighKick':'rearHighKick');
      for(let n=1;n<=Math.ceil(a.duration/l.fixed);n++){l.step();const phase=n*l.fixed/a.duration;if((phase<.105||phase>.17)&&(phase<.36||phase>.64))continue;
       l.sync();assert.ok(entry.sync());const root=f.meshGroup.children.at(-1),b=(kind:string)=>root.getObjectByName(template.identity==='Vanguard'?'mixamorig'+(suffix==='L'?'Left':'Right')+({hip:'UpLeg',knee:'Leg',toe:'Toe_End',wrist:'Hand'} as Record<string,string>)[kind]:({hip:'upperleg01',knee:'lowerleg01',toe:'toe1-2',wrist:'wrist'} as Record<string,string>)[kind]+suffix).getWorldPosition(new T.Vector3());
