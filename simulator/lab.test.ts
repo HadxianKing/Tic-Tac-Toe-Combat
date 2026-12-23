@@ -332,6 +332,7 @@ test('Cannon lead and rear high kicks require head contact and halt travel',asyn
  for(let n=0;n<50;n++)l.step({x:0,z:-1});
  const m=l.metrics();assert.ok(Math.abs(l.position(0).z-start.z)<.18,'head kick stops travel');
  assert.ok(m.practice.hits[0]>0&&m.practice.last.includes('head'),a+' must land head '+JSON.stringify(m));
+ assert.equal(m.practice.health[1],60,'clean high kick doubles from 20 to 40');
  }finally{l.dispose();}}
 });
 
@@ -740,7 +741,7 @@ test('KP-HK-001 unified game lead/rear kicks preserve head hits and real guard i
    for(let n=0;n<27;n++)l.step();
    const m=l.metrics();assert.equal(m.totalHits,1);
    assert.match(m.practice.last,mode==='defensive'?/blocked guard|blocked head/:/· head$/);
-   assert.equal(m.practice.health[1],mode==='defensive'?95:80);
+   assert.equal(m.practice.health[1],mode==='defensive'?90:60);
   }finally{l.dispose();}
  }
 });
@@ -900,7 +901,13 @@ test('KP-HK-001 pinned Hadxian and Vanguard native joint and toe alignment in li
    const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{
     for(let n=0;n<24;n++)l.step();l.sync();const f=l.avatarFighters()[0],entry=attachAvatar(f,template);
     try{
-     const eyeView=fighterEyeView(l.fighterEye()),ray=new T.Raycaster(eyeView.eye,eyeView.direction,.035,.09);assert.ok(entry.sync());assert.equal(ray.intersectObject(f.meshGroup.children.at(-1),true).length,0,template.identity+' idle central eye ray clears the native face');
+     const eyeView=fighterEyeView(l.fighterEye()),ray=new T.Raycaster(eyeView.eye,eyeView.direction,.035,.09);assert.ok(entry.sync());
+     const rig=f.meshGroup.children.at(-1),towards=l.position(1).sub(l.position(0)).setY(0).normalize();
+     for(const [nativeA,nativeC] of [['upperarm01','Arm'],['wrist','Hand'],['foot','Foot']]){
+      const left=rig.getObjectByName(template.identity==='Vanguard'?'mixamorigLeft'+nativeC:nativeA+'L').getWorldPosition(new T.Vector3()),right=rig.getObjectByName(template.identity==='Vanguard'?'mixamorigRight'+nativeC:nativeA+'R').getWorldPosition(new T.Vector3());
+      assert.ok(left.sub(right).dot(towards)>.035,template.identity+' native lead '+nativeA+' ahead of rear');
+     }
+     assert.equal(ray.intersectObject(f.meshGroup.children.at(-1),true).length,0,template.identity+' idle central eye ray clears the native face');
      l.action(button,'up');const a=new Actions();a.start(button==='leadKick'?'leadHighKick':'rearHighKick');
      for(let n=1;n<=Math.ceil(a.duration/l.fixed);n++){l.step();const phase=n*l.fixed/a.duration;if((phase<.105||phase>.17)&&(phase<.36||phase>.64))continue;
       l.sync();assert.ok(entry.sync());const root=f.meshGroup.children.at(-1),b=(kind:string)=>root.getObjectByName(template.identity==='Vanguard'?'mixamorig'+(suffix==='L'?'Left':'Right')+({hip:'UpLeg',knee:'Leg',toe:'Toe_End',wrist:'Hand'} as Record<string,string>)[kind]:({hip:'upperleg01',knee:'lowerleg01',toe:'toe1-2',wrist:'wrist'} as Record<string,string>)[kind]+suffix).getWorldPosition(new T.Vector3());
@@ -914,4 +921,39 @@ test('KP-HK-001 pinned Hadxian and Vanguard native joint and toe alignment in li
    }finally{l.dispose();}
   }
  }finally{if(priorSelf===undefined)delete globals.self;else globals.self=priorSelf;if(priorBitmap===undefined)delete globals.createImageBitmap;else globals.createImageBitmap=priorBitmap;}
+});
+
+test('KP-GUARD-001 standing lead foot, hip, shoulder and glove project forward together, and jab extends from the lead side',async()=>{
+ for(const kind of ['legacy','crowd1','crowd2'] as const)for(const southpaw of (kind==='legacy'?[false]:[false,true])){
+  const reach:Record<string,number>={};
+  for(const button of ['jab','cross'] as const){
+   const l=kind==='legacy'?await createLab('cannon'):createCrowd(new T.Scene(),kind==='crowd1'?1:2,'classic','classic',['classic'],'idle');
+   try{
+    const f=l.avatarFighters()[0];if(southpaw){f.stance='SOUTHPAW';f.stanceTransition=1;}
+    for(let i=0;i<24;i++)l.step();
+    const dir=l.position(1).sub(l.position(0)).setY(0).normalize(),p=l.rigPose()!,lead=southpaw?'right':'left',rear=lead==='left'?'right':'left',sign=southpaw?-1:1;
+    const projection=(a:T.Vector3,b:T.Vector3)=>a.clone().sub(b).dot(dir);
+    const socket=(side:string)=>p[side+'UpperArm'].p.clone().add(new T.Vector3(0,.175,0).applyQuaternion(p[side+'UpperArm'].q));
+    const why=kind+' '+(southpaw?'southpaw':'orthodox');
+    assert.ok(projection(p[lead+'Foot'].p,p[rear+'Foot'].p)>.15,why+' lead foot');
+    assert.ok(new T.Vector3(0,0,-.3*sign).applyQuaternion(p.pelvis.q).dot(dir)>.04,why+' lead hip');
+    assert.ok(projection(socket(lead),socket(rear))>.09,why+' lead shoulder');
+    assert.ok(projection(p[lead+'Glove'].p,p[rear+'Glove'].p)>.10,why+' lead glove');
+    const side=button==='jab'?lead:rear;let peak=0;
+    l.action(button);const a=new Actions();a.start(button);
+    for(let i=0;i<Math.ceil(a.duration/l.fixed);i++){l.step();const q=l.rigPose()!;peak=Math.max(peak,projection(q[side+'Glove'].p,q.pelvis.p));}
+    reach[button]=peak;assert.ok(peak>.70,why+' bounded full '+button+' extension '+peak);
+   }finally{l.dispose();}
+  }
+  assert.ok(reach.jab>=reach.cross-.03,kind+' jab not artificially shorter '+JSON.stringify(reach));
+ }
+});
+test('head-kick balance doubles clean and intercepted damage only',()=>{
+ for(const s of ['leadHighKick','rearHighKick']){
+  assert.equal(baseStrikeDamage(s),40);assert.equal(guardChip(false,s),10);assert.equal(guardChip(true,s),5);
+ }
+ for(const s of Object.keys(strikeLabels).filter(s=>!/HighKick$/.test(s))){
+  const old=s==='jab'||s==='leadLeap'?14:s==='cross'||s==='rearLeap'?18:s==='rearExtended'?25:s==='shortPunch'?10:20;
+  assert.equal(baseStrikeDamage(s),old);assert.equal(guardChip(false,s),5);assert.equal(guardChip(true,s),2.5);
+ }
 });

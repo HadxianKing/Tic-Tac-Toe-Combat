@@ -26,7 +26,7 @@ import {Grapple,type AdvancedGround,type GrappleIntent} from './grapple';
 import {grapplePose,blendPose} from './grapple-poses';
 import {profileFor,choice} from './profiles';
 import {Actions,contextualStrike,type Action,type Strike,type Gesture} from './actions';
-import {attackDrive,strikeContactRadius,strikeContactSpec,applyLegStrikePose,nearestLegTarget,strikeSideIndex,armStrikeTrajectory,handStrikeTarget,applyLegCheckPose,applyHandStrikeTorsoPose} from './combat-shared';
+import {attackDrive,strikeContactRadius,strikeContactSpec,applyLegStrikePose,nearestLegTarget,strikeSideIndex,armStrikeTrajectory,handStrikeTarget,applyLegCheckPose,applyHandStrikeTorsoPose,alignLeadStance} from './combat-shared';
 const YUKA = (Y as any).Vehicle ? Y : (Y as any).default;
 export const DT=1/120;
 export const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
@@ -111,6 +111,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
     const f=fighters[i],p=f.currentPoseTarget;
     if(!p||f.limp||f.ragdollMode!=='HYBRID'||f.getUpTimer>0||(f.state==='STRIKING'&&!['JAB','CROSS'].includes(f.strikeType))||f.jumpState!=='GROUNDED'||f.isRocked){gaitStates[i].suspended=true;return;}
     if(gaitStates[i].suspended)initGait(i);
+    alignLeadStance(p,f.stanceTransition);
     if(i===0&&level>0){for(const n of ['pelvis','abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove'])p[n].p.y-=level;}
     applyCannonGait(p,gaitStates[i],rootPoint(i),rootRotation(i),f.rootVelocity,fixed);
   }
@@ -150,12 +151,11 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
   function cannonClinch(i:number,tied:boolean){
     const f=fighters[i],p=f.currentPoseTarget;if(!p||f.ragdollMode!=='HYBRID'||f.limp)return;
     const targets=tied?targetPair(i):sides.map(s=>p[s+'Glove'].p.clone()),forward=new T.Vector3(1,0,0).applyQuaternion(rootRotation(i));
-    const a=attackState(i),strike=a.punch,w=a.envelope,dir=toward(i),nativeStraight=i===0&&!tied&&(strike==='jab'||strike==='cross');
-    if(tied||(strike&&!legStrike(strike)&&!nativeStraight)){
+    const a=attackState(i),strike=a.punch,w=a.envelope,dir=toward(i);
+    if(tied||(strike&&!legStrike(strike))){
       applyHandStrikeTorsoPose(p,strike&&!legStrike(strike)?strike:null,strike?sideIndex(i,strike):0,w,dir,tied);
     }
     sides.forEach((s,j)=>{
-      if(nativeStraight&&j===sideIndex(i,strike!))return;
       if(!tied&&(!strike||legStrike(strike)||j!==sideIndex(i,strike))&&!(i===0&&guardHands[j])&&!(i===1&&blueGuard))return;
       const upper=p[s+'UpperArm'],glove=p[s+'Glove'];
       const shoulder=upper.p.clone().add(new T.Vector3(0,.175,0).applyQuaternion(upper.q));
@@ -249,7 +249,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
     const defender=1-i,handGuard=defender===0?guardHands:sides.map((_,j)=>blueGuard&&(!blueClinch.punch||legStrike(blueClinch.punch)||sideIndex(1,blueClinch.punch)!==j)),armBlocked=handGuard.some((raised,j)=>{if(!raised)return false;const hand=handPositions(defender)[j],fore=bodyAt(defender,engine==='cannon'?sides[j]+'Forearm':sides[j]+' forearm');const targets=[{zone:'guard',center:hand,radius:.13},{zone:'forearm',center:fore,radius:.12}];return guardInterception(before,after,hit,targets);});
     const j=checkLeg[defender],checkBlocked=j>=0&&/LowKick/.test(strike)&&(()=>{const center=bodyAt(defender,engine==='cannon'?sides[j]+'Shin':sides[j]+' shin'),target={zone:'check',center,radius:.13};return guardInterception(before,after,hit,[target],.12);})();const blocked=armBlocked||checkBlocked;
     if(!hit&&!blocked)return;const zone=hit?.zone??(checkBlocked?'check':'guard');
-    if(!practice.land(i,serial,blocked?'blocked '+zone:zone,(blocked?guardChip(false):baseStrikeDamage(strike))*(grapple.active?grapple.damageScale(i):actions.mode==='clinch'?turnDamageScale(turnIntent[defender]):1)))return;
+    if(!practice.land(i,serial,blocked?'blocked '+zone:zone,(blocked?guardChip(false,strike):baseStrikeDamage(strike))*(grapple.active?grapple.damageScale(i):actions.mode==='clinch'?turnDamageScale(turnIntent[defender]):1)))return;
     if(engine==='cannon')attackState(i).noteHighKickContact();
     if(grapple.active){groundDamage=true;if(defender===grapple.bottom)grapple.noteBottomHit();}
     const f=fighters[1-i],d=position(1-i).sub(position(i));d.y=0;d.normalize();
@@ -376,7 +376,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
       if(opponent==='vendor'&&!special&&!recovering.some(Boolean)){
         const f=fighters[1],v=f.targetMoveVelocity;const safe=clampWalk(boundedInput(v.x,v.z),position(1),position(0),1.18,limit);v.x=safe.x*.66;v.z=safe.z*.66;
       }
-      if(!special&&actions.punch&&!legStrike(actions.punch)&&!actions.punch.includes('Elbow')&&!gesturePunch(actions.punch)&&actions.count!==dispatched){const f=fighters[0];if(!f.cannotAct()){f.triggerStrike(actions.punch.toUpperCase(),actions.punch==='jab'?.40:.50);dispatched=actions.count;}}
+      if(!special&&actions.punch&&!['jab','cross'].includes(actions.punch)&&!legStrike(actions.punch)&&!actions.punch.includes('Elbow')&&!gesturePunch(actions.punch)&&actions.count!==dispatched){const f=fighters[0];if(!f.cannotAct()){f.triggerStrike(actions.punch.toUpperCase(),actions.punch==='jab'?.40:.50);dispatched=actions.count;}}
       if((special||legStrike(actions.punch)||actions.punch?.includes('Elbow')||gesturePunch(actions.punch))&&fighters[0].state==='STRIKING'){fighters[0].state='STAND_IDLE';fighters[0].strikeCooldown=0;}
       const restore:any[]=[];
       fighters.forEach((f,i)=>{
@@ -384,7 +384,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
         if(!recovering[i]){const before=f.rootPosition.clone();constrainArena(f.rootPosition,limit);if(before.distanceTo(f.rootPosition)>.001)f.rootVelocity.set(0,0,0);}
         const beforeMove=f.rootPosition.clone();f.planReferencePose(fixed);
         if(!recovering[i]&&groundObstacles[1-i].length)clipGroundRoot(beforeMove,f.rootPosition,f.currentPoseTarget,f.rootVelocity,groundObstacles[1-i],limit);
-        cannonGait(i);const tied=actions.mode==='clinch'||actions.mode==='exiting'||(actions.mode==='entering'&&gap<1.25);const strike=attackState(i).punch;if(tied||strike&&(legStrike(strike)||strike.includes('Elbow')||gesturePunch(strike)||i===1&&(profileOn||defensive))||i===0&&guarding||i===1&&blueGuard)cannonClinch(i,tied);if(!tied)checkPose(i);if(i===0&&(actions.extending||actions.mode==='exiting')&&actions.modeTime<.45)cannonPush(i);
+        cannonGait(i);const tied=actions.mode==='clinch'||actions.mode==='exiting'||(actions.mode==='entering'&&gap<1.25);const strike=attackState(i).punch;if(tied||strike&&(strike==='jab'||strike==='cross'||legStrike(strike)||strike.includes('Elbow')||gesturePunch(strike)||i===1&&(profileOn||defensive))||i===0&&guarding||i===1&&blueGuard)cannonClinch(i,tied);if(!tied)checkPose(i);if(i===0&&(actions.extending||actions.mode==='exiting')&&actions.modeTime<.45)cannonPush(i);
         // Pose is authoritative for HYBRID. Let the solver advance from the previous
         // position once, then align the visible pose and collider without double integration.
         if(f.ragdollMode==='HYBRID'&&!f.limp&&f.currentPoseTarget&&f.getUpTimer<=0){

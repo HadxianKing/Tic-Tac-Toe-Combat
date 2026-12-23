@@ -145,7 +145,7 @@ export function applyLegStrikePose(p:BodyPose,strike:string,j:0|1,w:number,phase
         p[support+'Thigh']={p:actualHip.clone().lerp(sk,.5),q:safeLimbQuat(actualHip,sk,forward,up)};p[support+'Shin']={p:sk.clone().lerp(supportAnkle,.5),q:safeLimbQuat(sk,supportAnkle,forward,up)};
         const supportFoot=p[support+'Foot'],toeDir=forward.clone().applyQuaternion(yaw).setY(0).normalize(),heelAxis=new T.Vector3().crossVectors(up,toeDir).normalize();supportFoot.p.add(stepOffset).addScaledVector(up,.06*w);supportFoot.q.premultiply(yaw).premultiply(new T.Quaternion().setFromAxisAngle(heelAxis,.60*w));
         const chestYaw=high?new T.Quaternion().setFromAxisAngle(up,(j===0?-1:1)*(HEAD_KICK_APEX.chestYaw*Math.min(turnWeight,rawWeight*seq!.chest)-.48*seq!.load)):yaw;
-        const counter=new T.Quaternion().setFromAxisAngle(new T.Vector3().crossVectors(up,dir).normalize(),-(high?.525:.66)*w*lift+(seq?.load??0)*.105).multiply(chestYaw);
+        const counter=new T.Quaternion().setFromAxisAngle(new T.Vector3().crossVectors(up,dir).normalize(),-(high?.56:.66)*w*lift+(seq?.load??0)*.105).multiply(chestYaw);
         for(const n of ['abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove']){p[n].p.sub(pivot).applyQuaternion(counter).add(p.pelvis.p);p[n].q.premultiply(counter);}
         if(high){
           // Blend the lumbar flexion between the rotated hips and rib cage,
@@ -215,6 +215,23 @@ export function nearestLegTarget(a:T.Vector3,b:T.Vector3,attacker:T.Vector3){ret
 // translates the pelvis and torso together; re-solve legs around planted feet.
 const upperChain=['abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove'];
 const chestChain=upperChain.slice(1);
+// KP-GUARD-001: vendor reference uses +X forward and -Z anatomical left.
+// Its positive orthodox idle yaw leads with the right hip and shoulder.
+// Correct only the baseline twist, preserving animated deltas and bone lengths.
+// Foot targets stay in the original stance and gait re-solves the hip sockets.
+export function alignLeadStance(p:BodyPose,stanceTransition:number){
+ const polarity=1-2*T.MathUtils.clamp(stanceTransition,0,1),up=new T.Vector3(0,1,0);
+ const pelvisTurn=new T.Quaternion().setFromAxisAngle(up,-.64*polarity);
+ const thoraxTurn=new T.Quaternion().setFromAxisAngle(up,-.16*polarity);
+ const pivot=p.pelvis.p.clone(),gaze=p.head.q.clone(),neck=p.neck.q.clone();
+ p.pelvis.q.premultiply(pelvisTurn);
+ for(const n of upperChain){p[n].p.sub(pivot).applyQuaternion(pelvisTurn).add(pivot);p[n].q.premultiply(pelvisTurn);}
+ const center=p.abdomen.p.clone();
+ for(const n of chestChain){p[n].p.sub(center).applyQuaternion(thoraxTurn).add(center);p[n].q.premultiply(thoraxTurn);}
+ // Preserve facing/gaze; allow modest neck counterrotation.
+ p.head.q.copy(gaze);p.neck.q.slerp(neck,.65);
+}
+
 export function applyHandStrikeTorsoPose(p:BodyPose,strike:string|null,j:0|1,w:number,dir:T.Vector3,tied=false){
  const up=new T.Vector3(0,1,0),axis=new T.Vector3().crossVectors(up,dir).normalize(),sign=j===0?-1:1;
  const active=!!strike&&w>1e-6,hook=!!strike&&/Hook$|Extended$|Overhand|Elbow/.test(strike),body=!!strike&&/BodyPunch|BodyHook/.test(strike);
@@ -259,6 +276,8 @@ export function armStrikeTrajectory(strike:string,j:number,w:number,progress:num
           const direction=sweep.sub(shoulder).normalize();elbow.lerp(shoulder.clone().addScaledVector(direction,.35),w);elbow.sub(shoulder).setLength(.35).add(shoulder);
           const folded=shoulder.clone().sub(elbow).addScaledVector(lateral,-sign*.18).add(new T.Vector3(0,.015,0)).normalize();
           end.copy(elbow).addScaledVector(folded,.31);
+          // Limit the folded wrist to the anatomical audit floor; do not collapse it into the shoulder.
+          const reachToWrist=end.clone().sub(shoulder);if(reachToWrist.length()<.145){end.copy(shoulder).add(reachToWrist.lengthSq()>1e-8?reachToWrist.setLength(.145):up.clone().multiplyScalar(-.145));elbow=solve2BoneIK(shoulder,end,.35,.31,elbow.clone().sub(shoulder));}
         }else if(/Hook$/.test(strike)){
           // Vendor hook-inspired outside-in arc. Keep a bent elbow instead of
           // reaching for the target with a nearly straight arm. Both hands mirror.

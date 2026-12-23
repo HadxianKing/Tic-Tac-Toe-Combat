@@ -9,9 +9,10 @@ export function defensiveMove(self:T.Vector3,other:T.Vector3,radius:number,clock
  if(near){const normal=edge.normalize(),out=move.dot(normal);if(out>0)move.addScaledVector(normal,-out);move.addScaledVector(normal,-.32);}
  if(move.length()>1)move.normalize();return {x:move.x,z:move.z};
 }
-export const guardChip=(stationary:boolean)=>stationary?2.5:5;
+const highKickDamageScale=(s:string)=>/^(lead|rear)HighKick$/.test(s)?2:1;
+export const guardChip=(stationary:boolean,strike="")=>(stationary?2.5:5)*highKickDamageScale(strike);
 export const rotationLeverage=(gapToFence:number)=>gapToFence<.5?.55:1;
-export const baseStrikeDamage=(s:string)=>s==='jab'||s==='leadLeap'?14:s==='cross'||s==='rearLeap'?18:s==='rearExtended'?25:s==='shortPunch'?10:20;
+export const baseStrikeDamage=(s:string)=>highKickDamageScale(s)*(s==='jab'||s==='leadLeap'?14:s==='cross'||s==='rearLeap'?18:s==='rearExtended'?25:s==='shortPunch'?10:20);
 
 export type DefenseProxy={zone:string,center:T.Vector3,radius:number};
 export function guardInterception(before:Sample,after:Sample,hit:{time:number}|null,proxies:DefenseProxy[],radius=.105){return proxies.some(target=>{const intercept=sweptContact({point:before.point,targets:[target]},{point:after.point,targets:[target]},radius);return !!intercept&&(!hit||intercept.time<=hit.time+.025);});}
