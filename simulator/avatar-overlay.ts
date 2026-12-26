@@ -10,6 +10,7 @@ import {skinById} from './skins';
 import {HumanoidRig} from './skeleton/rig';
 import {driveFromSegments,type HandShape,type SegmentPose} from './skeleton/drive';
 import {getRigMode,setRigMode,type RestBone} from './skeleton/humanoid';
+import modelASeams from './skeleton/model-a-seams.json';
 
 // Local, render-only prototype. No external model requests or combat writes.
 // Only the exact original procedural v0.3 model and calibration are admitted.
@@ -54,18 +55,32 @@ export function restBones(root:T.Object3D):RestBone[]{
 // Likeness drive: the owner's colours, projected from the turnaround sheet
 // onto the Model A body (17062 verts, sRGB, 3 bytes each; vertex colours are linear). Loaded once;
 // until it arrives the likeness body keeps the model's own colours.
-let likenessColors:Float32Array|null=null;let likenessPromise:Promise<Float32Array|null>|null=null;
+let likenessColors:Float32Array|null=null;let likenessShorts:T.Texture|null=null;
+// Front shorts panel (primitive 1) texture rebaked from the same sheet at 512 px.
+export function setLikenessShorts(t:T.Texture|null){likenessShorts=t;}let likenessPromise:Promise<Float32Array|null>|null=null;
 const srgbToLinear=(u:number)=>u<=.04045?u/12.92:((u+.055)/1.055)**2.4;
 export function setLikenessColors(c:Float32Array|null){likenessColors=c;}
 export function loadLikenessColors(url='models/hadxian-hero-reference/likeness-colors.bin'){
- likenessPromise??=fetch(url).then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(!b)return null;const u=new Uint8Array(b),c=new Float32Array(u.length);for(let i=0;i<u.length;i++)c[i]=srgbToLinear(u[i]/255);likenessColors=c;return c;}).catch(()=>null);
+ // Colours and the shorts texture load together; the body re-attaches once both settle.
+ const shorts=likenessShorts||typeof document==='undefined'?Promise.resolve():new Promise<void>(done=>new T.TextureLoader().load(url.replace(/likeness-colors\.bin$/,'likeness-shorts.jpg'),t=>{t.flipY=false;t.colorSpace=T.SRGBColorSpace;likenessShorts=t;done();},undefined,()=>done()));
+ likenessPromise??=Promise.all([fetch(url).then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(!b)return null;const u=new Uint8Array(b),c=new Float32Array(u.length);for(let i=0;i<u.length;i++)c[i]=srgbToLinear(u[i]/255);likenessColors=c;return c;}).catch(()=>null),shorts]).then(([c])=>c);
  return likenessPromise;
 }
-function paintLikeness(root:T.Object3D){
- if(!likenessColors)return false;let painted=false;
- root.traverse(o=>{if(!(o instanceof T.SkinnedMesh))return;const g=o.geometry as T.BufferGeometry,c=g.getAttribute('color');
-  if(!c||c.count*3!==likenessColors!.length)return;const geometry=g.clone();geometry.setAttribute('color',new T.BufferAttribute(likenessColors!.slice(),3));o.geometry=geometry;painted=true;});
- return painted;
+// Skeleton drives: on Model A the shorts shell stands 6 mm off the skin with
+// the skin cut away beneath, which leaves see-through slits at the waistband
+// and both leg hems. Bridge them (skeleton/model-a-seams.json), and for the
+// likeness drive also repaint. Both act on a copy of the body geometry.
+function prepareSkin(root:T.Object3D,drive:RigDrive){
+ let changed=false;
+ root.traverse(o=>{if(!(o instanceof T.SkinnedMesh))return;const g=o.geometry as T.BufferGeometry,c=g.getAttribute('color'),index=g.getIndex();
+  const m=o.material as T.MeshStandardMaterial;
+  if(drive==='likeness'&&likenessShorts&&!c&&g.getAttribute('position')?.count===modelASeams.vertexCount&&m&&!Array.isArray(m)){const material=m.clone();material.map=likenessShorts;o.material=material;changed=true;return;}
+  if(!c||c.count!==modelASeams.vertexCount||!index)return;const geometry=g.clone();
+  const seams=modelASeams.triangles,out=new Uint32Array(index.count+seams.length);out.set(index.array as ArrayLike<number>);out.set(seams,index.count);
+  geometry.setIndex(new T.BufferAttribute(out,1));
+  if(drive==='likeness'&&likenessColors&&likenessColors.length===c.count*3)geometry.setAttribute('color',new T.BufferAttribute(likenessColors.slice(),3));
+  o.geometry=geometry;changed=true;});
+ return changed;
 }
 function templateRig(t:Template,proportions:'combat'|'likeness'){
  if(!restCache.has(t)){let rest:RestBone[]|null=null;try{if(t.cal.joints.length===163){const r=restBones(t.root);if(r.length===163)rest=r;}}catch{rest=null;}restCache.set(t,rest);}
@@ -83,10 +98,11 @@ export function attachAvatar(f:any,t:Template,drive:RigDrive=rigDrive()):Entry{
  const offsets=t.cal.joints.map(j=>{const l=j.linear,o=j.offset;return new T.Matrix4().set(l[0][0],l[0][1],l[0][2],o[0],l[1][0],l[1][1],l[1][2],o[1],l[2][0],l[2][1],l[2][2],o[2],0,0,0,1);});
  const partIndex=t.cal.joints.map(j=>t.cal.parts.indexOf(j.part)),visible=groups.map(g=>g.visible);
  const inverse=new T.Matrix4(),q=new T.Quaternion(),unit=new T.Vector3(1,1,1);
+ const facing=new T.Vector3(),UP=new T.Vector3(0,1,0);
  const rig=drive==='blocks'?null:templateRig(t,drive==='likeness'?'likeness':'combat'),skeletonOrder=rig?bones.map(b=>rig.attachments.findIndex(a=>name(a.bone)===name(b.name))):[];
  if(rig&&skeletonOrder.some(i=>i<0))throw Error('Skeleton does not cover every avatar bone');
  const skeletonTargets:T.Matrix4[]=[],segments:SegmentPose={};
- if(drive==='likeness')paintLikeness(root);
+ if(drive!=='blocks')prepareSkin(root,drive);
  f.meshGroup.add(root);root.visible=false;
  let disposed=false,poseValid=false;const saved=new Float64Array(groups.length*7+16);
  function fallback(){poseValid=false;root.visible=false;groups.forEach((g,i)=>g.visible=visible[i]);}
@@ -114,7 +130,7 @@ export function attachAvatar(f:any,t:Template,drive:RigDrive=rigDrive()):Entry{
    // A move playing on the game's own skeleton (celebrations, flips) is used
    // as is; otherwise the blocks' pose steers the skeleton.
    const direct=f.tttcSkeletonPose as {root:[number,number,number],local:number[]}|undefined;
-   const report=direct?(rig.load(direct),{wristError:[0,0],ankleError:[0,0],clamped:0}):driveFromSegments(rig,segments,{hands,floorY:0});
+   const report=direct?(rig.load(direct),{wristError:[0,0],ankleError:[0,0],clamped:0}):driveFromSegments(rig,segments,{hands,floorY:0,facing:Number.isFinite(f.facingAngle)?facing.set(1,0,0).applyAxisAngle(UP,f.facingAngle):null});
    if(!rig.finite()||![...report.wristError,...report.ankleError].every(Number.isFinite))throw Error('Skeleton pose rejected');
    rig.nativeMatrices(skeletonTargets);
    bones.forEach((b,i)=>targets[i].multiplyMatrices(f.meshGroup.matrixWorld,skeletonTargets[skeletonOrder[i]]));

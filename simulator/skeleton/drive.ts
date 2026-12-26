@@ -17,7 +17,12 @@ export type SegmentPose=Record<string,SegmentFrame>;
 export type HandShape='fist'|'guard'|'relaxed'|'open'|'grip'|'spread';
 export type DriveOptions={hands?:HandShape|{left:HandShape,right:HandShape},floorY?:number,toeContact?:boolean,wristFollow?:number,lookAt?:T.Vector3|null,
  // Chest-local shoulder socket of the source pose at rest (right side, +Z).
- socketRest?:T.Vector3};
+ socketRest?:T.Vector3,
+ // Turn planted feet into a fighting stance (lead toes near the line,
+ // rear toes about 45 degrees out); default on.
+ stance?:boolean,
+ // Fighter facing (toward the opponent), flattened; torso facing if absent.
+ facing?:T.Vector3|null};
 export type DriveReport={wristError:[number,number],ankleError:[number,number],clamped:number};
 
 // Combat rig constants: segment half lengths and the chest-local shoulder
@@ -146,6 +151,32 @@ export function applyHandShape(rig:HumanoidRig,side:'left'|'right',shape:HandSha
  rig.setAngles(j('thumbDistal'),(s.thumb[3]*D-rig.joints[j('thumbDistal')].bind)*w);
 }
 
+// RIG-STANCE-001: planted feet in a fighting stance. The combat pose turns
+// both feet toward the lead side, which reads as a duck-footed square stance
+// and makes the knees, which track the toes, cave inward. On planted feet the
+// skin turns the lead toes about 15 degrees and the rear toes about 45
+// degrees toward the rear side (orthodox: right, southpaw: left), about the
+// vertical axis only. Feet in the air keep the block pose (kicks, knees).
+export const STANCE_YAW={lead:15,rear:45} as const;
+export function stanceFeet(pose:SegmentPose,facing?:T.Vector3|null):{left:SegmentFrame,right:SegmentFrame}{
+ const up=new T.Vector3(0,1,0),L=pose.leftFoot,R=pose.rightFoot;
+ const out={left:{p:L.p.clone(),q:L.q.clone()},right:{p:R.p.clone(),q:R.q.clone()}};
+ const fwd=new T.Vector3();if(facing)fwd.copy(facing);else for(const k of ['pelvis','chest'])if(pose[k])fwd.add(new T.Vector3(1,0,0).applyQuaternion(pose[k].q));
+ fwd.y=0;if(fwd.lengthSq()<1e-6)return out;fwd.normalize();
+ const right=new T.Vector3().crossVectors(fwd,up).normalize();
+ // Lead foot: the one further forward along the body's facing.
+ const leadLeft=L.p.dot(fwd)>=R.p.dot(fwd),rearSign=leadLeft?1:-1;
+ for(const side of ['left','right'] as const){
+  const f=out[side],planted=1-T.MathUtils.smoothstep(f.p.y,.10,.22);if(planted<=0)continue;
+  const toe=new T.Vector3(1,0,0).applyQuaternion(f.q);toe.y=0;if(toe.lengthSq()<1e-6)continue;toe.normalize();
+  const lead=(side==='left')===leadLeft,yaw=(lead?STANCE_YAW.lead:STANCE_YAW.rear)*D*rearSign;
+  // Signed angle of the toes from forward, positive toward the right side.
+  const now=Math.atan2(toe.dot(right),toe.dot(fwd)),delta=(yaw-now)*planted;
+  f.q.premultiply(new T.Quaternion().setFromAxisAngle(up,-delta));
+ }
+ return out;
+}
+
 // Bend toes up (ball-of-foot pivot) when they would otherwise go through the floor.
 function toeContact(rig:HumanoidRig,floorY:number,b:Binding){
  for(const t of b.toeTips){
@@ -211,10 +242,11 @@ export function driveFromSegments(rig:HumanoidRig,pose:SegmentPose,options:Drive
  }
  // Keep the gaze where the block pose had it after any thorax turn.
  for(const [n,q] of spine.slice(5)){rig.setWorld(J(n),q);rig.forward(J(n));}
+ const stance=options.stance===false?null:stanceFeet(pose,options.facing);
  (['left','right'] as const).forEach((side,k)=>{
   const P=(n:string)=>J(side+n);
   // Leg.
-  const thigh=pose[side+'Thigh'],shin=pose[side+'Shin'],foot=pose[side+'Foot'];
+  const thigh=pose[side+'Thigh'],shin=pose[side+'Shin'],foot=stance?stance[side]:pose[side+'Foot'];
   const ankle=end(shin,-HALF.shin),knee=kneePole(rig.position[P('UpperLeg')],ankle,end(thigh,-HALF.thigh),foot);
   report.ankleError[k]=solveLimb(rig,P('UpperLeg'),P('UpperLegTwist'),P('LowerLeg'),P('LowerLegTwist'),P('Foot'),ankle,knee).error;
   shareTwist(rig,P('LowerLeg'),P('LowerLegTwist'),foot.q,.35);

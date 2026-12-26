@@ -89,6 +89,10 @@ owner's proportions and colours:
   weights and neighbour fill for unseen spots. Loaded only when the likeness
   rig is chosen; painted onto a copy of the body, so the shared template is
   untouched. The source image is not stored in the repo.
+- **Front shorts** (Hadxian model): the textured front panel uses
+  `likeness-shorts.jpg`, a 512 px bake from the same sheet (the original panel
+  texture is 96 px). The roster base model has no separate panel, so its
+  shorts front stays at vertex resolution.
 - **Limits**: a painted likeness at vertex resolution, not a photoreal scan
   (no skin texture, normal maps or hair cards; logos are soft). Gameplay keeps
   the physics lengths, so on a full straight punch the shorter likeness arm
@@ -97,3 +101,20 @@ owner's proportions and colours:
 - **Photoreal next step**: a real 3D scan or photogrammetry capture of the
   owner (phone scan apps or a scan studio), retopologised onto this skeleton,
   with a texture atlas instead of vertex colours.
+
+## Stance and shorts seams (owner review, Dec 26)
+
+- **Fighting stance on the skin** (`stanceFeet` in `skeleton/drive.ts`): the
+  combat pose turns both planted feet toward the lead side, which reads as a
+  square, duck-footed stance and makes the knees (which track the toes) cave
+  in. On planted feet the skeleton turns the lead toes about 15 degrees and
+  the rear toes about 45 degrees toward the rear side, measured from the
+  fighter's facing; feet in the air keep the block pose. Physics feet are
+  unchanged. The game's stance is still a deep crouch (hips about 0.76 m,
+  knees about 50-60 degrees), and the likeness legs, being longer, bend about
+  10 degrees more; raising the stance is a gameplay change for later.
+- **Shorts seams** (`skeleton/model-a-seams.json`): on Model A the shorts
+  shell sits 6 mm off the skin with the skin cut away beneath, leaving
+  see-through slits at the waistband and both leg hems (all rigs). The
+  skeleton and likeness drives add 212 bridging triangles to a copy of the
+  body, which closes the mesh. The block rig body is left as published.

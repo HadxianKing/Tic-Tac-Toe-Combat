@@ -1084,7 +1084,7 @@ test('RIG-SKEL backflip celebration drives hit volumes and the skin pose',()=>{
  const pose=celebrationPose('backflip',base,new T.Vector3(1,0,0),.5,f);assert.ok(pose&&Object.keys(pose).length===17);assert.ok(f.tttcSkeletonPose?.local.length===105*4);
 });
 test('RIG-SKEL likeness body uses the owner proportions and colours on the same skeleton',async()=>{
- const {LIKENESS_LENGTH}=await import('./skeleton/humanoid');const {setLikenessColors}=await import('./avatar-overlay');
+ const {LIKENESS_LENGTH}=await import('./skeleton/humanoid');const {setLikenessColors,setLikenessShorts}=await import('./avatar-overlay');const shortsTexture=new T.Texture();setLikenessShorts(shortsTexture);
  const native=new HumanoidRig(skeletonRest(),'native'),like=new HumanoidRig(skeletonRest(),'likeness');
  for(const side of ['left','right'])for(const [joint,child,key] of [['UpperArm','LowerArm','upperArm'],['LowerArm','Hand','lowerArm'],['UpperLeg','LowerLeg','upperLeg'],['LowerLeg','Foot','lowerLeg']] as const){
   const a=like.index.get(side+joint)!,b=like.index.get(side+child)!,ratio=like.restVector(a,b).length()/native.restVector(a,b).length();
@@ -1092,14 +1092,22 @@ test('RIG-SKEL likeness body uses the owner proportions and colours on the same 
  }
  const bytes=readFileSync(new URL('./public/models/hadxian-hero-reference/likeness-colors.bin',import.meta.url));assert.equal(bytes.length,17062*3);
  const colors=new Float32Array(bytes.length);bytes.forEach((v,i)=>colors[i]=v/255);setLikenessColors(colors);
- const data=readFileSync(new URL('./public/'+ANATOMY_ASSETS.base.path,import.meta.url));
+ // Node has no image decoder: drop the shorts texture image, keep its material.
+ const raw=readFileSync(new URL('./public/'+ANATOMY_ASSETS.personal.path,import.meta.url)),jl=raw.readUInt32LE(12),gj=JSON.parse(raw.subarray(20,20+jl).toString());
+ delete gj.images;delete gj.textures;delete gj.samplers;for(const m of gj.materials??[])delete m.pbrMetallicRoughness?.baseColorTexture;
+ let js=Buffer.from(JSON.stringify(gj));while(js.length%4)js=Buffer.concat([js,Buffer.from(' ')]);const bin=raw.subarray(20+jl),head=Buffer.alloc(20);
+ head.writeUInt32LE(0x46546C67,0);head.writeUInt32LE(2,4);head.writeUInt32LE(20+js.length+bin.length,8);head.writeUInt32LE(js.length,12);head.writeUInt32LE(0x4E4F534A,16);
+ const data=Buffer.concat([head,js,bin]);
  const {scene}=await new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'');
- let template:any=null;scene.traverse((o:any)=>{if(o.isSkinnedMesh&&o.geometry.getAttribute('color'))template=o.geometry;});const before=template.getAttribute('color').getX(100);
+ let template:any=null,panel:any=null;scene.traverse((o:any)=>{if(o.isSkinnedMesh&&o.geometry.getAttribute('color'))template=o.geometry;if(o.isSkinnedMesh&&!o.geometry.getAttribute('color'))panel=o.material;});const panelMap=panel?.map;const before=template.getAttribute('color').getX(100);
  const cal=calibrateAnatomy(scene),l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{
-  for(let i=0;i<18;i++)l.step();l.sync();const f=l.avatarFighters()[0],entry=attachAvatar(f,{root:scene,cal,identity:'Model A',modelHash:'test'},'likeness');
+  for(let i=0;i<18;i++)l.step();l.sync();const f=l.avatarFighters()[0],entry=attachAvatar(f,{root:scene,cal,identity:'Model A · Hadxian',modelHash:'test'},'likeness');
   try{
    const root=f.meshGroup.children.at(-1);let painted:any=null;root.traverse((o:any)=>{if(o.isSkinnedMesh&&o.geometry.getAttribute('color'))painted=o.geometry;});
-   assert.ok(painted!==template,'likeness paints its own copy of the body');assert.ok(Math.abs(painted.getAttribute('color').getX(100)-colors[300])<1e-6);assert.equal(template.getAttribute('color').getX(100),before,'shared template keeps its colours');
+   assert.ok(painted!==template,'likeness paints its own copy of the body');
+   let shorts:any=null;root.traverse((o:any)=>{if(o.isSkinnedMesh&&!o.geometry.getAttribute('color'))shorts=o.material;});
+   assert.ok(shorts&&shorts.map===shortsTexture&&shorts!==panel,'likeness shorts use the rebaked texture on a copied material');assert.equal(panel.map,panelMap,'template shorts keep their texture');
+   const seams=JSON.parse(readFileSync(new URL('./skeleton/model-a-seams.json',import.meta.url),'utf8'));assert.equal(painted.getIndex().count,template.getIndex().count+seams.triangles.length,'shorts seams are bridged');assert.ok(Math.abs(painted.getAttribute('color').getX(100)-colors[300])<1e-6);assert.equal(template.getAttribute('color').getX(100),before,'shared template keeps its colours');
    for(const button of ['idle','jab','leadKick','rearKick'] as const){
     if(button!=='idle')l.action(button,button==='jab'?'neutral':'up');
     for(let i=0;i<10;i++)l.step();l.sync();assert.ok(entry.sync());assert.ok(f.tttcSkeleton?.finite());assert.equal(f.tttcSkeleton.proportions,'likeness');
@@ -1107,6 +1115,11 @@ test('RIG-SKEL likeness body uses the owner proportions and colours on the same 
     for(let i=0;i<35;i++)l.step();
    }
    assert.ok(l.metrics().finite);
-  }finally{entry.dispose();setLikenessColors(null);}
+  }finally{entry.dispose();setLikenessColors(null);setLikenessShorts(null);}
  }finally{l.dispose();}
+});
+test('RIG-SKEL Model A seam fill closes the shorts slits without touching the block rig body',()=>{
+ const seams=JSON.parse(readFileSync(new URL('./skeleton/model-a-seams.json',import.meta.url),'utf8'));
+ assert.equal(seams.vertexCount,17062);assert.equal(seams.triangles.length%3,0);assert.ok(seams.triangles.length>=3*200);
+ assert.ok(seams.triangles.every((v:number)=>Number.isInteger(v)&&v>=0&&v<17062));
 });

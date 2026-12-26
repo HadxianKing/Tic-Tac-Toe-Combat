@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "e9f27d3133606e568a3f77b2fe1550666b690e76",
+  "registerBlob": "2a69f8e00cb3e1ee4ce27f8564ea8f5f5d2438de",
   "files": [
     {
       "path": "academy.ts",
@@ -104,7 +104,7 @@
     },
     {
       "path": "avatar-overlay.ts",
-      "blob": "10ecd240628711fada7ca60e5a537b17564dbafd",
+      "blob": "be14851ac02c99363fb3dd7a8d6d5ea9998a535f",
       "features": [
         "V03",
         "V05",
@@ -488,7 +488,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "d73de23c4614e92dceece60bfd457b5c909819e5",
+      "blob": "0198672b5f00e0e3aa8d860041af25e1d6720a16",
       "features": [
         "Q01",
         "Q03",
@@ -726,7 +726,7 @@
     },
     {
       "path": "skeleton/drive.ts",
-      "blob": "b519d00d37d69009303668d196e94d0f34bf1959",
+      "blob": "cb6d164a4930dc92b6c113360f3c7b44fe29e5c4",
       "features": [
         "V15"
       ]
@@ -748,6 +748,13 @@
     {
       "path": "skeleton/model-a-rest.json",
       "blob": "cd785860a3a608f25298934263ca0189e070c096",
+      "features": [
+        "V15"
+      ]
+    },
+    {
+      "path": "skeleton/model-a-seams.json",
+      "blob": "75daf9dfd231cf17996f302c8de5a5f176c450c1",
       "features": [
         "V15"
       ]
