@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "10dea76111ba15e7779109801953481b3633a4ec",
+  "registerBlob": "ec6be89f23a7a1863b39b77ba36a926c44570a1b",
   "files": [
     {
       "path": "academy.ts",
@@ -104,7 +104,7 @@
     },
     {
       "path": "avatar-overlay.ts",
-      "blob": "9ad0e4b3d618d95a9b495b07434eb947d8b88393",
+      "blob": "c002504c7c72bd5f4cb20a8f1c9f54cb31f5612f",
       "features": [
         "V03",
         "V05",
@@ -175,7 +175,7 @@
     },
     {
       "path": "celebrations.ts",
-      "blob": "9acdb97131da12c297d7081ca1bc7b2ab4d68348",
+      "blob": "35fc978cfbb570c5570f08c5080fb87e5b9276ca",
       "features": [
         "A06",
         "V07",
@@ -471,7 +471,7 @@
     },
     {
       "path": "index.html",
-      "blob": "f5a2c5facc195bec7c4f9ae21b877d16d7677a85",
+      "blob": "d8c55372db0fcb9e7d3f3d7139f86dc5708f04c2",
       "features": [
         "C03",
         "C08",
@@ -482,7 +482,8 @@
         "U01",
         "U02",
         "U03",
-        "V03"
+        "V03",
+        "V15"
       ]
     },
     {
@@ -510,7 +511,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "1265ada2864bfd78a2bc1f3cacdbdee5aa3500a8",
+      "blob": "0df7af3efb8dcd2446a5ef0024624c6b496a060e",
       "features": [
         "A03",
         "A05",
@@ -546,7 +547,8 @@
         "U03",
         "V01",
         "V03",
-        "V08"
+        "V08",
+        "V15"
       ]
     },
     {
@@ -738,7 +740,7 @@
     },
     {
       "path": "skeleton/humanoid.ts",
-      "blob": "d042df2444c3d84a4c6130939fa9f326e92858fb",
+      "blob": "b5af7ece328601b8d95ac2b3bc6205557dd2c2bf",
       "features": [
         "V15"
       ]

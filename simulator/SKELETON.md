@@ -1,7 +1,9 @@
 # Full humanoid skeleton (V15)
 
-The fighter's body now follows one hierarchical humanoid skeleton instead of
-being glued to the 17 rigid physics blocks. Code: `skeleton/`.
+An optional body rig: the fighter's anatomical body follows one hierarchical
+humanoid skeleton instead of being glued to the 17 rigid physics blocks.
+Choose it in Fighter settings > Body rig (or `?rig=skeleton`); the Build 61
+block rig stays the default. Code: `skeleton/`.
 
 ## What the skeleton has
 
@@ -47,7 +49,9 @@ bend in the bind pose.
    correction, then joint limits). Imported celebrations now play on the whole
    body, not just the arms.
 
-`?rig=blocks` in the URL restores the Build 61 block glue for comparison.
+`?rig=blocks` forces the Build 61 block glue; the choice is remembered in the
+browser. Full-body playback of imported celebration clips applies only with the
+skeleton chosen; backflip and handstand are new celebration options either way.
 
 ## Proportions
 

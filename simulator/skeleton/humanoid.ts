@@ -14,6 +14,13 @@ import * as T from 'three';
 // simply parentWorld^-1 * world.
 
 export type Side='left'|'right'|null;
+
+// Which body rig the anatomical skin uses: the Build 61 block glue (default)
+// or this skeleton. Chosen in the game's fighter settings (or ?rig=skeleton).
+export type RigMode='blocks'|'skeleton';
+let rigMode:RigMode='blocks';
+export function getRigMode():RigMode{return rigMode;}
+export function setRigMode(v:string):RigMode{rigMode=v==='skeleton'?'skeleton':'blocks';return rigMode;}
 export type LimitKind=keyof typeof JOINT_LIMITS;
 export type JointDef={name:string,native:string,parent:string|null,side:Side,limit:LimitKind,
  // Native bone that defines the bone direction from this joint (distal end).

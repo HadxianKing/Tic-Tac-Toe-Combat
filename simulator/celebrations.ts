@@ -8,6 +8,7 @@ import {segmentsFromSkeleton} from './skeleton/hit-volumes';
 import modelARest from './skeleton/model-a-rest.json';
 import {bindSource,applySourceFrame,type SourceFrame,type ClipBinding} from './skeleton/clip';
 import {driveFromSegments,type SegmentPose} from './skeleton/drive';
+import {getRigMode} from './skeleton/humanoid';
 export const CELEBRATIONS=['cheer','wave','dance','arms-up','backflip','handstand'] as const;
 export type Celebration=typeof CELEBRATIONS[number];
 export const celebrationNames:Record<Celebration,string>={cheer:'Cheer (imported arms)',wave:'Wave (imported arms)',dance:'Dance (imported arms)','arms-up':'Hands raised (procedural)',backflip:MOVES.backflip.label,handstand:MOVES.handstand.label};
@@ -30,9 +31,9 @@ export function celebrationPose(id:Celebration,p:BodyPose,forward:T.Vector3,phas
   return segmentsFromSkeleton(celebrationRig) as BodyPose;
  }
  const loaded=clips.get(id);
- if(fighter&&loaded?.full.length){
-  // Imported clips play on the whole skeleton, blended in and out from the
-  // fighter's current pose.
+ if(fighter&&loaded?.full.length&&getRigMode()==='skeleton'){
+  // With the full skeleton chosen, imported clips play on the whole body,
+  // blended in and out from the fighter's current pose.
   celebrationRig??=new HumanoidRig((modelARest as any).bones,'combat');
   try{
    loaded.binding??=bindSource(celebrationRig,loaded.restFull);

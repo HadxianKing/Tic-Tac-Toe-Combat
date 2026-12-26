@@ -9,7 +9,7 @@ import {deriveRosterAnatomy,rosterAppearanceKey} from './roster-anatomy';
 import {skinById} from './skins';
 import {HumanoidRig} from './skeleton/rig';
 import {driveFromSegments,type HandShape,type SegmentPose} from './skeleton/drive';
-import type {RestBone} from './skeleton/humanoid';
+import {getRigMode,setRigMode,type RestBone} from './skeleton/humanoid';
 
 // Local, render-only prototype. No external model requests or combat writes.
 // Only the exact original procedural v0.3 model and calibration are admitted.
@@ -36,11 +36,14 @@ async function readPackage(file:File,bundled=false,personal=false):Promise<Templ
  const t={root:gltf.scene,cal,identity:personal?'Personal v1':bundled?'Generic fallback':'Local prototype',modelHash:await sha(model)};let count=0;gltf.scene.traverse(o=>{if(o instanceof T.SkinnedMesh){if(o.skeleton.bones.length===53)count++;}});
  if(count!==1){releaseTemplate(t);throw Error('Expected one 53-joint skin');}return t;
 }
-// RIG-SKEL-004: the 163-bone anatomical body follows a full hierarchical
-// skeleton, not 17 glued blocks. The physics blocks only steer it (and stay
-// the hit volumes). '?rig=blocks' restores the Build 61 glue for comparison.
+// RIG-SKEL-004: an optional full hierarchical skeleton for the 163-bone
+// anatomical body. With it, the 17 physics blocks only steer the body (and
+// stay the hit volumes) instead of carrying glued skin. The Build 61 block
+// glue stays the default; the skeleton is picked in the fighter settings or
+// with ?rig=skeleton (?rig=blocks forces the glue).
 export type RigDrive='skeleton'|'blocks';
-export function rigDrive():RigDrive{try{return new URLSearchParams(globalThis.location?.search??'').get('rig')==='blocks'?'blocks':'skeleton';}catch{return 'skeleton';}}
+try{const q=new URLSearchParams(globalThis.location?.search??'').get('rig');if(q)setRigMode(q);}catch{/* no URL outside the browser */}
+export function rigDrive():RigDrive{return getRigMode();}
 const restCache=new WeakMap<Template,RestBone[]|null>();
 export function restBones(root:T.Object3D):RestBone[]{
  root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert(),out:RestBone[]=[];
@@ -158,6 +161,8 @@ export class AvatarOverlay{
    this.show('Vanguard loaded — experimental player skin');return true;
   }catch(e){if(root)releaseTemplate(t??{root,cal:{parts:[],joints:[]},identity:'rejected',modelHash:''});if(token===this.token)this.show('Vanguard rejected: '+String(e));return false;}
  }
+ // Switch the body rig; fighters re-attach on the next sync.
+ setRig(value:string){setRigMode(value);this.detach();}
  setScope(value:string){this.detach();this.scope=value==='off'?'off':value==='compare'&&this.opponentTemplate?'compare':value==='all'&&this.template?'all':value==='player'&&this.template?'player':'roster';if(this.scope==='off')this.show('Legacy diagnostic geometry active');}
  async load(file:File,bundled=false,personal=false){const token=++this.token;this.show('Checking Avatar 001 package…');try{const t=await readPackage(file,bundled,personal);if(token!==this.token){releaseTemplate(t);return false;}this.install(t);this.show('Avatar 001 '+t.identity+' ready — player only');return true;}catch(e){if(token===this.token)this.show('Avatar rejected: '+String(e));return false;}}
  sync(fighters:any[]){

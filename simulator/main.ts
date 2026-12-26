@@ -42,6 +42,9 @@ $('selectVanguard').onclick=async()=>{const button=$('selectVanguard');button.di
 $('restoreAvatar').onclick=async()=>{if(await avatarOverlay.loadDefault()){$('avatarScope').value='roster';$('vanguardStatus').textContent='Individual anatomical roster restored.';}};
 $('avatarScope').onchange=()=>avatarOverlay.setScope($('avatarScope').value);
 $('avatarScope').value='roster';
+// Optional full skeleton for the anatomical body (V15); the block rig stays the default.
+{const saved=(()=>{try{return localStorage.getItem('tttc.avatarRig');}catch{return null;}})(),query=new URLSearchParams(location.search).get('rig');const rig=query??saved??'blocks';$('avatarRig').value=rig==='skeleton'?'skeleton':'blocks';avatarOverlay.setRig($('avatarRig').value);}
+$('avatarRig').onchange=()=>{avatarOverlay.setRig($('avatarRig').value);try{localStorage.setItem('tttc.avatarRig',$('avatarRig').value);}catch{/* private mode */}};
 const rosterReady=avatarOverlay.loadRoster();
 if(compareRequested){$('fighterVisualPanel').open=true;void rosterReady.then(()=>selectImportedMatchup()).then(ok=>{if(!ok)$('avatarScope').value='roster';});}
 const diagnosticMode=new URLSearchParams(location.search).has('diagnostics');if(diagnosticMode)$('diagnosticEngine').style.display='';else {$('engine').value='cannon';$('avatarScope').querySelector('option[value="off"]').disabled=true;$('avatarScope').querySelector('option[value="all"]').disabled=true;}
