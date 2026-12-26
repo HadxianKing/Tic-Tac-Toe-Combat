@@ -1,0 +1,100 @@
+name: Skeleton preview page
+# Owner-approved preview (2026-12-26): serves this branch's build at
+# /skeleton-preview/ on the Pages site. The live game at the site root is
+# copied byte for byte from the last successful "Publish reviewed Physics Lab
+# preview" run on main, so this workflow never rebuilds or changes it.
+on:
+  push:
+    branches: ['rig/humanoid-skeleton']
+    paths: ['.github/workflows/skeleton-preview.yml', 'simulator/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: physics-preview
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Checkout pinned original game asset source
+        uses: actions/checkout@v4
+        with:
+          ref: dbaa0ebaaac11e283286da0e687c0ab2ba3b2274
+          path: vanguard-source
+          persist-credentials: false
+          sparse-checkout: character-library/characters/vanguard/models
+      - name: Copy the live site exactly as published from main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/publish-physics-preview.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].id')
+          test -n "$run_id" && test "$run_id" != null
+          echo "Live site from publish run $run_id"
+          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" -n github-pages -D live-pages
+          mkdir site
+          tar -xf live-pages/artifact.tar -C site
+          test -f site/index.html
+          test ! -e site/skeleton-preview
+          (cd site && find . -type f -exec sha256sum {} + | sort -k2) > live-before.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build and test this branch
+        working-directory: simulator
+        env:
+          TTTC_VANGUARD_GLB: ${{ github.workspace }}/vanguard-source/character-library/characters/vanguard/models/fighter.glb
+        run: |
+          python -m pip install numpy scipy scikit-image vtk trimesh
+          python build-avatar001.py
+          node build-hadxian-reference.mjs
+          test "$(git hash-object public/models/hadxian-hero-reference/hadxian-hero.glb)" = "f45511fe1b3b06a893e0cbc531c4992f48be7882"
+          npm install --ignore-scripts --no-audit --no-fund
+          node audit-register.mjs --check
+          npm test
+          npm run build -- --base=./
+          mkdir -p dist/licenses
+          cp vendor/rfc/LICENSE dist/licenses/RFC.txt
+          cp vendor/stick-steel/LICENSE dist/licenses/Stick-and-Steel.txt
+          cp vendor/locomotion/LICENSE dist/licenses/Procedural-Locomotion.txt
+          cp vendor/ekza/LICENSE dist/licenses/Ekza.txt
+          cp public/motions/manifest.json dist/licenses/Quaternius-CC0-manifest.json
+          cp vendor-manifest.json dist/licenses/
+          for pkg in three cannon-es yuka @dimforge/rapier3d-compat; do
+            dest="dist/licenses/$pkg"
+            mkdir -p "$dest"
+            find "node_modules/$pkg" -maxdepth 1 -type f \( -iname 'license*' -o -iname 'notice*' -o -iname 'copying*' \) -exec cp {} "$dest/" \;
+          done
+          cp package-lock.json dist/licenses/
+          test -f dist/index.html
+          # Same rule as the live publish: no standalone Vanguard GLB.
+          if find dist -type f -name '*.glb' -exec sha256sum {} + | grep -q '^dfb230fc1f942f259dd00281a1186953ad602fc5d69067ce63e24b2aa439736b '; then exit 1; fi
+      - name: Add the preview beside the untouched live site
+        run: |
+          cp -a simulator/dist site/skeleton-preview
+          (cd site && find . -type f -not -path './skeleton-preview/*' -exec sha256sum {} + | sort -k2) > live-after.txt
+          cmp live-before.txt live-after.txt
+          test -f site/skeleton-preview/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}skeleton-preview/
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
