@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "c62467004cba092be40e39e6ffbb58f88fe6c04d",
+  "registerBlob": "ae4cacbd5dab31d041e15fe463280b3604412079",
   "files": [
     {
       "path": "academy.ts",
@@ -104,7 +104,7 @@
     },
     {
       "path": "avatar-overlay.ts",
-      "blob": "a4dd6a66b09684e6c9d7033b2f361dbb876debac",
+      "blob": "df9f2ad5b89f7f937a2a7f52b6911f8ce1caa43d",
       "features": [
         "V03",
         "V05",
@@ -511,7 +511,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "5ff1b8dcb1c7fd261c3a24c517fb45ee004dc123",
+      "blob": "d875fc498f8fcce720e65d025497644ebe755a2e",
       "features": [
         "A03",
         "A05",
@@ -718,6 +718,13 @@
       ]
     },
     {
+      "path": "skeleton-record.mjs",
+      "blob": "4fa5387837c66116e06d2be19c454aa0b78f04f4",
+      "features": [
+        "V15"
+      ]
+    },
+    {
       "path": "skeleton/clip.ts",
       "blob": "0ce2b19b5dbc49ab52adfce1abbe6938d545090c",
       "features": [
@@ -726,7 +733,7 @@
     },
     {
       "path": "skeleton/drive.ts",
-      "blob": "cb6d164a4930dc92b6c113360f3c7b44fe29e5c4",
+      "blob": "5df9ac1bf0d9294a34038b0e2bbf4e93b5ceba99",
       "features": [
         "V15"
       ]

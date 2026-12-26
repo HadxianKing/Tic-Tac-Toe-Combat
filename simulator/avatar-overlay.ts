@@ -130,7 +130,7 @@ export function attachAvatar(f:any,t:Template,drive:RigDrive=rigDrive()):Entry{
    // A move playing on the game's own skeleton (celebrations, flips) is used
    // as is; otherwise the blocks' pose steers the skeleton.
    const direct=f.tttcSkeletonPose as {root:[number,number,number],local:number[]}|undefined;
-   const report=direct?(rig.load(direct),{wristError:[0,0],ankleError:[0,0],clamped:0}):driveFromSegments(rig,segments,{hands,floorY:0,facing:Number.isFinite(f.facingAngle)?facing.set(1,0,0).applyAxisAngle(UP,f.facingAngle):null});
+   const report=direct?(rig.load(direct),{wristError:[0,0],ankleError:[0,0],clamped:0}):driveFromSegments(rig,segments,{hands,floorY:0,facing:Number.isFinite(f.facingAngle)?facing.set(1,0,0).applyAxisAngle(UP,f.facingAngle):null,life:typeof performance!=='undefined'?performance.now()/1000:null});
    if(!rig.finite()||![...report.wristError,...report.ankleError].every(Number.isFinite))throw Error('Skeleton pose rejected');
    rig.nativeMatrices(skeletonTargets);
    bones.forEach((b,i)=>targets[i].multiplyMatrices(f.meshGroup.matrixWorld,skeletonTargets[skeletonOrder[i]]));

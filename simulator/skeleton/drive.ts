@@ -22,7 +22,29 @@ export type DriveOptions={hands?:HandShape|{left:HandShape,right:HandShape},floo
  // rear toes about 45 degrees out); default on.
  stance?:boolean,
  // Fighter facing (toward the opponent), flattened; torso facing if absent.
- facing?:T.Vector3|null};
+ facing?:T.Vector3|null,
+ // Seconds on a running clock: adds the living layer (breathing, sway, head
+ // micro-motion, a slight hip hinge). Leave out for the bare block pose.
+ life?:number|null};
+// RIG-LIFE-001: small motions a standing person always makes, layered over
+// the block pose on the skin only. Several unrelated frequencies so it never
+// reads as one metronome bounce. Degrees.
+export const LIFE={hinge:5.5,breath:1.1,breathPeriod:3.6,sway:.8,headYaw:1.6,headPitch:1.0,heelRaise:14} as const;
+function applyLife(rig:HumanoidRig,pose:SegmentPose,t:number){
+ const J=(n:string)=>rig.get(n),right=new T.Vector3(0,0,1).applyQuaternion(pose.chest.q),up=new T.Vector3(0,1,0),fwd=new T.Vector3(1,0,0).applyQuaternion(pose.chest.q);
+ fwd.y=0;if(fwd.lengthSq()<1e-6)return;fwd.normalize();right.copy(new T.Vector3().crossVectors(fwd,up)).normalize();
+ const turn=(n:string,axis:T.Vector3,deg:number)=>{const i=J(n);rig.setWorld(i,new T.Quaternion().setFromAxisAngle(axis,deg*D).multiply(rig.world[i]),false);};
+ const breath=Math.sin(2*Math.PI*t/LIFE.breathPeriod),sway=Math.sin(2*Math.PI*.23*t)*.7+Math.sin(2*Math.PI*.37*t+1.3)*.3;
+ const yaw=Math.sin(2*Math.PI*.29*t+.4)*.7+Math.sin(2*Math.PI*.61*t)*.3,pitch=Math.sin(2*Math.PI*.43*t+2.1);
+ // Hip hinge: chest over the lead knee instead of sitting straight up.
+ for(const [n,share] of [['spine',.35],['spine1',.35],['chest',.3]] as const)for(const k of ['spine','spine1','chest','chest1','upperChest','neck','neck1','neck2','head'].slice(['spine','spine1','chest'].indexOf(n)))turn(k,right,-LIFE.hinge*share);
+ // Breathing lifts the rib cage; sway rolls the trunk a little side to side.
+ for(const k of ['chest1','upperChest','neck','neck1','neck2','head'])turn(k,right,LIFE.breath*breath*.5);
+ for(const k of ['spine1','chest','chest1','upperChest','neck','neck1','neck2','head'])turn(k,fwd,LIFE.sway*sway*.25);
+ // Eyes stay on the opponent: undo the hinge at the head, then micro-motion.
+ turn('neck2',right,LIFE.hinge*.5);turn('head',right,LIFE.hinge*.5+LIFE.headPitch*pitch);turn('head',up,LIFE.headYaw*yaw);
+ rig.forward();
+}
 export type DriveReport={wristError:[number,number],ankleError:[number,number],clamped:number};
 
 // Combat rig constants: segment half lengths and the chest-local shoulder
@@ -158,9 +180,11 @@ export function applyHandShape(rig:HumanoidRig,side:'left'|'right',shape:HandSha
 // degrees toward the rear side (orthodox: right, southpaw: left), about the
 // vertical axis only. Feet in the air keep the block pose (kicks, knees).
 export const STANCE_YAW={lead:15,rear:45} as const;
-export function stanceFeet(pose:SegmentPose,facing?:T.Vector3|null):{left:SegmentFrame,right:SegmentFrame}{
+// Ankle to ball of the foot (Model A), for the heel raise.
+const BALL_REACH=.15;
+export function stanceFeet(pose:SegmentPose,facing?:T.Vector3|null,heelRaise=0):{left:SegmentFrame&{lift:number},right:SegmentFrame&{lift:number}}{
  const up=new T.Vector3(0,1,0),L=pose.leftFoot,R=pose.rightFoot;
- const out={left:{p:L.p.clone(),q:L.q.clone()},right:{p:R.p.clone(),q:R.q.clone()}};
+ const out={left:{p:L.p.clone(),q:L.q.clone(),lift:0},right:{p:R.p.clone(),q:R.q.clone(),lift:0}};
  const fwd=new T.Vector3();if(facing)fwd.copy(facing);else for(const k of ['pelvis','chest'])if(pose[k])fwd.add(new T.Vector3(1,0,0).applyQuaternion(pose[k].q));
  fwd.y=0;if(fwd.lengthSq()<1e-6)return out;fwd.normalize();
  const right=new T.Vector3().crossVectors(fwd,up).normalize();
@@ -173,6 +197,13 @@ export function stanceFeet(pose:SegmentPose,facing?:T.Vector3|null):{left:Segmen
   // Signed angle of the toes from forward, positive toward the right side.
   const now=Math.atan2(toe.dot(right),toe.dot(fwd)),delta=(yaw-now)*planted;
   f.q.premultiply(new T.Quaternion().setFromAxisAngle(up,-delta));
+  // Rear heel up, weight on the ball of the foot: pitch the foot toes-down
+  // about its own lateral axis and lift the ankle so the ball stays put.
+  if(!lead&&heelRaise>0){
+   const side=new T.Vector3(0,0,1).applyQuaternion(f.q),a=heelRaise*D*planted;
+   const down=(s:number)=>new T.Vector3(1,0,0).applyQuaternion(new T.Quaternion().setFromAxisAngle(side,s*a).multiply(f.q)).y;
+   f.q.premultiply(new T.Quaternion().setFromAxisAngle(side,down(1)<down(-1)?a:-a));f.lift=BALL_REACH*Math.sin(a);
+  }
  }
  return out;
 }
@@ -203,6 +234,7 @@ export function driveFromSegments(rig:HumanoidRig,pose:SegmentPose,options:Drive
   ['neck',slerp(pose.chest.q,pose.neck.q,.5)],['neck1',pose.neck.q],['neck2',slerp(pose.neck.q,pose.head.q,.5)],['head',pose.head.q]];
  for(const [n,q] of spine){rig.setWorld(J(n),q);}
  rig.forward();
+ if(options.life!=null&&Number.isFinite(options.life))applyLife(rig,pose,options.life);
  if(options.lookAt)for(const side of ['left','right']){const e=J(side+'Eye'),v=options.lookAt.clone().sub(rig.position[e]);if(v.lengthSq()>1e-6){const fwd=new T.Vector3(1,0,0).applyQuaternion(rig.world[e]);rig.setWorld(e,new T.Quaternion().setFromUnitVectors(fwd,v.normalize()).multiply(rig.world[e]));}}
  const report:DriveReport={wristError:[0,0],ankleError:[0,0],clamped:0};
  const hands=typeof options.hands==='string'?{left:options.hands,right:options.hands}:options.hands??{left:'guard',right:'guard'};
@@ -242,12 +274,12 @@ export function driveFromSegments(rig:HumanoidRig,pose:SegmentPose,options:Drive
  }
  // Keep the gaze where the block pose had it after any thorax turn.
  for(const [n,q] of spine.slice(5)){rig.setWorld(J(n),q);rig.forward(J(n));}
- const stance=options.stance===false?null:stanceFeet(pose,options.facing);
+ const stance=options.stance===false?null:stanceFeet(pose,options.facing,options.life!=null?LIFE.heelRaise:0);
  (['left','right'] as const).forEach((side,k)=>{
   const P=(n:string)=>J(side+n);
   // Leg.
   const thigh=pose[side+'Thigh'],shin=pose[side+'Shin'],foot=stance?stance[side]:pose[side+'Foot'];
-  const ankle=end(shin,-HALF.shin),knee=kneePole(rig.position[P('UpperLeg')],ankle,end(thigh,-HALF.thigh),foot);
+  const ankle=end(shin,-HALF.shin);if(stance)ankle.y+=stance[side].lift;const knee=kneePole(rig.position[P('UpperLeg')],ankle,end(thigh,-HALF.thigh),foot);
   report.ankleError[k]=solveLimb(rig,P('UpperLeg'),P('UpperLegTwist'),P('LowerLeg'),P('LowerLegTwist'),P('Foot'),ankle,knee).error;
   shareTwist(rig,P('LowerLeg'),P('LowerLegTwist'),foot.q,.35);
   rig.setWorld(P('Foot'),foot.q);rig.forward(P('Foot'));
