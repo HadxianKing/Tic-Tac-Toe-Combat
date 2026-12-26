@@ -70,6 +70,7 @@ export function loadLikenessColors(url='models/hadxian-hero-reference/likeness-c
 // the skin cut away beneath, which leaves see-through slits at the waistband
 // and both leg hems. Bridge them (skeleton/model-a-seams.json), and for the
 // likeness drive also repaint. Both act on a copy of the body geometry.
+export const isLikenessIdentity=(identity:string)=>/Hadxian/.test(identity);
 function prepareSkin(root:T.Object3D,drive:RigDrive){
  let changed=false;
  root.traverse(o=>{if(!(o instanceof T.SkinnedMesh))return;const g=o.geometry as T.BufferGeometry,c=g.getAttribute('color'),index=g.getIndex();
@@ -88,6 +89,9 @@ function templateRig(t:Template,proportions:'combat'|'likeness'){
  try{return new HumanoidRig(rest,proportions);}catch{return null;}
 }
 export function attachAvatar(f:any,t:Template,drive:RigDrive=rigDrive()):Entry{
+ // The likeness (owner proportions and colours) is the owner's own fighter only;
+ // every other skeleton-capable body keeps its own look on the full skeleton.
+ if(drive==='likeness'&&!isLikenessIdentity(t.identity))drive='skeleton';
  const groups=t.cal.parts.map(p=>f[p+'Mesh'] as T.Group);
  if(!f.meshGroup||groups.some(g=>!g||g.parent!==f.meshGroup))throw Error('Physical render groups unavailable');
  const root=clone(t.root),map=new Map<string,T.Bone>();

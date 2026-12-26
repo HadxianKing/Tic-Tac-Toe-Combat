@@ -1131,3 +1131,26 @@ test('RIG-SKEL skeleton bodies guard taller while the block rig keeps the publis
   assert.ok(skeleton.y-blocks.y>.04&&skeleton.y-blocks.y<.1,'pelvis rises by about the lift: '+(skeleton.y-blocks.y));
  }finally{setRigMode('blocks');}
 });
+test('RIG-SKEL only the owner fighter takes the likeness; other bodies stay themselves on the skeleton',async()=>{
+ const {isLikenessIdentity}=await import('./avatar-overlay');
+ assert.ok(isLikenessIdentity('Model A · Hadxian'));for(const id of ['Model A · Athletic base','Vanguard · game asset experimental','Generic fallback','Personal v1'])assert.ok(!isLikenessIdentity(id),id);
+ const data=readFileSync(new URL('./public/'+ANATOMY_ASSETS.base.path,import.meta.url));
+ const {scene}=await new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'');
+ const cal=calibrateAnatomy(scene),l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{
+  for(let i=0;i<18;i++)l.step();l.sync();const f=l.avatarFighters()[0],entry=attachAvatar(f,{root:scene,cal,identity:'Model A · Athletic base',modelHash:'test'},'likeness');
+  try{assert.ok(entry.sync());assert.equal(f.tttcSkeleton.proportions,'combat');}finally{entry.dispose();}
+ }finally{l.dispose();}
+});
+test('RIG-SKEL skeleton body holds through clinch, grappling and a knockdown with stance and life faded on the ground',async()=>{
+ const data=readFileSync(new URL('./public/'+ANATOMY_ASSETS.base.path,import.meta.url));
+ const {scene}=await new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'');
+ const cal=calibrateAnatomy(scene),l=await createLab('cannon');try{
+  const f=l.avatarFighters()[0],entry=attachAvatar(f,{root:scene,cal,identity:'Model A · Hadxian',modelHash:'test'},'likeness');
+  const check=(what:string)=>{l.sync();assert.ok(entry.sync(),what+' sync');assert.ok(f.tttcSkeleton.finite(),what+' finite');for(let i=0;i<f.tttcSkeleton.joints.length;i++)assert.ok(inRange(f.tttcSkeleton,i,.02),what+' joint '+f.tttcSkeleton.joints[i].def.name);};
+  try{
+   enterOrRelease(l);for(let n=0;n<450;n++){l.step();if(n%15===0)check('clinch '+n);}
+   l.perturb();for(let n=0;n<240;n++){l.step();if(n%15===0)check('perturb '+n);}
+   assert.ok(l.metrics().finite);
+  }finally{entry.dispose();}
+ }finally{l.dispose();}
+});
