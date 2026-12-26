@@ -1,8 +1,8 @@
 name: Skeleton preview page
 # Owner-approved preview (2026-12-26): serves this branch's build at
 # /skeleton-preview/ on the Pages site. The live game at the site root is
-# copied byte for byte from the last successful "Publish reviewed Physics Lab
-# preview" run on main, so this workflow never rebuilds or changes it.
+# copied byte for byte from the build of the last successful "Publish
+# reviewed Physics Lab preview" run on main, so this workflow never rebuilds or changes it.
 on:
   push:
     branches: ['rig/humanoid-skeleton']
@@ -38,10 +38,13 @@ jobs:
           run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/publish-physics-preview.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].id')
           test -n "$run_id" && test "$run_id" != null
           echo "Live site from publish run $run_id"
-          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" -n github-pages -D live-pages
-          mkdir site
-          tar -xf live-pages/artifact.tar -C site
+          # The run's copy of exactly what it deployed (the Pages artifact itself
+          # is not kept after deploy).
+          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" -n physics-lab-browser-build -D site
           test -f site/index.html
+          # Cross-check against what the site serves now.
+          curl -fsSL "https://hadxianking.github.io/Tic-Tac-Toe-Combat/index.html" -o live-index.html
+          cmp live-index.html site/index.html
           test ! -e site/skeleton-preview
           (cd site && find . -type f -exec sha256sum {} + | sort -k2) > live-before.txt
       - uses: actions/setup-node@v4
