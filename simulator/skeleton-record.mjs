@@ -28,7 +28,7 @@ try{
     await page.evaluate(([az,dist,height])=>{clearInterval(window.__recView);window.__recView=setInterval(()=>window.__TTTC_VIEW__(az,dist,height),30);},[az,dist,height]);
     await page.waitForTimeout(2500);await page.screenshot({path:`${out}/${rig}-${view}-guard.png`});
     for(const id of ['jab','cross','leadKick','rearKick']){
-     const ok=await page.evaluate(id=>{const b=document.getElementById(id);if(!b||b.disabled)return false;b.click();return true;},id);if(!ok){note(`${rig} ${view}: ${id} not available`);continue;}
+     const ok=await page.evaluate(async id=>{const b=document.getElementById(id);if(!b||b.disabled)return false;const o={button:0,pointerId:1,pointerType:'mouse',bubbles:true,cancelable:true};b.dispatchEvent(new PointerEvent('pointerdown',o));await new Promise(r=>setTimeout(r,90));b.dispatchEvent(new PointerEvent('pointerup',o));return true;},id);if(!ok){note(`${rig} ${view}: ${id} not available`);continue;}
     await page.waitForTimeout(id.includes('Kick')?260:150);await page.screenshot({path:`${out}/${rig}-${view}-${id}.png`});await page.waitForTimeout(1100);
     }
    }
