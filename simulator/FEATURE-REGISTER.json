@@ -4001,6 +4001,43 @@
         "rapier-diagnostic": "not certified",
         "physical-mobile": "not certified"
       }
+    },
+    {
+      "id": "V15",
+      "domain": "Characters",
+      "title": "Full hierarchical humanoid skeleton drives the anatomical skin",
+      "duel": "P",
+      "crowd": "P",
+      "priority": "P0",
+      "files": [
+        "skeleton/humanoid.ts",
+        "skeleton/rig.ts",
+        "skeleton/drive.ts",
+        "skeleton/hit-volumes.ts",
+        "skeleton/clip.ts",
+        "skeleton/moves.ts",
+        "skeleton/model-a-rest.json",
+        "avatar-overlay.ts",
+        "celebrations.ts",
+        "crowd.ts"
+      ],
+      "acceptance": "Owner direction 2026-12-26: replace the 17 glued rigid blocks with a detailed humanoid skeleton that can take any human motion. 105 joints from the 163-bone Model A bind pose (clavicle, scapula, 5 spine, 3 neck, jaw, eyes, upper/lower arm and leg twist, 4 metacarpals and 15 finger joints per hand, 14 toe joints per foot) with anatomical swing/twist joint limits; hips are a free root. The combat 17-part pose steers the skeleton (spine distribution, clavicle carry, two-bone IK with hinge axes, thorax turn for reach, twist sharing, outward elbows, knees over planted toes, hand shapes, toe floor contact); skin bones are placed hierarchically from it. Combat proportions keep physics lengths, reach and contact unchanged. Physics blocks are placed from the skeleton (hit volumes) for moves authored on the skeleton: backflip and handstand celebrations, and imported VRMA/KayKit clips retargeted full-body. ?rig=blocks restores the Build 61 glue. Owner visual approval, browser/mobile performance and gameplay authored on the skeleton (strikes from motion capture) remain open.",
+      "verification": "203/203 local lab tests, including RIG-SKEL tests: coverage of all 163 bones, joint-limit enforcement, straight/bent hinges, live combat frames within limits with outward elbows and wrists/ankles reached, backflip and handstand, clip retarget, skin wrist reach and celebration hand-off. Software-rendered stills compared against the block glue for idle, jab, cross, hook and head kick.",
+      "evidence": "skeleton/*.ts; lab.test.ts RIG-SKEL; owner message 2026-12-26 (skeleton direction)",
+      "modeEvidence": {
+        "duel-1v1": "not certified",
+        "crowd-1v1": "Local only 2026-12-26: backflip and handstand celebrations run on the skeleton in headless tests; browser and owner review pending.",
+        "crowd-1v2": "not certified",
+        "teams-3v3": "not certified",
+        "teams-10v10": "not certified",
+        "crowd-1v20": "not certified",
+        "watch": "not certified",
+        "lives/chaos": "not certified",
+        "training": "not certified",
+        "avatar001": "not certified",
+        "rapier-diagnostic": "not certified",
+        "physical-mobile": "not certified"
+      }
     }
   ],
   "sourceCatalog": {
@@ -4605,7 +4642,14 @@
       "KP-HK-001 pinned Hadxian and Vanguard native joint and toe alignment in live gameplay",
       "KP-GUARD-001 standing lead foot, hip, shoulder and glove project forward together, and jab extends from the lead side",
       "head-kick balance doubles clean and intercepted damage only",
-      "approved anatomical roster derives ten independent appearances without locs or changing body rig and strategy"
+      "approved anatomical roster derives ten independent appearances without locs or changing body rig and strategy",
+      "RIG-SKEL skeleton covers all 163 avatar bones with a detailed humanoid",
+      "RIG-SKEL joint limits hold every joint inside its human range",
+      "RIG-SKEL combat poses steer the skeleton with attached shoulders, outward elbows and knees over toes",
+      "RIG-SKEL backflip and handstand play on the full skeleton",
+      "RIG-SKEL humanoid clips retarget onto the skeleton within joint limits",
+      "RIG-SKEL Model A skin follows the skeleton: wrists reach the blocks and every bone stays finite",
+      "RIG-SKEL backflip celebration drives hit volumes and the skin pose"
     ],
     "assetTestNames": [
       "all 17 registered CC0 clips match source manifest and contain humanoid animation"
@@ -4763,6 +4807,7 @@
       "date": "2026-12-12",
       "summary": "Baseline 8bb7d2d CI 49074899718 full success: 170/170 tests, 197 replay rows, zero errors, 133 comparable comparisons, 8 contact disagreements. Unified public pin a6356414 deployment 49074978908 success. Shared Cannon foot planning and close-to-extended grip target geometry candidate.",
       "prior": "8bb7d2d5d19fd8dc273349010007eb5c445f480b"
-    }
+    },
+    "2026-12-26 V15: full humanoid skeleton candidate on branch rig/humanoid-skeleton; not merged, owner review required."
   ]
 }

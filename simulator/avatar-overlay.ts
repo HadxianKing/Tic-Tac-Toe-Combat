@@ -7,6 +7,9 @@ import {inspectVanguard,calibrateVanguard,builtInVanguard} from './vanguard-loca
 import {loadAnatomy,type AnatomyVariant} from './anatomy-rig';
 import {deriveRosterAnatomy,rosterAppearanceKey} from './roster-anatomy';
 import {skinById} from './skins';
+import {HumanoidRig} from './skeleton/rig';
+import {driveFromSegments,type HandShape,type SegmentPose} from './skeleton/drive';
+import type {RestBone} from './skeleton/humanoid';
 
 // Local, render-only prototype. No external model requests or combat writes.
 // Only the exact original procedural v0.3 model and calibration are admitted.
@@ -33,7 +36,24 @@ async function readPackage(file:File,bundled=false,personal=false):Promise<Templ
  const t={root:gltf.scene,cal,identity:personal?'Personal v1':bundled?'Generic fallback':'Local prototype',modelHash:await sha(model)};let count=0;gltf.scene.traverse(o=>{if(o instanceof T.SkinnedMesh){if(o.skeleton.bones.length===53)count++;}});
  if(count!==1){releaseTemplate(t);throw Error('Expected one 53-joint skin');}return t;
 }
-export function attachAvatar(f:any,t:Template):Entry{
+// RIG-SKEL-004: the 163-bone anatomical body follows a full hierarchical
+// skeleton, not 17 glued blocks. The physics blocks only steer it (and stay
+// the hit volumes). '?rig=blocks' restores the Build 61 glue for comparison.
+export type RigDrive='skeleton'|'blocks';
+export function rigDrive():RigDrive{try{return new URLSearchParams(globalThis.location?.search??'').get('rig')==='blocks'?'blocks':'skeleton';}catch{return 'skeleton';}}
+const restCache=new WeakMap<Template,RestBone[]|null>();
+export function restBones(root:T.Object3D):RestBone[]{
+ root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert(),out:RestBone[]=[];
+ root.traverse(o=>{if(!(o instanceof T.Bone))return;const p=o.getWorldPosition(new T.Vector3()).applyMatrix4(inv);out.push({name:o.name,parent:o.parent instanceof T.Bone?o.parent.name:null,position:[p.x,p.y,p.z]});});
+ return out;
+}
+// One skeleton per attached fighter, built from the template's bind pose.
+function templateRig(t:Template){
+ if(!restCache.has(t)){let rest:RestBone[]|null=null;try{if(t.cal.joints.length===163){const r=restBones(t.root);if(r.length===163)rest=r;}}catch{rest=null;}restCache.set(t,rest);}
+ const rest=restCache.get(t);if(!rest)return null;
+ try{return new HumanoidRig(rest,'combat');}catch{return null;}
+}
+export function attachAvatar(f:any,t:Template,drive:RigDrive=rigDrive()):Entry{
  const groups=t.cal.parts.map(p=>f[p+'Mesh'] as T.Group);
  if(!f.meshGroup||groups.some(g=>!g||g.parent!==f.meshGroup))throw Error('Physical render groups unavailable');
  const root=clone(t.root),map=new Map<string,T.Bone>();
@@ -44,6 +64,9 @@ export function attachAvatar(f:any,t:Template):Entry{
  const offsets=t.cal.joints.map(j=>{const l=j.linear,o=j.offset;return new T.Matrix4().set(l[0][0],l[0][1],l[0][2],o[0],l[1][0],l[1][1],l[1][2],o[1],l[2][0],l[2][1],l[2][2],o[2],0,0,0,1);});
  const partIndex=t.cal.joints.map(j=>t.cal.parts.indexOf(j.part)),visible=groups.map(g=>g.visible);
  const inverse=new T.Matrix4(),q=new T.Quaternion(),unit=new T.Vector3(1,1,1);
+ const rig=drive==='skeleton'?templateRig(t):null,skeletonOrder=rig?bones.map(b=>rig.attachments.findIndex(a=>name(a.bone)===name(b.name))):[];
+ if(rig&&skeletonOrder.some(i=>i<0))throw Error('Skeleton does not cover every avatar bone');
+ const skeletonTargets:T.Matrix4[]=[],segments:SegmentPose={};
  f.meshGroup.add(root);root.visible=false;
  let disposed=false,poseValid=false;const saved=new Float64Array(groups.length*7+16);
  function fallback(){poseValid=false;root.visible=false;groups.forEach((g,i)=>g.visible=visible[i]);}
@@ -51,7 +74,7 @@ export function attachAvatar(f:any,t:Template):Entry{
   f.meshGroup.updateWorldMatrix(true,false);
   let same=poseValid,k=0;for(const v of f.meshGroup.matrixWorld.elements){if(saved[k]!==v)same=false;saved[k++]=v;}
   for(const g of groups)for(const v of [g.position.x,g.position.y,g.position.z,g.quaternion.x,g.quaternion.y,g.quaternion.z,g.quaternion.w]){if(saved[k]!==v)same=false;saved[k++]=v;}
-  if(same&&root.visible)return true;
+  if(same&&root.visible&&!f.tttcSkeletonPose)return true;
   for(let i=0;i<groups.length;i++){const g=groups[i];if(![g.position.x,g.position.y,g.position.z,g.quaternion.x,g.quaternion.y,g.quaternion.z,g.quaternion.w].every(Number.isFinite)||g.quaternion.lengthSq()<1e-8)throw Error('Invalid render pose');base[i].compose(g.position,q.copy(g.quaternion).normalize(),unit).premultiply(f.meshGroup.matrixWorld);}
   if(t.cal.girdles)for(const side of ['left','right']){
    const i=t.cal.parts.indexOf(side+'UpperArm'),c=groups[t.cal.parts.indexOf('chest')],g=groups[i];
@@ -63,8 +86,23 @@ export function attachAvatar(f:any,t:Template):Entry{
    base[hand].compose(pose.p,pose.q,unit).premultiply(f.meshGroup.matrixWorld);
   }
   root.updateMatrixWorld(true);
-  bones.forEach((b,i)=>targets[i].multiplyMatrices(base[partIndex[i]],offsets[i]));
-  for(const binding of t.cal.girdles??[])followShoulderGirdle(targets,nativeIndices,base[t.cal.parts.indexOf('chest')],binding);
+  if(rig){
+   // Skeleton drive: the blocks' pose steers a full skeleton, whose joints
+   // then place every one of the 163 skin bones hierarchically.
+   t.cal.parts.forEach((part,i)=>{const g=groups[i];segments[part]={p:g.position.clone(),q:g.quaternion.clone().normalize()};});
+   const hands=(f.tttcHandShape as HandShape|undefined)??'guard';
+   // A move playing on the game's own skeleton (celebrations, flips) is used
+   // as is; otherwise the blocks' pose steers the skeleton.
+   const direct=f.tttcSkeletonPose as {root:[number,number,number],local:number[]}|undefined;
+   const report=direct?(rig.load(direct),{wristError:[0,0],ankleError:[0,0],clamped:0}):driveFromSegments(rig,segments,{hands,floorY:0});
+   if(!rig.finite()||![...report.wristError,...report.ankleError].every(Number.isFinite))throw Error('Skeleton pose rejected');
+   rig.nativeMatrices(skeletonTargets);
+   bones.forEach((b,i)=>targets[i].multiplyMatrices(f.meshGroup.matrixWorld,skeletonTargets[skeletonOrder[i]]));
+   f.tttcSkeleton=rig;
+  }else{
+   bones.forEach((b,i)=>targets[i].multiplyMatrices(base[partIndex[i]],offsets[i]));
+   for(const binding of t.cal.girdles??[])followShoulderGirdle(targets,nativeIndices,base[t.cal.parts.indexOf('chest')],binding);
+  }
   for(let i=0;i<bones.length;i++){const b=bones[i],p=b.parent;if(!p)throw Error('Detached bone');const pi=index.get(p);const parent=pi===undefined?p.matrixWorld:targets[pi];if(Math.abs(parent.determinant())<1e-10)throw Error('Invalid parent');b.matrixAutoUpdate=false;b.matrix.multiplyMatrices(inverse.copy(parent).invert(),targets[i]);b.matrixWorldNeedsUpdate=true;}
   root.updateMatrixWorld(true);root.visible=true;poseValid=true;groups.forEach(g=>g.visible=false);return true;
  }catch{fallback();return false;}}
@@ -135,7 +173,7 @@ export class AvatarOverlay{
   const active=fighters.length>0&&ok===fighters.length;
   const player=wanted[0]?.template??null,opponent=wanted[1]?.template??null;
   const label=this.scope==='compare'?'Matchup':this.scope==='roster'?'Roster':player?.identity.startsWith('Vanguard')?'Vanguard':'Imported + roster';
-  const message=fighters.length?label+': '+ok+'/'+fighters.length+' visible · '+(active?(this.scope==='compare'?player!.identity+' vs '+opponent!.identity:player!.identity)+' · shared combat rig':'legacy fallback active'):'Anatomical roster requires Cannon combat mode';
+  const message=fighters.length?label+': '+ok+'/'+fighters.length+' visible · '+(active?(this.scope==='compare'?player!.identity+' vs '+opponent!.identity:player!.identity)+(rigDrive()==='skeleton'?' · full skeleton':' · block rig'):'legacy fallback active'):'Anatomical roster requires Cannon combat mode';
   this.show(message,active,player,opponent,ok,fighters.length,wanted.map(v=>v.template?.identity??'fallback'));
  }
 }

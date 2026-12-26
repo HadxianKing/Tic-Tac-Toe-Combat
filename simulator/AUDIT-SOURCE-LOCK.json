@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "5010dbd450748857964850da7e71f3ae78ae1d09",
+  "registerBlob": "10dea76111ba15e7779109801953481b3633a4ec",
   "files": [
     {
       "path": "academy.ts",
@@ -104,10 +104,11 @@
     },
     {
       "path": "avatar-overlay.ts",
-      "blob": "4343b1dcfd62b2d9d452d60041c980e0d9a69a3e",
+      "blob": "9ad0e4b3d618d95a9b495b07434eb947d8b88393",
       "features": [
         "V03",
-        "V05"
+        "V05",
+        "V15"
       ]
     },
     {
@@ -174,11 +175,12 @@
     },
     {
       "path": "celebrations.ts",
-      "blob": "0c4612777d71dbe9611e561cc8ee5cd5a06e0476",
+      "blob": "9acdb97131da12c297d7081ca1bc7b2ab4d68348",
       "features": [
         "A06",
         "V07",
-        "V08"
+        "V08",
+        "V15"
       ]
     },
     {
@@ -299,7 +301,7 @@
     },
     {
       "path": "crowd.ts",
-      "blob": "40b7f1c6125d4cc1e24dfdf280903fc7f2dc1321",
+      "blob": "1cfb2c059058aecffdbeb2c6e468b0ca24c20da0",
       "features": [
         "A01",
         "A02",
@@ -361,7 +363,8 @@
         "V03",
         "V07",
         "V08",
-        "V14"
+        "V14",
+        "V15"
       ]
     },
     {
@@ -484,7 +487,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "464918c85423c0af380f5edb4d3fb37eca89b3c1",
+      "blob": "63e0ab332c9e2815eb52d3b5ec689ffac6b09aff",
       "features": [
         "Q01",
         "Q03",
@@ -710,6 +713,55 @@
         "M03",
         "S09",
         "V01"
+      ]
+    },
+    {
+      "path": "skeleton/clip.ts",
+      "blob": "0ce2b19b5dbc49ab52adfce1abbe6938d545090c",
+      "features": [
+        "V15"
+      ]
+    },
+    {
+      "path": "skeleton/drive.ts",
+      "blob": "b519d00d37d69009303668d196e94d0f34bf1959",
+      "features": [
+        "V15"
+      ]
+    },
+    {
+      "path": "skeleton/hit-volumes.ts",
+      "blob": "6f6dd7420390b60eaf22f8c0cd692f1d92edd7f1",
+      "features": [
+        "V15"
+      ]
+    },
+    {
+      "path": "skeleton/humanoid.ts",
+      "blob": "d042df2444c3d84a4c6130939fa9f326e92858fb",
+      "features": [
+        "V15"
+      ]
+    },
+    {
+      "path": "skeleton/model-a-rest.json",
+      "blob": "cd785860a3a608f25298934263ca0189e070c096",
+      "features": [
+        "V15"
+      ]
+    },
+    {
+      "path": "skeleton/moves.ts",
+      "blob": "31593bb1df141593a13c4459acc0f6b88b36c4e3",
+      "features": [
+        "V15"
+      ]
+    },
+    {
+      "path": "skeleton/rig.ts",
+      "blob": "adc01abdbe815767bb8f6ab0ebf8e445318796a3",
+      "features": [
+        "V15"
       ]
     },
     {

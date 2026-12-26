@@ -4,7 +4,7 @@ Generated from FEATURE-REGISTER.json. Update JSON then run `node audit-register.
 
 Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c57fb09c42063b17ff0d2acf23a4b26f`; Avatar test `a6356414c57fb09c42063b17ff0d2acf23a4b26f`. Active simulator + published generic and isolated Avatar branch + review policies + Studio/legacy boundary. Not exhaustive historical chat access; unknowns stay open. I is code presence, not proof of parity.
 
-**135 feature groups** (not a count of individual tests). I: 28 · mixed: 11 · O: 31 · P: 57 · R: 6 · X: 2. No full parity signoff claimed.
+**136 feature groups** (not a count of individual tests). I: 28 · mixed: 11 · O: 31 · P: 58 · R: 6 · X: 2. No full parity signoff claimed.
 
 - I = Implemented (candidate)
 - P = Partial / discrepancy
@@ -168,6 +168,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 | V12 | Asset license gate and recovered asset exposure remediation | P | P | P0 | CC0 clip hashes present; full allowlist/raw rights gate missing; PR3 hold, owner remediation. |
 | V13 | Legacy source/asset private archive and originals | R | R | P1 | Agent reports local verified archive, no remote legacy source; private backup/readback pending. |
 | V14 | Mobile LOD, geometry/texture budget and 21-fighter FPS | P | P | P0 | Instancing/segmented budget, device profiling not established. |
+| V15 | Full hierarchical humanoid skeleton drives the anatomical skin | P | P | P0 | Owner direction 2026-12-26: replace the 17 glued rigid blocks with a detailed humanoid skeleton that can take any human motion. 105 joints from the 163-bone Model A bind pose (clavicle, scapula, 5 spine, 3 neck, jaw, eyes, upper/lower arm and leg twist, 4 metacarpals and 15 finger joints per hand, 14 toe joints per foot) with anatomical swing/twist joint limits; hips are a free root. The combat 17-part pose steers the skeleton (spine distribution, clavicle carry, two-bone IK with hinge axes, thorax turn for reach, twist sharing, outward elbows, knees over planted toes, hand shapes, toe floor contact); skin bones are placed hierarchically from it. Combat proportions keep physics lengths, reach and contact unchanged. Physics blocks are placed from the skeleton (hit volumes) for moves authored on the skeleton: backflip and handstand celebrations, and imported VRMA/KayKit clips retargeted full-body. ?rig=blocks restores the Build 61 glue. Owner visual approval, browser/mobile performance and gameplay authored on the skeleton (strikes from motion capture) remain open. |
 
 ## Presentation
 
@@ -322,10 +323,11 @@ These identifiers are present in source, not proof of actual contact, animation,
 Every feature has an explicit modeEvidence object in the canonical JSON for duel-1v1, crowd-1v1, crowd-1v2, teams-3v3, teams-10v10, crowd-1v20, watch, lives/chaos, training, avatar001, rapier-diagnostic, physical-mobile. Absence of a verified scenario remains **not certified**, not a passing checkbox. Current evidence entries:
 
 - C01: duel-1v1 — AUD-C01 command/queue invariant: simulation step passed CI 49069405999; crowd-1v1 — AUD-C01 command/queue invariant: simulation step passed CI 49069405999; crowd-1v2 — AUD-C01 command/queue invariant: simulation step passed CI 49069405999; crowd-1v20 — AUD-C01 command/queue invariant: simulation step passed CI 49069405999.
+- V15: crowd-1v1 — Local only 2026-12-26: backflip and handstand celebrations run on the skeleton in headless tests; browser and owner review pending..
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (164 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (171 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -491,4 +493,11 @@ Source-derived literal-name extraction (164 simulator literals, 1 asset literals
 - KP-GUARD-001 standing lead foot, hip, shoulder and glove project forward together, and jab extends from the lead side
 - head-kick balance doubles clean and intercepted damage only
 - approved anatomical roster derives ten independent appearances without locs or changing body rig and strategy
+- RIG-SKEL skeleton covers all 163 avatar bones with a detailed humanoid
+- RIG-SKEL joint limits hold every joint inside its human range
+- RIG-SKEL combat poses steer the skeleton with attached shoulders, outward elbows and knees over toes
+- RIG-SKEL backflip and handstand play on the full skeleton
+- RIG-SKEL humanoid clips retarget onto the skeleton within joint limits
+- RIG-SKEL Model A skin follows the skeleton: wrists reach the blocks and every bone stays finite
+- RIG-SKEL backflip celebration drives hit volumes and the skin pose
 - all 17 registered CC0 clips match source manifest and contain humanoid animation

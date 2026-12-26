@@ -792,7 +792,7 @@ test('Model A native wrist anchors meet the visual forearm endpoints and the sou
  const source=scene.getObjectByName('finger3-1L')!,before=source.quaternion.clone(),cal=calibrateAnatomy(scene);
  assert.ok(Math.abs(before.dot(source.quaternion))>.999999);assert.ok(cal.visualHands);
  const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{
-  for(let i=0;i<18;i++)l.step();l.sync();const f=l.avatarFighters()[0],entry=attachAvatar(f,{root:scene,cal,identity:'Model A',modelHash:'test'});
+  for(let i=0;i<18;i++)l.step();l.sync();const f=l.avatarFighters()[0],entry=attachAvatar(f,{root:scene,cal,identity:'Model A',modelHash:'test'},'blocks');
   try{for(const button of ['idle','jab','leadKick','rearKick'] as const){
    if(button!=='idle')l.action(button,button==='jab'?'neutral':'up');
    for(let i=0;i<10;i++)l.step();l.sync();assert.ok(entry.sync());
@@ -998,4 +998,88 @@ test('approved anatomical roster derives ten independent appearances without loc
    assert.ok(l.metrics().finite);assert.deepEqual(l.metrics().skins,before.skins);
   }finally{entries.forEach(e=>e.dispose());}
  }finally{l.dispose();}
+});
+
+// RIG-SKEL: full hierarchical humanoid skeleton (skeleton/*).
+import {readFileSync} from 'node:fs';
+import {HumanoidRig} from './skeleton/rig';
+import {driveFromSegments,type SegmentPose} from './skeleton/drive';
+import {segmentsFromSkeleton} from './skeleton/hit-volumes';
+import {poseMove} from './skeleton/moves';
+import {bindSource,applySourceFrame,type SourceFrame} from './skeleton/clip';
+import {celebrationPose} from './celebrations';
+const skeletonRest=()=>JSON.parse(readFileSync(new URL('./skeleton/model-a-rest.json',import.meta.url),'utf8')).bones;
+const inRange=(rig:HumanoidRig,i:number,eps=1e-3)=>{const a=rig.angles(i),r=rig.range(i);return a.flex>=r.flex[0]-eps&&a.flex<=r.flex[1]+eps&&a.abd>=r.abd[0]-eps&&a.abd<=r.abd[1]+eps&&a.twist>=r.twist[0]-eps&&a.twist<=r.twist[1]+eps;};
+test('RIG-SKEL skeleton covers all 163 avatar bones with a detailed humanoid',()=>{
+ for(const p of ['native','combat'] as const){const rig=new HumanoidRig(skeletonRest(),p);
+  assert.equal(rig.attachments.length,163);assert.equal(rig.joints.length,105);assert.equal(new Set(rig.jointNames()).size,105);
+  for(const n of ['hips','spine','chest','upperChest','neck','head','jaw','leftShoulder','leftUpperArm','leftLowerArm','leftHand','leftThumbDistal','leftLittleDistal','rightIndexIntermediate','leftUpperLeg','leftLowerLeg','leftFoot','leftBigToeDistal','rightToe5Distal','leftUpperArmTwist','rightLowerLegTwist'])assert.ok(rig.has(n),n);
+  assert.ok(rig.finite());assert.ok(rig.nativeMatrices().every(m=>m.elements.every(Number.isFinite)));}
+ const c=new HumanoidRig(skeletonRest(),'combat'),len=(a:string,b:string)=>c.restVector(c.get(a),c.get(b)).length();
+ assert.ok(Math.abs(len('leftUpperArm','leftLowerArm')-.35)<1e-6&&Math.abs(len('leftLowerArm','leftHand')-.31)<1e-6&&Math.abs(len('rightUpperLeg','rightLowerLeg')-.42)<1e-6&&Math.abs(len('rightLowerLeg','rightFoot')-.40)<1e-6);
+});
+test('RIG-SKEL joint limits hold every joint inside its human range',()=>{
+ const rig=new HumanoidRig(skeletonRest(),'combat');let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ for(let k=0;k<20;k++)for(let i=1;i<rig.joints.length;i++){rig.local[i].setFromEuler(new T.Euler((rnd()-.5)*6,(rnd()-.5)*6,(rnd()-.5)*6));rig.clamp(i);assert.ok(inRange(rig,i),rig.joints[i].def.name);}
+ const e=rig.get('leftLowerArm');rig.setAnatomical(e,0);rig.forward();
+ const u=rig.position[rig.get('leftLowerArm')].clone().sub(rig.position[rig.get('leftUpperArm')]).normalize(),l=rig.position[rig.get('leftHand')].clone().sub(rig.position[e]).normalize();
+ assert.ok(u.angleTo(l)<.12,'straight elbow '+u.angleTo(l));
+ rig.setAnatomical(e,-.8);assert.ok(rig.anatomicalFlex(e)>-.1,'no hyperextension');rig.setAnatomical(e,3);assert.ok(rig.anatomicalFlex(e)<2.65);
+ const kn=rig.get('rightLowerLeg');rig.setAnatomical(kn,2.4);assert.ok(Math.abs(rig.anatomicalFlex(kn)-2.4)<1e-3);
+});
+test('RIG-SKEL combat poses steer the skeleton with attached shoulders, outward elbows and knees over toes',async()=>{
+ const rig=new HumanoidRig(skeletonRest(),'combat'),l=await createLab('cannon');try{
+  const f=l.avatarFighters()[0],parts=['pelvis','abdomen','chest','neck','head','leftUpperArm','leftForearm','leftGlove','rightUpperArm','rightForearm','rightGlove','leftThigh','leftShin','leftFoot','rightThigh','rightShin','rightFoot'];
+  const grab=():SegmentPose=>Object.fromEntries(parts.map(n=>[n,{p:f[n+'Mesh'].position.clone(),q:f[n+'Mesh'].quaternion.clone()}]));
+  const tick=(s:number,check:boolean)=>{for(let i=0;i<Math.round(s/l.fixed);i++){l.step();if(!check)continue;const r=driveFromSegments(rig,grab());assert.ok(rig.finite());
+   for(let k=1;k<rig.joints.length;k++)assert.ok(inRange(rig,k),rig.joints[k].def.name);
+   assert.ok(r.wristError.every(e=>e<.06)&&r.ankleError.every(e=>e<.06),JSON.stringify(r));
+   for(const s of ['left','right']){const out=new T.Vector3(0,0,s==='left'?-1:1).applyQuaternion(rig.world[rig.get('upperChest')]),sh=rig.position[rig.get(s+'UpperArm')],wr=rig.position[rig.get(s+'Hand')],el=rig.position[rig.get(s+'LowerArm')],ax=wr.clone().sub(sh).normalize(),bend=el.clone().sub(sh);bend.addScaledVector(ax,-bend.dot(ax));assert.ok(bend.dot(out)>-.03,'elbow inward '+s);
+    // Shoulder stays on the collarbone: socket within the girdle's reach of the rib cage.
+    assert.ok(sh.distanceTo(rig.position[rig.get(s+'Shoulder')])<.25);}
+  }};
+  tick(.5,true);for(const s of ['jab','cross','leadHook','rearUppercut','leadKick','rearHighKick','leadKnee']){l.action(s);tick(.7,true);}
+ }finally{l.dispose();}
+});
+test('RIG-SKEL backflip and handstand play on the full skeleton',()=>{
+ const rig=new HumanoidRig(skeletonRest(),'combat'),origin=new T.Vector3(),face=new T.Quaternion(),up=new T.Vector3(0,1,0);
+ for(const m of ['backflip','handstand'] as const)for(let t=0;t<=1;t+=.02){poseMove(rig,m,t,origin,face);assert.ok(rig.finite());for(let k=1;k<rig.joints.length;k++)assert.ok(inRange(rig,k),m+' '+rig.joints[k].def.name);}
+ poseMove(rig,'backflip',.48,origin,face);assert.ok(up.clone().applyQuaternion(rig.world[0]).y<-.8,'inverted at apex');assert.ok(rig.position[0].y>1.3,'airborne '+rig.position[0].y);
+ poseMove(rig,'backflip',1,origin,face);assert.ok(up.clone().applyQuaternion(rig.world[0]).y>.9,'lands upright');
+ poseMove(rig,'handstand',.7,origin,face);const hand=Math.min(rig.position[rig.get('leftHand')].y,rig.position[rig.get('rightHand')].y),foot=Math.min(rig.position[rig.get('leftFoot')].y,rig.position[rig.get('rightFoot')].y);
+ assert.ok(hand<.12&&foot>1.3,'hands down, feet up '+hand+' '+foot);
+ const seg=segmentsFromSkeleton(rig);assert.equal(Object.keys(seg).length,17);assert.ok(seg.head.p.y<seg.pelvis.p.y,'hit volumes inverted with the body');
+});
+test('RIG-SKEL humanoid clips retarget onto the skeleton within joint limits',()=>{
+ const rig=new HumanoidRig(skeletonRest(),'combat'),names:Record<string,string>={hips:'hips',spine:'spine1',chest:'chest1',upperChest:'upperChest',neck:'neck1',head:'head',leftShoulder:'leftShoulder',leftUpperArm:'leftUpperArm',leftLowerArm:'leftLowerArm',leftHand:'leftHand',leftIndexProximal:'leftIndexProximal',leftLittleProximal:'leftLittleProximal',leftMiddleProximal:'leftMiddleProximal',rightUpperArm:'rightUpperArm',rightLowerArm:'rightLowerArm',rightHand:'rightHand',leftUpperLeg:'leftUpperLeg',leftLowerLeg:'leftLowerLeg',leftFoot:'leftFoot',rightUpperLeg:'rightUpperLeg',rightLowerLeg:'rightLowerLeg',rightFoot:'rightFoot'};
+ // Source = a copy of the skeleton facing +Z (VRM convention), rest rotations identity.
+ const toSrc=(v:T.Vector3)=>new T.Vector3(-v.z,v.y,v.x),rest:SourceFrame={};
+ for(const [vrm,ours] of Object.entries(names))rest[vrm]={q:new T.Quaternion(),p:toSrc(rig.joints[rig.get(ours)].restPos)};
+ const b=bindSource(rig,rest),frame:SourceFrame=Object.fromEntries(Object.entries(rest).map(([k,v])=>[k,{q:v.q.clone(),p:v.p.clone()}]));
+ // Raise the left arm forward 80 degrees in the source: rotate upper and lower arm about the source's lateral axis.
+ const raise=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-80*Math.PI/180);for(const n of ['leftUpperArm','leftLowerArm','leftHand','leftIndexProximal','leftLittleProximal','leftMiddleProximal'])frame[n].q.copy(raise);
+ applySourceFrame(rig,b,rest,frame);assert.ok(rig.finite());for(let k=1;k<rig.joints.length;k++)assert.ok(inRange(rig,k),rig.joints[k].def.name);
+ const arm=rig.position[rig.get('leftLowerArm')].clone().sub(rig.position[rig.get('leftUpperArm')]).normalize(),restArm=rig.restVector(rig.get('leftUpperArm'),rig.get('leftLowerArm')).normalize();
+ assert.ok(arm.x>restArm.x+.5,'arm raised forward '+arm.toArray());
+});
+test('RIG-SKEL Model A skin follows the skeleton: wrists reach the blocks and every bone stays finite',async()=>{
+ const data=readFileSync(new URL('./public/'+ANATOMY_ASSETS.base.path,import.meta.url));
+ const {scene}=await new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'');
+ const cal=calibrateAnatomy(scene),l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{
+  for(let i=0;i<18;i++)l.step();l.sync();const f=l.avatarFighters()[0],entry=attachAvatar(f,{root:scene,cal,identity:'Model A',modelHash:'test'},'skeleton');
+  try{for(const button of ['idle','jab','leadKick','rearKick'] as const){
+   if(button!=='idle')l.action(button,button==='jab'?'neutral':'up');
+   for(let i=0;i<10;i++)l.step();l.sync();assert.ok(entry.sync());assert.ok(f.tttcSkeleton?.finite());
+   const root=f.meshGroup.children.at(-1);let bones=0;root.traverse((o:any)=>{if(o.isBone){bones++;assert.ok(o.matrixWorld.elements.every(Number.isFinite));}});assert.equal(bones,163);
+   for(const [suffix,side] of [['L','left'],['R','right']]){
+    const wrist=root.getObjectByName('wrist'+suffix),forearm=f[side+'ForearmMesh'],end=forearm.position.clone().add(new T.Vector3(0,-.155,0).applyQuaternion(forearm.quaternion));f.meshGroup.localToWorld(end);
+    assert.ok(wrist.getWorldPosition(new T.Vector3()).distanceTo(end)<.045,button+' wrist within reach '+wrist.getWorldPosition(new T.Vector3()).distanceTo(end));
+   }
+   for(let i=0;i<35;i++)l.step();
+  }}finally{entry.dispose();}
+ }finally{l.dispose();}
+});
+test('RIG-SKEL backflip celebration drives hit volumes and the skin pose',()=>{
+ const f:any={rootPosition:new T.Vector3(1,0,0)},base:any={};for(const n of ['pelvis','abdomen','chest','neck','head','leftUpperArm','leftForearm','leftGlove','rightUpperArm','rightForearm','rightGlove','leftThigh','leftShin','leftFoot','rightThigh','rightShin','rightFoot'])base[n]={p:new T.Vector3(),q:new T.Quaternion()};
+ const pose=celebrationPose('backflip',base,new T.Vector3(1,0,0),.5,f);assert.ok(pose&&Object.keys(pose).length===17);assert.ok(f.tttcSkeletonPose?.local.length===105*4);
 });

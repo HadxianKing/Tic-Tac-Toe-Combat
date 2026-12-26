@@ -1,0 +1,226 @@
+import * as T from 'three';
+import {HumanoidRig,alignFrames,swingTwist} from './rig';
+
+// Drive the full skeleton from the 17-part combat pose (RIG-SKEL-002).
+//
+// The combat code still produces a pose for 17 physics parts. Instead of
+// gluing skin to those blocks, this retargets the pose onto the skeleton:
+// torso rotation is spread over five spine and three neck joints, the
+// collarbone swings to carry the shoulder, arms and legs are solved with
+// two-bone IK to the blocks' wrists and ankles with an anatomical hinge,
+// limb twist is shared with the twist bones, hands and feet take their
+// orientation, fingers take a hand shape and toes bend against the floor.
+// Every joint is held inside its human range of motion.
+
+export type SegmentFrame={p:T.Vector3,q:T.Quaternion};
+export type SegmentPose=Record<string,SegmentFrame>;
+export type HandShape='fist'|'guard'|'relaxed'|'open'|'grip'|'spread';
+export type DriveOptions={hands?:HandShape|{left:HandShape,right:HandShape},floorY?:number,toeContact?:boolean,wristFollow?:number,lookAt?:T.Vector3|null,
+ // Chest-local shoulder socket of the source pose at rest (right side, +Z).
+ socketRest?:T.Vector3};
+export type DriveReport={wristError:[number,number],ankleError:[number,number],clamped:number};
+
+// Combat rig constants: segment half lengths and the chest-local shoulder
+// socket the vendored stance places at rest (MMAStrikerStyle).
+const HALF={upperArm:.175,forearm:.155,thigh:.21,shin:.20};
+const COMBAT_SOCKET=new T.Vector3(.01,.06,.21);
+// Degrees: [metacarpal, proximal, intermediate, distal] for the four fingers,
+// [base flex, base abduction, proximal, distal] for the thumb.
+export const HAND_SHAPES:Record<HandShape,{finger:[number,number,number,number],thumb:[number,number,number,number],spread:number}>={
+ fist:{finger:[6,85,100,65],thumb:[30,30,50,40],spread:0},
+ guard:{finger:[4,70,88,52],thumb:[22,24,38,28],spread:0},
+ relaxed:{finger:[2,28,38,22],thumb:[8,12,14,10],spread:2},
+ open:{finger:[0,4,4,2],thumb:[0,8,2,0],spread:4},
+ grip:{finger:[4,48,62,38],thumb:[26,36,22,16],spread:1},
+ spread:{finger:[0,-8,0,0],thumb:[-10,40,0,0],spread:14},
+};
+const FINGERS=['index','middle','ring','little'] as const;
+const SPREAD_SIGN={index:-1,middle:0,ring:.6,little:1.2};
+const D=Math.PI/180;
+
+const tmpQ=new T.Quaternion();
+function slerp(a:T.Quaternion,b:T.Quaternion,t:number){return a.clone().slerp(b,t);}
+function end(f:SegmentFrame,half:number){return f.p.clone().add(new T.Vector3(0,half,0).applyQuaternion(f.q));}
+
+type Binding={hipsFromPelvis:T.Vector3,shoulderRest:Record<'left'|'right',T.Vector3>,gloveRest:Record<'left'|'right',T.Quaternion>,toeTips:{joint:number,restHeight:number,base:number,length:number}[]};
+const bindings=new WeakMap<HumanoidRig,Binding>();
+function binding(rig:HumanoidRig):Binding{
+ let b=bindings.get(rig);if(b)return b;
+ const pos=(n:string)=>rig.joints[rig.get(n)].restPos;
+ // Pelvis block centre at rest: between the hip joints, 6 cm up (Build 61 calibration).
+ const center=pos('leftUpperLeg').clone().lerp(pos('rightUpperLeg'),.5).add(new T.Vector3(0,.06,0));
+ const shoulderRest={left:pos('leftUpperArm').clone().sub(pos('upperChest')),right:pos('rightUpperArm').clone().sub(pos('upperChest'))};
+ const gloveRest={left:new T.Quaternion(),right:new T.Quaternion()};
+ for(const side of ['left','right'] as const){const f=rig.handFrames[side];gloveRest[side].setFromRotationMatrix(new T.Matrix4().makeBasis(f.x,f.y,f.z));}
+ const toeTips:Binding['toeTips']=[];
+ for(const side of ['left','right'])for(const n of ['bigToe','toe2','toe3','toe4','toe5']){
+  const base=rig.get(side+n[0].toUpperCase()+n.slice(1)+'Proximal'),distal=rig.has(side+n[0].toUpperCase()+n.slice(1)+'Distal')?rig.get(side+n[0].toUpperCase()+n.slice(1)+'Distal'):base;
+  toeTips.push({joint:distal,base,restHeight:rig.nativeRestPos[distal].y,length:Math.max(.008,rig.joints[distal].restOffset.length()*.8)});
+ }
+ b={hipsFromPelvis:rig.joints[0].restPos.clone().sub(center),shoulderRest,gloveRest,toeTips};
+ bindings.set(rig,b);return b;
+}
+
+// Two-bone IK. Returns the middle joint position.
+function twoBone(root:T.Vector3,target:T.Vector3,l1:number,l2:number,pole:T.Vector3){
+ const toTarget=target.clone().sub(root),dist=T.MathUtils.clamp(toTarget.length(),Math.abs(l1-l2)+1e-4,l1+l2-1e-4),u=toTarget.lengthSq()>1e-10?toTarget.normalize():new T.Vector3(0,-1,0);
+ const cos=T.MathUtils.clamp((l1*l1+dist*dist-l2*l2)/(2*l1*dist),-1,1);
+ const p=pole.clone().addScaledVector(u,-pole.dot(u));if(p.lengthSq()<1e-8){p.set(1,0,0).addScaledVector(u,-u.x);if(p.lengthSq()<1e-8)p.set(0,0,1);}p.normalize();
+ return {mid:root.clone().addScaledVector(u,l1*cos).addScaledVector(p,l1*Math.sqrt(1-cos*cos)),u,p,reach:dist};
+}
+
+// Twist about an axis in a joint's local space.
+function twistOf(q:T.Quaternion,axis:T.Vector3){return swingTwist(q,axis).twistAngle;}
+
+function solveLimb(rig:HumanoidRig,upper:number,twistBone:number,lower:number,lowerTwist:number,endJoint:number,target:T.Vector3,poleHint:T.Vector3){
+ const parent=rig.joints[upper].parent,pw=rig.world[parent];
+ const shoulder=rig.position[upper].clone();
+ const l1=rig.restVector(upper,lower).length(),l2=rig.restVector(lower,endJoint).length();
+ // Upper bone: map its rest direction and the hinge axis onto the solution.
+ const restUpper=rig.restVector(upper,lower).applyQuaternion(pw),restHinge=rig.frame(lower).flex.clone().applyQuaternion(pw);
+ // A nearly straight block limb gives no bend plane: keep the hinge the
+ // parent carries, so a straight leg or arm does not spin about its axis.
+ let pole=poleHint.clone().sub(shoulder);
+ const axis=target.clone().sub(shoulder).normalize(),side=pole.clone().addScaledVector(axis,-pole.dot(axis));
+ if(side.length()<.02*l1){const k=restHinge.clone().addScaledVector(axis,-restHinge.dot(axis));if(k.lengthSq()>1e-6)pole=new T.Vector3().crossVectors(axis,k.normalize());}
+ const {mid,u,p}=twoBone(shoulder,target,l1,l2,pole);
+ const hinge=new T.Vector3().crossVectors(p,u).normalize();
+ const upperWorld=alignFrames(restUpper,restHinge,mid.clone().sub(shoulder),hinge).multiply(pw);
+ rig.setWorld(upper,upperWorld);
+ // Share the bone's twist with its twist helper (deltoid and thigh skin).
+ const tw=twistOf(rig.local[upper],rig.frame(upper).twist);
+ rig.local[upper].multiply(tmpQ.setFromAxisAngle(rig.frame(upper).twist,-tw*.5));rig.clamp(upper);
+ rig.forward(upper);
+ rig.setWorld(twistBone,rig.world[upper].clone().multiply(new T.Quaternion().setFromAxisAngle(rig.frame(twistBone).twist,tw*.5)));
+ rig.forward(twistBone);
+ // Lower bone: rest direction and hinge axis, as seen from the twist bone.
+ const tw2=rig.world[twistBone],elbow=rig.position[lower].clone();
+ const restLower=rig.restVector(lower,endJoint).applyQuaternion(tw2),restHinge2=rig.frame(lower).flex.clone().applyQuaternion(tw2);
+ rig.setWorld(lower,alignFrames(restLower,restHinge2,target.clone().sub(elbow),hinge).multiply(tw2));
+ rig.forward(lower);
+ return {error:rig.position[endJoint].distanceTo(target)};
+}
+
+// Share a distal orientation's twist between a limb and its twist helper.
+export function shareTwist(rig:HumanoidRig,lower:number,lowerTwist:number,target:T.Quaternion,share=.5){
+ const rel=rig.world[lower].clone().invert().multiply(target),tw=twistOf(rel,rig.frame(lower).twist);
+ rig.local[lower].multiply(tmpQ.setFromAxisAngle(rig.frame(lower).twist,tw*share));rig.clamp(lower);rig.forward(lower);
+ rig.setWorld(lowerTwist,rig.world[lower].clone().multiply(new T.Quaternion().setFromAxisAngle(rig.frame(lowerTwist).twist,tw*share)));rig.forward(lowerTwist);
+}
+
+// RIG-ELBOW-002: an elbow never folds across the body's midline. If the
+// block pose bends it inward (the arena-axis pole of Build 61), mirror the
+// bend outward in the chest's own frame.
+export function elbowPole(shoulder:T.Vector3,wrist:T.Vector3,elbow:T.Vector3,chestQ:T.Quaternion,side:'left'|'right'){
+ const axis=wrist.clone().sub(shoulder);if(axis.lengthSq()<1e-8)return elbow.clone();axis.normalize();
+ const bend=elbow.clone().sub(shoulder);bend.addScaledVector(axis,-bend.dot(axis));
+ const out=new T.Vector3(0,0,side==='left'?-1:1).applyQuaternion(chestQ);out.addScaledVector(axis,-out.dot(axis));
+ if(out.lengthSq()>1e-6){out.normalize();const o=bend.dot(out);if(o<0)bend.addScaledVector(out,-2*o);}
+ return shoulder.clone().lerp(wrist,.5).add(bend.lengthSq()>1e-8?bend:new T.Vector3(0,-1,0).applyQuaternion(chestQ).multiplyScalar(.05));
+}
+// RIG-KNEE-002: a knee tracks over its own toes. On a planted foot the bend
+// plane follows the foot's direction; in the air (kicks, knees) the block
+// knee still leads so chambers and extensions keep their shape.
+export function kneePole(hip:T.Vector3,ankle:T.Vector3,knee:T.Vector3,foot:SegmentFrame){
+ const axis=ankle.clone().sub(hip);if(axis.lengthSq()<1e-8)return knee.clone();axis.normalize();
+ const block=knee.clone().sub(hip);block.addScaledVector(axis,-block.dot(axis));
+ const toe=new T.Vector3(1,0,0).applyQuaternion(foot.q);toe.addScaledVector(axis,-toe.dot(axis));
+ const planted=1-T.MathUtils.smoothstep(foot.p.y,.10,.22),w=.8*planted;
+ const len=Math.max(block.length(),.05);
+ const dir=(block.lengthSq()>1e-8?block.normalize():toe.clone().normalize()).multiplyScalar(1-w).addScaledVector(toe.lengthSq()>1e-8?toe.normalize():block,w);
+ if(dir.lengthSq()<1e-8)return knee.clone();
+ return hip.clone().lerp(ankle,.5).addScaledVector(dir.normalize(),len);
+}
+export function applyHandShape(rig:HumanoidRig,side:'left'|'right',shape:HandShape,weight=1){
+ const s=HAND_SHAPES[shape],w=T.MathUtils.clamp(weight,0,1);
+ const j=(n:string)=>rig.get(side+n[0].toUpperCase()+n.slice(1));
+ for(const f of FINGERS){
+  const spread=s.spread*SPREAD_SIGN[f]*D;
+  rig.setAnatomical(j(f+'Metacarpal'),s.finger[0]*D*w+rig.joints[j(f+'Metacarpal')].bind*(1-w));
+  rig.setAngles(j(f+'Proximal'),(s.finger[1]*D-rig.joints[j(f+'Proximal')].bind)*w,spread*w);
+  rig.setAngles(j(f+'Intermediate'),(s.finger[2]*D-rig.joints[j(f+'Intermediate')].bind)*w);
+  rig.setAngles(j(f+'Distal'),(s.finger[3]*D-rig.joints[j(f+'Distal')].bind)*w);
+ }
+ rig.setAngles(j('thumbMetacarpal'),s.thumb[0]*D*w,s.thumb[1]*D*w);
+ rig.setAngles(j('thumbProximal'),(s.thumb[2]*D-rig.joints[j('thumbProximal')].bind)*w);
+ rig.setAngles(j('thumbDistal'),(s.thumb[3]*D-rig.joints[j('thumbDistal')].bind)*w);
+}
+
+// Bend toes up (ball-of-foot pivot) when they would otherwise go through the floor.
+function toeContact(rig:HumanoidRig,floorY:number,b:Binding){
+ for(const t of b.toeTips){
+  const base=t.base,limit=rig.range(base).flex[0],tipY=()=>{rig.forward(base);const d=rig.position[t.joint].clone().sub(rig.position[rig.joints[t.joint].parent]).normalize();return rig.position[t.joint].y+d.y*t.length;};
+  const floor=floorY+Math.max(.004,t.restHeight-.012);
+  rig.local[base].identity();
+  if(tipY()>=floor)continue;
+  let lo=0,hi=limit;
+  rig.setAngles(base,hi);if(tipY()<floor)continue;
+  for(let k=0;k<8;k++){const mid=(lo+hi)/2;rig.setAngles(base,mid);if(tipY()<floor)lo=mid;else hi=mid;}
+  rig.setAngles(base,hi);rig.forward(base);
+ }
+}
+
+export function driveFromSegments(rig:HumanoidRig,pose:SegmentPose,options:DriveOptions={}):DriveReport{
+ const b=binding(rig),J=(n:string)=>rig.get(n);
+ for(const q of rig.local)q.identity();
+ // Root and spine.
+ rig.rootPosition.copy(pose.pelvis.p).add(b.hipsFromPelvis.clone().applyQuaternion(pose.pelvis.q));
+ rig.local[0].copy(pose.pelvis.q);rig.forward();
+ const spine:[string,T.Quaternion][]=[
+  ['spine',slerp(pose.pelvis.q,pose.abdomen.q,.5)],['spine1',pose.abdomen.q],
+  ['chest',slerp(pose.abdomen.q,pose.chest.q,.35)],['chest1',slerp(pose.abdomen.q,pose.chest.q,.7)],['upperChest',pose.chest.q],
+  ['neck',slerp(pose.chest.q,pose.neck.q,.5)],['neck1',pose.neck.q],['neck2',slerp(pose.neck.q,pose.head.q,.5)],['head',pose.head.q]];
+ for(const [n,q] of spine){rig.setWorld(J(n),q);}
+ rig.forward();
+ if(options.lookAt)for(const side of ['left','right']){const e=J(side+'Eye'),v=options.lookAt.clone().sub(rig.position[e]);if(v.lengthSq()>1e-6){const fwd=new T.Vector3(1,0,0).applyQuaternion(rig.world[e]);rig.setWorld(e,new T.Quaternion().setFromUnitVectors(fwd,v.normalize()).multiply(rig.world[e]));}}
+ const report:DriveReport={wristError:[0,0],ankleError:[0,0],clamped:0};
+ const hands=typeof options.hands==='string'?{left:options.hands,right:options.hands}:options.hands??{left:'guard',right:'guard'};
+ const solveArm=(side:'left'|'right',k:number)=>{
+  const P=(n:string)=>J(side+n);
+  const upper=pose[side+'UpperArm'],fore=pose[side+'Forearm'],glove=pose[side+'Glove'];
+  // Collarbone: carry the shoulder by the same chest-local displacement the
+  // combat socket has from its rest place, within the girdle's range.
+  const chest=pose.chest,socket=end(upper,HALF.upperArm).sub(chest.p).applyQuaternion(chest.q.clone().invert());
+  const sr=options.socketRest??COMBAT_SOCKET,delta=socket.sub(new T.Vector3(sr.x,sr.y,side==='left'?-sr.z:sr.z));if(delta.length()>.08)delta.setLength(.08);
+  const uc=J('upperChest'),clav=P('Shoulder'),arm=P('UpperArm');
+  const desired=b.shoulderRest[side].clone().add(delta).applyQuaternion(rig.world[uc]).add(rig.position[uc]);
+  const v0=rig.position[arm].clone().sub(rig.position[clav]),v1=desired.sub(rig.position[clav]);
+  rig.setWorld(clav,new T.Quaternion().setFromUnitVectors(v0.normalize(),v1.normalize()).multiply(rig.world[clav]));rig.forward(clav);
+  // Arm.
+  const wrist=end(fore,-HALF.forearm),elbow=elbowPole(rig.position[arm],wrist,end(upper,-HALF.upperArm),chest.q,side);
+  report.wristError[k]=solveLimb(rig,arm,P('UpperArmTwist'),P('LowerArm'),P('LowerArmTwist'),P('Hand'),wrist,elbow).error;
+  const gloveWorld=glove.q.clone().multiply(b.gloveRest[side].clone().invert());
+  shareTwist(rig,P('LowerArm'),P('LowerArmTwist'),gloveWorld,.45);
+  rig.setWorld(P('Hand'),slerp(rig.world[P('LowerArmTwist')],gloveWorld,options.wristFollow??.6));rig.forward(P('Hand'));
+  applyHandShape(rig,side,hands[side]);rig.forward(P('Hand'));
+  return wrist;
+ };
+ const wrists=[solveArm('left',0),solveArm('right',1)];
+ // Reach comes from the rib cage, not from pulling the arm off the body: if
+ // a block wrist is out of the skeleton's reach, turn and lean the thorax
+ // toward it (inside the spine's limits) and solve both arms again.
+ for(let pass=0;pass<2;pass++){
+  const k=report.wristError[0]>=report.wristError[1]?0:1;if(report.wristError[k]<.01)break;
+  const side=k===0?'left':'right',sh=rig.position[J(side+'UpperArm')],pivot=rig.position[J('chest')].clone();
+  const l=rig.restVector(J(side+'UpperArm'),J(side+'LowerArm')).length()+rig.restVector(J(side+'LowerArm'),J(side+'Hand')).length()-.004;
+  const want=wrists[k].clone().sub(wrists[k].clone().sub(sh).setLength(l));
+  const a=sh.clone().sub(pivot),b=want.sub(pivot);if(a.lengthSq()<1e-6||b.lengthSq()<1e-6)break;
+  const turn=new T.Quaternion().setFromUnitVectors(a.normalize(),b.normalize());
+  for(const n of ['chest1','upperChest']){const i=J(n);rig.setWorld(i,new T.Quaternion().slerp(turn,.5).multiply(rig.world[i]));rig.forward(i);}
+  wrists[0]=solveArm('left',0);wrists[1]=solveArm('right',1);
+ }
+ // Keep the gaze where the block pose had it after any thorax turn.
+ for(const [n,q] of spine.slice(5)){rig.setWorld(J(n),q);rig.forward(J(n));}
+ (['left','right'] as const).forEach((side,k)=>{
+  const P=(n:string)=>J(side+n);
+  // Leg.
+  const thigh=pose[side+'Thigh'],shin=pose[side+'Shin'],foot=pose[side+'Foot'];
+  const ankle=end(shin,-HALF.shin),knee=kneePole(rig.position[P('UpperLeg')],ankle,end(thigh,-HALF.thigh),foot);
+  report.ankleError[k]=solveLimb(rig,P('UpperLeg'),P('UpperLegTwist'),P('LowerLeg'),P('LowerLegTwist'),P('Foot'),ankle,knee).error;
+  shareTwist(rig,P('LowerLeg'),P('LowerLegTwist'),foot.q,.35);
+  rig.setWorld(P('Foot'),foot.q);rig.forward(P('Foot'));
+ });
+ if(options.toeContact!==false)toeContact(rig,options.floorY??0,b);
+ rig.forward();
+ return report;
+}
