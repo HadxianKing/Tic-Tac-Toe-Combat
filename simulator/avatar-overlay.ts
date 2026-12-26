@@ -62,7 +62,7 @@ const srgbToLinear=(u:number)=>u<=.04045?u/12.92:((u+.055)/1.055)**2.4;
 export function setLikenessColors(c:Float32Array|null){likenessColors=c;}
 export function loadLikenessColors(url='models/hadxian-hero-reference/likeness-colors.bin'){
  // Colours and the shorts texture load together; the body re-attaches once both settle.
- const shorts=likenessShorts||typeof document==='undefined'?Promise.resolve():new Promise<void>(done=>new T.TextureLoader().load(url.replace(/likeness-colors\.bin$/,'likeness-shorts.jpg'),t=>{t.flipY=false;t.colorSpace=T.SRGBColorSpace;likenessShorts=t;done();},undefined,()=>done()));
+ const shorts=likenessShorts||typeof document==='undefined'?Promise.resolve():new Promise<void>(done=>new T.TextureLoader().load(url.replace(/likeness-colors\.bin$/,'likeness-shorts.png'),t=>{t.flipY=false;t.colorSpace=T.SRGBColorSpace;likenessShorts=t;done();},undefined,()=>done()));
  likenessPromise??=Promise.all([fetch(url).then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(!b)return null;const u=new Uint8Array(b),c=new Float32Array(u.length);for(let i=0;i<u.length;i++)c[i]=srgbToLinear(u[i]/255);likenessColors=c;return c;}).catch(()=>null),shorts]).then(([c])=>c);
  return likenessPromise;
 }

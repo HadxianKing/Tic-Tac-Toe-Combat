@@ -90,7 +90,7 @@ owner's proportions and colours:
   rig is chosen; painted onto a copy of the body, so the shared template is
   untouched. The source image is not stored in the repo.
 - **Front shorts** (Hadxian model): the textured front panel uses
-  `likeness-shorts.jpg`, a 512 px bake from the same sheet (the original panel
+  `likeness-shorts.png`, a 512 px bake from the same sheet (the original panel
   texture is 96 px). The roster base model has no separate panel, so its
   shorts front stays at vertex resolution.
 - **Limits**: a painted likeness at vertex resolution, not a photoreal scan

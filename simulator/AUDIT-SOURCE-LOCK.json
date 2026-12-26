@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "2a69f8e00cb3e1ee4ce27f8564ea8f5f5d2438de",
+  "registerBlob": "c62467004cba092be40e39e6ffbb58f88fe6c04d",
   "files": [
     {
       "path": "academy.ts",
@@ -104,7 +104,7 @@
     },
     {
       "path": "avatar-overlay.ts",
-      "blob": "be14851ac02c99363fb3dd7a8d6d5ea9998a535f",
+      "blob": "a4dd6a66b09684e6c9d7033b2f361dbb876debac",
       "features": [
         "V03",
         "V05",
