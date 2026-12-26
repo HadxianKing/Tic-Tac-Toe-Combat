@@ -20,16 +20,16 @@ try{
    if(await page.locator('#referee').isChecked())await page.locator('#referee').uncheck();
    await page.selectOption('#ai','idle');await page.selectOption('#camera','orbit');
    // Hide the side panels so the stage fills the frame.
-   await page.addStyleTag({content:'#stage{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:5}'}).catch(()=>{});
+   await page.addStyleTag({content:'#stage{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:5}#view{width:100vw!important;height:100vh!important}#view canvas{width:100vw!important;height:100vh!important}'}).catch(()=>{});
    await page.evaluate(()=>window.dispatchEvent(new Event('resize')));
-   if(!(await page.evaluate(()=>window.__TTTC_STATE__().playing)))await page.locator('#play').click();
+   if(!(await page.evaluate(()=>window.__TTTC_STATE__().playing)))await page.evaluate(()=>document.getElementById('play').click());
    const status=await page.locator('#avatarLiveStatus').textContent();note(rig+': '+status);
    for(const [view,az,dist,height] of [['front',0,2.4,1.15],['side',90,2.6,1.1],['three-quarter',40,2.5,1.2],['rear-side',140,2.6,1.2]]){
     await page.evaluate(([az,dist,height])=>{clearInterval(window.__recView);window.__recView=setInterval(()=>window.__TTTC_VIEW__(az,dist,height),30);},[az,dist,height]);
     await page.waitForTimeout(2500);await page.screenshot({path:`${out}/${rig}-${view}-guard.png`});
     for(const id of ['jab','cross','leadKick','rearKick']){
-     const b=page.locator('#'+id);if(!(await b.count())||!(await b.isEnabled())){note(`${rig} ${view}: ${id} not available`);continue;}
-     await b.click();await page.waitForTimeout(id.includes('Kick')?260:150);await page.screenshot({path:`${out}/${rig}-${view}-${id}.png`});await page.waitForTimeout(1100);
+     const ok=await page.evaluate(id=>{const b=document.getElementById(id);if(!b||b.disabled)return false;b.click();return true;},id);if(!ok){note(`${rig} ${view}: ${id} not available`);continue;}
+    await page.waitForTimeout(id.includes('Kick')?260:150);await page.screenshot({path:`${out}/${rig}-${view}-${id}.png`});await page.waitForTimeout(1100);
     }
    }
    note(rig+' errors: '+(errors.join(' | ')||'none'));
