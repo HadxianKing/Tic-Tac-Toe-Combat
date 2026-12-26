@@ -31,7 +31,7 @@ export function celebrationPose(id:Celebration,p:BodyPose,forward:T.Vector3,phas
   return segmentsFromSkeleton(celebrationRig) as BodyPose;
  }
  const loaded=clips.get(id);
- if(fighter&&loaded?.full.length&&getRigMode()==='skeleton'){
+ if(fighter&&loaded?.full.length&&getRigMode()!=='blocks'){
   // With the full skeleton chosen, imported clips play on the whole body,
   // blended in and out from the fighter's current pose.
   celebrationRig??=new HumanoidRig((modelARest as any).bones,'combat');

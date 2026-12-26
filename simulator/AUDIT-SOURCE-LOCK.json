@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "ec6be89f23a7a1863b39b77ba36a926c44570a1b",
+  "registerBlob": "e9f27d3133606e568a3f77b2fe1550666b690e76",
   "files": [
     {
       "path": "academy.ts",
@@ -104,7 +104,7 @@
     },
     {
       "path": "avatar-overlay.ts",
-      "blob": "c002504c7c72bd5f4cb20a8f1c9f54cb31f5612f",
+      "blob": "10ecd240628711fada7ca60e5a537b17564dbafd",
       "features": [
         "V03",
         "V05",
@@ -175,7 +175,7 @@
     },
     {
       "path": "celebrations.ts",
-      "blob": "35fc978cfbb570c5570f08c5080fb87e5b9276ca",
+      "blob": "9db342e661606f43dd7bd63c0474fc27c42593e8",
       "features": [
         "A06",
         "V07",
@@ -471,7 +471,7 @@
     },
     {
       "path": "index.html",
-      "blob": "d8c55372db0fcb9e7d3f3d7139f86dc5708f04c2",
+      "blob": "e249201090143bd2b194d592a4280bb21e041c94",
       "features": [
         "C03",
         "C08",
@@ -488,7 +488,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "63e0ab332c9e2815eb52d3b5ec689ffac6b09aff",
+      "blob": "d73de23c4614e92dceece60bfd457b5c909819e5",
       "features": [
         "Q01",
         "Q03",
@@ -511,7 +511,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "0df7af3efb8dcd2446a5ef0024624c6b496a060e",
+      "blob": "5ff1b8dcb1c7fd261c3a24c517fb45ee004dc123",
       "features": [
         "A03",
         "A05",
@@ -740,7 +740,7 @@
     },
     {
       "path": "skeleton/humanoid.ts",
-      "blob": "b5af7ece328601b8d95ac2b3bc6205557dd2c2bf",
+      "blob": "1215ef17463108bc2d8f77005639fa1c1084b4ac",
       "features": [
         "V15"
       ]
@@ -761,7 +761,7 @@
     },
     {
       "path": "skeleton/rig.ts",
-      "blob": "adc01abdbe815767bb8f6ab0ebf8e445318796a3",
+      "blob": "cfdf3212ae083a355a33aba020a7bc233d5e8d2a",
       "features": [
         "V15"
       ]

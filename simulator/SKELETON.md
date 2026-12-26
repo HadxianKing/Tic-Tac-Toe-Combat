@@ -71,3 +71,29 @@ decision.
   skeleton moves.
 - Corrective shapes or painted weights at shoulders, elbows and knees for the
   new range of motion.
+
+## Likeness body (preview)
+
+`Body rig → Likeness body` (or `?rig=likeness`) runs the same skeleton with the
+owner's proportions and colours:
+
+- **Proportions** (`LIKENESS_LENGTH`, `LIKENESS_BULK` in `skeleton/humanoid.ts`):
+  measured from the owner's Dec 26 turnaround sheet (front, both sides, back;
+  about 7 heads tall). Factors on the Model A bones: upper arm x1.24, forearm
+  x0.865, thigh x1.064, shin x0.88, limbs about 6-10% fuller. Estimates from
+  one generated image, roughly +/-5%. Overall height stays the model's 1.82 m
+  until the owner's real height is known.
+- **Colours** (`public/models/hadxian-hero-reference/likeness-colors.bin`):
+  one sRGB byte triple per body vertex (17062), projected from the four views
+  onto the body posed standing with arms down, with a depth test, facing
+  weights and neighbour fill for unseen spots. Loaded only when the likeness
+  rig is chosen; painted onto a copy of the body, so the shared template is
+  untouched. The source image is not stored in the repo.
+- **Limits**: a painted likeness at vertex resolution, not a photoreal scan
+  (no skin texture, normal maps or hair cards; logos are soft). Gameplay keeps
+  the physics lengths, so on a full straight punch the shorter likeness arm
+  can end up to about 8 cm short of the hit glove. Aligning reach to the
+  likeness arm is a gameplay change for later.
+- **Photoreal next step**: a real 3D scan or photogrammetry capture of the
+  owner (phone scan apps or a scan studio), retopologised onto this skeleton,
+  with a texture atlas instead of vertex colours.

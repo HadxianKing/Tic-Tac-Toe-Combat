@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {humanoidJoints,nativeBasis,JOINT_LIMITS,COMBAT_SEGMENT_LENGTHS,COMBAT_BULK,type JointDef,type RestBone,type Proportions,type Side} from './humanoid';
+import {humanoidJoints,nativeBasis,JOINT_LIMITS,COMBAT_SEGMENT_LENGTHS,COMBAT_BULK,LIKENESS_LENGTH,LIKENESS_BULK,type JointDef,type RestBone,type Proportions,type Side} from './humanoid';
 
 const DEG=Math.PI/180;
 const HINGES=new Set(['elbow','knee','fingerBase','fingerMid','fingerTip','thumbMid','thumbTip','toeJoint']);
@@ -79,16 +79,18 @@ export class HumanoidRig{
   const scaleOf=(d:JointDef,i:number):T.Matrix3=>{
    if(proportions==='native')return new T.Matrix3();
    const part=torsoPart(d);
-   if(part){const s=COMBAT_BULK[part] as readonly number[];return new T.Matrix3().set(s[0],0,0,0,s[1],0,0,0,s[2]);}
+   const bulk=proportions==='likeness'?LIKENESS_BULK:COMBAT_BULK;
+   if(part){const s=bulk[part] as readonly number[];return new T.Matrix3().set(s[0],0,0,0,s[1],0,0,0,s[2]);}
    const limb=limbOf(d);
    if(limb){
     const side=d.side==='left'?'left':'right',start=defs.findIndex(x=>x.name===side+limb[0].toUpperCase()+limb.slice(1)),endName=limb==='upperArm'?'lowerArm':limb==='lowerArm'?'hand':limb==='upperLeg'?'lowerLeg':'foot';
     const end=defs.findIndex(x=>x.name===side+endName[0].toUpperCase()+endName.slice(1));
     const axis=nativeRest[end].clone().sub(nativeRest[start]),len=axis.length();axis.normalize();
-    const k=COMBAT_SEGMENT_LENGTHS[limb]/len,r=COMBAT_BULK[limb] as number;
+    const k=proportions==='likeness'?LIKENESS_LENGTH[limb]:COMBAT_SEGMENT_LENGTHS[limb]/len,r=bulk[limb] as number;
     // r*I + (k-r) * axis axis^T
     const a=axis;return new T.Matrix3().set(r+(k-r)*a.x*a.x,(k-r)*a.x*a.y,(k-r)*a.x*a.z,(k-r)*a.y*a.x,r+(k-r)*a.y*a.y,(k-r)*a.y*a.z,(k-r)*a.z*a.x,(k-r)*a.z*a.y,r+(k-r)*a.z*a.z);
    }
+   if(proportions==='likeness')return new T.Matrix3();
    if(d.side&&(d.limit==='wrist'||/thumb|index|middle|ring|little/i.test(d.name))){
     const f=this.handFrames[d.side],basis=new T.Matrix3().set(f.x.x,f.y.x,f.z.x,f.x.y,f.y.y,f.z.y,f.x.z,f.y.z,f.z.z);
     return basis.clone().multiply(new T.Matrix3().set(.94,0,0,0,.85,0,0,0,.94)).multiply(basis.clone().transpose());

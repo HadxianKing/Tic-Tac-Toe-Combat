@@ -43,7 +43,7 @@ $('restoreAvatar').onclick=async()=>{if(await avatarOverlay.loadDefault()){$('av
 $('avatarScope').onchange=()=>avatarOverlay.setScope($('avatarScope').value);
 $('avatarScope').value='roster';
 // Optional full skeleton for the anatomical body (V15); the block rig stays the default.
-{const saved=(()=>{try{return localStorage.getItem('tttc.avatarRig');}catch{return null;}})(),query=new URLSearchParams(location.search).get('rig');const rig=query??saved??'blocks';$('avatarRig').value=rig==='skeleton'?'skeleton':'blocks';avatarOverlay.setRig($('avatarRig').value);}
+{const saved=(()=>{try{return localStorage.getItem('tttc.avatarRig');}catch{return null;}})(),query=new URLSearchParams(location.search).get('rig');const rig=query??saved??'blocks';$('avatarRig').value=rig==='skeleton'||rig==='likeness'?rig:'blocks';avatarOverlay.setRig($('avatarRig').value);}
 $('avatarRig').onchange=()=>{avatarOverlay.setRig($('avatarRig').value);try{localStorage.setItem('tttc.avatarRig',$('avatarRig').value);}catch{/* private mode */}};
 const rosterReady=avatarOverlay.loadRoster();
 if(compareRequested){$('fighterVisualPanel').open=true;void rosterReady.then(()=>selectImportedMatchup()).then(ok=>{if(!ok)$('avatarScope').value='roster';});}

@@ -17,10 +17,10 @@ export type Side='left'|'right'|null;
 
 // Which body rig the anatomical skin uses: the Build 61 block glue (default)
 // or this skeleton. Chosen in the game's fighter settings (or ?rig=skeleton).
-export type RigMode='blocks'|'skeleton';
+export type RigMode='blocks'|'skeleton'|'likeness';
 let rigMode:RigMode='blocks';
 export function getRigMode():RigMode{return rigMode;}
-export function setRigMode(v:string):RigMode{rigMode=v==='skeleton'?'skeleton':'blocks';return rigMode;}
+export function setRigMode(v:string):RigMode{rigMode=v==='skeleton'||v==='likeness'?v:'blocks';return rigMode;}
 export type LimitKind=keyof typeof JOINT_LIMITS;
 export type JointDef={name:string,native:string,parent:string|null,side:Side,limit:LimitKind,
  // Native bone that defines the bone direction from this joint (distal end).
@@ -150,7 +150,13 @@ export function nativeBasis(bones:RestBone[]){
 // 'combat' stretches limbs to the physics rig lengths (and bulks torso and
 // limbs as the Build 61 calibration did), so contact volumes, reach and every
 // gameplay number stay exactly as they are while the skeleton takes over.
-export type Proportions='native'|'combat';
+export type Proportions='native'|'combat'|'likeness';
+// 'likeness': the owner's proportions measured from the Dec 26 turnaround
+// sheet (front, side and back views, ~7 heads tall), as length factors on the
+// avatar's own bones and radial bulk. Estimates from one generated image,
+// about +/-5%; arms are read from the back view where gloves hide less.
+export const LIKENESS_LENGTH={upperArm:1.24,lowerArm:.865,upperLeg:1.064,lowerLeg:.88} as const;
+export const LIKENESS_BULK={pelvis:[1.02,1,1.04],abdomen:[1.04,1,1.08],chest:[1,1,1],neck:[1,1,1],head:[1,1,1],upperArm:1.06,lowerArm:1.06,upperLeg:1.10,lowerLeg:1.10} as const;
 export const COMBAT_SEGMENT_LENGTHS={upperArm:.35,lowerArm:.31,upperLeg:.42,lowerLeg:.40} as const;
 // Torso scale in (forward, up, right); limb bulk is radial. Same values as
 // the Build 61 anatomy calibration (anatomy-rig.ts).

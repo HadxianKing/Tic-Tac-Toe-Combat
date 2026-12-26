@@ -168,7 +168,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 | V12 | Asset license gate and recovered asset exposure remediation | P | P | P0 | CC0 clip hashes present; full allowlist/raw rights gate missing; PR3 hold, owner remediation. |
 | V13 | Legacy source/asset private archive and originals | R | R | P1 | Agent reports local verified archive, no remote legacy source; private backup/readback pending. |
 | V14 | Mobile LOD, geometry/texture budget and 21-fighter FPS | P | P | P0 | Instancing/segmented budget, device profiling not established. |
-| V15 | Optional full hierarchical humanoid skeleton for the anatomical skin | P | P | P0 | Owner direction 2026-12-26: replace the 17 glued rigid blocks with a detailed humanoid skeleton that can take any human motion. 105 joints from the 163-bone Model A bind pose (clavicle, scapula, 5 spine, 3 neck, jaw, eyes, upper/lower arm and leg twist, 4 metacarpals and 15 finger joints per hand, 14 toe joints per foot) with anatomical swing/twist joint limits; hips are a free root. The combat 17-part pose steers the skeleton (spine distribution, clavicle carry, two-bone IK with hinge axes, thorax turn for reach, twist sharing, outward elbows, knees over planted toes, hand shapes, toe floor contact); skin bones are placed hierarchically from it. Combat proportions keep physics lengths, reach and contact unchanged. Physics blocks are placed from the skeleton (hit volumes) for moves authored on the skeleton: backflip and handstand celebrations, and imported VRMA/KayKit clips retargeted full-body. Opt-in: the Build 61 block glue stays the default; the skeleton is chosen in Fighter settings > Body rig (saved in the browser) or with ?rig=skeleton. Full-body playback of imported celebration clips applies only with the skeleton chosen; backflip and handstand are new celebration options in both rigs. Owner visual approval, browser/mobile performance and gameplay authored on the skeleton (strikes from motion capture) remain open. |
+| V15 | Optional full hierarchical humanoid skeleton for the anatomical skin | P | P | P0 | Owner direction 2026-12-26: replace the 17 glued rigid blocks with a detailed humanoid skeleton that can take any human motion. 105 joints from the 163-bone Model A bind pose (clavicle, scapula, 5 spine, 3 neck, jaw, eyes, upper/lower arm and leg twist, 4 metacarpals and 15 finger joints per hand, 14 toe joints per foot) with anatomical swing/twist joint limits; hips are a free root. The combat 17-part pose steers the skeleton (spine distribution, clavicle carry, two-bone IK with hinge axes, thorax turn for reach, twist sharing, outward elbows, knees over planted toes, hand shapes, toe floor contact); skin bones are placed hierarchically from it. Combat proportions keep physics lengths, reach and contact unchanged. Physics blocks are placed from the skeleton (hit volumes) for moves authored on the skeleton: backflip and handstand celebrations, and imported VRMA/KayKit clips retargeted full-body. Opt-in: the Build 61 block glue stays the default; the skeleton is chosen in Fighter settings > Body rig (saved in the browser) or with ?rig=skeleton. Full-body playback of imported celebration clips applies only with the skeleton chosen; backflip and handstand are new celebration options in both rigs. Owner visual approval, browser/mobile performance and gameplay authored on the skeleton (strikes from motion capture) remain open. Owner request 2026-12-26: a likeness body option (Body rig: Likeness body) uses proportions measured from the owner turnaround sheet (upper arm x1.24, forearm x0.865, thigh x1.064, shin x0.88 of the Model A bones, slightly fuller limbs) and vertex colours projected from its front, side and back views (public/models/hadxian-hero-reference/likeness-colors.bin, sRGB). Gameplay keeps the physics lengths, so the likeness fist can stop up to about 8 cm short of the hit glove on a full straight punch. It is a painted likeness, not a photoreal scan. |
 
 ## Presentation
 
@@ -292,7 +292,7 @@ These identifiers are present in source, not proof of actual contact, animation,
 | `fighterVisual` | arcade, athletic |
 | `modelAVariant` | personal, base |
 | `avatarScope` | roster, off, player, all, compare |
-| `avatarRig` | blocks, skeleton |
+| `avatarRig` | blocks, skeleton, likeness |
 | `lessonSelect` | Generated at runtime |
 | `fighterPreset` | Generated at runtime |
 | `preGrip` | Generated at runtime |
@@ -328,7 +328,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (171 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (172 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -501,4 +501,5 @@ Source-derived literal-name extraction (171 simulator literals, 1 asset literals
 - RIG-SKEL humanoid clips retarget onto the skeleton within joint limits
 - RIG-SKEL Model A skin follows the skeleton: wrists reach the blocks and every bone stays finite
 - RIG-SKEL backflip celebration drives hit volumes and the skin pose
+- RIG-SKEL likeness body uses the owner proportions and colours on the same skeleton
 - all 17 registered CC0 clips match source manifest and contain humanoid animation

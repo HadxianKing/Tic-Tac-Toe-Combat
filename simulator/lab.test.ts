@@ -1083,3 +1083,30 @@ test('RIG-SKEL backflip celebration drives hit volumes and the skin pose',()=>{
  const f:any={rootPosition:new T.Vector3(1,0,0)},base:any={};for(const n of ['pelvis','abdomen','chest','neck','head','leftUpperArm','leftForearm','leftGlove','rightUpperArm','rightForearm','rightGlove','leftThigh','leftShin','leftFoot','rightThigh','rightShin','rightFoot'])base[n]={p:new T.Vector3(),q:new T.Quaternion()};
  const pose=celebrationPose('backflip',base,new T.Vector3(1,0,0),.5,f);assert.ok(pose&&Object.keys(pose).length===17);assert.ok(f.tttcSkeletonPose?.local.length===105*4);
 });
+test('RIG-SKEL likeness body uses the owner proportions and colours on the same skeleton',async()=>{
+ const {LIKENESS_LENGTH}=await import('./skeleton/humanoid');const {setLikenessColors}=await import('./avatar-overlay');
+ const native=new HumanoidRig(skeletonRest(),'native'),like=new HumanoidRig(skeletonRest(),'likeness');
+ for(const side of ['left','right'])for(const [joint,child,key] of [['UpperArm','LowerArm','upperArm'],['LowerArm','Hand','lowerArm'],['UpperLeg','LowerLeg','upperLeg'],['LowerLeg','Foot','lowerLeg']] as const){
+  const a=like.index.get(side+joint)!,b=like.index.get(side+child)!,ratio=like.restVector(a,b).length()/native.restVector(a,b).length();
+  assert.ok(Math.abs(ratio-LIKENESS_LENGTH[key])<.01,side+joint+' length ratio '+ratio);
+ }
+ const bytes=readFileSync(new URL('./public/models/hadxian-hero-reference/likeness-colors.bin',import.meta.url));assert.equal(bytes.length,17062*3);
+ const colors=new Float32Array(bytes.length);bytes.forEach((v,i)=>colors[i]=v/255);setLikenessColors(colors);
+ const data=readFileSync(new URL('./public/'+ANATOMY_ASSETS.base.path,import.meta.url));
+ const {scene}=await new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'');
+ let template:any=null;scene.traverse((o:any)=>{if(o.isSkinnedMesh&&o.geometry.getAttribute('color'))template=o.geometry;});const before=template.getAttribute('color').getX(100);
+ const cal=calibrateAnatomy(scene),l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{
+  for(let i=0;i<18;i++)l.step();l.sync();const f=l.avatarFighters()[0],entry=attachAvatar(f,{root:scene,cal,identity:'Model A',modelHash:'test'},'likeness');
+  try{
+   const root=f.meshGroup.children.at(-1);let painted:any=null;root.traverse((o:any)=>{if(o.isSkinnedMesh&&o.geometry.getAttribute('color'))painted=o.geometry;});
+   assert.ok(painted!==template,'likeness paints its own copy of the body');assert.ok(Math.abs(painted.getAttribute('color').getX(100)-colors[300])<1e-6);assert.equal(template.getAttribute('color').getX(100),before,'shared template keeps its colours');
+   for(const button of ['idle','jab','leadKick','rearKick'] as const){
+    if(button!=='idle')l.action(button,button==='jab'?'neutral':'up');
+    for(let i=0;i<10;i++)l.step();l.sync();assert.ok(entry.sync());assert.ok(f.tttcSkeleton?.finite());assert.equal(f.tttcSkeleton.proportions,'likeness');
+    root.traverse((o:any)=>{if(o.isBone)assert.ok(o.matrixWorld.elements.every(Number.isFinite));});
+    for(let i=0;i<35;i++)l.step();
+   }
+   assert.ok(l.metrics().finite);
+  }finally{entry.dispose();setLikenessColors(null);}
+ }finally{l.dispose();}
+});

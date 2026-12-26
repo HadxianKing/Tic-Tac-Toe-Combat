@@ -41,7 +41,7 @@ async function readPackage(file:File,bundled=false,personal=false):Promise<Templ
 // stay the hit volumes) instead of carrying glued skin. The Build 61 block
 // glue stays the default; the skeleton is picked in the fighter settings or
 // with ?rig=skeleton (?rig=blocks forces the glue).
-export type RigDrive='skeleton'|'blocks';
+export type RigDrive='skeleton'|'blocks'|'likeness';
 try{const q=new URLSearchParams(globalThis.location?.search??'').get('rig');if(q)setRigMode(q);}catch{/* no URL outside the browser */}
 export function rigDrive():RigDrive{return getRigMode();}
 const restCache=new WeakMap<Template,RestBone[]|null>();
@@ -51,10 +51,26 @@ export function restBones(root:T.Object3D):RestBone[]{
  return out;
 }
 // One skeleton per attached fighter, built from the template's bind pose.
-function templateRig(t:Template){
+// Likeness drive: the owner's colours, projected from the turnaround sheet
+// onto the Model A body (17062 verts, sRGB, 3 bytes each; vertex colours are linear). Loaded once;
+// until it arrives the likeness body keeps the model's own colours.
+let likenessColors:Float32Array|null=null;let likenessPromise:Promise<Float32Array|null>|null=null;
+const srgbToLinear=(u:number)=>u<=.04045?u/12.92:((u+.055)/1.055)**2.4;
+export function setLikenessColors(c:Float32Array|null){likenessColors=c;}
+export function loadLikenessColors(url='models/hadxian-hero-reference/likeness-colors.bin'){
+ likenessPromise??=fetch(url).then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(!b)return null;const u=new Uint8Array(b),c=new Float32Array(u.length);for(let i=0;i<u.length;i++)c[i]=srgbToLinear(u[i]/255);likenessColors=c;return c;}).catch(()=>null);
+ return likenessPromise;
+}
+function paintLikeness(root:T.Object3D){
+ if(!likenessColors)return false;let painted=false;
+ root.traverse(o=>{if(!(o instanceof T.SkinnedMesh))return;const g=o.geometry as T.BufferGeometry,c=g.getAttribute('color');
+  if(!c||c.count*3!==likenessColors!.length)return;const geometry=g.clone();geometry.setAttribute('color',new T.BufferAttribute(likenessColors!.slice(),3));o.geometry=geometry;painted=true;});
+ return painted;
+}
+function templateRig(t:Template,proportions:'combat'|'likeness'){
  if(!restCache.has(t)){let rest:RestBone[]|null=null;try{if(t.cal.joints.length===163){const r=restBones(t.root);if(r.length===163)rest=r;}}catch{rest=null;}restCache.set(t,rest);}
  const rest=restCache.get(t);if(!rest)return null;
- try{return new HumanoidRig(rest,'combat');}catch{return null;}
+ try{return new HumanoidRig(rest,proportions);}catch{return null;}
 }
 export function attachAvatar(f:any,t:Template,drive:RigDrive=rigDrive()):Entry{
  const groups=t.cal.parts.map(p=>f[p+'Mesh'] as T.Group);
@@ -67,9 +83,10 @@ export function attachAvatar(f:any,t:Template,drive:RigDrive=rigDrive()):Entry{
  const offsets=t.cal.joints.map(j=>{const l=j.linear,o=j.offset;return new T.Matrix4().set(l[0][0],l[0][1],l[0][2],o[0],l[1][0],l[1][1],l[1][2],o[1],l[2][0],l[2][1],l[2][2],o[2],0,0,0,1);});
  const partIndex=t.cal.joints.map(j=>t.cal.parts.indexOf(j.part)),visible=groups.map(g=>g.visible);
  const inverse=new T.Matrix4(),q=new T.Quaternion(),unit=new T.Vector3(1,1,1);
- const rig=drive==='skeleton'?templateRig(t):null,skeletonOrder=rig?bones.map(b=>rig.attachments.findIndex(a=>name(a.bone)===name(b.name))):[];
+ const rig=drive==='blocks'?null:templateRig(t,drive==='likeness'?'likeness':'combat'),skeletonOrder=rig?bones.map(b=>rig.attachments.findIndex(a=>name(a.bone)===name(b.name))):[];
  if(rig&&skeletonOrder.some(i=>i<0))throw Error('Skeleton does not cover every avatar bone');
  const skeletonTargets:T.Matrix4[]=[],segments:SegmentPose={};
+ if(drive==='likeness')paintLikeness(root);
  f.meshGroup.add(root);root.visible=false;
  let disposed=false,poseValid=false;const saved=new Float64Array(groups.length*7+16);
  function fallback(){poseValid=false;root.visible=false;groups.forEach((g,i)=>g.visible=visible[i]);}
@@ -162,7 +179,9 @@ export class AvatarOverlay{
   }catch(e){if(root)releaseTemplate(t??{root,cal:{parts:[],joints:[]},identity:'rejected',modelHash:''});if(token===this.token)this.show('Vanguard rejected: '+String(e));return false;}
  }
  // Switch the body rig; fighters re-attach on the next sync.
- setRig(value:string){setRigMode(value);this.detach();}
+ setRig(value:string){const mode=setRigMode(value);this.detach();
+  // Re-attach once the likeness colours arrive so the body picks them up.
+  if(mode==='likeness'&&!likenessColors)void loadLikenessColors().then(c=>{if(c&&getRigMode()==='likeness')this.detach();});}
  setScope(value:string){this.detach();this.scope=value==='off'?'off':value==='compare'&&this.opponentTemplate?'compare':value==='all'&&this.template?'all':value==='player'&&this.template?'player':'roster';if(this.scope==='off')this.show('Legacy diagnostic geometry active');}
  async load(file:File,bundled=false,personal=false){const token=++this.token;this.show('Checking Avatar 001 package…');try{const t=await readPackage(file,bundled,personal);if(token!==this.token){releaseTemplate(t);return false;}this.install(t);this.show('Avatar 001 '+t.identity+' ready — player only');return true;}catch(e){if(token===this.token)this.show('Avatar rejected: '+String(e));return false;}}
  sync(fighters:any[]){
@@ -178,7 +197,7 @@ export class AvatarOverlay{
   const active=fighters.length>0&&ok===fighters.length;
   const player=wanted[0]?.template??null,opponent=wanted[1]?.template??null;
   const label=this.scope==='compare'?'Matchup':this.scope==='roster'?'Roster':player?.identity.startsWith('Vanguard')?'Vanguard':'Imported + roster';
-  const message=fighters.length?label+': '+ok+'/'+fighters.length+' visible · '+(active?(this.scope==='compare'?player!.identity+' vs '+opponent!.identity:player!.identity)+(rigDrive()==='skeleton'?' · full skeleton':' · block rig'):'legacy fallback active'):'Anatomical roster requires Cannon combat mode';
+  const message=fighters.length?label+': '+ok+'/'+fighters.length+' visible · '+(active?(this.scope==='compare'?player!.identity+' vs '+opponent!.identity:player!.identity)+({skeleton:' · full skeleton',likeness:' · likeness body',blocks:' · block rig'} as const)[rigDrive()]:'legacy fallback active'):'Anatomical roster requires Cannon combat mode';
   this.show(message,active,player,opponent,ok,fighters.length,wanted.map(v=>v.template?.identity??'fallback'));
  }
 }
