@@ -18,6 +18,10 @@ export type Side='left'|'right'|null;
 // Which body rig the anatomical skin uses: the Build 61 block glue (default)
 // or this skeleton. Chosen in the game's fighter settings (or ?rig=skeleton).
 export type RigMode='blocks'|'skeleton'|'likeness';
+// RIG-STANCE-002: with a skeleton body chosen, fighters stand 7 cm taller in
+// guard (knees about 25-45 degrees instead of 50-60), a natural MMA stance.
+// The block rig keeps the published Build 61 stance (0).
+export const STANCE_LIFT=.07;
 let rigMode:RigMode='blocks';
 export function getRigMode():RigMode{return rigMode;}
 export function setRigMode(v:string):RigMode{rigMode=v==='skeleton'||v==='likeness'?v:'blocks';return rigMode;}

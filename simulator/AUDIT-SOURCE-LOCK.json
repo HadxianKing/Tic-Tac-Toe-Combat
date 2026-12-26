@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "ae4cacbd5dab31d041e15fe463280b3604412079",
+  "registerBlob": "885b67dd03f7a947c016f1091bc74aa24486e0b0",
   "files": [
     {
       "path": "academy.ts",
@@ -301,7 +301,7 @@
     },
     {
       "path": "crowd.ts",
-      "blob": "1cfb2c059058aecffdbeb2c6e468b0ca24c20da0",
+      "blob": "f68d669e90b786b3514e21c18a3c1eda4c1b1dba",
       "features": [
         "A01",
         "A02",
@@ -719,7 +719,7 @@
     },
     {
       "path": "skeleton-record.mjs",
-      "blob": "e14f29f5d3f3eed16592dfd151b7ee260f9f59a2",
+      "blob": "0243ee0d12031c7d94bd76c232c054b38a11ea0d",
       "features": [
         "V15"
       ]
@@ -747,7 +747,7 @@
     },
     {
       "path": "skeleton/humanoid.ts",
-      "blob": "1215ef17463108bc2d8f77005639fa1c1084b4ac",
+      "blob": "033a68e5c938452073095966ba3f3c583b8357bb",
       "features": [
         "V15"
       ]

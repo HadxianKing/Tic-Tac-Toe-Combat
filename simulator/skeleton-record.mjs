@@ -24,7 +24,7 @@ try{
    await page.evaluate(()=>window.dispatchEvent(new Event('resize')));
    if(!(await page.evaluate(()=>window.__TTTC_STATE__().playing)))await page.evaluate(()=>document.getElementById('play').click());
    const status=await page.locator('#avatarLiveStatus').textContent();note(rig+': '+status);
-   for(const [view,az,dist,height] of [['front',0,2.4,1.15],['side',90,2.6,1.1],['three-quarter',40,2.5,1.2],['rear-side',140,2.6,1.2]]){
+   for(const [view,az,dist,height] of [['front',20,3.2,1.3],['side',90,3.0,1.15],['three-quarter',45,3.0,1.25],['rear-side',140,3.0,1.25]]){
     await page.evaluate(([az,dist,height])=>{clearInterval(window.__recView);window.__recView=setInterval(()=>window.__TTTC_VIEW__(az,dist,height),30);},[az,dist,height]);
     await page.waitForTimeout(2500);await page.screenshot({path:`${out}/${rig}-${view}-guard.png`});
     for(const id of ['jab','cross','leadKick','rearKick']){

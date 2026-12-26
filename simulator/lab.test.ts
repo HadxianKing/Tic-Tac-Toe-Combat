@@ -1123,3 +1123,11 @@ test('RIG-SKEL Model A seam fill closes the shorts slits without touching the bl
  assert.equal(seams.vertexCount,17062);assert.equal(seams.triangles.length%3,0);assert.ok(seams.triangles.length>=3*200);
  assert.ok(seams.triangles.every((v:number)=>Number.isInteger(v)&&v>=0&&v<17062));
 });
+test('RIG-SKEL skeleton bodies guard taller while the block rig keeps the published stance',async()=>{
+ const {setRigMode,STANCE_LIFT}=await import('./skeleton/humanoid');
+ const height=(mode:string)=>{setRigMode(mode);const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{for(let i=0;i<90;i++)l.step();l.sync();const f=l.avatarFighters()[0];return {lift:f.tttcStanceLift,y:f.pelvisMesh.position.y};}finally{l.dispose();}};
+ try{const blocks=height('blocks'),skeleton=height('skeleton');
+  assert.equal(blocks.lift,0);assert.equal(skeleton.lift,STANCE_LIFT);
+  assert.ok(skeleton.y-blocks.y>.04&&skeleton.y-blocks.y<.1,'pelvis rises by about the lift: '+(skeleton.y-blocks.y));
+ }finally{setRigMode('blocks');}
+});
