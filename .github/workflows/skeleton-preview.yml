@@ -6,7 +6,7 @@ name: Skeleton preview page
 on:
   push:
     branches: ['rig/humanoid-skeleton']
-    paths: ['.github/workflows/skeleton-preview.yml', 'simulator/**']
+    paths: ['.github/workflows/skeleton-preview.yml']
   workflow_dispatch:
 permissions:
   contents: read
