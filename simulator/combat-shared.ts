@@ -3,8 +3,21 @@ import type {BodyPose} from './recovery';
 import * as T from 'three';
 // Shared attack movement and contact radius; values copied from the two-fighter reference.
 export type CombatVector={x:number,z:number};
-export function attackDrive(command:CombatVector,strike:string|null,time:number,free:boolean,toward:CombatVector,allowStiff=true):CombatVector {
+// AIM-001 range assist: how far (root to root) each hand strike lands
+// cleanly, measured in the crowd runtime against a standing opponent. A
+// target up to ASSIST_RANGE beyond it draws a short step-in during the first
+// part of the strike, so a punch thrown at about the right range connects
+// without a perfectly measured distance. Further out it still misses, and
+// guards, slips and movement still stop it.
+export const STRIKE_REACH:Record<string,number>={jab:1.27,cross:1.17,leadHook:1.15,rearHook:1.05,leadBodyPunch:1.2,rearBodyPunch:1.1,leadBodyHook:1.1,rearBodyHook:1.0};
+export const ASSIST_RANGE=.15,ASSIST_WINDOW=.30;
+export function rangeAssist(strike:string|null,time:number,gap:number|undefined):number{
+ const reach=strike?STRIKE_REACH[strike]:undefined;if(reach===undefined||gap===undefined||!Number.isFinite(gap)||time>=ASSIST_WINDOW)return 0;
+ const short=gap-reach;if(short<=0||short>ASSIST_RANGE)return 0;return short/ASSIST_WINDOW;
+}
+export function attackDrive(command:CombatVector,strike:string|null,time:number,free:boolean,toward:CombatVector,allowStiff=true,gap?:number):CombatVector {
  if(!free)return /HighKick|BodyKick/.test(strike??'')?{x:0,z:0}:command;
+ const assist=rangeAssist(strike,time,gap);if(assist>0)return {x:command.x+toward.x*assist,z:command.z+toward.z*assist};
  if(/HighKick|BodyKick/.test(strike??''))return {x:0,z:0};
  if(/Leap|Gazelle|Overhand/.test(strike??'')&&time<.36)return {x:toward.x*1.8,z:toward.z*1.8};
  if(strike==='rearExtended'&&time<.32&&allowStiff)return {x:command.x+toward.x*.78,z:command.z+toward.z*.78};
@@ -31,7 +44,7 @@ export function strikeSideIndex(strike:string,southpaw=false):0|1{return (((stri
 // All values are animation calibration estimates, not measured joint angles.
 // Keep the opponent-facing gaze independent of axial rotation and rebuild both
 // arm chains from their rotated shoulders; no detached gloves or extra reach.
-export const HEAD_KICK_APEX={pelvisYaw:1.36,chestYaw:1.57,armHipBack:.075,armHipDrop:.16,armHipOut:.145,legReach:.8185,minElevation:40} as const;
+export const HEAD_KICK_APEX={pelvisYaw:1.36,chestYaw:1.57,armHipBack:.075,armHipDrop:.16,armHipOut:.145,legReach:.8185,minElevation:15} as const;
 // Exact high-kick IK keeps the ankle and knee on a connected, near-extended
 // chain. The older generic IK intentionally reserves 5 mm of reach and its
 // upward knee hint tilts the thigh above the shin. Use the open kick-side
@@ -170,7 +183,12 @@ export function applyLegStrikePose(p:BodyPose,strike:string,j:0|1,w:number,phase
           // flatten the aiming vector merely because the opponent is distant.
           const v=goal.clone().sub(hip),horizontal=v.clone().setY(0);
           if(horizontal.lengthSq()<1e-8)horizontal.copy(dir);horizontal.normalize();
-          const elevation=T.MathUtils.clamp(Math.atan2(v.y,Math.hypot(v.x,v.z)),T.MathUtils.degToRad(HEAD_KICK_APEX.minElevation),T.MathUtils.degToRad(75));
+          // AIM-002: aim the extended foot at head height, not above it. The
+          // floor is the angle that lifts a fully extended leg to the target's
+          // height, so an out-of-range head kick still passes head-high instead
+          // of sailing over the head; nearer targets use the direct line.
+          const headHeight=Math.asin(T.MathUtils.clamp(v.y/HEAD_KICK_APEX.legReach,-1,1));
+          const elevation=T.MathUtils.clamp(Math.max(Math.atan2(v.y,Math.hypot(v.x,v.z)),headHeight),T.MathUtils.degToRad(HEAD_KICK_APEX.minElevation),T.MathUtils.degToRad(75));
           const aim=horizontal.multiplyScalar(Math.cos(elevation)).addScaledVector(up,Math.sin(elevation));
           // Interpolate direction separately from extension. Linear blending
           // of ankle positions had shortened the leg through the impact window
@@ -297,7 +315,7 @@ export function armStrikeTrajectory(strike:string,j:number,w:number,progress:num
 
  return {end,elbow};
 }
-export function handStrikeTarget(strike:string){return /Body(Punch|Hook)/.test(strike)?'abdomen':strike.includes('Elbow')||/Uppercut|Hook|Extended|Leap|Overhand/.test(strike)?'head':'chest';}
+export function handStrikeTarget(strike:string){return /Body(Punch|Hook)/.test(strike)?'abdomen':strike.includes('Elbow')||/Uppercut|Hook|Extended|Leap|Overhand/.test(strike)||strike==='jab'||strike==='cross'?'head':'chest';}
 
 // Original duel leg check: actual shin interception, not a damage flag.
 export function applyLegCheckPose(p:BodyPose,j:number,d:T.Vector3,forward:T.Vector3){const s=j===0?'left':'right',up=new T.Vector3(0,1,0),hip=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?-.15:.15).applyQuaternion(p.pelvis.q)),lateral=new T.Vector3(-d.z,0,d.x),knee=hip.clone().addScaledVector(d,.30).addScaledVector(lateral,j===0?-.10:.10).addScaledVector(up,.21),ankle=knee.clone().addScaledVector(up,-.36).addScaledVector(d,-.12);

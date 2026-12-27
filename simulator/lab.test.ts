@@ -633,7 +633,7 @@ test('AUD-S08 reference strike lanes are identical across pose and body adapters
 
 import {armStrikeTrajectory,handStrikeTarget} from './combat-shared';
 import {guardGoal} from './defense';
-test('AUD-S02 shared arm paths keep original limb lengths and intended target lanes',()=>{const shoulder=new T.Vector3(0,1.4,0),dir=new T.Vector3(1,0,0);for(const s of ['leadHook','rearBodyHook','leadElbow','rearExtended','leadUppercut','rearOverhand'])for(const phase of [.25,.5,.75]){const end=new T.Vector3(.35,1.4,.1),elbow=new T.Vector3(.2,1.15,0),target=new T.Vector3(.7,1.55,0),r=armStrikeTrajectory(s,0,Math.sin(Math.PI*phase),phase,dir,shoulder,end,elbow,target);assert.ok(r.end.toArray().every(Number.isFinite));assert.ok(Math.abs(r.elbow.distanceTo(shoulder)-.35)<.02);assert.ok(Math.abs(r.end.distanceTo(r.elbow)-.31)<.02);}assert.equal(handStrikeTarget('rearBodyPunch'),'abdomen');assert.equal(handStrikeTarget('leadElbow'),'head');assert.equal(handStrikeTarget('jab'),'chest');});
+test('AUD-S02 shared arm paths keep original limb lengths and intended target lanes',()=>{const shoulder=new T.Vector3(0,1.4,0),dir=new T.Vector3(1,0,0);for(const s of ['leadHook','rearBodyHook','leadElbow','rearExtended','leadUppercut','rearOverhand'])for(const phase of [.25,.5,.75]){const end=new T.Vector3(.35,1.4,.1),elbow=new T.Vector3(.2,1.15,0),target=new T.Vector3(.7,1.55,0),r=armStrikeTrajectory(s,0,Math.sin(Math.PI*phase),phase,dir,shoulder,end,elbow,target);assert.ok(r.end.toArray().every(Number.isFinite));assert.ok(Math.abs(r.elbow.distanceTo(shoulder)-.35)<.02);assert.ok(Math.abs(r.end.distanceTo(r.elbow)-.31)<.02);}assert.equal(handStrikeTarget('rearBodyPunch'),'abdomen');assert.equal(handStrikeTarget('leadElbow'),'head');assert.equal(handStrikeTarget('jab'),'head');assert.equal(handStrikeTarget('cross'),'head');assert.equal(handStrikeTarget('leadBodyPunch'),'abdomen');});
 test('AUD-S10 shared guard goal moves to body only for body/straight kicks',()=>{const h=new T.Vector3(0,1.7,0),a=new T.Vector3(0,1.1,0),d=new T.Vector3(1,0,0);assert.ok(guardGoal(h,a,d,0,'leadBodyKick').y<guardGoal(h,a,d,0,'leadHighKick').y);assert.ok(guardGoal(h,a,d,0,null).z<guardGoal(h,a,d,1,null).z);});
 
 import {applyLegCheckPose} from './combat-shared';
@@ -866,9 +866,10 @@ test('KP-HK-001 real rendered high kicks retain an upward aligned leg and outsid
      l.sync();assert.ok(entry.sync());const p=l.rigPose()!,root=f.meshGroup.children.at(-1),b=(name:string)=>root.getObjectByName(name+suffix).getWorldPosition(new T.Vector3());
      const hip=b('upperleg01'),knee=b('lowerleg01'),ankle=b('foot'),toe=b('toe1-2'),wrist=b('wrist'),thigh=knee.clone().sub(hip),shin=ankle.clone().sub(knee),dir=l.position(1).sub(l.position(0)).setY(0).normalize(),lat=new T.Vector3(-dir.z,0,dir.x);
      const why=count+' '+button+' '+(close?'contact':'miss')+' phase '+phase.toFixed(3);
-     assert.ok(elevation(thigh)>35&&elevation(shin)>34,why+' native thigh/shin elevation '+elevation(thigh)+'/'+elevation(shin));
+     // Owner review 2026-12-27 (AIM-002): head kicks travel at head height instead of above it, so the leg rises less steeply.
+     assert.ok(elevation(thigh)>20&&elevation(shin)>18,why+' native thigh/shin elevation '+elevation(thigh)+'/'+elevation(shin));
      assert.ok(thigh.angleTo(shin)<.23,why+' rendered thigh and shin must align within ~13°');
-     assert.ok(elevation(toe.clone().sub(knee))>35,why+' knee-to-toe alignment must continue upward '+elevation(toe.clone().sub(knee)));
+     assert.ok(elevation(toe.clone().sub(knee))>18,why+' knee-to-toe alignment must continue upward '+elevation(toe.clone().sub(knee)));
      assert.ok(ankle.y>l.avatarFighters()[1].currentPoseTarget.head.p.y-.12,why+' native ankle must reach head height even on a miss');
      const rel=wrist.clone().sub(hip);
      assert.ok(sign*rel.dot(lat)>.06&&rel.dot(dir)<.025&&rel.dot(dir)>-.18&&rel.y<-.06,why+' hand must be outside and slightly behind hip');
@@ -913,7 +914,7 @@ test('KP-HK-001 pinned Hadxian and Vanguard native joint and toe alignment in li
       l.sync();assert.ok(entry.sync());const root=f.meshGroup.children.at(-1),b=(kind:string)=>root.getObjectByName(template.identity==='Vanguard'?'mixamorig'+(suffix==='L'?'Left':'Right')+({hip:'UpLeg',knee:'Leg',toe:'Toe_End',wrist:'Hand'} as Record<string,string>)[kind]:({hip:'upperleg01',knee:'lowerleg01',toe:'toe1-2',wrist:'wrist'} as Record<string,string>)[kind]+suffix).getWorldPosition(new T.Vector3());
       const hip=b('hip'),knee=b('knee'),toe=b('toe'),wrist=b('wrist'),dir=l.position(1).sub(l.position(0)).setY(0).normalize(),lat=new T.Vector3(-dir.z,0,dir.x);
       if(phase<.17){const head=root.getObjectByName(template.identity==='Vanguard'?'mixamorigHead':'head').getWorldPosition(new T.Vector3()),r=wrist.clone().sub(head);assert.ok(sign*r.dot(lat)<-.035,template.identity+' native wrist crosses face, '+(sign*r.dot(lat)));assert.ok(toe.y<.18,template.identity+' planted kick foot during load');continue;}
-      assert.ok(elevation(knee.clone().sub(hip))>35&&elevation(toe.clone().sub(knee))>35,template.identity+' rising native leg and toes '+elevation(knee.clone().sub(hip))+'/'+elevation(toe.clone().sub(knee)));
+      assert.ok(elevation(knee.clone().sub(hip))>20&&elevation(toe.clone().sub(knee))>18,template.identity+' rising native leg and toes '+elevation(knee.clone().sub(hip))+'/'+elevation(toe.clone().sub(knee)));
       const rel=wrist.sub(hip);assert.ok(sign*rel.dot(lat)>.06&&rel.dot(dir)<.025&&rel.dot(dir)>-.18&&rel.y<-.06,template.identity+' outside-hip native wrist');
      }
      assert.equal(l.metrics().totalHits,0);
@@ -1153,4 +1154,33 @@ test('RIG-SKEL skeleton body holds through clinch, grappling and a knockdown wit
    assert.ok(l.metrics().finite);
   }finally{entry.dispose();}
  }finally{l.dispose();}
+});
+// AIM: owner review 2026-12-27 — head kicks travel forward at head height and
+// hand strikes forgive a slightly long range, while true misses stay misses.
+import {rangeAssist,STRIKE_REACH,ASSIST_RANGE,HEAD_KICK_APEX} from './combat-shared';
+function strikeAt(button:string,gesture:string,gap:number){
+ const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{
+  for(let i=0;i<30;i++)l.step();
+  for(let k=0;k<600;k++){const d=l.position(0).distanceTo(l.position(1));if(Math.abs(d-gap)<.02)break;const v=l.position(1).sub(l.position(0)).setY(0).normalize().multiplyScalar(d>gap?1:-1);l.step({x:v.x,z:v.z});}
+  for(let i=0;i<20;i++)l.step();
+  const hits=l.metrics().totalHits,f=l.avatarFighters();l.action(button as any,gesture as any);let top=-9,head=0,saw=false;
+  for(let k=0;k<100;k++){l.step();const a=l.metrics().action;if(a.punch)saw=true;else if(saw)break;const p=f[0].currentPoseTarget,q=f[1].currentPoseTarget;if(!p||!q||!a.punch)continue;
+   for(const s of ['left','right'])top=Math.max(top,p[s+'Foot'].p.y);head=q.head.p.y;}
+  return {hit:l.metrics().totalHits>hits,top,head,finite:l.metrics().finite};
+ }finally{l.dispose();}
+}
+test('AIM-001 range assist steps in only for a slightly long hand strike',()=>{
+ assert.equal(rangeAssist('jab',.05,STRIKE_REACH.jab-.05),0);assert.ok(rangeAssist('jab',.05,STRIKE_REACH.jab+.08)>0);
+ assert.equal(rangeAssist('jab',.05,STRIKE_REACH.jab+ASSIST_RANGE+.02),0);assert.equal(rangeAssist('jab',.4,STRIKE_REACH.jab+.08),0);
+ assert.equal(rangeAssist('leadHighKick',.05,1.5),0);assert.equal(rangeAssist('jab',.05,undefined),0);
+ const near=strikeAt('jab','neutral',1.34),far=strikeAt('jab','neutral',1.6);assert.ok(near.hit,'jab a little long still connects');assert.ok(!far.hit,'jab well out of range misses');
+});
+test('AIM-002 head kicks reach forward at head height and still miss when clearly out of range',()=>{
+ assert.ok(HEAD_KICK_APEX.minElevation<=20);
+ for(const button of ['leadKick','rearKick']){
+  const mid=strikeAt(button,'up',1.25),far=strikeAt(button,'up',1.62);
+  assert.ok(mid.finite&&far.finite);assert.ok(mid.hit,button+' head kick at mid range lands');
+  assert.ok(mid.top<mid.head+.14,button+' foot stays at head height, not over it: '+(mid.top-mid.head).toFixed(3));
+  assert.ok(!far.hit,button+' clearly out of range misses');assert.ok(far.top>far.head-.10,button+' a missed head kick still passes head-high: '+(far.top-far.head).toFixed(3));
+ }
 });
