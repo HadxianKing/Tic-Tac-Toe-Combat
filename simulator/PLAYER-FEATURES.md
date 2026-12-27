@@ -78,6 +78,8 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-56 | Extras | Motion preview and full-body rig retarget | ui:motionSelect; ui:motionRetarget |
 | PF-57 | Extras | Physics panel: speed, single step, push test and release | ui:speed; ui:step; ui:perturb |
 | PF-58 | Look | Stock fighters have painted faces (brows, lids, lips, irises) | manual: faces read in the review stills |
+| PF-59 | Grappling | On the ground no skin sinks into the mat, with you on top or underneath | lab:MAT-001/VOL-004 grappling skin stays above the mat |
+| PF-60 | Grappling | A third fighter steps back out of a pair on the ground instead of standing in them | lab:MAT-001/VOL-004 grappling skin stays above the mat and a third fighter stays out of the pair |
 
 ## Retired on purpose
 

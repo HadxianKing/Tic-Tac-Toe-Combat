@@ -4057,7 +4057,8 @@
     "2026-12-27 owner review: GRP-014 knee on belly: left knee on the belly with the left hand on the stomach, right leg posted out toward the head, mirrored on the other side; GRP-015 mount's second row throws lead and rear elbows; GRP-016 ground strikes land on the body's surface and arc over it, and a sweep test keeps every limb out of the other body; CLN-002 long-range ties lean in from the hips so the elbows bend; FACE-001 stock fighters get brows, lid lines, lips and irises.",
     "2026-12-27 self-review sweep: REF-002 the referee fades to a ghost whenever he stands between the camera and the player's fight, in every camera and when paused; CAM-004 ground Fighter POV looks at the opponent's body; QA-001 the review switch can start the takedown itself so forced positions hold against an idle opponent.",
     "2026-12-27 sweep pass 2: GRP-015 the mounted elbow bends the top fighter down from the hips and drives the elbow at the face; CAM-004 the ground POV eye lifts and keeps 0.75 m from the opponent so it never sits inside him.",
-    "2026-12-27 owner review: VOL-001/002 body volumes fitted to the skin, an overlap alarm every step and a resolver that moves hands, elbows, knees and feet out of the other fighter; CAGE-001 ground pairs stay inside the cage; GRP-017 knee on belly posts the other leg out in a T; GRP-018 joystick up steps back a position in every ground sequence and stands up from half guard; CLN-003 the knob turns green in clinch range and one tap clinches; PLAYER-FEATURES.md is the permanent player feature list, checked before every test run."
+    "2026-12-27 owner review: VOL-001/002 body volumes fitted to the skin, an overlap alarm every step and a resolver that moves hands, elbows, knees and feet out of the other fighter; CAGE-001 ground pairs stay inside the cage; GRP-017 knee on belly posts the other leg out in a T; GRP-018 joystick up steps back a position in every ground sequence and stands up from half guard; CLN-003 the knob turns green in clinch range and one tap clinches; PLAYER-FEATURES.md is the permanent player feature list, checked before every test run.",
+    "2026-12-27 round 4: skin checked against the mat (MAT-001: feet turn and legs swing up so no skin sinks under the mat), knee on belly rebuilt with the knee placed on the belly and the shin across it (GRP-019), no standing stance on the ground, third fighter ejected from a ground pair (VOL-004), mat and self overlap in the alarm, likeness body on by default."
    ]
   }
  ],
@@ -4701,7 +4702,8 @@
    "VOL-002 every ground position on both sides, with strikes from either fighter, ends with nothing inside the other body",
    "VOL-002 live arena: holding half guard and switching mount to knee on belly keeps limbs out of the other body",
    "CAGE-001 ground pairs stay inside the cage while turning at the fence",
-   "GRP-018 joystick up steps back through every ground sequence"
+   "GRP-018 joystick up steps back through every ground sequence",
+   "MAT-001/VOL-004 grappling skin stays above the mat and a third fighter stays out of the pair"
   ],
   "assetTestNames": [
    "all 17 registered CC0 clips match source manifest and contain humanoid animation"

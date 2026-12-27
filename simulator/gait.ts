@@ -100,6 +100,16 @@ export function resolveGroundMovement(from:T.Vector3,to:T.Vector3,obstacles:Grou
  }
  return at.setY(to.y);
 }
+// VOL-004: a standing fighter already too close to a pair on the ground (a
+// takedown landed beside him) steps back out, a little each frame, so his feet
+// and legs never stand in the grounded bodies.
+export function ejectFromGround(root:T.Vector3,pose:BodyPose|undefined,velocity:T.Vector3,obstacles:GroundObstacle[],arena:number,clearance=.40,rate=.04){
+ const at=root.clone().setY(0),push=new T.Vector3();
+ for(const o of obstacles){const q=groundNearest(at,o),d=at.distanceTo(q),need=clearance+o.radius;if(d>=need)continue;const n=d<1e-6?at.clone().normalize():at.clone().sub(q).divideScalar(d);if(n.lengthSq()<1e-9)n.set(1,0,0);push.addScaledVector(n,need-d);}
+ if(push.lengthSq()<1e-10)return false;if(push.length()>rate)push.setLength(rate);
+ const next=constrainArena(at.clone().add(push),arena),correction=next.sub(at);root.add(correction);if(pose)for(const v of Object.values(pose))v.p.add(correction);
+ const normal=correction.clone().normalize(),inward=velocity.dot(normal);if(inward<0)velocity.addScaledVector(normal,-inward);return true;
+}
 export function clipGroundRoot(from:T.Vector3,root:T.Vector3,pose:BodyPose|undefined,velocity:T.Vector3,obstacles:GroundObstacle[],arena:number){
  const allowed=resolveGroundMovement(from,root,obstacles,arena),correction=allowed.clone().sub(root);
  if(correction.lengthSq()<1e-12)return false;

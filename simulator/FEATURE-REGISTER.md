@@ -328,7 +328,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (191 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (192 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -521,4 +521,5 @@ Source-derived literal-name extraction (191 simulator literals, 1 asset literals
 - VOL-002 live arena: holding half guard and switching mount to knee on belly keeps limbs out of the other body
 - CAGE-001 ground pairs stay inside the cage while turning at the fence
 - GRP-018 joystick up steps back through every ground sequence
+- MAT-001/VOL-004 grappling skin stays above the mat and a third fighter stays out of the pair
 - all 17 registered CC0 clips match source manifest and contain humanoid animation
