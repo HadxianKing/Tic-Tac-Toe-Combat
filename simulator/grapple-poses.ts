@@ -11,7 +11,9 @@ export function grapplePose(base:BodyPose,anchor:T.Vector3,forward:T.Vector3,sta
  const center=anchor.clone().setY(0),point=(x:number,y:number,z:number)=>center.clone().addScaledVector(F,x).addScaledVector(U,y).addScaledVector(R,z);
  const kneeBelly=stage===4&&advanced==='knee-on-belly';
  // Rear body lock is a standing position: knees keep an athletic bend (owner review GRP-002).
- const h=kneeBelly&&top?.72:top?[.57,.67,.81,.86,.55,.47][stage]:[.25,.46,.50,.86,.20,.36][stage];
+ // Top half guard kneels on both knees, shins back along the mat; the bottom
+ // fighter's legs wrap the top's one trapped leg, a foot each side of it (owner review GRP-006).
+ const h=kneeBelly&&top?.72:top?[.50,.67,.81,.86,.55,.47][stage]:[.25,.46,.50,.86,.20,.36][stage];
  const x=kneeBelly&&top?-.02:top?[-.17,-.34,-.38,-.37,.03,-.32][stage]:[.17,.05,.04,.03,.10,.03][stage];
  const hip=point(x,h,kneeBelly&&top?.29:0);
  const pitch=kneeBelly&&top?.18:top?[.85,.78,.40,.08,.36,.38][stage]:[-1.36,1.30,.22,.04,-1.48,.68][stage];
@@ -34,9 +36,9 @@ export function grapplePose(base:BodyPose,anchor:T.Vector3,forward:T.Vector3,sta
   // Hip sockets sit in the turned pelvis, not on fixed world axes.
   const legStart=c?p[th].p.clone().add(new T.Vector3(0,l[2]/2,0).applyQuaternion(p[th].q)):hip.clone().addScaledVector(Rl,sign*.14).add(new T.Vector3(0,-.05,0).applyAxisAngle(pitchAxis,pitch));
   const fp=(x:number,y:number,z:number)=>point(x,y,z*mirror);
-  const foot=kneeBelly&&top?j===0?fp(-.02,.24,-.04):fp(-.48,.07,.57):stage===4?top?fp(-.15,.08,sign*.40):fp(-.57,.09,sign*.22):stage===5?top?fp(.14,.23,sign*.20):fp(-.15,.08,sign*.25):stage===0&&!top?fp(-.26,.13,j===0?-.19:.32):stage===1?fp(x-.50+(!top&&crawlPhase?Math.sin(crawlPhase+j*Math.PI)*.10:0),.07,sign*.23):stage===2&&!top?j===1?fp(x-.44,.07,sign*.15):fp(x+.38,.07,sign*.19):stage===2&&j===1?fp(x-.38,.07,sign*.23):fp(x+.15,.07,sign*.20);
+  const foot=kneeBelly&&top?j===0?fp(-.02,.24,-.04):fp(-.48,.07,.57):stage===4?top?fp(-.15,.08,sign*.40):fp(-.57,.09,sign*.22):stage===5?top?fp(.14,.23,sign*.20):fp(-.15,.08,sign*.25):stage===0&&!top?j===0?fp(-.33,.12,-.32):fp(-.30,.10,-.06):stage===1?fp(x-.50+(!top&&crawlPhase?Math.sin(crawlPhase+j*Math.PI)*.10:0),.07,sign*.23):stage===0&&top?fp(x-.44,.07,sign*.22):stage===2&&!top?j===1?fp(x-.44,.07,sign*.15):fp(x+.38,.07,sign*.19):stage===2&&j===1?fp(x-.38,.07,sign*.23):fp(x+.15,.07,sign*.20);
   // Knees bend the way the body faces; on one knee the back knee goes to the mat.
-  limb(th,sh,ft,legStart,foot,l[2],l[3],(stage===0||stage===4)&&!top?U.clone().addScaledVector(Rl,sign*.35):stage===2&&!top&&j===1?U.clone().negate().addScaledVector(localF,.3):localF);
+  limb(th,sh,ft,legStart,foot,l[2],l[3],(stage===0||stage===4)&&!top?U.clone().addScaledVector(Rl,sign*.35):(stage===2&&!top&&j===1)||(stage===0&&top)?U.clone().negate().addScaledVector(localF,.3):localF);
   p[ft].q.copy(base[ft].q).premultiply(yaw);
   const shoulder=p[a].p.clone().add(p[a].p.clone().sub(p[b].p).normalize().multiplyScalar(l[0]/2));
   let goal=kneeBelly&&top?point(j===0?.32:-.30,.42,j===0?.06:.27):stage===4?top?point(.42,.45,sign*.28):point(.47,.37,sign*.15):stage===5?top?point(.36,.70,sign*.18):point(.45,.62,sign*.21):top?point(stage===0?.17:.13,stage===0?.40:stage===1?.55:stage===2?.84:1.03,sign*.18):stage===1?point(.43+(crawlPhase?Math.sin(crawlPhase+j*Math.PI)*.13:0),.10,sign*.26):stage===0?point(.06,.46,sign*.24):point(.27,stage===2?.86:1.34,sign*.21);

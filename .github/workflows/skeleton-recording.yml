@@ -3,7 +3,7 @@ name: Skeleton browser recording
 # the fighter body to the evidence/skeleton-recording branch for review.
 on:
   push:
-    branches: ['rig/humanoid-skeleton','combat/grapple-legs']
+    branches: ['rig/humanoid-skeleton','combat/grapple-legs','combat/half-guard-knees']
     paths: ['.github/workflows/skeleton-recording.yml', 'simulator/**']
   workflow_dispatch:
 permissions:
@@ -14,7 +14,7 @@ concurrency:
 jobs:
   record:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: simulator
@@ -46,7 +46,8 @@ jobs:
           npm run preview -- --port 4173 >/tmp/tttc-preview.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           npx playwright-core install ffmpeg
-          node skeleton-record.mjs
+          TTTC_RIGS=likeness node skeleton-record.mjs
+          node skeleton-review.mjs
       - name: Save to the evidence branch
         run: |
           src="$(pwd)/avatar-evidence/skeleton-record"

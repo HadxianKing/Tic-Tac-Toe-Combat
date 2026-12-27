@@ -1202,6 +1202,8 @@ test('GRP-001/002/005 ground and get-up legs stay in their hip sockets on the ri
   // Rear body lock is standing with bent knees; one knee puts the back knee on the mat.
   for(const top of [true,false]){const p=grapplePose(base,anchor,fw,3,top,'cannon') as any;for(const s of ['left','right'])assert.ok(knee(p,s)>25,'rear body lock knee bend '+knee(p,s).toFixed(0));}
   const kneel=grapplePose(base,anchor,fw,2,false,'cannon') as any;assert.ok(end(kneel.rightThigh,-.21).y<.14,'one-knee back knee height '+end(kneel.rightThigh,-.21).y.toFixed(2));assert.ok(knee(kneel,'left')>60);
+  // GRP-006: top half guard kneels on both knees.
+  const half=grapplePose(base,anchor,fw,0,true,'cannon') as any;for(const s of ['left','right'])assert.ok(end(half[s+'Thigh'],-.21).y<.10,'top half guard '+s+' knee height '+end(half[s+'Thigh'],-.21).y.toFixed(2));
   const frames=recoveryFrames(base,fw,'cannon') as any[];frames.forEach((p,k)=>check(p,'get-up frame '+k));
   assert.ok(end(frames[1].rightThigh,-.21).y<.24,'technical stand-up tucks the free knee toward the mat');
  }finally{l.dispose();}
