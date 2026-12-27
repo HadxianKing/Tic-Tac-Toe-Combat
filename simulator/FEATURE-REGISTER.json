@@ -4670,7 +4670,9 @@
    "RIG-SKEL Model A seam fill closes the shorts slits without touching the block rig body",
    "RIG-SKEL skeleton bodies guard taller while the block rig keeps the published stance",
    "RIG-SKEL only the owner fighter takes the likeness; other bodies stay themselves on the skeleton",
-   "RIG-SKEL skeleton body holds through clinch, grappling and a knockdown with stance and life faded on the ground"
+   "RIG-SKEL skeleton body holds through clinch, grappling and a knockdown with stance and life faded on the ground",
+   "AIM-001 range assist steps in only for a slightly long hand strike",
+   "AIM-002 head kicks reach forward at head height and still miss when clearly out of range"
   ],
   "assetTestNames": [
    "all 17 registered CC0 clips match source manifest and contain humanoid animation"
@@ -4829,6 +4831,7 @@
    "summary": "Baseline 8bb7d2d CI 49074899718 full success: 170/170 tests, 197 replay rows, zero errors, 133 comparable comparisons, 8 contact disagreements. Unified public pin a6356414 deployment 49074978908 success. Shared Cannon foot planning and close-to-extended grip target geometry candidate.",
    "prior": "8bb7d2d5d19fd8dc273349010007eb5c445f480b"
   },
-  "2026-12-26 V15: full humanoid skeleton candidate on branch rig/humanoid-skeleton; not merged, owner review required."
+  "2026-12-26 V15: full humanoid skeleton candidate on branch rig/humanoid-skeleton; not merged, owner review required.",
+  "2026-12-27 AIM-001/AIM-002 (owner review: head kicks too high, hitting too strict): head kicks aim the extended foot at head height (elevation floor from target height, minElevation 15) instead of a 40 degree floor; jab and cross aim at the head; hand strikes step in up to 15 cm when slightly out of reach (crowd runtime). Branch combat/strike-aim, owner review pending."
  ]
 }
