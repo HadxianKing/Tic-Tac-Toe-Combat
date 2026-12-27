@@ -328,7 +328,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (181 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (182 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -511,4 +511,5 @@ Source-derived literal-name extraction (181 simulator literals, 1 asset literals
 - GRP-001/002/005 ground and get-up legs stay in their hip sockets on the right side and bend
 - GRP-003 kneeling or a body turned away from the fighter\
 - REF-001 referee watches from outside the camera line and from the far side
+- GRP-011/013 half guard on either side: both bottom legs lock round one top leg; the other knee is by the stomach
 - all 17 registered CC0 clips match source manifest and contain humanoid animation

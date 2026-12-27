@@ -293,6 +293,11 @@ export function driveFromSegments(rig:HumanoidRig,pose:SegmentPose,options:Drive
   const thigh=pose[side+'Thigh'],shin=pose[side+'Shin'],foot=stance?stance[side]:pose[side+'Foot'];
   const ankle=end(shin,-HALF.shin);if(stance)ankle.y+=stance[side].lift;const knee=kneePole(rig.position[P('UpperLeg')],ankle,end(thigh,-HALF.thigh),foot);
   report.ankleError[k]=solveLimb(rig,P('UpperLeg'),P('UpperLegTwist'),P('LowerLeg'),P('LowerLegTwist'),P('Foot'),ankle,knee).error;
+  // GRP-010: a knee never sinks into the mat. If the solve put it below the
+  // floor, turn the bend about the hip-to-ankle line until the knee clears it.
+  {const fl=(options.floorY??0)+.07,kp=rig.position[P('LowerLeg')];if(options.toeContact!==false&&kp.y<fl){const hp=rig.position[P('UpperLeg')].clone(),ax=ankle.clone().sub(hp);if(ax.lengthSq()>1e-6){ax.normalize();const mid=hp.clone().addScaledVector(ax,kp.clone().sub(hp).dot(ax)),arm=kp.clone().sub(mid);let best:T.Vector3|null=null;
+   for(const deg of [20,-20,40,-40,60,-60,80,-80,100,-100]){const c=mid.clone().add(arm.clone().applyAxisAngle(ax,deg*Math.PI/180));if(c.y>=fl){best=c;break;}}
+   if(best)report.ankleError[k]=solveLimb(rig,P('UpperLeg'),P('UpperLegTwist'),P('LowerLeg'),P('LowerLegTwist'),P('Foot'),ankle,best).error;}}}
   shareTwist(rig,P('LowerLeg'),P('LowerLegTwist'),foot.q,.35);
   rig.setWorld(P('Foot'),foot.q);rig.forward(P('Foot'));
  });

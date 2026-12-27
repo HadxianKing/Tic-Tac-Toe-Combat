@@ -11,7 +11,7 @@ const CAMS=['arcade','referee','cinematic','fixed','orbit','firstperson'];
 const moments=[];const log=[];const note=(m)=>{log.push(m);console.log(m);};
 // scenario:mode:opponent[:escape] - escape holds Up whenever the player is on the bottom, so
 // every stage of getting back up is reached.
-const scenarios=(process.env.TTTC_REVIEW||'strikes:play:idle,grapple:play:grappler,escape:play:grappler:escape,groundpound:play:ground-pound,mma:play:profile:escape,watch:watch:profile').split(',').map(s=>s.split(':'));
+const scenarios=(process.env.TTTC_REVIEW||'strikes:play:idle,positions:play:grappler:force:1,positions1v2:play:grappler:force:2,grapple:play:grappler,escape:play:grappler:escape,groundpound:play:ground-pound,mma:play:profile:escape,watch:watch:profile').split(',').map(s=>s.split(':'));
 const state=page=>page.evaluate(()=>{const s=window.__TTTC_STATE__?.(),m=s?.metrics??{};const g=m.grapple;
  return {g:g?{active:g.active,top:g.top,stage:g.stage,advanced:g.advanced}:null,mode:m.action?.mode??null,punch:m.action?.punch??null,downs:m.arenaEvents?.knockdowns??null,takedowns:m.arenaEvents?.takedowns??null,msg:(document.getElementById('status')?.textContent??'').slice(0,80)};});
 const keyOf=s=>[s.g?.active?s.g.stage+'/'+s.g.top:'standing',s.mode,s.downs,s.takedowns].join('|');
@@ -24,16 +24,16 @@ async function shoot(page,scn,label){
  if(wasPlaying)await page.evaluate(()=>document.getElementById('play').click());
  moments.push({scenario:scn,id,label,state:st,files});note(`${id} ${label} ${JSON.stringify(st)}`);
 }
-const press=(page,id)=>page.evaluate(async id=>{const b=document.getElementById(id);if(!b||b.disabled||b.offsetParent===null)return false;const o={button:0,pointerId:1,pointerType:'touch',bubbles:true,cancelable:true};b.dispatchEvent(new PointerEvent('pointerdown',o));await new Promise(r=>setTimeout(r,90));b.dispatchEvent(new PointerEvent('pointerup',o));return true;},id);
+const press=(page,id)=>page.evaluate(async id=>{if(id==='clinch'){/* CLN-001: double tap the joystick knob */const j=document.getElementById('joystick'),r=j.getBoundingClientRect(),o={button:0,pointerType:'touch',bubbles:true,cancelable:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2};if(document.getElementById('clinch').disabled)return false;for(let i=0;i<2;i++){j.dispatchEvent(new PointerEvent('pointerdown',{...o,pointerId:60+i}));await new Promise(r=>setTimeout(r,40));j.dispatchEvent(new PointerEvent('pointerup',{...o,pointerId:60+i}));await new Promise(r=>setTimeout(r,80));}return true;}const b=document.getElementById(id);if(!b||b.disabled||b.offsetParent===null)return false;const o={button:0,pointerId:1,pointerType:'touch',bubbles:true,cancelable:true};b.dispatchEvent(new PointerEvent('pointerdown',o));await new Promise(r=>setTimeout(r,90));b.dispatchEvent(new PointerEvent('pointerup',o));return true;},id);
 try{
- for(const [scn,mode,ai,flag] of scenarios){
+ for(const [scn,mode,ai,flag,count] of scenarios){
   const context=await browser.newContext({viewport:{width:440,height:956},deviceScaleFactor:2,isMobile:true,hasTouch:true});const page=await context.newPage();
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   try{
    await page.goto('http://127.0.0.1:4173/?diagnostics=1&rig=likeness');
    await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready,{},{timeout:90000});
    await page.selectOption('#gameMode',mode).catch(e=>note(scn+' mode: '+e.message));
-   await page.selectOption('#crowdCount','1').catch(()=>{});
+   await page.selectOption('#crowdCount',count||'1').catch(()=>{});
    await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready,{},{timeout:60000});
    if(!(await page.locator('#referee').isChecked().catch(()=>true)))await page.locator('#referee').check().catch(()=>{});
    await page.selectOption('#ai',ai).catch(e=>note(scn+' ai: '+e.message));
@@ -46,6 +46,15 @@ try{
     for(const [id,hold] of [['jab',170],['cross',190],['leadHook',200],['rearHook',210],['leadKick',280],['rearKick',300],['clinch',900]]){
      await page.waitForTimeout(900);const ok=await press(page,id);if(!ok){note(`${scn} ${id} not available`);continue;}
      await page.waitForTimeout(hold);await shoot(page,scn,id);await page.waitForTimeout(1200);
+    }
+   }else if(flag==='force'){
+    // QA-001: take every ground position (and both half guard sides) through the
+    // review-only switch, since a live opponent rarely reaches them all.
+    let down=false;for(let t=0;t<240&&!down;t++){await page.waitForTimeout(500);down=!!(await state(page)).g?.active;}
+    if(!down){note(scn+' no takedown reached');}
+    else for(const [stage,adv,side,label] of [[0,null,1,'half guard, left leg trapped'],[0,null,-1,'half guard, right leg trapped'],[1,null,null,'turtle'],[2,null,null,'one knee'],[3,null,null,'rear body lock'],[4,'mount',null,'mount'],[4,'knee-on-belly',null,'knee on belly'],[5,null,null,'back control']]){
+     const ok=await page.evaluate(([a,b,c])=>window.__TTTC_GROUND__?.(a,b??undefined,c??undefined),[stage,adv,side]);if(!ok){note(scn+' could not set '+label);continue;}
+     await page.waitForTimeout(1100);await shoot(page,scn,label);
     }
    }else{
     let last=keyOf(await state(page)),lastShot=Date.now(),holding=false;const end=Date.now()+Number(process.env.TTTC_REVIEW_SECONDS||110)*1000;await shoot(page,scn,'start');

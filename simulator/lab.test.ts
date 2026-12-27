@@ -866,10 +866,10 @@ test('KP-HK-001 real rendered high kicks retain an upward aligned leg and outsid
      l.sync();assert.ok(entry.sync());const p=l.rigPose()!,root=f.meshGroup.children.at(-1),b=(name:string)=>root.getObjectByName(name+suffix).getWorldPosition(new T.Vector3());
      const hip=b('upperleg01'),knee=b('lowerleg01'),ankle=b('foot'),toe=b('toe1-2'),wrist=b('wrist'),thigh=knee.clone().sub(hip),shin=ankle.clone().sub(knee),dir=l.position(1).sub(l.position(0)).setY(0).normalize(),lat=new T.Vector3(-dir.z,0,dir.x);
      const why=count+' '+button+' '+(close?'contact':'miss')+' phase '+phase.toFixed(3);
-     // Owner review 2026-12-27 (AIM-002): head kicks travel at head height instead of above it, so the leg rises less steeply.
-     assert.ok(elevation(thigh)>20&&elevation(shin)>18,why+' native thigh/shin elevation '+elevation(thigh)+'/'+elevation(shin));
+     // Owner review 2026-12-27 (AIM-002, AIM-003): head kicks travel forward at jaw height instead of above the head, so the leg rises less steeply.
+     assert.ok(elevation(thigh)>15&&elevation(shin)>13,why+' native thigh/shin elevation '+elevation(thigh)+'/'+elevation(shin));
      assert.ok(thigh.angleTo(shin)<.23,why+' rendered thigh and shin must align within ~13°');
-     assert.ok(elevation(toe.clone().sub(knee))>18,why+' knee-to-toe alignment must continue upward '+elevation(toe.clone().sub(knee)));
+     assert.ok(elevation(toe.clone().sub(knee))>12,why+' knee-to-toe alignment must continue upward '+elevation(toe.clone().sub(knee)));
      assert.ok(ankle.y>l.avatarFighters()[1].currentPoseTarget.head.p.y-.12,why+' native ankle must reach head height even on a miss');
      const rel=wrist.clone().sub(hip);
      assert.ok(sign*rel.dot(lat)>.06&&rel.dot(dir)<.025&&rel.dot(dir)>-.18&&rel.y<-.06,why+' hand must be outside and slightly behind hip');
@@ -914,7 +914,7 @@ test('KP-HK-001 pinned Hadxian and Vanguard native joint and toe alignment in li
       l.sync();assert.ok(entry.sync());const root=f.meshGroup.children.at(-1),b=(kind:string)=>root.getObjectByName(template.identity==='Vanguard'?'mixamorig'+(suffix==='L'?'Left':'Right')+({hip:'UpLeg',knee:'Leg',toe:'Toe_End',wrist:'Hand'} as Record<string,string>)[kind]:({hip:'upperleg01',knee:'lowerleg01',toe:'toe1-2',wrist:'wrist'} as Record<string,string>)[kind]+suffix).getWorldPosition(new T.Vector3());
       const hip=b('hip'),knee=b('knee'),toe=b('toe'),wrist=b('wrist'),dir=l.position(1).sub(l.position(0)).setY(0).normalize(),lat=new T.Vector3(-dir.z,0,dir.x);
       if(phase<.17){const head=root.getObjectByName(template.identity==='Vanguard'?'mixamorigHead':'head').getWorldPosition(new T.Vector3()),r=wrist.clone().sub(head);assert.ok(sign*r.dot(lat)<-.035,template.identity+' native wrist crosses face, '+(sign*r.dot(lat)));assert.ok(toe.y<.18,template.identity+' planted kick foot during load');continue;}
-      assert.ok(elevation(knee.clone().sub(hip))>20&&elevation(toe.clone().sub(knee))>18,template.identity+' rising native leg and toes '+elevation(knee.clone().sub(hip))+'/'+elevation(toe.clone().sub(knee)));
+      assert.ok(elevation(knee.clone().sub(hip))>15&&elevation(toe.clone().sub(knee))>13,template.identity+' rising native leg and toes '+elevation(knee.clone().sub(hip))+'/'+elevation(toe.clone().sub(knee)));
       const rel=wrist.sub(hip);assert.ok(sign*rel.dot(lat)>.06&&rel.dot(dir)<.025&&rel.dot(dir)>-.18&&rel.y<-.06,template.identity+' outside-hip native wrist');
      }
      assert.equal(l.metrics().totalHits,0);
@@ -1180,7 +1180,7 @@ test('AIM-002 head kicks reach forward at head height and still miss when clearl
  for(const button of ['leadKick','rearKick']){
   const mid=strikeAt(button,'up',1.25),far=strikeAt(button,'up',1.62);
   assert.ok(mid.finite&&far.finite);assert.ok(mid.hit,button+' head kick at mid range lands');
-  assert.ok(mid.top<mid.head+.14,button+' foot stays at head height, not over it: '+(mid.top-mid.head).toFixed(3));
+  assert.ok(mid.top<mid.head+.06,button+' foot travels at jaw height, not over the head (AIM-003): '+(mid.top-mid.head).toFixed(3));
   assert.ok(!far.hit,button+' clearly out of range misses');assert.ok(far.top>far.head-.10,button+' a missed head kick still passes head-high: '+(far.top-far.head).toFixed(3));
  }
 });
@@ -1240,4 +1240,29 @@ test('REF-001 referee watches from outside the camera line and from the far side
  const q=new RefereePolicy();q.view=cam.clone();q.position.set(0,0,-1);
  for(let k=0;k<400;k++)q.update(1/60,fighters,[true,false],4.5);
  assert.ok(q.position.z>fighters[0].z,'referee goes to the far side of the downed fighter');
+});
+// GRP-011/013: half guard from the owner's description (2026-12-27): the bottom fighter's
+// left leg traps the top fighter's left leg, his right leg locks over it, and the top
+// fighter's right leg stays free with its knee by the bottom fighter's stomach. Takedowns
+// land on either side, so the mirror (right traps right) must hold too.
+test('GRP-011/013 half guard on either side: both bottom legs lock round one top leg; the other knee is by the stomach',async()=>{
+ const l=await createLab('cannon');try{
+  for(let k=0;k<40;k++)l.step();const base=l.rigPose(),F=new T.Vector3(1,0,0),A=new T.Vector3(1,0,0);
+  for(const sd of [1,-1] as const){
+   const top=grapplePose(base,A,F,0,true,'cannon',0,0,undefined,0,'mount',sd),bot=grapplePose(base,A,F,0,false,'cannon',0,0,undefined,0,'mount',sd);
+   const R=new T.Vector3(0,0,sd),side=(v:T.Vector3)=>v.clone().sub(A).dot(R),tr=sd>0?'left':'right',fr=sd>0?'right':'left',why='side '+sd+': ';
+   assert.ok(side(top[tr+'Thigh'].p)<side(top[fr+'Thigh'].p),why+'trapped leg on the trapped side');
+   for(const s of ['left','right'])assert.ok(top[s+'Shin'].p.y<.22,why+s+' top shin low by the mat');
+   const shin=top[tr+'Shin'].p;
+   for(const s of ['left','right'])assert.ok(bot[s+'Foot'].p.distanceTo(shin)<.32,why+s+' bottom foot locks round the trapped leg: '+bot[s+'Foot'].p.distanceTo(shin).toFixed(3));
+   assert.ok((side(bot.leftFoot.p)-side(shin))*(side(bot.rightFoot.p)-side(shin))<0,why+'a foot each side of the trapped leg, so it is pinched');
+   assert.ok(side(bot[tr+'Foot'].p)<side(shin),why+'the bottom '+tr+' leg hooks the top '+tr+' leg from the inside out');
+   for(const s of ['left','right'])assert.ok(bot[s+'Foot'].p.distanceTo(top[fr+'Shin'].p)>.22,why+'the other top leg stays free');
+   const knee=top[fr+'Thigh'].p.clone().add(new T.Vector3(0,-.21,0).applyQuaternion(top[fr+'Thigh'].q));
+   assert.ok(knee.distanceTo(bot.abdomen.p)<.45,why+'free knee sits by the bottom fighter\'s stomach: '+knee.distanceTo(bot.abdomen.p).toFixed(3));
+   for(const s of ['left','right'])assert.ok(bot[s+'Shin'].p.y>bot.pelvis.p.y-.02,why+s+' bottom knee comes up round the leg, not flat');
+  }
+  const {Grapple}=await import('./grapple');const sides=new Set<number>();for(let k=0;k<12;k++){const g=new Grapple();g.forceTakedown(0);sides.add(g.side);}
+  assert.equal(sides.size,2,'takedowns land on both sides');
+ }finally{l.dispose();}
 });

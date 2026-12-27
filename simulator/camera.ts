@@ -23,9 +23,14 @@ export function firstPersonFov(aspect:number){return aspect<1?82:74;}
 export function fighterEyeView(head:FighterEye){
  const up=new T.Vector3(0,1,0),forward=new T.Vector3(1,0,0).applyQuaternion(head.rotation).normalize();
  const horizontal=forward.clone().setY(0);if(horizontal.lengthSq()<1e-6)horizontal.copy(head.fallback).setY(0);if(horizontal.lengthSq()<1e-6)horizontal.set(1,0,0);horizontal.normalize();
- const pitch=T.MathUtils.clamp(Math.atan2(forward.y,Math.hypot(forward.x,forward.z)),-1.12,1.12);
+ let pitch=T.MathUtils.clamp(Math.atan2(forward.y,Math.hypot(forward.x,forward.z)),-1.12,1.12);
+ const eye=head.position.clone().addScaledVector(forward,.185).addScaledVector(up.clone().applyQuaternion(head.rotation),.035);eye.y=Math.max(.10,eye.y);
+ // CAM-002: with the head down on the mat (lying, kneeling, turtled), look toward the
+ // opponent instead of up at the roof or into the floor, easing in as the head drops.
+ const low=1-T.MathUtils.smoothstep(eye.y,.55,.95),toward=head.fallback.clone().setY(0);
+ if(low>0&&toward.lengthSq()>1e-6){horizontal.lerp(toward.normalize(),low).normalize();pitch=T.MathUtils.lerp(pitch,T.MathUtils.clamp(pitch,-.45,.40),low);}
  const direction=horizontal.multiplyScalar(Math.cos(pitch)).addScaledVector(up,Math.sin(pitch));
- const eye=head.position.clone().addScaledVector(forward,.185).addScaledVector(up.applyQuaternion(head.rotation),.035);eye.y=Math.max(.10,eye.y);
+
  return {eye,direction,focus:eye.clone().addScaledVector(direction,2.0)};
 }
 export function angleDelta(from:number,to:number){return Math.atan2(Math.sin(to-from),Math.cos(to-from));}

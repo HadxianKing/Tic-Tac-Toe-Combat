@@ -11,6 +11,7 @@ export type GrappleIntent=WrestlingIntent;
 export const groundTopScale=(stage:number)=>stage===4?.85:stage===5?.45:stage===0?.45:stage===1?.30:.35;
 export class Grapple {
  advanced:AdvancedGround='mount';
+ static seed=0x2f6b1d;side:1|-1=1;
  top=-1;stage=-1;progress=0;sweep=0;shot=[0,0];quiet=0;last='Ready';lastStage=-1;transition=0;cooldown=0;passive=0;contested=0;hitOpening=false;defense:GroundDefense='none';
  get active(){return this.top>=0;}
  get bottom(){return this.active?1-this.top:-1;}
@@ -27,7 +28,7 @@ export class Grapple {
  setAdvanced(position:AdvancedGround){if(!ADVANCED_GROUND.includes(position))return false;if(this.advanced===position)return true;this.advanced=position;return true;}
  startRear(top:number){this.forceTakedown(top);this.stage=3;this.last='Rear body lock';}
  matReturn(){if(this.active&&this.stage===3)this.move(1);}
- forceTakedown(top:number){this.top=top;this.stage=0;this.sweep=0;this.passive=0;this.lastStage=-1;this.transition=0;this.progress=0;this.quiet=0;this.contested=0;this.hitOpening=false;this.defense='none';this.shot=[0,0];this.last='Counter takedown';}
+ forceTakedown(top:number){this.top=top;/* GRP-013: each takedown lands on a side picked at random (seeded, so runs repeat): which leg the half guard traps. */Grapple.seed=(Math.imul(Grapple.seed,1103515245)+12345)>>>0;this.side=(Grapple.seed>>>16)&1?1:-1;this.stage=0;this.sweep=0;this.passive=0;this.lastStage=-1;this.transition=0;this.progress=0;this.quiet=0;this.contested=0;this.hitOpening=false;this.defense='none';this.shot=[0,0];this.last='Counter takedown';}
  // Only registered hits against the bottom create a free escape opening.
  noteBottomHit(){if(this.active)this.hitOpening=true;}
  private move(stage:number){this.lastStage=this.stage;this.stage=stage;this.progress=0;this.sweep=0;this.quiet=0;this.passive=0;this.contested=0;this.hitOpening=false;this.transition=0;this.last=stage===4?this.advanced:GROUND_STAGES[stage];}
@@ -53,5 +54,5 @@ export class Grapple {
  }
  canStrike(i:number){return this.active&&(i===this.top||this.stage!==1&&this.stage!==5);}
  damageScale(i:number){return i===this.top?groundTopScale(this.stage)*groundDefenseFactor(this.defense,this.position):.22;}
- snapshot(){return {active:this.active,top:this.top,bottom:this.bottom,stage:this.position,advanced:this.advanced,sweepProgress:this.sweep/GRAPPLE_TIMING.sweep,sweepSupported:this.sweepLanding>=0,progress:this.progress/ESCAPE_SECONDS,takedown:this.shot.map(v=>v/TAKEDOWN_SECONDS),quiet:this.quiet,defense:this.defense,contested:this.contested,contestedProgress:this.stage!==0?this.contested/CONTESTED_ESCAPE_SECONDS:0,stageLimit:this.stage===0?IDLE_RESET_SECONDS:CONTESTED_ESCAPE_SECONDS,hitOpening:this.hitOpening,last:this.last};}
+ snapshot(){return {active:this.active,top:this.top,bottom:this.bottom,stage:this.position,side:this.side,advanced:this.advanced,sweepProgress:this.sweep/GRAPPLE_TIMING.sweep,sweepSupported:this.sweepLanding>=0,progress:this.progress/ESCAPE_SECONDS,takedown:this.shot.map(v=>v/TAKEDOWN_SECONDS),quiet:this.quiet,defense:this.defense,contested:this.contested,contestedProgress:this.stage!==0?this.contested/CONTESTED_ESCAPE_SECONDS:0,stageLimit:this.stage===0?IDLE_RESET_SECONDS:CONTESTED_ESCAPE_SECONDS,hitOpening:this.hitOpening,last:this.last};}
 }

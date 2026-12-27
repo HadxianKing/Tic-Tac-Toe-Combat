@@ -20,7 +20,7 @@ export function recoveryFrames(standing:BodyPose,forward:T.Vector3,engine:'canno
  function pose(stage:number){
   const p=clone(standing),heights=[.24,.42,.57],pitches=[-.35,-.45,.43],shift=[-.18,-.12,-.06];
   const hip=point(shift[stage],heights[stage],0),turn=new T.Quaternion().setFromAxisAngle(new T.Vector3().crossVectors(U,F),pitches[stage]);
-  if(stage<2)turn.premultiply(new T.Quaternion().setFromAxisAngle(F,(engine==='cannon'?1:-1)*(stage===0?.28:.52)));
+  if(stage<2)turn.premultiply(new T.Quaternion().setFromAxisAngle(F,(engine==='cannon'?1:-1)*(stage===0?0:.52)));
   for(const [n,v] of Object.entries(p)){v.p.sub(pelvis).applyQuaternion(turn).add(hip);v.q.premultiply(turn);}
   // Infer segment endpoint directions from standing geometry; preserve each rig's own bone orientations.
   for(const [j,side] of ['left','right'].entries()){
@@ -40,8 +40,9 @@ export function recoveryFrames(standing:BodyPose,forward:T.Vector3,engine:'canno
    // Hip sockets move with the tilted, rolled pelvis (GRP-001).
    const legBase=engine==='cannon'?p[thigh].p.clone().add(new T.Vector3(0,lengths[2]/2,0).applyQuaternion(p[thigh].q)):hip.clone().add(R.clone().multiplyScalar(sign*.12).addScaledVector(U,-.045).applyQuaternion(turn));
    const planted=standing[foot].p.clone();planted.y=engine==='cannon'?.055:.075;
-   // Stage 1 tucks the free leg back under the hips with its knee to the mat (GRP-005).
-   const free=stage===0?point(.49,.07,.19):stage===1?point(-.45,.07,.24):planted.clone();
+   // Stage 0 reaches the free leg straight out in front within the hip's range, and
+   // stage 1 tucks it back under the hips with its knee to the mat (GRP-005, GRP-009).
+   const free=stage===0?point(.45,.07,-.05):stage===1?point(-.45,.07,.24):planted.clone();
    const end=segmentPair(thigh,shin,foot,legBase,j===0?planted:free,lengths[2],lengths[3],F.clone().addScaledVector(U,.6));
    p[foot].p.copy(end);p[foot].q.copy(standing[foot].q);
    const shoulder=p[upper].p.clone().sub(p[fore].p).normalize().multiplyScalar(lengths[0]/2).add(p[upper].p);
