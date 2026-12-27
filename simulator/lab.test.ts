@@ -1220,3 +1220,17 @@ test('GRP-003 kneeling or a body turned away from the fighter\'s facing gets no 
   }
  }finally{l.dispose();}
 });
+
+// REF-001: the referee keeps out of the camera's line to the fighters.
+test('REF-001 referee watches from outside the camera line and from the far side',()=>{
+ const fighters=[new T.Vector3(-.5,0,0),new T.Vector3(.5,0,0)],cam=new T.Vector3(0,0,-5);
+ const p=new RefereePolicy();p.position.set(0,0,-1.8);p.view=cam.clone();
+ for(let k=0;k<600;k++)p.update(1/60,fighters,[false,false],4.5);
+ const toC=new T.Vector3(0,0,5),toR=p.position.clone().sub(cam).setY(0);
+ const ang=toC.angleTo(toR)*180/Math.PI,inFront=toR.length()<toC.length();
+ assert.ok(!(inFront&&ang<40),`referee stands in front of the camera (angle ${ang.toFixed(0)}, distance ${toR.length().toFixed(2)})`);
+ // A downed fighter: the referee kneels in on the far side, not between camera and fighter.
+ const q=new RefereePolicy();q.view=cam.clone();q.position.set(0,0,-1);
+ for(let k=0;k<400;k++)q.update(1/60,fighters,[true,false],4.5);
+ assert.ok(q.position.z>fighters[0].z,'referee goes to the far side of the downed fighter');
+});
