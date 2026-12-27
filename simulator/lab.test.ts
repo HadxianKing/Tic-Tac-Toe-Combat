@@ -1300,3 +1300,8 @@ test('GRP-016 ground positions keep limbs out of the other body and above the ma
   assert.deepEqual(bad,[]);
  }finally{l.dispose();}
 });
+// CAM-004: on the ground Fighter POV looks at the opponent's body below the eyes.
+test('CAM-004 ground Fighter POV looks down at the opponent',()=>{
+ const target=new T.Vector3(.6,.25,0),view=fighterEyeView({position:new T.Vector3(0,1.15,0),rotation:new T.Quaternion(),fallback:new T.Vector3(1,0,0),target});
+ assert.ok(view.direction.dot(target.clone().sub(view.eye).normalize())>.95,'looks at the opponent');assert.ok(view.direction.y<-.5,'looks down');
+});

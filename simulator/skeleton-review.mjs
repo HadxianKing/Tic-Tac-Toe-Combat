@@ -11,7 +11,7 @@ const CAMS=['arcade','referee','cinematic','fixed','orbit','firstperson'];
 const moments=[];const log=[];const note=(m)=>{log.push(m);console.log(m);};
 // scenario:mode:opponent[:escape] - escape holds Up whenever the player is on the bottom, so
 // every stage of getting back up is reached.
-const scenarios=(process.env.TTTC_REVIEW||'strikes:play:idle,positions:play:grappler:force:1,positions1v2:play:grappler:force:2,grapple:play:grappler,escape:play:grappler:escape,groundpound:play:ground-pound,mma:play:profile:escape,watch:watch:profile').split(',').map(s=>s.split(':'));
+const scenarios=(process.env.TTTC_REVIEW||'strikes:play:idle,positions:play:idle:force:1,positions1v2:play:idle:force:2,grapple:play:grappler,escape:play:grappler:escape,groundpound:play:ground-pound,mma:play:profile:escape,watch:watch:profile').split(',').map(s=>s.split(':'));
 const state=page=>page.evaluate(()=>{const s=window.__TTTC_STATE__?.(),m=s?.metrics??{};const g=m.grapple;
  return {g:g?{active:g.active,top:g.top,stage:g.stage,advanced:g.advanced}:null,mode:m.action?.mode??null,punch:m.action?.punch??null,downs:m.arenaEvents?.knockdowns??null,takedowns:m.arenaEvents?.takedowns??null,msg:(document.getElementById('status')?.textContent??'').slice(0,80)};});
 const keyOf=s=>[s.g?.active?s.g.stage+'/'+s.g.top:'standing',s.mode,s.downs,s.takedowns].join('|');
@@ -50,7 +50,8 @@ try{
    }else if(flag==='force'){
     // QA-001: take every ground position (and both half guard sides) through the
     // review-only switch, since a live opponent rarely reaches them all.
-    let down=false;for(let t=0;t<240&&!down;t++){await page.waitForTimeout(500);down=!!(await state(page)).g?.active;}
+    // Walk in and let the review switch take the opponent down (an idle opponent never escapes, so every still shows the position it names).
+    let down=false;for(let t=0;t<40&&!down;t++){await page.waitForTimeout(400);down=!!(await page.evaluate(()=>window.__TTTC_GROUND__?.(0,undefined,1,true)))&&!!(await state(page)).g?.active;}
     if(!down){note(scn+' no takedown reached');}
     else for(const [stage,adv,side,label] of [[0,null,1,'half guard, left leg trapped'],[0,null,-1,'half guard, right leg trapped'],[1,null,null,'turtle'],[2,null,null,'one knee'],[3,null,null,'rear body lock'],[4,'mount',null,'mount'],[4,'knee-on-belly',1,'knee on belly, left knee'],[4,'knee-on-belly',-1,'knee on belly, right knee'],[5,null,null,'back control']]){
      const ok=await page.evaluate(([a,b,c])=>window.__TTTC_GROUND__?.(a,b??undefined,c??undefined,true),[stage,adv,side]);if(!ok){note(scn+' could not set '+label);continue;}

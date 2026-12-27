@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "09d3aa1f8bd8b69ba732142775ec894610de6e55",
+  "registerBlob": "985ae419ab99bb1b410d368e9bfaedc6c9fe5f8e",
   "files": [
     {
       "path": "academy.ts",
@@ -161,7 +161,7 @@
     },
     {
       "path": "camera.ts",
-      "blob": "36f2e4ef02dc439f0079bb3a753bad318c4d9617",
+      "blob": "5c7f410f2600eb6ecdb4401d47ae82dfcf50b0ca",
       "features": [
         "C03",
         "C09",
@@ -301,7 +301,7 @@
     },
     {
       "path": "crowd.ts",
-      "blob": "47416bf40b77afc125f325be29d332a43a523435",
+      "blob": "c21d87ad1712be5668545b5102de5b6bb0d9daab",
       "features": [
         "A01",
         "A02",
@@ -488,7 +488,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "fe3db3327528388713132cd5a6d6baf016df4e84",
+      "blob": "24b6493c939571921a06b2d47dbbc052ee326831",
       "features": [
         "Q01",
         "Q03",
@@ -511,7 +511,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "86d88e80592c7d406c1593d86d84f551b4fbab9c",
+      "blob": "f9d1ad4cb9d0d6dcfbc448856c14ac17d9746d8b",
       "features": [
         "A03",
         "A05",
@@ -726,7 +726,7 @@
     },
     {
       "path": "skeleton-review.mjs",
-      "blob": "c175ac3fd9e6e5bb2d1a86e4aacd2f2094678815",
+      "blob": "6ee2c70e2e337da03f0cd0328bb2bb590e9ab002",
       "features": [
         "V15"
       ]

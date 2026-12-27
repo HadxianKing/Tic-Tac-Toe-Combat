@@ -15,7 +15,7 @@ export function screenMovement(input:{x:number,z:number},azimuth:number){
 
 export type CameraMode='arcade'|'cinematic'|'fixed'|'orbit'|'referee'|'firstperson';
 export type CameraFocus={target:number|null;player:T.Vector3;opponent:T.Vector3|null;points:T.Vector3[]};
-export type FighterEye={position:T.Vector3;rotation:T.Quaternion;fallback:T.Vector3};
+export type FighterEye={position:T.Vector3;rotation:T.Quaternion;fallback:T.Vector3;target?:T.Vector3};
 export function firstPersonFov(aspect:number){return aspect<1?82:74;}
 // Canonical Cannon head faces +X. The eye sits just outside the rendered
 // face so the native mesh, hair and gloves can remain visible naturally.
@@ -31,6 +31,8 @@ export function fighterEyeView(head:FighterEye){
  if(low>0&&toward.lengthSq()>1e-6){horizontal.lerp(toward.normalize(),low).normalize();pitch=T.MathUtils.lerp(pitch,T.MathUtils.clamp(pitch,-.45,.40),low);}
  const direction=horizontal.multiplyScalar(Math.cos(pitch)).addScaledVector(up,Math.sin(pitch));
 
+ // CAM-004: on the ground the fighter looks at the opponent's body, which lies below his eyes.
+ if(head.target){const to=head.target.clone().sub(eye);if(to.lengthSq()>1e-6)direction.lerp(to.normalize(),.85).normalize();}
  return {eye,direction,focus:eye.clone().addScaledVector(direction,2.0)};
 }
 export function angleDelta(from:number,to:number){return Math.atan2(Math.sin(to-from),Math.cos(to-from));}
