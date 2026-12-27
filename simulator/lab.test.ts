@@ -1212,7 +1212,10 @@ test('GRP-001/002/005 ground and get-up legs stay in their hip sockets on the ri
   for(const sd of [1,-1] as const){const t=grapplePose(base,anchor,fw,4,true,'cannon',0,0,undefined,0,'knee-on-belly',sd) as any,b=grapplePose(base,anchor,fw,4,false,'cannon',0,0,undefined,0,'knee-on-belly',sd) as any;
    const kn=sd>0?'left':'right',po=sd>0?'right':'left',k=end(t[kn+'Thigh'],-.21),belly=b.abdomen.p;assert.ok(Math.hypot(k.x-belly.x,k.z-belly.z)<.17&&k.y>belly.y+.06&&k.y<belly.y+.27,'side '+sd+' '+kn+' knee on the stomach at '+k.toArray().map(v=>v.toFixed(2)));
    const hand=t[kn+'Glove'].p;assert.ok(hand.distanceTo(b.abdomen.p)<.32&&hand.distanceTo(b.abdomen.p)>.12&&hand.distanceTo(b.chest.p)>.13,'side '+sd+' '+kn+' hand rests on the stomach, not inside it');
-   const post=t[po+'Foot'].p;assert.ok(post.distanceTo(b.head.p)<post.distanceTo(b.pelvis.p),'side '+sd+' '+po+' leg posts out toward the head');}
+   // GRP-017: owner's primary reference: the other leg posts far out to the side in a T, midway between head and feet, out of the bottom fighter's reach.
+   const post=t[po+'Foot'].p,lat=Math.abs(post.z-b.pelvis.p.z);assert.ok(lat>.7,'side '+sd+' '+po+' foot posts far out to the side: '+lat.toFixed(2));
+   assert.ok(post.distanceTo(b.head.p)>.8&&Math.min(b.leftFoot.p.distanceTo(post),b.rightFoot.p.distanceTo(post))>.7,'side '+sd+' posted foot midway, away from head and feet');
+   for(const g of ['leftGlove','rightGlove'])assert.ok(b[g].p.distanceTo(post)>.4,'side '+sd+' posted foot out of reach');}
   for(const stage of [2,3]){const t=grapplePose(base,anchor,fw,stage,true,'cannon') as any,b=grapplePose(base,anchor,fw,stage,false,'cannon') as any;
    assert.ok(t.leftGlove.p.distanceTo(t.rightGlove.p)<.2,'stage '+stage+' hands lock together');assert.ok(t.leftGlove.p.x>b.abdomen.p.x,'stage '+stage+' hands lock in front of the waist');}
   const frames=recoveryFrames(base,fw,'cannon') as any[];frames.forEach((p,k)=>check(p,'get-up frame '+k));
@@ -1308,4 +1311,61 @@ test('CAM-004 ground Fighter POV looks down at the opponent',()=>{
 test('CAM-004 ground Fighter POV never looks straight down',()=>{
  const view=fighterEyeView({position:new T.Vector3(0,1.0,0),rotation:new T.Quaternion(),fallback:new T.Vector3(1,0,0),target:new T.Vector3(.02,.2,0)});
  assert.ok(view.direction.y>=-.851&&view.direction.toArray().every(Number.isFinite));
+});
+// VOL-001/002 (owner review 2026-12-27): body volumes fitted to the skin raise an
+// overlap alarm when one fighter's body part goes into the other's, and the ground
+// resolver moves hands, elbows, knees and feet back onto the surface.
+import {overlaps,selfOverlaps,settlePair,ellipsoidDepth} from './body-volumes';
+test('VOL-001 a hand pushed into the chest raises the overlap alarm; resting on it does not',async()=>{
+ const l=await createLab('cannon');try{
+  for(let k=0;k<40;k++)l.step();const a=l.rigPose() as any,b=JSON.parse(JSON.stringify(a));
+  const pose=(o:any)=>Object.fromEntries(Object.entries(o).map(([n,v]:any)=>[n,{p:new T.Vector3(v.p.x,v.p.y,v.p.z),q:new T.Quaternion(v.q._x,v.q._y,v.q._z,v.q._w)}]));
+  const A=pose(a),B=pose(b);for(const n of Object.keys(B))B[n].p.x+=3;
+  assert.equal(overlaps(A,B).length,0,'apart: no alarm');
+  A.rightGlove.p.copy(B.chest.p);const hit=overlaps(A,B);assert.ok(hit.some(o=>o.part==='rightGlove'&&o.into==='chest'&&o.depth>.08),'inside the chest: alarm');
+  const surf=ellipsoidDepth(B,'chest',B.chest.p.clone().add(new T.Vector3(-1,0,0)).lerp(B.chest.p,.999),.049);A.rightGlove.p.copy(surf.surface);
+  assert.ok(!overlaps(A,B).some(o=>o.part==='rightGlove'&&o.into==='chest'),'on the surface: no alarm');
+ }finally{l.dispose();}
+});
+test('VOL-002 every ground position on both sides, with strikes from either fighter, ends with nothing inside the other body',async()=>{
+ const l=await createLab('cannon');try{
+  for(let k=0;k<40;k++)l.step();const base=l.rigPose(),F=new T.Vector3(1,0,0),A=new T.Vector3(1,0,0),bad:string[]=[];let before=0;
+  for(const stage of [0,1,2,3,4,5])for(const adv of (stage===4?['mount','knee-on-belly']:['mount']) as ('mount'|'knee-on-belly')[])for(const side of [1,-1] as const)for(const who of ['top','bottom'])for(const [strike,hand] of [[0,0],[.25,0],[.5,0],[.75,0],[1,0],[.25,1],[.5,1],[.75,1],[1,1]] as [number,number][]){
+   if(who==='bottom'&&strike>0&&!(stage===0||stage===4))continue;
+   const P=[0,1].map(t=>grapplePose(base,A,F,stage,t===0,'cannon',0,0,undefined,0,adv,side));
+   const top=who==='top'?grapplePose(base,A,F,stage,true,'cannon',strike,hand,P[1],0,adv,side,stage===4&&adv==='mount'&&hand===0):P[0],bot=who==='bottom'?grapplePose(base,A,F,stage,false,'cannon',strike,hand,P[0],0,adv,side):P[1];
+   before+=overlaps(top,bot).length;settlePair(top,bot,F);
+   for(const o of [...overlaps(top,bot),...overlaps(bot,top),...selfOverlaps(top),...selfOverlaps(bot)])bad.push(`${stage}/${adv}/${side}/${who}/${strike}/${hand} ${o.part} in ${o.self?'own ':''}${o.into} ${(o.depth*100).toFixed(1)}cm`);
+  }
+  assert.ok(before>100,'the raw poses had overlaps for the resolver to fix: '+before);
+  assert.deepEqual(bad,[]);
+ }finally{l.dispose();}
+});
+test('VOL-002 live arena: holding half guard and switching mount to knee on belly keeps limbs out of the other body',()=>{
+ for(const n of [1,2]){const l=createCrowd(new T.Scene(),n,'classic','classic',['classic'],'idle',{referee:true} as any) as any;try{
+  for(let i=0;i<30;i++)l.step();assert.ok(l.debugGround(0,undefined,1,true));let worst=0;
+  for(let k=0;k<120;k++){if(k%25===5)l.action('jab','neutral');l.step();const a=l.metrics().overlapAlarm;if(a.count)worst=Math.max(worst,a.worst.depth);}
+  l.debugGround(4,'mount',1,true);for(let k=0;k<60;k++)l.step();l.debugGround(4,'knee-on-belly',1,true);
+  for(let k=0;k<60;k++){l.step();const a=l.metrics().overlapAlarm;if(a.count)worst=Math.max(worst,a.worst.depth);}
+  assert.ok(worst<.055,n+' opponents: worst overlap '+(worst*100).toFixed(1)+'cm');
+ }finally{l.dispose();}}
+});
+
+// CAGE-001 (owner review 2026-12-27): a takedown at the fence, then turning on the
+// ground, never puts any part of either fighter through the cage.
+test('CAGE-001 ground pairs stay inside the cage while turning at the fence',()=>{
+ const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle',{referee:true} as any) as any;try{
+  for(let i=0;i<30;i++)l.step();const limit=3.5;assert.ok(l.debugGround(4,'knee-on-belly',1,true,{x:limit-.1,z:0}));let worst=0;
+  for(let k=0;k<240;k++){l.step({x:k<120?1:-1,z:0});for(const f of l.avatarFighters())for(const v of Object.values(f.currentPoseTarget) as any[])worst=Math.max(worst,Math.hypot(v.p.x,v.p.z));}
+  assert.ok(worst<limit+.12,'furthest body part from the centre '+worst.toFixed(2)+' m, cage at '+(limit+.196).toFixed(2));
+ }finally{l.dispose();}
+});
+// GRP-018 (owner review): holding UP steps back one ground position; from half guard the top stands up.
+test('GRP-018 joystick up steps back through every ground sequence',()=>{
+ const run=(st:number,adv?:string)=>{const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle',{referee:true} as any) as any;try{for(let i=0;i<30;i++)l.step();l.debugGround(st,adv,1,true);for(let i=0;i<20;i++)l.step();const seq=[l.metrics().grapple?.stage];
+  for(let k=0;k<90;k++){l.step({x:0,z:-1},undefined,.6,'up');const g=l.metrics().grapple,s=g?g.stage:'standing';if(s!==seq[seq.length-1])seq.push(s);}return seq.filter(Boolean).join(' > ');}finally{l.dispose();}};
+ assert.equal(run(4,'knee-on-belly'),'knee-on-belly > half-guard');
+ assert.equal(run(4,'mount'),'mount > half-guard');
+ assert.equal(run(5),'back-control > turtle > rear-body-lock > standing');
+ assert.equal(run(2),'one-knee > rear-body-lock > standing');
 });

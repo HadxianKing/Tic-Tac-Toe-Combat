@@ -16,6 +16,7 @@ import {GET_UP_DURATION,recoveryFrames,recoveryPose,recoveryStage,type BodyPose}
 import {PracticeHealth,sweptContact,type Sample} from './impact';
 import {applyCannonSkin,applyRapierSkin,skinById,type VisualStyle} from './skins';
 import {wrestlingConsumesMovement} from './wrestling-intent';
+import {settlePair,keepInsideCage} from './body-volumes';
 import {coupleClinch,ClinchContest,CLINCH_ENTRY_RANGE,RELEASE_GAP,type RadialInteraction} from './clinch-motion';
 import {createOfficial} from './official';
 import {defensiveMove,guardChip,rotationLeverage,baseStrikeDamage,guardInterception,HIT_REACTION_SECONDS,guardGoal} from './defense';
@@ -292,6 +293,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
     const before=[red.punch?strikeSample(0,red.punch):null,blue.punch?strikeSample(1,blue.punch):null];
     const goals=[0,1].map(i=>grapplePose(groundBase[i],groundAnchor,groundForward,grapple.stage,i===grapple.top,engine,0,0,undefined,0,grapple.advanced,grapple.side));
     for(let i=0;i<2;i++){const a=attackState(i),strike=a.punch&&grapple.canStrike(i)?a.envelope:0,p=grapplePose(groundBase[i],groundAnchor,groundForward,grapple.stage,i===grapple.top,engine,strike,a.punch?sideIndex(i,a.punch):0,goals[1-i],0,grapple.advanced,grapple.side,/Hook/.test(a.punch??'')&&grapple.stage===4&&grapple.advanced==='mount');applyRise(i,blendPose(groundStart[i],p,grapple.transition));}
+    {const [pa,pb]=[0,1].map(i=>fighters[i].currentPoseTarget);if(pa&&pb){keepInsideCage([pa,pb],groundAnchor,limit-.02);if(engine==='cannon')settlePair(pa,pb,groundForward);}}/* VOL-002 */
     for(let i=0;i<2;i++){const a=attackState(i);if(!grapple.active)break;if(a.punch&&before[i]&&grapple.canStrike(i)&&a.time/a.duration>.25&&a.time/a.duration<.78)impact(i,i===0?a.count:1000000+a.count,a.punch,before[i]!,strikeSample(i,a.punch));}
     ticks++;
   }
