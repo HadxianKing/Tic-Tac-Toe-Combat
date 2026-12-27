@@ -313,11 +313,11 @@ These identifiers are present in source, not proof of actual contact, animation,
 
 ### Code dependency and adapter inventory
 
-- Shared local imports (21): `./actions`, `./arena-rules`, `./clinch-motion`, `./combat-shared`, `./combinations`, `./defense`, `./gait`, `./grapple`, `./grapple-policy`, `./grapple-poses`, `./grips`, `./impact`, `./melee-contact`, `./official`, `./official-contact`, `./profiles`, `./recovery`, `./skins`, `./vendor/rfc/src/fighter/RagdollFighter.js`, `./vendor/rfc/src/fighter/kinematics/LimbKinematics.js`, `./wrestling-intent`.
+- Shared local imports (22): `./actions`, `./arena-rules`, `./body-volumes`, `./clinch-motion`, `./combat-shared`, `./combinations`, `./defense`, `./gait`, `./grapple`, `./grapple-policy`, `./grapple-poses`, `./grips`, `./impact`, `./melee-contact`, `./official`, `./official-contact`, `./profiles`, `./recovery`, `./skins`, `./vendor/rfc/src/fighter/RagdollFighter.js`, `./vendor/rfc/src/fighter/kinematics/LimbKinematics.js`, `./wrestling-intent`.
 - Duel-only local imports: `./vendor/rfc/src/ai/FighterAI.js`, `./vendor/stick-steel/lib/rig/physics`.
 - Crowd-only local imports: `./celebrations`, `./core`, `./referee-blast`, `./roster`, `./skeleton/humanoid`.
 - Duel named functions (50): boundedInput, relativeInput, seekInput, createLab, setSkin, setVisualStyle, rootRotation, rootPoint, initGait, gaitFeet, cannonGait, cameraBodyPoints, bodyPoints, cameraFocus, fighterEye, footPositions, sync, handPositions, targetPair, attackState, sideIndex, toward, kickGoal, cannonClinch, cannonPush, rapierHands, bodyAt, strikeSample, fall, capturePose, applyRise, recover, advanceRise, checkPose, impact, sequenceTargetValid, sequenceStrike, action, beginGround, finishGround, refereeGround, startRefBreak, stepRefBreak, groundStep, step, release, perturb, pose, metrics, dispose.
-- Crowd named functions (31): crowdRoster, nearestTarget, bound, createCrowd, knockDown, unlink, link, direction, resetStrikeContacts, gripAllows, begin, startGround, rearEntry, sequenceTargetValid, beginSequence, endSequence, sequenceStrike, action, poseStrike, step, knockdownPose, sync, faceBars, metrics, setVisualStyle, setSkin, cameraBodyPoints, bodyPoints, cameraFocus, fighterEye, dispose.
+- Crowd named functions (32): crowdRoster, nearestTarget, bound, createCrowd, knockDown, unlink, link, direction, resetStrikeContacts, gripAllows, begin, startGround, rearEntry, sequenceTargetValid, beginSequence, endSequence, sequenceStrike, action, poseStrike, step, knockdownPose, sync, faceBars, metrics, setVisualStyle, setSkin, cameraBodyPoints, bodyPoints, cameraFocus, fighterEye, dispose, fadeOfficial.
 
 ### Per-mode acceptance matrix
 
@@ -328,7 +328,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (180 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (191 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -510,4 +510,15 @@ Source-derived literal-name extraction (180 simulator literals, 1 asset literals
 - AIM-002 head kicks reach forward at head height and still miss when clearly out of range
 - GRP-001/002/005 ground and get-up legs stay in their hip sockets on the right side and bend
 - GRP-003 kneeling or a body turned away from the fighter\
+- REF-001 referee watches from outside the camera line and from the far side
+- GRP-011/013 half guard on either side: both bottom legs lock round one top leg; the other knee is by the stomach
+- CLN-002 long-range clinch keeps a bent elbow on the tie hand
+- GRP-016 ground positions keep limbs out of the other body and above the mat
+- CAM-004 ground Fighter POV looks down at the opponent
+- CAM-004 ground Fighter POV never looks straight down
+- VOL-001 a hand pushed into the chest raises the overlap alarm; resting on it does not
+- VOL-002 every ground position on both sides, with strikes from either fighter, ends with nothing inside the other body
+- VOL-002 live arena: holding half guard and switching mount to knee on belly keeps limbs out of the other body
+- CAGE-001 ground pairs stay inside the cage while turning at the fence
+- GRP-018 joystick up steps back through every ground sequence
 - all 17 registered CC0 clips match source manifest and contain humanoid animation

@@ -6,16 +6,50 @@ const U=new T.Vector3(0,1,0);
 const clone=(p:BodyPose):BodyPose=>Object.fromEntries(Object.entries(p).map(([n,v])=>[n,{p:v.p.clone(),q:v.q.clone()}]));
 // Procedural paired poses, not mocap. Local positions are tied to a common
 // anchor and facing direction; IK retains limb lengths and floor clearance.
-export function grapplePose(base:BodyPose,anchor:T.Vector3,forward:T.Vector3,stage:number,top:boolean,engine:'cannon'|'rapier',strike=0,hand=0,target?:BodyPose,crawlPhase=0,advanced:'mount'|'knee-on-belly'='mount'):BodyPose{
+// Half guard (GRP-011), from the owner's description and reference pictures: what never
+// varies is the legs. The bottom fighter's left leg traps the top fighter's left leg,
+// hooking it from the inside, and his right leg comes over the top of that thigh so the
+// two lock in a figure four around it, a foot each side of the calf. The top fighter's
+// right leg stays free with its knee up by the bottom fighter's stomach. Upper bodies
+// vary; here the top's chest is down with an underhook and a hand posted. Points are
+// world-side offsets from the pair's anchor along forward (x), up (y) and right (z).
+export const HGP={topH:.43,topX:.28,topPitch:1.42,botH:.17,botX:.34,botPitch:-1.52,
+ topTrappedFoot:[-.36,.07,-.20] as [number,number,number],topFreeFoot:[.02,.07,.34] as [number,number,number],
+ botTrapFoot:[-.28,.19,-.27] as [number,number,number],botLockFoot:[-.22,.30,-.08] as [number,number,number],
+ topUnderhook:[.86,.16,-.24] as [number,number,number],topPost:[.82,.07,.33] as [number,number,number],
+ botFrame:[.74,.52,.06] as [number,number,number],botUnderhook:[.58,.56,-.22] as [number,number,number]};
+// Knee on belly (GRP-014, GRP-017), from the owner's primary reference: the top fighter
+// kneels upright, side on, his left shin across the bottom fighter's belly and his left
+// hand on the torso. The right leg posts far out to the side, a T with the bottom
+// fighter's body: the foot flat about level with the belly, midway between head and
+// feet, out of reach of the bottom fighter's arms, knee bent and always up.
+// Side -1 mirrors it.
+export const KBP={hipH:.62,hipX:.26,hipZ:.34,pitch:.10,
+ bellyKneeFoot:[.00,.27,.22] as [number,number,number],postFoot:[.10,.07,.86] as [number,number,number],
+ stomachHand:[.40,.37,.02] as [number,number,number],botHand:[.40,.30,.30] as [number,number,number],readyHand:[.28,.84,.26] as [number,number,number]};
+// One knee: the top fighter's hands lock round the kneeling fighter's waist.
+export const OKP={hand:[.24,.58,.07] as [number,number,number]};
+export function grapplePose(base:BodyPose,anchor:T.Vector3,forward:T.Vector3,stage:number,top:boolean,engine:'cannon'|'rapier',strike=0,hand=0,target?:BodyPose,crawlPhase=0,advanced:'mount'|'knee-on-belly'='mount',side:1|-1=1,elbow=false):BodyPose{
  const F=forward.clone().setY(0).normalize(),R=new T.Vector3(-F.z,0,F.x),p=clone(base),c=engine==='cannon';
  const center=anchor.clone().setY(0),point=(x:number,y:number,z:number)=>center.clone().addScaledVector(F,x).addScaledVector(U,y).addScaledVector(R,z);
  const kneeBelly=stage===4&&advanced==='knee-on-belly';
+ // VOL-003: under knee on belly the near arm is pinned by the knee; the bottom fighter punches with the far hand.
+ if(kneeBelly&&!top&&strike>0)hand=side===1?1:0;
  // Rear body lock is a standing position: knees keep an athletic bend (owner review GRP-002).
- const h=kneeBelly&&top?.72:top?[.57,.67,.81,.86,.55,.47][stage]:[.25,.46,.50,.86,.20,.36][stage];
- const x=kneeBelly&&top?-.02:top?[-.17,-.34,-.38,-.37,.03,-.32][stage]:[.17,.05,.04,.03,.10,.03][stage];
- const hip=point(x,h,kneeBelly&&top?.29:0);
- const pitch=kneeBelly&&top?.18:top?[.85,.78,.40,.08,.36,.38][stage]:[-1.36,1.30,.22,.04,-1.48,.68][stage];
- const localF=kneeBelly&&top?R.clone().negate():((stage===0||stage===4)&&!top)?F.clone().negate():F;
+ // Back control sits on the mat: the top fighter behind with both feet hooked
+ // inside the bottom fighter's thighs, the bottom fighter seated and leaning back
+ // into him (GRP-007; it read as a piggyback ride before).
+ // Knee on belly lays the shin across the stomach, the other foot posted out;
+ // in a rear body lock or on one knee the top fighter's hands lock in front of
+ // the waist (GRP-008).
+ // Top half guard kneels on both knees, shins back along the mat; the bottom
+ // fighter's legs wrap the top's one trapped leg, a foot each side of it (owner review GRP-006).
+ const HG=stage===0;
+ const h=HG?(top?HGP.topH:HGP.botH):kneeBelly&&top?KBP.hipH:top?[.50,.67,.81,.86,.55,.24][stage]:[.25,.46,.50,.86,.20,.24][stage];
+ const x=HG?(top?HGP.topX:HGP.botX):kneeBelly&&top?KBP.hipX:top?[-.17,-.34,-.38,-.37,.03,-.30][stage]:[.17,.05,.04,.03,.10,.02][stage];
+ const hip=point(x,h,kneeBelly&&top?KBP.hipZ*side:0);
+ const pitch=HG?(top?HGP.topPitch:HGP.botPitch):kneeBelly&&top?KBP.pitch:top?[.85,.78,.40,.08,.36,-.12][stage]:[-1.36,1.30,.22,.04,-1.48,-.28][stage];
+ const localF=kneeBelly&&top?R.clone().multiplyScalar(-side):((stage===0||stage===4)&&!top)?F.clone().negate():F;
  const oldF=new T.Vector3(c?1:0,0,c?0:1).applyQuaternion(base.pelvis.q).setY(0).normalize();
  // The body's own side axis: a fighter turned to face back along F has its
  // left and right on the opposite world sides (GRP-001).
@@ -27,6 +61,8 @@ export function grapplePose(base:BodyPose,anchor:T.Vector3,forward:T.Vector3,sta
   const mid=solve2BoneIK(start,end,l1,l2,hint);
   for(const [n,v,w] of [[a,start,mid],[b,mid,end]] as const){p[n].p.copy(v).lerp(w,.5);p[n].q.copy(safeLimbQuat(v,w,F,U));}p[e].p.copy(end);
  }
+ // GRP-015: a mounted elbow bends the top fighter down from the hips toward the face.
+ if(elbow&&top&&strike>0&&stage===4){const q=new T.Quaternion().setFromAxisAngle(pitchAxis,.66*Math.min(1,strike)),pv=p.pelvis.p.clone();for(const n of Object.keys(p))if(!/Thigh|Shin|Foot|pelvis/i.test(n)){p[n].p.sub(pv).applyQuaternion(q).add(pv);p[n].q.premultiply(q);}}
  for(let j=0;j<2;j++){
   const s=j===0?'left':'right',sign=j===0?-1:1;
   const [a,b,e,th,sh,ft]=c?['UpperArm','Forearm','Glove','Thigh','Shin','Foot'].map(n=>s+n):[' upper arm',' forearm',' hand',' thigh',' shin',' foot'].map(n=>s+n);
@@ -34,14 +70,21 @@ export function grapplePose(base:BodyPose,anchor:T.Vector3,forward:T.Vector3,sta
   // Hip sockets sit in the turned pelvis, not on fixed world axes.
   const legStart=c?p[th].p.clone().add(new T.Vector3(0,l[2]/2,0).applyQuaternion(p[th].q)):hip.clone().addScaledVector(Rl,sign*.14).add(new T.Vector3(0,-.05,0).applyAxisAngle(pitchAxis,pitch));
   const fp=(x:number,y:number,z:number)=>point(x,y,z*mirror);
-  const foot=kneeBelly&&top?j===0?fp(-.02,.24,-.04):fp(-.48,.07,.57):stage===4?top?fp(-.15,.08,sign*.40):fp(-.57,.09,sign*.22):stage===5?top?fp(.14,.23,sign*.20):fp(-.15,.08,sign*.25):stage===0&&!top?fp(-.26,.13,j===0?-.19:.32):stage===1?fp(x-.50+(!top&&crawlPhase?Math.sin(crawlPhase+j*Math.PI)*.10:0),.07,sign*.23):stage===2&&!top?j===1?fp(x-.44,.07,sign*.15):fp(x+.38,.07,sign*.19):stage===2&&j===1?fp(x-.38,.07,sign*.23):fp(x+.15,.07,sign*.20);
+  const W=(x:number,y:number,z:number)=>point(x,y,z*side),tj=side===1?0:1;/* half guard side: 1 traps the top's left leg, -1 mirrors it to his right */
+  const kb=side===1?0:1;
+  const foot=kneeBelly&&top?(j===kb?W(...KBP.bellyKneeFoot):W(...KBP.postFoot)):HG?(top?(j===tj?W(...HGP.topTrappedFoot):W(...HGP.topFreeFoot)):(j===tj?W(...HGP.botTrapFoot):W(...HGP.botLockFoot))):stage===4?top?fp(-.15,.08,sign*.40):fp(-.57,.09,sign*.22):stage===5?top?fp(.12,.15,sign*.15):fp(.50,.07,sign*.24):stage===0&&!top?j===0?fp(-.33,.12,-.32):fp(-.30,.10,-.06):stage===1?fp(x-.50+(!top&&crawlPhase?Math.sin(crawlPhase+j*Math.PI)*.10:0),.07,sign*.23):stage===0&&top?fp(x-.44,.07,sign*.22):stage===2&&!top?j===1?fp(x-.44,.07,sign*.15):fp(x+.38,.07,sign*.19):stage===2&&j===1?fp(x-.38,.07,sign*.23):fp(x+.15,.07,sign*.20);
   // Knees bend the way the body faces; on one knee the back knee goes to the mat.
-  limb(th,sh,ft,legStart,foot,l[2],l[3],(stage===0||stage===4)&&!top?U.clone().addScaledVector(Rl,sign*.35):stage===2&&!top&&j===1?U.clone().negate().addScaledVector(localF,.3):localF);
+  limb(th,sh,ft,legStart,foot,l[2],l[3],kneeBelly&&top?(j===kb?U.clone().negate().addScaledVector(R,-side*.6):U.clone().addScaledVector(R,side*.35)):HG?(top?(j===tj?U.clone().negate().addScaledVector(F,.25):U.clone().multiplyScalar(-.25).addScaledVector(F,1)):j===tj?U.clone().addScaledVector(R,-.35*side):U.clone().addScaledVector(R,-.9*side)):(stage===0||stage===4)&&!top?U.clone().addScaledVector(Rl,sign*.35):(stage===2&&!top&&j===1)||(stage===0&&top)?U.clone().negate().addScaledVector(localF,.3):localF);
   p[ft].q.copy(base[ft].q).premultiply(yaw);
   const shoulder=p[a].p.clone().add(p[a].p.clone().sub(p[b].p).normalize().multiplyScalar(l[0]/2));
-  let goal=kneeBelly&&top?point(j===0?.32:-.30,.42,j===0?.06:.27):stage===4?top?point(.42,.45,sign*.28):point(.47,.37,sign*.15):stage===5?top?point(.36,.70,sign*.18):point(.45,.62,sign*.21):top?point(stage===0?.17:.13,stage===0?.40:stage===1?.55:stage===2?.84:1.03,sign*.18):stage===1?point(.43+(crawlPhase?Math.sin(crawlPhase+j*Math.PI)*.13:0),.10,sign*.26):stage===0?point(.06,.46,sign*.24):point(.27,stage===2?.86:1.34,sign*.21);
-  if(strike>0&&j===hand)goal.lerp(target?(stage===0&&top?target.chest.p:target.head.p):top?point(.45,stage===0?.42:stage===1?.59:stage===2?.95:1.42,0):point(-.24,stage===0?.57:.95,0),strike);
-  limb(a,b,e,shoulder,goal,l[0],l[1],Rl.clone().multiplyScalar(sign).addScaledVector(U,-.3));
+  // GRP-016: a strike lands on the surface of the head or chest, not at its centre inside it.
+  const landing=(at:T.Vector3,r:number)=>at.clone().add(shoulder.clone().sub(at).normalize().multiplyScalar(r));
+  let goal=kneeBelly&&top?(j===kb?W(...KBP.stomachHand):W(...KBP.readyHand)):HG?(top?(j===tj?W(...HGP.topUnderhook):W(...HGP.topPost)):(j===tj?W(...HGP.botFrame):W(...HGP.botUnderhook))):stage===4?top?point(.42,.45,sign*.28):kneeBelly?point(KBP.botHand[0],KBP.botHand[1],sign*KBP.botHand[2]):point(.47,.37,sign*.15):stage===5?top?point(.14,.55,sign*.07):point(.22,.60,sign*.11):top?(stage===2?point(OKP.hand[0],OKP.hand[1],sign*OKP.hand[2]):point(stage===0?.17:stage>=2?.18:.13,stage===0?.40:stage===1?.55:.98,sign*(stage>=2?.05:.18))):stage===1?point(.43+(crawlPhase?Math.sin(crawlPhase+j*Math.PI)*.13:0),.10,sign*.26):stage===0?point(.06,.46,sign*.24):stage===3?point(.24,1.0,sign*.11):point(.22,.72,sign*.10);
+  if(strike>0&&j===hand)goal.lerp(target?(kneeBelly&&!top?landing(target.chest.p.clone().addScaledVector(U,-.05),.17):landing(stage===0&&top?target.chest.p:target.head.p,stage===0&&top?.17:.13)):top?point(.45,stage===0?.42:stage===1?.59:stage===2?.95:1.42,0):point(-.24,stage===0?.57:.95,0),strike);if(strike>0&&j===hand&&top)goal.y+=Math.sin(Math.PI*strike)*.20;
+  let armHint=Rl.clone().multiplyScalar(sign).addScaledVector(U,-.3);
+  // GRP-015: a mounted elbow folds the fist back by the head and drives the elbow down at the face.
+  if(elbow&&top&&strike>0&&j===hand&&target){const face=target.head.p.clone().addScaledVector(U,.13),reach=face.clone().sub(shoulder),drive=shoulder.clone().add(reach.setLength(Math.min(.345,reach.length()))),fist=drive.clone().add(shoulder.clone().sub(drive).normalize().multiplyScalar(.22)).addScaledVector(U,.10).addScaledVector(Rl,sign*.06),w=Math.min(1,strike*1.3);goal.lerp(fist,w);armHint=drive.clone().sub(shoulder).normalize().lerp(armHint,1-w).normalize();}/* GRP-014: ground strikes arc over the body, not through it */
+  limb(a,b,e,shoulder,goal,l[0],l[1],armHint);
  }
  for(const v of Object.values(p))v.p.y=Math.max(.05,v.p.y);
  return p;

@@ -24,19 +24,29 @@ export class ArenaMatch {
 // only once the official has arrived, not instantly on a distant knockout.
 export const REF_CLEARANCE_RADIUS=3;
 export class RefereePolicy {
+ // Where the game camera is (REF-001): the referee keeps out of its line to the fighters.
+ view:T.Vector3|null=null;
  position=new T.Vector3(0,0,-2);target=-1;waving=false;served=new Set<number>();arrivalTime=0;
  update(dt:number,positions:T.Vector3[],down:boolean[],radius:number,eliminated:boolean[]=[],health:number[]=[],recent:number[]=[]){
   for(const i of this.served)if(!down[i])this.served.delete(i);
   if(this.target>=0&&(!down[this.target]||eliminated[this.target]&&this.arrivalTime>=1.2)){this.target=-1;this.waving=false;this.arrivalTime=0;}
   if(this.target<0){let best=Infinity;for(let i=0;i<down.length;i++)if(down[i]&&!this.served.has(i)){const d=recent.length?-(recent[i]??-1):this.position.distanceToSquared(positions[i]);if(d<best){best=d;this.target=i;}}}
-  const vulnerable=health.reduce((best,v,i)=>!down[i]&&v<=20&&(best<0||v<health[best])?i:best,-1);const goal=this.target>=0?positions[this.target].clone().setY(0).add(new T.Vector3(.65,0,.45)):vulnerable>=0?positions[vulnerable].clone().setY(0).add(new T.Vector3(1.2,0,.9)):this.observe(positions,down,radius);
+  const vulnerable=health.reduce((best,v,i)=>!down[i]&&v<=20&&(best<0||v<health[best])?i:best,-1);const goal=this.target>=0?positions[this.target].clone().setY(0).add(this.aside(positions[this.target],.65,.45)):vulnerable>=0?positions[vulnerable].clone().setY(0).add(this.aside(positions[vulnerable],1.2,.9)):this.observe(positions,down,radius);
   if(goal.length()>radius-.25)goal.setLength(radius-.25);
   const v=goal.sub(this.position),d=v.length();if(d>.001)this.position.addScaledVector(v,Math.min(1,dt*2.1/d));
   this.waving=this.target>=0&&this.position.distanceTo(positions[this.target].clone().setY(0))<1.1;
   if(this.waving){this.served.add(this.target);this.arrivalTime+=dt;}
  }
- observe(positions:T.Vector3[],down:boolean[],radius:number){const live=positions.filter((_,i)=>!down[i]);const center=live.reduce((a,b)=>a.add(b),new T.Vector3()).multiplyScalar(1/Math.max(1,live.length)).setY(0);let best=new T.Vector3(),score=-Infinity;for(let k=0;k<12;k++){const a=k*Math.PI/6,p=center.clone().add(new T.Vector3(Math.cos(a)*2.15,0,Math.sin(a)*2.15));if(p.length()>radius-.3)continue;const clearance=Math.min(4,...live.map(v=>v.distanceTo(p)));const s=clearance-.12*p.distanceTo(this.position);if(s>score){score=s;best=p;}}return best;}
+ observe(positions:T.Vector3[],down:boolean[],radius:number){const live=positions.filter((_,i)=>!down[i]);const center=live.reduce((a,b)=>a.add(b),new T.Vector3()).multiplyScalar(1/Math.max(1,live.length)).setY(0);let best=new T.Vector3(),score=-Infinity;for(let k=0;k<12;k++){const a=k*Math.PI/6,p=center.clone().add(new T.Vector3(Math.cos(a)*2.15,0,Math.sin(a)*2.15));if(p.length()>radius-.3)continue;const clearance=Math.min(4,...live.map(v=>v.distanceTo(p)));const s=clearance-.12*p.distanceTo(this.position)-this.blocking(p,center);if(s>score){score=s;best=p;}}return best;}
  retreat(i:number,positions:T.Vector3[],live:boolean[],radius=3.5){if(!this.waving||!live[i]||i===this.target)return null;const d=positions[i].clone().sub(positions[this.target]).setY(0);if(d.length()>=REF_CLEARANCE_RADIUS)return null;return clearanceDirection(positions[i],positions[this.target],this.position,radius,positions.filter((_,j)=>live[j]&&j!==i));}
+ // Offset from a fighter to the far side of the camera, slightly to one side;
+ // with no camera known, the original fixed world offset.
+ aside(at:T.Vector3,far:number,side:number){if(!this.view)return new T.Vector3(far,0,side);const d=at.clone().setY(0).sub(this.view).setY(0);if(d.lengthSq()<1e-6)return new T.Vector3(far,0,side);d.normalize();return d.clone().multiplyScalar(far).add(new T.Vector3(-d.z,0,d.x).multiplyScalar(side));}
+ // How much a referee standing at p would hide the fighters around center
+ // from the camera: in front of them and within about 40 degrees of the
+ // camera's line to them costs most; the far side is preferred.
+ blocking(p:T.Vector3,center:T.Vector3){if(!this.view)return 0;const toC=center.clone().sub(this.view).setY(0),toP=p.clone().sub(this.view).setY(0),dc=toC.length(),dp=toP.length();if(dc<1e-3||dp<1e-3)return 0;
+  const ang=toC.angleTo(toP),cone=40*Math.PI/180,front=dp<dc+.6&&ang<cone?6*(1-ang/cone):0;return front-.6*p.clone().sub(center).setY(0).normalize().dot(toC.normalize());}
  snapshot(){return {target:this.target,waving:this.waving,position:this.position.toArray()};}
 }
 export function turnDamageScale(rotation:number){return Math.abs(rotation)>.25?.30:1;}

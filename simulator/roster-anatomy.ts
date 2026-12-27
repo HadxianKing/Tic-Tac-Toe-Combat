@@ -69,6 +69,9 @@ export function deriveRosterAnatomy(source:Source,a:Appearance,slot:number):Sour
    const dark=r<.1,side=smooth(.115,.166,Math.abs(x)),hem=1-smooth(.666,.718,y),waist=smooth(1.011,1.065,y);
    c.copy(shorts).lerp(accent,side*.78).lerp(trim,Math.max(hem*.75,waist*.86,dark?.78:0));c.multiplyScalar(.91+.09*smooth(-.10,.12,z));
   }else{
+   // Eyes and pupils are separate components; keep their original colors, but give
+   // each eye a dark iris round its tiny native pupil so it reads from the camera (FACE-001).
+   {const ex=x<0?-.0274:.0274;if(y>1.675&&y<1.73&&Math.abs(x)<.05&&z>.145&&Math.hypot(x-ex,y-1.7025)<.012&&!(r>.19&&r<.4&&g>.065&&g<.22))c.lerp(new T.Color(0x2a1a10),.85);}
    // Eyes and pupils are separate components; keep their original colors.
    const facePaint=y>1.548&&y<1.686&&z>.065&&r<.08;
    const skinSurface=r>.19&&r<.4&&g>.065&&g<.22&&b>.025&&b<.12;
@@ -80,6 +83,12 @@ export function deriveRosterAnatomy(source:Source,a:Appearance,slot:number):Sour
     c.lerp(t,beard);
     // Preserve a small mouth line, not the original broad facial-hair paint.
     if(facePaint&&y>1.657&&y<1.663&&Math.abs(x)<.032)c.lerp(lip,.38);
+    // FACE-001: stock fighters read as having faces at game distance: brows, a lid
+    // line above each eye and fuller lips, painted on the skin around the native eyes.
+    const ax=Math.abs(x);
+    if(skinSurface&&z>.10&&y>1.727&&y<1.744&&ax>.008&&ax<.056)c.lerp(t.copy(hair).multiplyScalar(.55),.82*(1-smooth(.046,.056,ax)));
+    if(skinSurface&&z>.11&&y>1.714&&y<1.723&&ax>.010&&ax<.048)c.multiplyScalar(.62);
+    if(z>.12&&y>1.649&&y<1.669&&ax<.031)c.lerp(lip,.55*(1-smooth(.022,.031,ax)));
     const blend=hairBlend(a.style,y,z,x);
     if(blend>0){c.lerp(hair,blend);const depth=(a.style==='BLEACHED_BLONDE'?.008:a.style==='SLICK_UNDERCUT'?.010:a.style==='SAMURAI_TOPKNOT'?.006:.004)*blend*blend;positions.setXYZ(i,x+normals.getX(i)*depth,y+normals.getY(i)*depth,z+normals.getZ(i)*depth);}
     // Subtle MMA glove treatment on native hands, no new hit geometry.

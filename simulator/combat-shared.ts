@@ -44,7 +44,7 @@ export function strikeSideIndex(strike:string,southpaw=false):0|1{return (((stri
 // All values are animation calibration estimates, not measured joint angles.
 // Keep the opponent-facing gaze independent of axial rotation and rebuild both
 // arm chains from their rotated shoulders; no detached gloves or extra reach.
-export const HEAD_KICK_APEX={pelvisYaw:1.36,chestYaw:1.57,armHipBack:.075,armHipDrop:.16,armHipOut:.145,legReach:.8185,minElevation:15} as const;
+export const HEAD_KICK_APEX={pelvisYaw:1.36,chestYaw:1.57,armHipBack:.075,armHipDrop:.16,armHipOut:.145,legReach:.8185,minElevation:15,jawDrop:.12} as const;
 // Exact high-kick IK keeps the ankle and knee on a connected, near-extended
 // chain. The older generic IK intentionally reserves 5 mm of reach and its
 // upward knee hint tilts the thigh above the shin. Use the open kick-side
@@ -145,7 +145,7 @@ export function applyLegStrikePose(p:BodyPose,strike:string,j:0|1,w:number,phase
         const sh=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?.15:-.15).applyQuaternion(p.pelvis.q));
         const reach=sh.clone().sub(supportAnkle);if(reach.length()>.817)p.pelvis.p.add(supportAnkle.clone().add(reach.setLength(.817)).sub(sh));
         // Find a feasible small hip correction toward head height, respecting both leg lengths.
-        const supportOffset=new T.Vector3(0,-.06,j===0?.15:-.15).applyQuaternion(p.pelvis.q),kickOffset=new T.Vector3(0,-.06,j===0?-.15:.15).applyQuaternion(p.pelvis.q),headGoal=target(),baseHip=p.pelvis.p.clone();let best=baseHip.clone(),cost=Math.max(0,baseHip.clone().add(kickOffset).distanceTo(headGoal)-.80);
+        const supportOffset=new T.Vector3(0,-.06,j===0?.15:-.15).applyQuaternion(p.pelvis.q),kickOffset=new T.Vector3(0,-.06,j===0?-.15:.15).applyQuaternion(p.pelvis.q),headGoal=target().setY(target().y-HEAD_KICK_APEX.jawDrop),baseHip=p.pelvis.p.clone();let best=baseHip.clone(),cost=Math.max(0,baseHip.clone().add(kickOffset).distanceTo(headGoal)-.80);
         if(cost>.005&&w>.20){for(const dx of [0,.045,.09,.135,.18])for(const dy of [0,.045,.09,.135]){const candidate=baseHip.clone().addScaledVector(dir,dx*w).addScaledVector(up,dy*w);const sh=candidate.clone().add(supportOffset),reach=sh.clone().sub(supportAnkle);if(reach.length()>.817)candidate.add(supportAnkle.clone().add(reach.setLength(.817)).sub(sh));const error=Math.max(0,candidate.clone().add(kickOffset).distanceTo(headGoal)-.80)+candidate.distanceTo(baseHip)*.035;if(error<cost&&candidate.distanceTo(baseHip)<.23){cost=error;best=candidate;}}p.pelvis.p.copy(best);}
         // While the second foot still rests on the floor, limit the load
         // shift using both leg reach constraints. The support stays planted.
@@ -177,7 +177,7 @@ export function applyLegStrikePose(p:BodyPose,strike:string,j:0|1,w:number,phase
       let knee:T.Vector3,ankle:T.Vector3;
       if(/kick/i.test(strike)){
         const rest=p[s+'Shin'].p.clone().add(new T.Vector3(0,-.20,0).applyQuaternion(p[s+'Shin'].q));
-        const goal=target().addScaledVector(dir,-.025),lateral=new T.Vector3(-dir.z,0,dir.x);if(round){goal.addScaledVector(lateral,(j===0?-1:1)*(.5-phase)*.45);goal.y+=.045;}
+        const goal=target().addScaledVector(dir,-.025),lateral=new T.Vector3(-dir.z,0,dir.x);/* AIM-003: a head kick lands with the shin and instep on the jaw, so the ankle aims below the head's centre and the leg travels forward, not up over the head. */if(high)goal.y-=HEAD_KICK_APEX.jawDrop;if(round){goal.addScaledVector(lateral,(j===0?-1:1)*(.5-phase)*.45);goal.y+=.045;}
         if(high){
           // A head kick must still be a head kick when it misses. Do not
           // flatten the aiming vector merely because the opponent is distant.
@@ -321,4 +321,16 @@ export function handStrikeTarget(strike:string){return /Body(Punch|Hook)/.test(s
 export function applyLegCheckPose(p:BodyPose,j:number,d:T.Vector3,forward:T.Vector3){const s=j===0?'left':'right',up=new T.Vector3(0,1,0),hip=p.pelvis.p.clone().add(new T.Vector3(0,-.06,j===0?-.15:.15).applyQuaternion(p.pelvis.q)),lateral=new T.Vector3(-d.z,0,d.x),knee=hip.clone().addScaledVector(d,.30).addScaledVector(lateral,j===0?-.10:.10).addScaledVector(up,.21),ankle=knee.clone().addScaledVector(up,-.36).addScaledVector(d,-.12);
     knee.sub(hip).setLength(.42).add(hip);ankle.sub(knee).setLength(.40).add(knee);p[s+'Thigh']={p:hip.clone().lerp(knee,.5),q:safeLimbQuat(hip,knee,forward,up)};p[s+'Shin']={p:knee.clone().lerp(ankle,.5),q:safeLimbQuat(knee,ankle,forward,up)};p[s+'Foot'].p.copy(ankle);
 
+}
+
+// CLN-002: in a long-range tie the arms used to lock straight at full reach. Bend from
+// the hips toward the opponent instead, so the hands reach their grips with bent elbows.
+export function leanIntoReach(p:BodyPose,dir:T.Vector3,goals:readonly T.Vector3[],comfortable=.50,maxAngle=.32){
+ const sh=(s:string)=>p[s+'UpperArm'].p.clone().add(new T.Vector3(0,.175,0).applyQuaternion(p[s+'UpperArm'].q));
+ const need=(sh('left').distanceTo(goals[0])+sh('right').distanceTo(goals[1]))/2-comfortable;if(!(need>0))return 0;
+ const angle=Math.min(maxAngle,Math.asin(Math.min(1,need/.55))),axis=new T.Vector3().crossVectors(new T.Vector3(0,1,0),dir.clone().setY(0).normalize()).normalize();
+ if(axis.lengthSq()<.5)return 0;const pivot=p.pelvis.p.clone();
+ const turn=(n:string,a:number)=>{const q=new T.Quaternion().setFromAxisAngle(axis,a);p[n].p.sub(pivot).applyQuaternion(q).add(pivot);p[n].q.premultiply(q);};
+ turn('abdomen',angle*.5);for(const n of ['chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove'])turn(n,angle);
+ return angle;
 }

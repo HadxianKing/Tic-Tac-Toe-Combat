@@ -1,0 +1,87 @@
+# Player features: the permanent list
+
+Every feature a player can see or use in the game is listed here, with what checks it.
+`node check-player-features.mjs` reads this table before every test run (`npm test`)
+and fails the build if a check it names has gone missing: a test was deleted, a
+browser step was removed, or a control vanished from the page.
+
+**Rules for anyone changing the game (people and Claude alike)**
+
+1. Before a change ships, run `npm test` and the phone browser test (`npm run test:browser`).
+   Both read this list; a missing feature stops the build.
+2. When you add a feature a player can see or use, add a row here in the same change,
+   with at least one check. When you change how a feature is used, update its row.
+3. Never delete a row to make the build pass. If a feature is retired on purpose,
+   move its row to "Retired on purpose" at the bottom with the date and who asked.
+
+Check kinds: `lab:` a phrase from a test name in lab.test.ts, `browser:` a phrase in the
+phone browser test (browser-test.mjs), `ui:` a control id that must exist on the page
+(index.html). `manual` marks something only a person can judge; keep those few.
+
+| ID | Area | Feature (what the player sees or does) | Checked by |
+|---|---|---|---|
+| PF-01 | Setup | Mode picker: Play, Watch, MMA series and the other game modes | ui:gameMode; lab:AUD-M01 canonical match routing |
+| PF-02 | Setup | Fighters count, 1 v 1 up to 10 v 11 | ui:crowdCount; lab:crowd roster sizes |
+| PF-03 | Setup | Customize roster: pick, preview (front, side, back, zoom), mix and apply opponents | ui:editRoster; ui:rosterRows; ui:applyRoster; ui:mixRoster |
+| PF-04 | Setup | Arena size, lives, teams, referee and referee chaos switches | ui:arenaSize; ui:matchLives; ui:matchTeams; ui:referee; ui:arcadeReferee; lab:three-life match, teams |
+| PF-05 | Setup | Reset and Play / Pause buttons | ui:load; ui:play; ui:stop |
+| PF-06 | Setup | Opponent behaviour picker (passive, pressure, grappler and the rest) | ui:ai; lab:profiles distinguish tactics |
+| PF-07 | HUD | Health bars for you and your target, practice status and hit messages | ui:hp0; ui:hp1; ui:hitmsg |
+| PF-08 | HUD | Status line names the ground position and whether you are on top, and which leg is trapped in half guard | lab:GRP-011/013; browser:Half guard |
+| PF-09 | HUD | Target referee button, referee health and drain, referee messages | ui:targetRef; ui:refHP; ui:refMessage; lab:player can explicitly target and land on the arcade referee |
+| PF-10 | Camera | Six camera views: Arcade, Ref cam, Cinematic, Fixed (close), Manual orbit, Fighter POV | ui:camera; lab:screen movement and follow camera |
+| PF-11 | Camera | Reset camera button | ui:fit |
+| PF-12 | Camera | Ref cam fits both fighters, feet to head, and stays inside the cage | lab:wide arena camera frame |
+| PF-13 | Camera | Fighter POV follows your head, looks at the opponent on the ground and never flips | lab:fighter POV follows native head; lab:CAM-004 |
+| PF-14 | Camera | Referee keeps out of the camera's line and fades when he would block it | lab:REF-001 |
+| PF-15 | Controls | Joystick moves your fighter, with dead zone and proportional speed | ui:joystick; lab:joystick dead zone |
+| PF-16 | Controls | Clinch on the joystick knob: it turns green in clinch range; one tap clinches, then one tap does what the knob reads, two taps let go, three taps open the grip or ground menu | ui:knob; ui:clinch; browser:knob(2); browser:knob(3); browser:clinch sits on the joystick knob |
+| PF-17 | Controls | Knob hint line under the joystick says what the knob does now | ui:knobHint |
+| PF-18 | Controls | Green load ring round the joystick while you pull down for a takedown, and while escaping or reversing on the ground | ui:grappleRing; browser:green takedown load ring |
+| PF-19 | Controls | Jab, cross, lead hook and rear hook buttons, with head or body by joystick direction | ui:jab; ui:cross; ui:leadHook; ui:rearHook; lab:Cannon lead and rear hooks register the intended head and body targets |
+| PF-20 | Controls | Lead and rear kick buttons: low, body and head kicks by joystick direction; head kicks travel at jaw height | ui:leadKick; ui:rearKick; lab:AIM-002 |
+| PF-21 | Controls | Hold a punch for the long-extension version (stiff jab, stiff cross); leaping attacks on the forward diagonal | lab:held straight punches reuse long-extension types; lab:upwards and forward diagonal select leaping attacks |
+| PF-22 | Controls | Range assist: a slightly long jab or cross steps in and lands | lab:AIM-001 |
+| PF-23 | Controls | Close range turns punches into elbows and kicks into knees, in and out of the clinch | lab:automatic range switches elbow and knee actions; lab:close clinch buttons map to elbows |
+| PF-24 | Controls | Guard on the diagonals, with real blocking | lab:straight up and down allow opposing circle movement; lab:AUD-S10 guard requires swept geometric interception |
+| PF-25 | Controls | Game controller support with remappable buttons | ui:padPanel; ui:padReset; lab:controller edges, deadzone |
+| PF-26 | Clinch | Clinch entry, push off, framing and release, with grips (collar tie, double collar, underhooks, crossface and more) | lab:action sequence queue and clinch enter / exit; lab:release is conditional; lab:grip targets are finite |
+| PF-27 | Clinch | Clinch knees and elbows land real damage; clinch turns and fence pressure | lab:Cannon active clinch cycles opposing punches; lab:Cannon unilateral clinch turn |
+| PF-28 | Clinch | Rear body lock entry from behind | lab:rear entry geometry |
+| PF-29 | Clinch | Long-range tie leans in so the elbows bend | lab:CLN-002 |
+| PF-30 | Ground | Takedown from the clinch by holding down, contested by the opponent | lab:grapple contested takedown; lab:one-second shot |
+| PF-31 | Ground | Takedowns land on either side at random; half guard locks the same-side leg with a figure four | lab:GRP-011/013 |
+| PF-32 | Ground | Holding down moves forward a position (half guard to knee on belly or mount, turtle to back control) | lab:knee on belly shares the advanced tier; lab:grapple contested takedown |
+| PF-33 | Ground | Holding up steps back a position in every sequence; from half guard you stand up and leave the opponent down | lab:GRP-018 |
+| PF-34 | Ground | Pick mount or knee on belly as your favourite (ground menu, or the knob's label) | ui:preGround; browser:Ground mode |
+| PF-35 | Ground | Knee on belly: shin across the belly, near hand on the torso, other leg posted out in a T, mirrored | lab:GRP-001/002/005 ground and get-up legs |
+| PF-36 | Ground | Ground strikes from the top, mount elbows on the second button row, strikes land on the body's surface | lab:Cannon top ground punches make real contact; lab:GRP-016 |
+| PF-37 | Ground | Bottom fighter escapes, stands up, reverses, covers or holds | lab:mount and back control escape to turtle; lab:AUD-G07 reversal pilot; lab:ground cover and hold |
+| PF-38 | Ground | No body part goes inside the other fighter, and the pair never goes through the cage | lab:VOL-002 every ground position; lab:VOL-002 live arena; lab:CAGE-001 |
+| PF-39 | Ground | Wall assist on escapes and the referee's stand-up after inactivity | lab:wall-assisted escape; lab:passive paired ground never triggers referee |
+| PF-40 | Fight | Knockdowns, getting back up, and recovery while the other fighter keeps moving | lab:practice hit deduplication, recovery delay and knockdown; lab:Cannon repeated recovery |
+| PF-41 | Fight | Referee breaks stalemates, separates fighters and calls the next downed fighter | lab:referee travels before clearing fighters; lab:Cannon resisting stalemate referee |
+| PF-42 | Fight | Arcade referee with health, blast and five-second down | lab:arcade official 50 health |
+| PF-43 | Fight | Crowd of up to 20 fighters picking their own targets | lab:crowd 12 opponents spawn; lab:20-fighter large arena |
+| PF-44 | Fight | Celebrations after a win, chosen per fighter | ui:celebrationChoices; lab:RIG-SKEL backflip celebration |
+| PF-45 | Fighter | Your likeness fighter on a full humanoid skeleton; other fighters keep their own bodies | ui:avatarRig; lab:RIG-SKEL only the owner fighter takes the likeness |
+| PF-46 | Fighter | Fighter visual choices: Model A, Vanguard, compare and swap, restore roster | ui:fighterVisual; ui:selectModelA; ui:selectVanguard; ui:compareModels |
+| PF-47 | Fighter | Fighter presets, saved moves and default moves | ui:fighterPreset; ui:savePreset; ui:resetMoves; lab:new tap hold and directional attack bindings |
+| PF-48 | Fighter | Custom fighter: skin tone, shorts, hair, style and beard | ui:customTone; ui:customShorts; ui:customHair; ui:applyCustom |
+| PF-49 | Fighter | Toughness setting expands health without weakening strikes | ui:toughness; lab:toughness expands health |
+| PF-50 | Combos | Record, confirm, save, enable, watch and test gesture combos | ui:recordCombo; ui:saveCombo; ui:tryCombo; ui:testCombo; lab:custom gesture requires button |
+| PF-51 | Combos | Technique library with favourites | ui:techniqueLibrary; lab:favorites persist as stable IDs |
+| PF-52 | Learning | Academy lessons and the read-aloud controls guide | ui:lessonSelect; ui:lessonStart; ui:guideStart; lab:academy requires observed game events |
+| PF-53 | Arena | Spectator stands, crowd sound and volume; the crowd reacts to takedowns and knockouts | ui:arenaAudience; ui:arenaSound; lab:audience reacts to completed takedown |
+| PF-54 | Arena | Octagon cage with fence collision | lab:MMA cage panels align; lab:fence stops outward movement |
+| PF-55 | Extras | Record the game to a video | ui:recordGame; ui:stopRecording |
+| PF-56 | Extras | Motion preview and full-body rig retarget | ui:motionSelect; ui:motionRetarget |
+| PF-57 | Extras | Physics panel: speed, single step, push test and release | ui:speed; ui:step; ui:perturb |
+| PF-58 | Look | Stock fighters have painted faces (brows, lids, lips, irises) | manual: faces read in the review stills |
+
+## Retired on purpose
+
+| ID | Feature | Retired on | Asked by |
+|---|---|---|---|
+| — | Separate Clinch button above the joystick (replaced by the joystick knob, PF-16) | 2026-12-27 | King |
+| — | Hold the Clinch button for the grip menu (replaced by a triple tap on the knob, PF-16) | 2026-12-27 | King |

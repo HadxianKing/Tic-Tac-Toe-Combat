@@ -10,7 +10,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "test": "tsx --test lab.test.ts",
+    "test": "node check-player-features.mjs && tsx --test lab.test.ts",
     "test:browser": "node browser-test.mjs"
   },
   "dependencies": {

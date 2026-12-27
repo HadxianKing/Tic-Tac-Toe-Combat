@@ -7,6 +7,8 @@ try{
  await page.goto('http://127.0.0.1:4173/?diagnostics=1&legacyDuel=1');
  await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready,{},{timeout:30000});
  const state=()=>page.evaluate(()=>window.__TTTC_STATE__());
+ // CLN-001: clinch is tapped on the joystick's centre knob (1 tap: shown action, 2: clinch or let go, 3: grip or ground menu).
+ async function knob(n=1){const b=await page.locator('#joystick').boundingBox(),o={pointerType:'touch',button:0,bubbles:true,clientX:b.x+b.width/2,clientY:b.y+b.height/2};for(let i=0;i<n;i++){await page.locator('#joystick').dispatchEvent('pointerdown',{...o,pointerId:300+i});await page.waitForTimeout(40);await page.locator('#joystick').dispatchEvent('pointerup',{...o,pointerId:300+i});await page.waitForTimeout(70);}await page.waitForTimeout(400);}
  async function approachClinch(){
   await page.evaluate(()=>document.activeElement?.blur());const touch=await page.context().newCDPSession(page);
   try{for(let attempt=0;attempt<16;attempt++){const s=await state();if(s.metrics.arenaGap<=1.22)return;const p=s.metrics.positions[0],q=s.metrics.positions[1],dx=q[0]-p[0],dz=q[2]-p[2],d=Math.hypot(dx,dz),cos=Math.cos(s.azimuth),sin=Math.sin(s.azimuth),x=(dx*cos-dz*sin)/d,z=(dx*sin+dz*cos)/d;const r=await page.locator('#joystick').boundingBox();await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width*(.5+x*.44),y:r.y+r.height*(.5+z*.44),id:87}]});try{await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.arenaGap<=1.22,{},{timeout:800});}catch{}await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}assert.ok((await state()).metrics.arenaGap<=1.25,JSON.stringify(await state()));}finally{await touch.detach();}
@@ -14,7 +16,7 @@ try{
 
  await page.locator('#matchTeams').uncheck();await page.waitForFunction(()=>window.__TTTC_STATE__().ready);await page.selectOption('#crowdCount','1');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!window.__TTTC_STATE__().metrics.crowd);await page.locator('#referee').uncheck();await page.selectOption('#ai','idle');
  assert.equal((await state()).orientation,'portrait');assert.ok((await state()).framed);
- assert.deepEqual(await page.locator('.action-buttons button').evaluateAll(es=>es.map(e=>e.id)),['jab','cross','leadHook','rearHook','clinch']);assert.equal(await page.locator('#leadHook').textContent(),'Lead hook');assert.equal(await page.locator('#rearHook').textContent(),'Rear hook');
+ assert.deepEqual(await page.locator('.action-buttons button').evaluateAll(es=>es.map(e=>e.id)),['jab','cross','leadHook','rearHook']);assert.equal(await page.locator('#knob > #clinch').count(),1,'clinch sits on the joystick knob');assert.equal(await page.locator('#clinch').textContent(),'Clinch');assert.equal(await page.locator('#leadHook').textContent(),'Lead hook');assert.equal(await page.locator('#rearHook').textContent(),'Rear hook');
  for(const engine of ['cannon','rapier']){
   await page.selectOption('#engine',engine);
   await page.waitForFunction(e=>window.__TTTC_STATE__?.().ready&&window.__TTTC_STATE__().metrics.engine===e,engine,{timeout:30000});
@@ -38,7 +40,7 @@ try{
   await page.locator('#cross').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.count===2);
   const wideDistance=(await state()).cameraDistance;
   await approachClinch();
-  await page.locator('#clinch').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.mode==='clinch',{},{timeout:30000});
+  await knob(2);await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.mode==='clinch',{},{timeout:30000});
   await page.waitForFunction(d=>window.__TTTC_STATE__().cameraDistance<d&&window.__TTTC_STATE__().framed,wideDistance,{timeout:15000});
   await page.waitForFunction(()=>document.querySelector('#leadHook').textContent==='Lead hook'&&document.querySelector('#rearHook').textContent==='Rear hook');
   await page.waitForFunction(()=>document.querySelector('#leadKick').textContent==='Lead knee'&&document.querySelector('#rearKick').textContent==='Rear knee'&&window.__TTTC_STATE__().metrics.clinchGrip.includes('mutual right collar tie'));
@@ -51,16 +53,15 @@ try{
   await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await page.waitForFunction(()=>document.querySelector('#jab').textContent==='Lead elbow'&&document.querySelector('#clinch').textContent==='Push off');
   // Grip mode must intercept long clinch presses without starting a release.
-  await page.locator('#clinch').dispatchEvent('pointerdown',{pointerId:91,pointerType:'touch',button:0,bubbles:true});await page.waitForFunction(()=>document.querySelector('#clinch').textContent==='Grip mode');
-  await page.locator('#clinch').dispatchEvent('pointerup',{pointerId:91,pointerType:'touch',button:0,bubbles:true});
+  await knob(3);await page.waitForFunction(()=>document.querySelector('#clinch').textContent==='Grip mode');
   assert.equal((await state()).metrics.action.mode,'clinch');const gripCount=(await state()).metrics.action.count;
   await page.locator('#leadHook').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.clinchGrip==='Double collar tie');assert.equal((await state()).metrics.action.count,gripCount);
   await page.waitForFunction(()=>document.querySelector('#clinch').textContent==='Push off'&&!document.querySelector('#actions').classList.contains('grip-select'));
   assert.equal((await state()).metrics.action.mode,'clinch');assert.equal((await state()).metrics.action.extending,false);
   const occupiedCount=(await state()).metrics.action.count;await page.locator('#jab').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.last.includes('Grip occupies'));assert.equal((await state()).metrics.action.count,occupiedCount);await page.locator('#leadKick').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch==='leadKnee');await page.waitForFunction(()=>!window.__TTTC_STATE__().metrics.action.punch&&window.__TTTC_STATE__().metrics.gripCooldown<=0);
-  await page.locator('#clinch').dispatchEvent('pointerdown',{pointerId:92,pointerType:'touch',button:0,bubbles:true});await page.waitForFunction(()=>document.querySelector('#clinch').textContent==='Grip mode');await page.locator('#clinch').dispatchEvent('pointerup',{pointerId:92,pointerType:'touch',button:0,bubbles:true});await page.locator('#rearKick').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.clinchGrip.includes('mutual right collar'));await page.locator('#jab').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch==='leadElbow');
+  await knob(3);await page.waitForFunction(()=>document.querySelector('#clinch').textContent==='Grip mode');await page.locator('#rearKick').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.clinchGrip.includes('mutual right collar'));await page.locator('#jab').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch==='leadElbow');
   await page.locator('#cross').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch==='rearElbow');
-  await page.locator('#clinch').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.clinchRange==='extended'&&!window.__TTTC_STATE__().metrics.action.extending,{},{timeout:20000});assert.equal((await state()).metrics.action.mode,'clinch');await page.locator('#clinch').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.mode==='free',{},{timeout:15000});await page.waitForFunction(()=>document.querySelector('#clinch').textContent==='Standard');
+  await knob(1);await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.clinchRange==='extended'&&!window.__TTTC_STATE__().metrics.action.extending,{},{timeout:20000});assert.equal((await state()).metrics.action.mode,'clinch');await knob(1);await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.mode==='free',{},{timeout:15000});await page.waitForFunction(()=>document.querySelector('#clinch').textContent==='Clinch');
   await page.setViewportSize({width:844,height:390});
   await page.waitForFunction(()=>window.__TTTC_STATE__().orientation==='landscape'&&!window.__TTTC_STATE__().playing);
   assert.ok((await state()).framed);
@@ -179,15 +180,17 @@ try{
  await page.locator('#jab').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch==='jab');await ht.detach();await page.locator('#stop').click();
  // Mobile ground-control sequence: down in close clinch, hold then release.
  await page.locator('#load').click();await page.waitForFunction(()=>window.__TTTC_STATE__().ready);
- await page.selectOption('#ai','idle');await approachClinch();await page.locator('#clinch').tap();
+ await page.selectOption('#ai','idle');await approachClinch();await knob(2);
  await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.mode==='clinch',{},{timeout:20000});
  const gt=await page.context().newCDPSession(page),gb=await page.locator('#joystick').boundingBox();
  const touchAt=async(x,y)=>gt.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:gb.x+gb.width*x,y:gb.y+gb.height*y,id:15}]});
  const releaseG=async()=>gt.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  await touchAt(.92,.5);await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.clinchRange==='close',{},{timeout:20000});await releaseG();
- await touchAt(.5,.92);await page.waitForFunction(()=>!document.querySelector('#grappleRing').hidden&&window.__TTTC_STATE__().metrics.grappleFeedback.kind==='attack',{},{timeout:10000});await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.grapple.stage==='half-guard',{},{timeout:20000});await releaseG();
- await page.screenshot({path:'ground-half-guard.png'});assert.equal((await state()).metrics.practice.health[1],100);
- await page.locator('#clinch').dispatchEvent('pointerdown',{pointerId:94,pointerType:'touch',button:0,bubbles:true});await page.waitForFunction(()=>document.querySelector('#clinch').textContent==='Ground mode');await page.locator('#clinch').dispatchEvent('pointerup',{pointerId:94,pointerType:'touch',button:0,bubbles:true});await page.locator('#jab').dispatchEvent('pointerdown',{pointerId:95,pointerType:'touch',button:0,bubbles:true});await page.locator('#jab').dispatchEvent('pointerup',{pointerId:95,pointerType:'touch',button:0,bubbles:true});await page.waitForFunction(()=>!document.querySelector('#actions').classList.contains('grip-select')&&window.__TTTC_STATE__().metrics.preferredGround==='knee-on-belly');assert.equal((await state()).metrics.grapple.stage,'half-guard');
+ // FEAT: the green takedown load ring shows while pulling down, also when the thumb starts on the clinch knob and slides down.
+ await touchAt(.5,.5);await page.waitForTimeout(120);await gt.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:gb.x+gb.width*.5,y:gb.y+gb.height*.75,id:15}]});await page.waitForTimeout(60);await gt.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:gb.x+gb.width*.5,y:gb.y+gb.height*.92,id:15}]});
+ await page.waitForFunction(()=>!document.querySelector('#grappleRing').hidden&&window.__TTTC_STATE__().metrics.grappleFeedback.kind==='attack',{},{timeout:10000});await page.screenshot({path:'takedown-ring.png'});await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.grapple.stage==='half-guard',{},{timeout:20000});await releaseG();
+ await page.screenshot({path:'ground-half-guard.png'});assert.ok((await page.locator('#hitmsg').textContent()).startsWith('Half guard'),'status names the ground position: Half guard');assert.equal((await state()).metrics.practice.health[1],100);
+ await knob(3);await page.waitForFunction(()=>document.querySelector('#clinch').textContent==='Ground mode');await page.locator('#jab').dispatchEvent('pointerdown',{pointerId:95,pointerType:'touch',button:0,bubbles:true});await page.locator('#jab').dispatchEvent('pointerup',{pointerId:95,pointerType:'touch',button:0,bubbles:true});await page.waitForFunction(()=>!document.querySelector('#actions').classList.contains('grip-select')&&window.__TTTC_STATE__().metrics.preferredGround==='knee-on-belly');assert.equal((await state()).metrics.grapple.stage,'half-guard');
  await page.waitForFunction(()=>window.__TTTC_STATE__().input.z===0);await page.waitForTimeout(1400);assert.equal((await state()).metrics.grapple.stage,'half-guard');assert.equal((await state()).metrics.grapple.quiet,0);assert.equal((await state()).metrics.referee.breaking,false);await touchAt(.5,.92);await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.grapple.stage==='knee-on-belly',{},{timeout:15000});await releaseG();await page.screenshot({path:'ground-passive-advance.png'});
  await gt.detach();await page.locator('#stop').click();await page.locator('#load').click();await page.waitForFunction(()=>window.__TTTC_STATE__().ready);
  // Separate crowd mode must use all character meshes and preserve the duel lab.

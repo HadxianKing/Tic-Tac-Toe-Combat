@@ -15,7 +15,7 @@ export function screenMovement(input:{x:number,z:number},azimuth:number){
 
 export type CameraMode='arcade'|'cinematic'|'fixed'|'orbit'|'referee'|'firstperson';
 export type CameraFocus={target:number|null;player:T.Vector3;opponent:T.Vector3|null;points:T.Vector3[]};
-export type FighterEye={position:T.Vector3;rotation:T.Quaternion;fallback:T.Vector3};
+export type FighterEye={position:T.Vector3;rotation:T.Quaternion;fallback:T.Vector3;target?:T.Vector3};
 export function firstPersonFov(aspect:number){return aspect<1?82:74;}
 // Canonical Cannon head faces +X. The eye sits just outside the rendered
 // face so the native mesh, hair and gloves can remain visible naturally.
@@ -23,9 +23,16 @@ export function firstPersonFov(aspect:number){return aspect<1?82:74;}
 export function fighterEyeView(head:FighterEye){
  const up=new T.Vector3(0,1,0),forward=new T.Vector3(1,0,0).applyQuaternion(head.rotation).normalize();
  const horizontal=forward.clone().setY(0);if(horizontal.lengthSq()<1e-6)horizontal.copy(head.fallback).setY(0);if(horizontal.lengthSq()<1e-6)horizontal.set(1,0,0);horizontal.normalize();
- const pitch=T.MathUtils.clamp(Math.atan2(forward.y,Math.hypot(forward.x,forward.z)),-1.12,1.12);
+ let pitch=T.MathUtils.clamp(Math.atan2(forward.y,Math.hypot(forward.x,forward.z)),-1.12,1.12);
+ const eye=head.position.clone().addScaledVector(forward,.185).addScaledVector(up.clone().applyQuaternion(head.rotation),.035);eye.y=Math.max(.10,eye.y);
+ // CAM-002: with the head down on the mat (lying, kneeling, turtled), look toward the
+ // opponent instead of up at the roof or into the floor, easing in as the head drops.
+ const low=1-T.MathUtils.smoothstep(eye.y,.55,.95),toward=head.fallback.clone().setY(0);
+ if(low>0&&toward.lengthSq()>1e-6){horizontal.lerp(toward.normalize(),low).normalize();pitch=T.MathUtils.lerp(pitch,T.MathUtils.clamp(pitch,-.45,.40),low);}
  const direction=horizontal.multiplyScalar(Math.cos(pitch)).addScaledVector(up,Math.sin(pitch));
- const eye=head.position.clone().addScaledVector(forward,.185).addScaledVector(up.applyQuaternion(head.rotation),.035);eye.y=Math.max(.10,eye.y);
+
+ // CAM-004: on the ground the fighter looks at the opponent's body, which lies below his eyes.
+ if(head.target){eye.y+=.16;const to=head.target.clone().sub(eye),len=to.length();if(len>1e-6){to.divideScalar(len);if(len<.75)eye.addScaledVector(to,len-.75);direction.lerp(to,.85).normalize();if(direction.y<-.85){const h=Math.sqrt(1-.85*.85),flat=direction.clone().setY(0);if(flat.lengthSq()<1e-6)flat.copy(horizontal).setY(0);flat.normalize().multiplyScalar(h);direction.set(flat.x,-.85,flat.z);}}}/* never look straight down, which flips the picture *//* lift and step the eye back so it never sits inside the opponent */
  return {eye,direction,focus:eye.clone().addScaledVector(direction,2.0)};
 }
 export function angleDelta(from:number,to:number){return Math.atan2(Math.sin(to-from),Math.cos(to-from));}
