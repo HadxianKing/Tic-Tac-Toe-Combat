@@ -328,7 +328,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (185 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (186 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -515,4 +515,5 @@ Source-derived literal-name extraction (185 simulator literals, 1 asset literals
 - CLN-002 long-range clinch keeps a bent elbow on the tie hand
 - GRP-016 ground positions keep limbs out of the other body and above the mat
 - CAM-004 ground Fighter POV looks down at the opponent
+- CAM-004 ground Fighter POV never looks straight down
 - all 17 registered CC0 clips match source manifest and contain humanoid animation

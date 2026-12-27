@@ -4690,7 +4690,8 @@
    "GRP-011/013 half guard on either side: both bottom legs lock round one top leg; the other knee is by the stomach",
    "CLN-002 long-range clinch keeps a bent elbow on the tie hand",
    "GRP-016 ground positions keep limbs out of the other body and above the mat",
-   "CAM-004 ground Fighter POV looks down at the opponent"
+   "CAM-004 ground Fighter POV looks down at the opponent",
+   "CAM-004 ground Fighter POV never looks straight down"
   ],
   "assetTestNames": [
    "all 17 registered CC0 clips match source manifest and contain humanoid animation"

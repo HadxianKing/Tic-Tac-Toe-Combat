@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "04e684b26f60db041f1c64df978795095c99450c",
+  "registerBlob": "b50282b126f2731018b036f63689512163e860a0",
   "files": [
     {
       "path": "academy.ts",
@@ -161,7 +161,7 @@
     },
     {
       "path": "camera.ts",
-      "blob": "c0c6a522c47eeff774706ff39315c2de98245509",
+      "blob": "3df1d4948f42a2554a0adace5441527755cc08e8",
       "features": [
         "C03",
         "C09",
@@ -488,7 +488,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "24b6493c939571921a06b2d47dbbc052ee326831",
+      "blob": "f920790bfd79c91de57d4672e9e53234c076463d",
       "features": [
         "Q01",
         "Q03",
