@@ -1204,6 +1204,13 @@ test('GRP-001/002/005 ground and get-up legs stay in their hip sockets on the ri
   const kneel=grapplePose(base,anchor,fw,2,false,'cannon') as any;assert.ok(end(kneel.rightThigh,-.21).y<.14,'one-knee back knee height '+end(kneel.rightThigh,-.21).y.toFixed(2));assert.ok(knee(kneel,'left')>60);
   // GRP-006: top half guard kneels on both knees.
   const half=grapplePose(base,anchor,fw,0,true,'cannon') as any;for(const s of ['left','right'])assert.ok(end(half[s+'Thigh'],-.21).y<.10,'top half guard '+s+' knee height '+end(half[s+'Thigh'],-.21).y.toFixed(2));
+  // GRP-007: back control sits on the mat, top fighter behind with hooks in.
+  {const t=grapplePose(base,anchor,fw,5,true,'cannon') as any,b=grapplePose(base,anchor,fw,5,false,'cannon') as any;assert.ok(t.pelvis.p.y<.35&&b.pelvis.p.y<.35,'back control is seated');assert.ok(t.pelvis.p.x<b.pelvis.p.x,'top fighter sits behind');for(const s of ['left','right'])assert.ok(end(t[s+'Shin'],-.20).x>t.pelvis.p.x+.25,'hooks reach in front of the top fighter');}
+  // GRP-008: the knee on belly rests on the stomach; body locks wrap with hands in front of the waist.
+  {const t=grapplePose(base,anchor,fw,4,true,'cannon',0,0,undefined,0,'knee-on-belly') as any,b=grapplePose(base,anchor,fw,4,false,'cannon',0,0,undefined,0,'knee-on-belly') as any;
+   const k=end(t.rightThigh,-.21),belly=b.abdomen.p;assert.ok(Math.hypot(k.x-belly.x,k.z-belly.z)<.15&&k.y>belly.y+.06&&k.y<belly.y+.25,'knee on the stomach at '+k.toArray().map(v=>v.toFixed(2)));}
+  for(const stage of [2,3]){const t=grapplePose(base,anchor,fw,stage,true,'cannon') as any,b=grapplePose(base,anchor,fw,stage,false,'cannon') as any;
+   assert.ok(t.leftGlove.p.distanceTo(t.rightGlove.p)<.2,'stage '+stage+' hands lock together');assert.ok(t.leftGlove.p.x>b.abdomen.p.x,'stage '+stage+' hands lock in front of the waist');}
   const frames=recoveryFrames(base,fw,'cannon') as any[];frames.forEach((p,k)=>check(p,'get-up frame '+k));
   assert.ok(end(frames[1].rightThigh,-.21).y<.24,'technical stand-up tucks the free knee toward the mat');
  }finally{l.dispose();}
