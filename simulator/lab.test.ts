@@ -1184,3 +1184,37 @@ test('AIM-002 head kicks reach forward at head height and still miss when clearl
   assert.ok(!far.hit,button+' clearly out of range misses');assert.ok(far.top>far.head-.10,button+' a missed head kick still passes head-high: '+(far.top-far.head).toFixed(3));
  }
 });
+
+// GRP-001..005: grappling and get-up poses keep the legs on the body and bend them like a person.
+import {grapplePose} from './grapple-poses';
+import {recoveryFrames} from './recovery';
+test('GRP-001/002/005 ground and get-up legs stay in their hip sockets on the right side and bend',async()=>{
+ const l=await createLab('cannon');try{
+  for(let n=0;n<40;n++)l.step();l.sync();const base=l.rigPose() as any;
+  const end=(s:any,h:number)=>s.p.clone().add(new T.Vector3(0,h,0).applyQuaternion(s.q));
+  const inv=base.pelvis.q.clone().invert(),sock:any={left:end(base.leftThigh,.21).sub(base.pelvis.p).applyQuaternion(inv),right:end(base.rightThigh,.21).sub(base.pelvis.p).applyQuaternion(inv)};
+  const check=(p:any,label:string)=>{for(const s of ['left','right']){const want=sock[s].clone().applyQuaternion(p.pelvis.q).add(p.pelvis.p);
+   assert.ok(end(p[s+'Thigh'],.21).distanceTo(want)<.035,label+' '+s+' thigh off its hip socket by '+end(p[s+'Thigh'],.21).distanceTo(want).toFixed(3));}};
+  const knee=(p:any,s:string)=>{const a=end(p[s+'Thigh'],.21),k=end(p[s+'Thigh'],-.21),f=end(p[s+'Shin'],-.20);return 180-a.clone().sub(k).angleTo(f.clone().sub(k))*180/Math.PI;};
+  const anchor=new T.Vector3(1,0,0),fw=new T.Vector3(1,0,0);
+  for(let stage=0;stage<6;stage++)for(const top of [true,false])for(const adv of ['mount','knee-on-belly'] as const){if(adv==='knee-on-belly'&&stage!==4)continue;
+   const p=grapplePose(base,anchor,fw,stage,top,'cannon',0,0,undefined,0,adv) as any;check(p,`stage ${stage} ${top?'top':'bottom'} ${adv}`);}
+  // Rear body lock is standing with bent knees; one knee puts the back knee on the mat.
+  for(const top of [true,false]){const p=grapplePose(base,anchor,fw,3,top,'cannon') as any;for(const s of ['left','right'])assert.ok(knee(p,s)>25,'rear body lock knee bend '+knee(p,s).toFixed(0));}
+  const kneel=grapplePose(base,anchor,fw,2,false,'cannon') as any;assert.ok(end(kneel.rightThigh,-.21).y<.14,'one-knee back knee height '+end(kneel.rightThigh,-.21).y.toFixed(2));assert.ok(knee(kneel,'left')>60);
+  const frames=recoveryFrames(base,fw,'cannon') as any[];frames.forEach((p,k)=>check(p,'get-up frame '+k));
+  assert.ok(end(frames[1].rightThigh,-.21).y<.24,'technical stand-up tucks the free knee toward the mat');
+ }finally{l.dispose();}
+});
+test('GRP-003 kneeling or a body turned away from the fighter\'s facing gets no fighting stance on the skeleton',async()=>{
+ const l=await createLab('cannon');try{
+  for(let n=0;n<40;n++)l.step();l.sync();const base=l.rigPose() as any;const fw=new T.Vector3(1,0,0);
+  const rig=new HumanoidRig(skeletonRest(),'likeness');
+  for(const [stage,top,face] of [[2,false,fw],[3,false,fw.clone().negate()],[3,true,fw]] as const){
+   const p=grapplePose(base,new T.Vector3(1,0,0),fw,stage,top,'cannon') as any;
+   const r=driveFromSegments(rig,p as SegmentPose,{floorY:0,facing:face,life:1});
+   assert.ok(Math.max(...r.ankleError)<.12,`stage ${stage} ${top?'top':'bottom'} feet reach the blocks (${r.ankleError.map(x=>x.toFixed(2))})`);
+   for(const s of ['left','right'])assert.ok(rig.position[rig.get(s+'Foot')].y>-.02,'foot stays above the mat');
+  }
+ }finally{l.dispose();}
+});

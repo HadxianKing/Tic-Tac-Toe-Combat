@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "0bb08fb3ecb8a503e933b6bdd62d22bed4ed56d2",
+  "registerBlob": "239537c8dc8471ff8406e230e8a7e9269470c6c8",
   "files": [
     {
       "path": "academy.ts",
@@ -420,7 +420,7 @@
     },
     {
       "path": "grapple-poses.ts",
-      "blob": "ae35408ca7da8625006131dbd4e0c216557aa998",
+      "blob": "6e87d3058070ee222cce58173a6eef35b5fa5123",
       "features": [
         "G01",
         "G02"
@@ -488,7 +488,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "711249b61cd555f03ff64fdc9b52fab422f98de9",
+      "blob": "6a0166b4585b0b1efb233408391969953a09ebd0",
       "features": [
         "Q01",
         "Q03",
@@ -648,7 +648,7 @@
     },
     {
       "path": "recovery.ts",
-      "blob": "263ec0895b3ad76170d78345b36bc8568a17f6d3",
+      "blob": "1b4c46072faa55b893da8c72f1b445033cdbc3d1",
       "features": [
         "R01",
         "R02",
@@ -733,7 +733,7 @@
     },
     {
       "path": "skeleton/drive.ts",
-      "blob": "817888d5e80a7abd4c9ecc9816e9239adc4000f2",
+      "blob": "d56ab1f7247c347f95e4ce42c2cdab9b6e97ae3c",
       "features": [
         "V15"
       ]

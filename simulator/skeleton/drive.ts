@@ -152,7 +152,10 @@ export function kneePole(hip:T.Vector3,ankle:T.Vector3,knee:T.Vector3,foot:Segme
  const axis=ankle.clone().sub(hip);if(axis.lengthSq()<1e-8)return knee.clone();axis.normalize();
  const block=knee.clone().sub(hip);block.addScaledVector(axis,-block.dot(axis));
  const toe=new T.Vector3(1,0,0).applyQuaternion(foot.q);toe.addScaledVector(axis,-toe.dot(axis));
- const planted=1-T.MathUtils.smoothstep(foot.p.y,.10,.22),w=.8*planted;
+ // Toes steer the knee only for a planted foot that points across the leg
+ // (standing). A foot lined up with the leg, as when sitting or kneeling,
+ // says nothing about where the knee goes (GRP-004).
+ const planted=1-T.MathUtils.smoothstep(foot.p.y,.10,.22),w=.8*planted*T.MathUtils.smoothstep(toe.length(),.35,.7);
  const len=Math.max(block.length(),.05);
  const dir=(block.lengthSq()>1e-8?block.normalize():toe.clone().normalize()).multiplyScalar(1-w).addScaledVector(toe.lengthSq()>1e-8?toe.normalize():block,w);
  if(dir.lengthSq()<1e-8)return knee.clone();
@@ -236,7 +239,13 @@ export function driveFromSegments(rig:HumanoidRig,pose:SegmentPose,options:Drive
  rig.forward();
  // Stance and living layer apply to a standing fighter only (not on the
  // ground, in a takedown or knocked down): fade them out as the pelvis tips.
- const upright=T.MathUtils.smoothstep(new T.Vector3(0,1,0).applyQuaternion(pose.pelvis.q).y,.75,.92)*T.MathUtils.smoothstep(pose.pelvis.p.y,.45,.65);
+ let upright=T.MathUtils.smoothstep(new T.Vector3(0,1,0).applyQuaternion(pose.pelvis.q).y,.75,.92)*T.MathUtils.smoothstep(pose.pelvis.p.y,.45,.65);
+ // Kneeling, or a body turned away from where the fighter faces (a rear body
+ // lock, a scramble), is not the fighting stance either (GRP-003).
+ {const knee=Math.min(end(pose.leftThigh,-HALF.thigh).y,end(pose.rightThigh,-HALF.thigh).y);
+  const ahead=new T.Vector3(1,0,0).applyQuaternion(pose.pelvis.q).setY(0);
+  const agree=options.facing&&ahead.lengthSq()>1e-6?ahead.normalize().dot(options.facing.clone().setY(0).normalize()):1;
+  upright*=T.MathUtils.smoothstep(knee,.16,.28)*T.MathUtils.smoothstep(agree,.1,.5);}
  if(upright>0&&options.life!=null&&Number.isFinite(options.life))applyLife(rig,pose,options.life,upright);
  if(options.lookAt)for(const side of ['left','right']){const e=J(side+'Eye'),v=options.lookAt.clone().sub(rig.position[e]);if(v.lengthSq()>1e-6){const fwd=new T.Vector3(1,0,0).applyQuaternion(rig.world[e]);rig.setWorld(e,new T.Quaternion().setFromUnitVectors(fwd,v.normalize()).multiply(rig.world[e]));}}
  const report:DriveReport={wristError:[0,0],ankleError:[0,0],clamped:0};

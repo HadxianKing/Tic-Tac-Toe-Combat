@@ -328,7 +328,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (178 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (180 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -508,4 +508,6 @@ Source-derived literal-name extraction (178 simulator literals, 1 asset literals
 - RIG-SKEL skeleton body holds through clinch, grappling and a knockdown with stance and life faded on the ground
 - AIM-001 range assist steps in only for a slightly long hand strike
 - AIM-002 head kicks reach forward at head height and still miss when clearly out of range
+- GRP-001/002/005 ground and get-up legs stay in their hip sockets on the right side and bend
+- GRP-003 kneeling or a body turned away from the fighter\
 - all 17 registered CC0 clips match source manifest and contain humanoid animation
