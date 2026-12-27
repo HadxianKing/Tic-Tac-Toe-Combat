@@ -82,7 +82,7 @@ function binding(rig:HumanoidRig):Binding{
  const toeTips:Binding['toeTips']=[];
  for(const side of ['left','right'])for(const n of ['bigToe','toe2','toe3','toe4','toe5']){
   const base=rig.get(side+n[0].toUpperCase()+n.slice(1)+'Proximal'),distal=rig.has(side+n[0].toUpperCase()+n.slice(1)+'Distal')?rig.get(side+n[0].toUpperCase()+n.slice(1)+'Distal'):base;
-  toeTips.push({joint:distal,base,restHeight:rig.nativeRestPos[distal].y,length:Math.max(.008,rig.joints[distal].restOffset.length()*.8)});
+  toeTips.push({joint:distal,base,restHeight:rig.nativeRestPos[distal].y,length:Math.max(.016,rig.joints[distal].restOffset.length()*1.6)});
  }
  b={hipsFromPelvis:rig.joints[0].restPos.clone().sub(center),shoulderRest,gloveRest,toeTips};
  bindings.set(rig,b);return b;
@@ -212,6 +212,24 @@ export function stanceFeet(pose:SegmentPose,facing?:T.Vector3|null,heelRaise=0,w
 }
 
 // Bend toes up (ball-of-foot pivot) when they would otherwise go through the floor.
+// MAT-001: a foot never goes through the mat. When the toes (or the heel) of a
+// foot would end up under the floor, turn the whole foot up about the ankle,
+// the way a real ankle flexes, before the toes get their own small bend.
+function footClear(rig:HumanoidRig,side:'left'|'right',floorY:number,b:Binding){
+ const foot=rig.get(side+'Foot'),tips=side==='left'?b.toeTips.slice(0,5):b.toeTips.slice(5),fr=rig.nativeRestPos[foot];
+ // Sole points at rest (heel and the ball under each toe), as offsets from the ankle.
+ const sole=[new T.Vector3(fr.x-.035,.004,fr.z),...tips.map(t=>rig.nativeRestPos[t.base].clone().setY(.004))].map(v=>v.sub(fr));
+ const low=()=>{rig.forward(foot);let y=Infinity;for(const v of sole)y=Math.min(y,rig.position[foot].y+v.clone().applyQuaternion(rig.world[foot]).y);
+  for(const t of tips){const d=rig.position[t.joint].clone().sub(rig.position[rig.joints[t.joint].parent]).normalize();y=Math.min(y,rig.position[t.joint].y+d.y*t.length);}return y;};
+ const floor=floorY+.008;if(low()>=floor)return;
+ const ankle=rig.position[foot].clone(),toward=tips.reduce((v,t)=>v.add(rig.position[t.joint]),new T.Vector3()).divideScalar(tips.length).sub(ankle);
+ const start=rig.world[foot].clone();let best=start,bestY=low();
+ // Try turning the toes up, then down (a pointed foot), and keep the smallest turn that clears.
+ for(const sign of [1,-1]){const axis=new T.Vector3().crossVectors(toward,new T.Vector3(0,1,0)).multiplyScalar(sign);if(axis.lengthSq()<1e-8)continue;axis.normalize();
+  const at=(a:number)=>{rig.setWorld(foot,new T.Quaternion().setFromAxisAngle(axis,a).multiply(start));return low();};
+  for(let a=.1;a<=1.6;a+=.1){const y=at(a);if(y>=floor){let lo=a-.1,hi=a;for(let k=0;k<8;k++){const m=(lo+hi)/2;if(at(m)<floor)lo=m;else hi=m;}const q=new T.Quaternion().setFromAxisAngle(axis,hi).multiply(start);if(bestY<floor||best.angleTo(start)>q.angleTo(start)){best=q;bestY=floor;}break;}if(y>bestY){bestY=y;best=rig.world[foot].clone();}}}
+ rig.setWorld(foot,best);rig.forward(foot);
+}
 function toeContact(rig:HumanoidRig,floorY:number,b:Binding){
  for(const t of b.toeTips){
   const base=t.base,limit=rig.range(base).flex[0],tipY=()=>{rig.forward(base);const d=rig.position[t.joint].clone().sub(rig.position[rig.joints[t.joint].parent]).normalize();return rig.position[t.joint].y+d.y*t.length;};
@@ -291,17 +309,24 @@ export function driveFromSegments(rig:HumanoidRig,pose:SegmentPose,options:Drive
   const P=(n:string)=>J(side+n);
   // Leg.
   const thigh=pose[side+'Thigh'],shin=pose[side+'Shin'],foot=stance?stance[side]:pose[side+'Foot'];
-  const ankle=end(shin,-HALF.shin);if(stance)ankle.y+=stance[side].lift;const knee=kneePole(rig.position[P('UpperLeg')],ankle,end(thigh,-HALF.thigh),foot);
+  const ankle=end(shin,-HALF.shin);if(stance)ankle.y+=stance[side].lift;
+  // MAT-001: the ankle never goes below its own height over the mat.
+  if(options.toeContact!==false)ankle.y=Math.max(ankle.y,(options.floorY??0)+rig.nativeRestPos[P('Foot')].y*1.2);const knee=kneePole(rig.position[P('UpperLeg')],ankle,end(thigh,-HALF.thigh),foot);
   report.ankleError[k]=solveLimb(rig,P('UpperLeg'),P('UpperLegTwist'),P('LowerLeg'),P('LowerLegTwist'),P('Foot'),ankle,knee).error;
   // GRP-010: a knee never sinks into the mat. If the solve put it below the
   // floor, turn the bend about the hip-to-ankle line until the knee clears it.
   {const fl=(options.floorY??0)+.07,kp=rig.position[P('LowerLeg')];if(options.toeContact!==false&&kp.y<fl){const hp=rig.position[P('UpperLeg')].clone(),ax=ankle.clone().sub(hp);if(ax.lengthSq()>1e-6){ax.normalize();const mid=hp.clone().addScaledVector(ax,kp.clone().sub(hp).dot(ax)),arm=kp.clone().sub(mid);let best:T.Vector3|null=null;
    for(const deg of [20,-20,40,-40,60,-60,80,-80,100,-100]){const c=mid.clone().add(arm.clone().applyAxisAngle(ax,deg*Math.PI/180));if(c.y>=fl){best=c;break;}}
    if(best)report.ankleError[k]=solveLimb(rig,P('UpperLeg'),P('UpperLegTwist'),P('LowerLeg'),P('LowerLegTwist'),P('Foot'),ankle,best).error;}}}
+  // MAT-001: when the leg can't reach its block ankle (joint limits, a shorter
+  // leg), the solve can leave the foot under the mat. Swing the whole leg up
+  // about the hip until the ankle is back at its height over the floor.
+  if(options.toeContact!==false){rig.forward(P('UpperLeg'));const fa=(options.floorY??0)+rig.nativeRestPos[P('Foot')].y*1.2,hp=rig.position[P('UpperLeg')],ap=rig.position[P('Foot')];
+   if(ap.y<fa-.005&&hp.y>fa){const v=ap.clone().sub(hp),len=v.length(),h=new T.Vector3(v.x,0,v.z),dy=fa-hp.y;const hl=Math.sqrt(Math.max(0,len*len-dy*dy));if(h.lengthSq()>1e-8){const w=h.normalize().multiplyScalar(hl).setY(dy);rig.setWorld(P('UpperLeg'),new T.Quaternion().setFromUnitVectors(v.normalize(),w.normalize()).multiply(rig.world[P('UpperLeg')]),false);rig.forward(P('UpperLeg'));}}}
   shareTwist(rig,P('LowerLeg'),P('LowerLegTwist'),foot.q,.35);
   rig.setWorld(P('Foot'),foot.q);rig.forward(P('Foot'));
  });
- if(options.toeContact!==false)toeContact(rig,options.floorY??0,b);
+ if(options.toeContact!==false){rig.forward();for(const side of ['left','right'] as const)footClear(rig,side,options.floorY??0,b);toeContact(rig,options.floorY??0,b);}
  rig.forward();
  return report;
 }

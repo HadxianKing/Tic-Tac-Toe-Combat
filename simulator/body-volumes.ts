@@ -59,6 +59,9 @@ export function overlaps(a:BodyPose,b:BodyPose,tol=.02,limbTol=.035):Overlap[]{
  for(const t of ['head','chest'])for(const u of TORSO_PARTS){if(!a[t]||!b[u])continue;const e=BODY_ELLIPSOIDS[t],d=ellipsoidDepth(b,u,world(a,t,e.c),Math.min(...e.s)*.8).depth;if(d>tol)out.push({part:t,into:u,depth:d});}
  return out;
 }
+// MAT-001: how far any body part of a pose reaches below the mat.
+export function matDepth(a:BodyPose,floor=0){let d=0,part='';for(const n of LIMB_PARTS){if(!a[n])continue;const c=capsule(a,n),y=floor-(Math.min(c.a.y,c.b.y)-c.r);if(y>d){d=y;part=n;}}
+ for(const t of TORSO_PARTS){if(!a[t])continue;const e=BODY_ELLIPSOIDS[t],c=world(a,t,e.c),y=floor-(c.y-Math.min(...e.s));if(y>d){d=y;part=t;}}return {depth:d,part};}
 // A fighter's own hands and lower legs must stay out of his own torso too.
 export function selfOverlaps(a:BodyPose,tol=.025):Overlap[]{
  const out:Overlap[]=[];
@@ -89,7 +92,7 @@ export function settleLimbs(a:BodyPose,others:BodyPose[],forward:T.Vector3){
    const er=arm?LIMB_CAPSULES[s+'Glove'].r:LIMB_CAPSULES[s+'Foot'].r,mr=arm?LIMB_CAPSULES[s+'Forearm'].r:LIMB_CAPSULES[s+'Shin'].r;
    const endMoved=pushPoint(end,er,others)||(arm&&pushPoint(end,er,own,false,.006,['neck']));
    // sample the two bones and push the middle joint out with whatever sits inside
-   let midMoved=pushPoint(mid,mr+.01,others)||(arm&&pushPoint(mid,mr,own,false,.006,['chest','neck','head']));
+   let midMoved=pushPoint(mid,arm?mr+.01:mr*.75,others,arm)||(!arm&&pushPoint(mid,mr+.01,others,true,.006,[...TORSO_PARTS]))||(arm&&pushPoint(mid,mr,own,false,.006,['chest','neck','head']));
    for(const t of [.25,.5,.75]){const p1=start.clone().lerp(mid,t),p2=mid.clone().lerp(end,t);const q1=p1.clone(),q2=p2.clone();
     if(pushPoint(q1,LIMB_CAPSULES[s+u].r*.8,others)){mid.add(q1.sub(p1).multiplyScalar(1/t));midMoved=true;}
     if(pushPoint(q2,mr*.9,others)){const dl=q2.sub(p2);if(!arm&&end.y<.085)mid.add(dl.multiplyScalar(1/(1-t)));else{mid.add(dl);end.add(dl);}midMoved=true;}}
@@ -105,7 +108,7 @@ export function settleLimbs(a:BodyPose,others:BodyPose[],forward:T.Vector3){
 }
 // Both fighters of a pair: settle each against the other, twice, so a fix on one
 // side cannot push the other side back in.
-export function settlePair(a:BodyPose,b:BodyPose,forward:T.Vector3){let n=0;for(let k=0;k<4;k++){n+=settleLimbs(a,[b],forward);n+=settleLimbs(b,[a],forward.clone().negate());}return n;}
+export function settlePair(a:BodyPose,b:BodyPose,forward:T.Vector3){let n=0;for(let k=0;k<6;k++){n+=settleLimbs(a,[b],forward);n+=settleLimbs(b,[a],forward.clone().negate());}return n;}
 // CAGE-001: a ground pair never passes through the fence. If any body part of either
 // fighter sits past `cap` from the cage centre, slide both fighters (and their anchor)
 // straight back toward the centre by the overshoot. Returns how far it moved them.

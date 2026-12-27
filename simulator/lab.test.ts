@@ -1369,3 +1369,35 @@ test('GRP-018 joystick up steps back through every ground sequence',()=>{
  assert.equal(run(5),'back-control > turtle > rear-body-lock > standing');
  assert.equal(run(2),'one-knee > rear-body-lock > standing');
 });
+
+// MAT-001 / VOL-004 (owner review 2026-12-27): checked on the visible skin, not just the blocks.
+// The player underneath and on top, in 1v1 and 1v2: no skin sinks into the mat, and a standing
+// third fighter's skin stays out of the pair on the ground.
+test('MAT-001/VOL-004 grappling skin stays above the mat and a third fighter stays out of the pair',async()=>{
+ const raw=readFileSync(new URL('./public/'+ANATOMY_ASSETS.personal.path,import.meta.url)),jl=raw.readUInt32LE(12),gj=JSON.parse(raw.subarray(20,20+jl).toString());
+ delete gj.images;delete gj.textures;delete gj.samplers;for(const m of gj.materials??[]){if(m.pbrMetallicRoughness)delete m.pbrMetallicRoughness.baseColorTexture;delete m.normalTexture;}
+ let js=Buffer.from(JSON.stringify(gj));while(js.length%4)js=Buffer.concat([js,Buffer.from(' ')]);const bin=raw.subarray(20+jl),head=Buffer.alloc(20);
+ head.writeUInt32LE(0x46546C67,0);head.writeUInt32LE(2,4);head.writeUInt32LE(20+js.length+bin.length,8);head.writeUInt32LE(js.length,12);head.writeUInt32LE(0x4E4F534A,16);
+ const data=Buffer.concat([head,js,bin]);
+ const load=async(identity:string)=>{const {scene}=await new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'');return {root:scene,cal:calibrateAnatomy(scene),identity,modelHash:'test'};};
+ const PARTS=['pelvis','abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove','leftThigh','rightThigh','leftShin','rightShin','leftFoot','rightFoot'];
+ const seg=(f:any)=>{const o:any={};f.meshGroup.updateWorldMatrix(true,false);const M=f.meshGroup.matrixWorld,Q=new T.Quaternion().setFromRotationMatrix(M);for(const k of PARTS){const g=f[k+'Mesh'];o[k]={p:g.position.clone().applyMatrix4(M),q:Q.clone().multiply(g.quaternion).normalize()};}return o;};
+ const {LIMB_PARTS,TORSO_PARTS,capsule}=await import('./body-volumes');
+ const inside=(p:any,v:T.Vector3)=>{let d=0;for(const t of TORSO_PARTS)d=Math.max(d,ellipsoidDepth(p,t,v,0).depth);for(const n of LIMB_PARTS){const c=capsule(p,n),ab=c.b.clone().sub(c.a),t=ab.lengthSq()<1e-9?0:T.MathUtils.clamp(v.clone().sub(c.a).dot(ab)/ab.lengthSq(),0,1);d=Math.max(d,c.r-v.distanceTo(c.a.clone().addScaledVector(ab,t)));}return d;};
+ const me=await load('Model A · Hadxian'),opp=await load('Model A');const bad:string[]=[];
+ for(const n of [1,2])for(const [st,adv,sd,onTop] of [[4,'knee-on-belly',1,false],[4,'knee-on-belly',-1,false],[4,'mount',1,false],[0,undefined,1,false],[4,'knee-on-belly',1,true]] as [number,string|undefined,number,boolean][]){
+  const l:any=createCrowd(new T.Scene(),n,'classic','classic',['classic'],'profile');try{const F=l.avatarFighters();
+   const ents=F.map((f:any,i:number)=>f?.meshGroup?attachAvatar(f,i===0?me:opp,i===0?'likeness':'skeleton'):null);
+   for(let i=0;i<30;i++)l.step();l.debugGround(st,adv,sd,onTop);let mat=0,third=0,samples=0;
+   for(let k=0;k<110;k++){l.step();if(k<70||k%10)continue;l.sync();if(!l.metrics().grapple?.active)continue;samples++;
+    const poses=F.map((f:any)=>f?.meshGroup?seg(f):null);let other=-1,best=9;for(let i=1;i<poses.length;i++){const d=poses[i]?poses[i].pelvis.p.distanceTo(poses[0].pelvis.p):9;if(d<best){best=d;other=i;}}
+    for(let i=0;i<F.length;i++){if(!ents[i]?.sync())continue;const q=new T.Vector3();ents[i].fighter.meshGroup.traverse((o:any)=>{if(!o.isSkinnedMesh)return;o.updateMatrixWorld(true);o.skeleton.update();const c=o.geometry.getAttribute('position').count;
+     for(let j=0;j<c;j+=13){o.getVertexPosition(j,q);q.applyMatrix4(o.matrixWorld);if(i===0||i===other)mat=Math.max(mat,-q.y);else for(const g of [0,other])third=Math.max(third,inside(poses[g],q));}});}
+   }
+   const name=`${n===1?'1v1':'1v2'} stage ${st} ${adv??''} side ${sd} ${onTop?'player on top':'player underneath'}`;
+   if(!samples)bad.push(name+' never reached the ground position');
+   if(mat>.06)bad.push(name+' skin '+(mat*100).toFixed(1)+'cm under the mat');if(third>.08)bad.push(name+' third fighter '+(third*100).toFixed(1)+'cm inside the pair');
+  }finally{l.dispose();}
+ }
+ assert.deepEqual(bad,[]);
+});

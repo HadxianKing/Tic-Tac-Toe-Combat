@@ -64,7 +64,7 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-42 | Fight | Arcade referee with health, blast and five-second down | lab:arcade official 50 health |
 | PF-43 | Fight | Crowd of up to 20 fighters picking their own targets | lab:crowd 12 opponents spawn; lab:20-fighter large arena |
 | PF-44 | Fight | Celebrations after a win, chosen per fighter | ui:celebrationChoices; lab:RIG-SKEL backflip celebration |
-| PF-45 | Fighter | Your likeness fighter on a full humanoid skeleton; other fighters keep their own bodies | ui:avatarRig; lab:RIG-SKEL only the owner fighter takes the likeness |
+| PF-45 | Fighter | Your likeness fighter on a full humanoid skeleton, on by default; other fighters keep their own bodies | ui:avatarRig; lab:RIG-SKEL only the owner fighter takes the likeness |
 | PF-46 | Fighter | Fighter visual choices: Model A, Vanguard, compare and swap, restore roster | ui:fighterVisual; ui:selectModelA; ui:selectVanguard; ui:compareModels |
 | PF-47 | Fighter | Fighter presets, saved moves and default moves | ui:fighterPreset; ui:savePreset; ui:resetMoves; lab:new tap hold and directional attack bindings |
 | PF-48 | Fighter | Custom fighter: skin tone, shorts, hair, style and beard | ui:customTone; ui:customShorts; ui:customHair; ui:applyCustom |
@@ -78,6 +78,8 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-56 | Extras | Motion preview and full-body rig retarget | ui:motionSelect; ui:motionRetarget |
 | PF-57 | Extras | Physics panel: speed, single step, push test and release | ui:speed; ui:step; ui:perturb |
 | PF-58 | Look | Stock fighters have painted faces (brows, lids, lips, irises) | manual: faces read in the review stills |
+| PF-59 | Grappling | On the ground no skin sinks into the mat, with you on top or underneath | lab:MAT-001/VOL-004 grappling skin stays above the mat |
+| PF-60 | Grappling | A third fighter steps back out of a pair on the ground instead of standing in them | lab:MAT-001/VOL-004 grappling skin stays above the mat and a third fighter stays out of the pair |
 
 ## Retired on purpose
 

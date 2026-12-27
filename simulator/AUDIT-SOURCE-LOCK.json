@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "7c98487650a665ae917a75b5840e8510a4d81d11",
+  "registerBlob": "cc1ac093a44315ed97295a4c9fd58e6459b7245f",
   "files": [
     {
       "path": "academy.ts",
@@ -104,7 +104,7 @@
     },
     {
       "path": "avatar-overlay.ts",
-      "blob": "efed43167650fe4cc3038ea6292cc89e03ccb453",
+      "blob": "4f3cfaa1470afe074f3ad3a9c58dd1ee7c8e2157",
       "features": [
         "V03",
         "V05",
@@ -120,7 +120,7 @@
     },
     {
       "path": "body-volumes.ts",
-      "blob": "23bee9b930ac1bfa88977fb66d9a2dce7e627a8c",
+      "blob": "54a1f50a2e41c8de7198a23202017ae23d0e7214",
       "features": [
         "V15"
       ]
@@ -257,7 +257,7 @@
     },
     {
       "path": "core.ts",
-      "blob": "f811b30de1e3377a692aa6dd91ba3052ed527fdc",
+      "blob": "2c4063ad05c2d9f116271f5671ed97121cb388c0",
       "features": [
         "A01",
         "A02",
@@ -315,7 +315,7 @@
     },
     {
       "path": "crowd.ts",
-      "blob": "d7a496d05962b1517bc347287ad42b81af79b156",
+      "blob": "17c8fc80482770c9ce75b594e9e23a0daa99e65e",
       "features": [
         "A01",
         "A02",
@@ -397,7 +397,7 @@
     },
     {
       "path": "gait.ts",
-      "blob": "b2f8698d08c936c3bc96949e6fa4ded098cd247d",
+      "blob": "0b9615370b434437428e8ef8c74b52b59865b9ba",
       "features": [
         "L01",
         "L04",
@@ -434,7 +434,7 @@
     },
     {
       "path": "grapple-poses.ts",
-      "blob": "e7081c723c1a1fa45f9fa621084558170da14b76",
+      "blob": "120b9348904559d876756fcb61e169b60a52a0e7",
       "features": [
         "G01",
         "G02"
@@ -502,7 +502,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "3835a0ffe3ac2fc98cb66c064f777eef2928d5f4",
+      "blob": "5effbaea86d88e86b2c9561202da31c4cb79a3c9",
       "features": [
         "Q01",
         "Q03",
@@ -525,7 +525,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "bd6e5afeb3f05dc9e514c20a95ff3d972e53a2b2",
+      "blob": "1e2db6ea6fbfe3d46c1f208b21723023509103bc",
       "features": [
         "A03",
         "A05",
@@ -754,7 +754,7 @@
     },
     {
       "path": "skeleton/drive.ts",
-      "blob": "85084a7266bbc91a51af6b7202352264c4440d55",
+      "blob": "affd8de4e6e22c21c65e2366ef73748dd45eff34",
       "features": [
         "V15"
       ]
