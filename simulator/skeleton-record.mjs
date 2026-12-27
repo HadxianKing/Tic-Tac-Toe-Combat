@@ -32,6 +32,15 @@ try{
     await page.waitForTimeout(id.includes('Kick')?260:150);await page.screenshot({path:`${out}/${rig}-${view}-${id}.png`});await page.waitForTimeout(1100);
     }
    }
+   // Grappling: a grappler opponent takes the fighter down; stills every
+   // 1.5 s through the ground positions and the way back up (GRP review).
+   if(process.env.TTTC_GRAPPLE!=='0'){
+    await page.selectOption('#ai','grappler').catch(e=>note(rig+' grappler mode: '+e.message));
+    for(const [view,az,dist,height] of [['side',90,3.2,1.0],['three-quarter',40,3.2,1.1]]){
+     await page.evaluate(([az,dist,height])=>{clearInterval(window.__recView);window.__recView=setInterval(()=>window.__TTTC_VIEW__(az,dist,height),30);},[az,dist,height]);
+     for(let k=0;k<12;k++){await page.waitForTimeout(1500);const m=await page.evaluate(()=>{const s=window.__TTTC_STATE__?.();return JSON.stringify(s?.metrics?.grapple??s?.metrics?.ground??null)?.slice(0,120);});note(`${rig} grapple ${view} ${k}: ${m}`);await page.screenshot({path:`${out}/${rig}-grapple-${view}-${String(k).padStart(2,'0')}.png`});}
+    }
+   }
    note(rig+' errors: '+(errors.join(' | ')||'none'));
   }finally{await context.close();}
  }
