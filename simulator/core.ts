@@ -291,7 +291,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
     if(top!==grapple.top){scootClock=0;groundTopIndex=grapple.top;groundForward.negate();grapple.setAdvanced(grapple.top===0?preferredGround:'knee-on-belly');red.punch=red.queued=blue.punch=blue.queued=null;groundStart=oldPose;}else if(oldStage!==grapple.stage)groundStart=oldPose;
     const before=[red.punch?strikeSample(0,red.punch):null,blue.punch?strikeSample(1,blue.punch):null];
     const goals=[0,1].map(i=>grapplePose(groundBase[i],groundAnchor,groundForward,grapple.stage,i===grapple.top,engine,0,0,undefined,0,grapple.advanced,grapple.side));
-    for(let i=0;i<2;i++){const a=attackState(i),strike=a.punch&&grapple.canStrike(i)?a.envelope:0,p=grapplePose(groundBase[i],groundAnchor,groundForward,grapple.stage,i===grapple.top,engine,strike,a.punch?sideIndex(i,a.punch):0,goals[1-i],0,grapple.advanced,grapple.side);applyRise(i,blendPose(groundStart[i],p,grapple.transition));}
+    for(let i=0;i<2;i++){const a=attackState(i),strike=a.punch&&grapple.canStrike(i)?a.envelope:0,p=grapplePose(groundBase[i],groundAnchor,groundForward,grapple.stage,i===grapple.top,engine,strike,a.punch?sideIndex(i,a.punch):0,goals[1-i],0,grapple.advanced,grapple.side,/Hook/.test(a.punch??'')&&grapple.stage===4&&grapple.advanced==='mount');applyRise(i,blendPose(groundStart[i],p,grapple.transition));}
     for(let i=0;i<2;i++){const a=attackState(i);if(!grapple.active)break;if(a.punch&&before[i]&&grapple.canStrike(i)&&a.time/a.duration>.25&&a.time/a.duration<.78)impact(i,i===0?a.count:1000000+a.count,a.punch,before[i]!,strikeSample(i,a.punch));}
     ticks++;
   }

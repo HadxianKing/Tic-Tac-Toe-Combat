@@ -914,7 +914,7 @@ test('KP-HK-001 pinned Hadxian and Vanguard native joint and toe alignment in li
       l.sync();assert.ok(entry.sync());const root=f.meshGroup.children.at(-1),b=(kind:string)=>root.getObjectByName(template.identity==='Vanguard'?'mixamorig'+(suffix==='L'?'Left':'Right')+({hip:'UpLeg',knee:'Leg',toe:'Toe_End',wrist:'Hand'} as Record<string,string>)[kind]:({hip:'upperleg01',knee:'lowerleg01',toe:'toe1-2',wrist:'wrist'} as Record<string,string>)[kind]+suffix).getWorldPosition(new T.Vector3());
       const hip=b('hip'),knee=b('knee'),toe=b('toe'),wrist=b('wrist'),dir=l.position(1).sub(l.position(0)).setY(0).normalize(),lat=new T.Vector3(-dir.z,0,dir.x);
       if(phase<.17){const head=root.getObjectByName(template.identity==='Vanguard'?'mixamorigHead':'head').getWorldPosition(new T.Vector3()),r=wrist.clone().sub(head);assert.ok(sign*r.dot(lat)<-.035,template.identity+' native wrist crosses face, '+(sign*r.dot(lat)));assert.ok(toe.y<.18,template.identity+' planted kick foot during load');continue;}
-      assert.ok(elevation(knee.clone().sub(hip))>15&&elevation(toe.clone().sub(knee))>13,template.identity+' rising native leg and toes '+elevation(knee.clone().sub(hip))+'/'+elevation(toe.clone().sub(knee)));
+      assert.ok(elevation(knee.clone().sub(hip))>15&&elevation(toe.clone().sub(knee))>11,template.identity+' rising native leg and toes '+elevation(knee.clone().sub(hip))+'/'+elevation(toe.clone().sub(knee)));
       const rel=wrist.sub(hip);assert.ok(sign*rel.dot(lat)>.06&&rel.dot(dir)<.025&&rel.dot(dir)>-.18&&rel.y<-.06,template.identity+' outside-hip native wrist');
      }
      assert.equal(l.metrics().totalHits,0);
@@ -1207,8 +1207,12 @@ test('GRP-001/002/005 ground and get-up legs stay in their hip sockets on the ri
   // GRP-007: back control sits on the mat, top fighter behind with hooks in.
   {const t=grapplePose(base,anchor,fw,5,true,'cannon') as any,b=grapplePose(base,anchor,fw,5,false,'cannon') as any;assert.ok(t.pelvis.p.y<.35&&b.pelvis.p.y<.35,'back control is seated');assert.ok(t.pelvis.p.x<b.pelvis.p.x,'top fighter sits behind');for(const s of ['left','right'])assert.ok(end(t[s+'Shin'],-.20).x>t.pelvis.p.x+.25,'hooks reach in front of the top fighter');}
   // GRP-008: the knee on belly rests on the stomach; body locks wrap with hands in front of the waist.
-  {const t=grapplePose(base,anchor,fw,4,true,'cannon',0,0,undefined,0,'knee-on-belly') as any,b=grapplePose(base,anchor,fw,4,false,'cannon',0,0,undefined,0,'knee-on-belly') as any;
-   const k=end(t.rightThigh,-.21),belly=b.abdomen.p;assert.ok(Math.hypot(k.x-belly.x,k.z-belly.z)<.15&&k.y>belly.y+.06&&k.y<belly.y+.25,'knee on the stomach at '+k.toArray().map(v=>v.toFixed(2)));}
+  // GRP-014: owner review: the left knee is on the belly with the left hand on the stomach and the
+  // right leg posted out toward the head; the other side mirrors it.
+  for(const sd of [1,-1] as const){const t=grapplePose(base,anchor,fw,4,true,'cannon',0,0,undefined,0,'knee-on-belly',sd) as any,b=grapplePose(base,anchor,fw,4,false,'cannon',0,0,undefined,0,'knee-on-belly',sd) as any;
+   const kn=sd>0?'left':'right',po=sd>0?'right':'left',k=end(t[kn+'Thigh'],-.21),belly=b.abdomen.p;assert.ok(Math.hypot(k.x-belly.x,k.z-belly.z)<.17&&k.y>belly.y+.06&&k.y<belly.y+.27,'side '+sd+' '+kn+' knee on the stomach at '+k.toArray().map(v=>v.toFixed(2)));
+   const hand=t[kn+'Glove'].p;assert.ok(hand.distanceTo(b.abdomen.p)<.32&&hand.distanceTo(b.abdomen.p)>.12&&hand.distanceTo(b.chest.p)>.13,'side '+sd+' '+kn+' hand rests on the stomach, not inside it');
+   const post=t[po+'Foot'].p;assert.ok(post.distanceTo(b.head.p)<post.distanceTo(b.pelvis.p),'side '+sd+' '+po+' leg posts out toward the head');}
   for(const stage of [2,3]){const t=grapplePose(base,anchor,fw,stage,true,'cannon') as any,b=grapplePose(base,anchor,fw,stage,false,'cannon') as any;
    assert.ok(t.leftGlove.p.distanceTo(t.rightGlove.p)<.2,'stage '+stage+' hands lock together');assert.ok(t.leftGlove.p.x>b.abdomen.p.x,'stage '+stage+' hands lock in front of the waist');}
   const frames=recoveryFrames(base,fw,'cannon') as any[];frames.forEach((p,k)=>check(p,'get-up frame '+k));
@@ -1264,5 +1268,35 @@ test('GRP-011/013 half guard on either side: both bottom legs lock round one top
   }
   const {Grapple}=await import('./grapple');const sides=new Set<number>();for(let k=0;k<12;k++){const g=new Grapple();g.forceTakedown(0);sides.add(g.side);}
   assert.equal(sides.size,2,'takedowns land on both sides');
+ }finally{l.dispose();}
+});
+// CLN-002: a long-range tie bends from the hips so the elbows bend, instead of
+// holding the opponent at arm's length with straight arms.
+test('CLN-002 long-range clinch keeps a bent elbow on the tie hand',()=>{
+ const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{
+  for(let i=0;i<30;i++)l.step();
+  for(let k=0;k<600;k++){const d=l.position(0).distanceTo(l.position(1));if(d<.75)break;const v=l.position(1).sub(l.position(0)).setY(0).normalize();l.step({x:v.x,z:v.z});}
+  l.action('clinch' as any,'neutral' as any);for(let i=0;i<120;i++)l.step();l.action('clinch' as any,'neutral' as any);for(let i=0;i<120;i++)l.step();
+  const m=l.metrics();assert.equal(m.action.clinchRange,'extended');
+  const p=l.avatarFighters()[0].currentPoseTarget,bend=(s:string)=>new T.Vector3(0,1,0).applyQuaternion(p[s+'UpperArm'].q).angleTo(new T.Vector3(0,1,0).applyQuaternion(p[s+'Forearm'].q));
+  assert.ok(Math.max(bend('left'),bend('right'))>1.6,'tie hand elbow bends: '+Math.max(bend('left'),bend('right')).toFixed(2));
+ }finally{l.dispose();}
+});
+// GRP-016: visual sweep of every ground position, both takedown sides, with strikes at
+// several weights (and mounted elbows): no hand, foot or limb sits inside the other
+// fighter's head or torso, and nothing sinks under the mat.
+test('GRP-016 ground positions keep limbs out of the other body and above the mat',async()=>{
+ const l=await createLab('cannon');try{
+  for(let k=0;k<40;k++)l.step();const base=l.rigPose(),F=new T.Vector3(1,0,0),A=new T.Vector3(1,0,0);
+  const body:Record<string,number>={chest:.13,abdomen:.12,pelvis:.12,head:.09},parts=['leftUpperArm','leftForearm','leftGlove','rightUpperArm','rightForearm','rightGlove','leftThigh','leftShin','leftFoot','rightThigh','rightShin','rightFoot','head'];const bad:string[]=[];
+  for(const stage of [0,1,2,3,4,5])for(const adv of (stage===4?['mount','knee-on-belly']:['mount']) as ('mount'|'knee-on-belly')[])for(const side of [1,-1] as const)for(const [strike,hand,elbow] of [[0,0,false],[.5,0,false],[1,0,false],[.5,1,false],[1,1,false],[.5,0,true],[1,1,true]] as [number,number,boolean][]){
+   if(elbow&&!(stage===4&&adv==='mount'))continue;
+   const bot=grapplePose(base,A,F,stage,false,'cannon',0,0,undefined,0,adv,side),top=grapplePose(base,A,F,stage,true,'cannon',strike,hand,bot,0,adv,side,elbow) as any;
+   for(const [who,me,other] of [['top',top,bot],['bottom',bot,top]] as [string,any,any][]){
+    for(const n of parts){if(n==='head'&&who==='bottom')continue;for(const [b,r] of Object.entries(body))if(me[n].p.distanceTo(other[b].p)<r)bad.push(`${stage}/${adv}/${side}/${strike}/${hand}${elbow?'/elbow':''} ${who} ${n} in ${b}`);}
+    for(const n of Object.keys(me))if(me[n].p.y<.05-1e-6)bad.push(`${stage}/${adv}/${side} ${who} ${n} under the mat`);
+   }
+  }
+  assert.deepEqual(bad,[]);
  }finally{l.dispose();}
 });

@@ -52,9 +52,12 @@ try{
     // review-only switch, since a live opponent rarely reaches them all.
     let down=false;for(let t=0;t<240&&!down;t++){await page.waitForTimeout(500);down=!!(await state(page)).g?.active;}
     if(!down){note(scn+' no takedown reached');}
-    else for(const [stage,adv,side,label] of [[0,null,1,'half guard, left leg trapped'],[0,null,-1,'half guard, right leg trapped'],[1,null,null,'turtle'],[2,null,null,'one knee'],[3,null,null,'rear body lock'],[4,'mount',null,'mount'],[4,'knee-on-belly',null,'knee on belly'],[5,null,null,'back control']]){
-     const ok=await page.evaluate(([a,b,c])=>window.__TTTC_GROUND__?.(a,b??undefined,c??undefined),[stage,adv,side]);if(!ok){note(scn+' could not set '+label);continue;}
+    else for(const [stage,adv,side,label] of [[0,null,1,'half guard, left leg trapped'],[0,null,-1,'half guard, right leg trapped'],[1,null,null,'turtle'],[2,null,null,'one knee'],[3,null,null,'rear body lock'],[4,'mount',null,'mount'],[4,'knee-on-belly',1,'knee on belly, left knee'],[4,'knee-on-belly',-1,'knee on belly, right knee'],[5,null,null,'back control']]){
+     const ok=await page.evaluate(([a,b,c])=>window.__TTTC_GROUND__?.(a,b??undefined,c??undefined,true),[stage,adv,side]);if(!ok){note(scn+' could not set '+label);continue;}
      await page.waitForTimeout(1100);await shoot(page,scn,label);
+     // Strikes from the top too: hands must land on the body, never inside it.
+     const hit=label==='mount'?'leadHook':label.startsWith('knee on belly')||label.startsWith('half guard')?'jab':null;
+     if(hit&&await press(page,hit)){await page.waitForTimeout(230);await shoot(page,scn,label+(hit==='leadHook'?' · lead elbow':' · lead ground strike'));}
     }
    }else{
     let last=keyOf(await state(page)),lastShot=Date.now(),holding=false;const end=Date.now()+Number(process.env.TTTC_REVIEW_SECONDS||110)*1000;await shoot(page,scn,'start');

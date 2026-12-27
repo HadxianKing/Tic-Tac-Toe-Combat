@@ -322,3 +322,15 @@ export function applyLegCheckPose(p:BodyPose,j:number,d:T.Vector3,forward:T.Vect
     knee.sub(hip).setLength(.42).add(hip);ankle.sub(knee).setLength(.40).add(knee);p[s+'Thigh']={p:hip.clone().lerp(knee,.5),q:safeLimbQuat(hip,knee,forward,up)};p[s+'Shin']={p:knee.clone().lerp(ankle,.5),q:safeLimbQuat(knee,ankle,forward,up)};p[s+'Foot'].p.copy(ankle);
 
 }
+
+// CLN-002: in a long-range tie the arms used to lock straight at full reach. Bend from
+// the hips toward the opponent instead, so the hands reach their grips with bent elbows.
+export function leanIntoReach(p:BodyPose,dir:T.Vector3,goals:readonly T.Vector3[],comfortable=.50,maxAngle=.32){
+ const sh=(s:string)=>p[s+'UpperArm'].p.clone().add(new T.Vector3(0,.175,0).applyQuaternion(p[s+'UpperArm'].q));
+ const need=(sh('left').distanceTo(goals[0])+sh('right').distanceTo(goals[1]))/2-comfortable;if(!(need>0))return 0;
+ const angle=Math.min(maxAngle,Math.asin(Math.min(1,need/.55))),axis=new T.Vector3().crossVectors(new T.Vector3(0,1,0),dir.clone().setY(0).normalize()).normalize();
+ if(axis.lengthSq()<.5)return 0;const pivot=p.pelvis.p.clone();
+ const turn=(n:string,a:number)=>{const q=new T.Quaternion().setFromAxisAngle(axis,a);p[n].p.sub(pivot).applyQuaternion(q).add(pivot);p[n].q.premultiply(q);};
+ turn('abdomen',angle*.5);for(const n of ['chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove'])turn(n,angle);
+ return angle;
+}

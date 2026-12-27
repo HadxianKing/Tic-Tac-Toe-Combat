@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "cc2d75c48cd55659a9f389fe0f7fad934172a4fd",
+  "registerBlob": "09d3aa1f8bd8b69ba732142775ec894610de6e55",
   "files": [
     {
       "path": "academy.ts",
@@ -219,7 +219,7 @@
     },
     {
       "path": "combat-shared.ts",
-      "blob": "613ff3e84fdd9d3dda06e5fb01f7d1cff435ccdb",
+      "blob": "2661c55cdedbc37f55986fb729e3b869396b2109",
       "features": [
         "S01",
         "S02",
@@ -243,7 +243,7 @@
     },
     {
       "path": "core.ts",
-      "blob": "332de6ac7dfd579738b9a7781a03116d6db4904f",
+      "blob": "6e1d4b251ff2cdb14b0759579bebb1ffa9132e61",
       "features": [
         "A01",
         "A02",
@@ -301,7 +301,7 @@
     },
     {
       "path": "crowd.ts",
-      "blob": "fa076a2815e6b4a17934623e7560cd6ac60527c1",
+      "blob": "47416bf40b77afc125f325be29d332a43a523435",
       "features": [
         "A01",
         "A02",
@@ -420,7 +420,7 @@
     },
     {
       "path": "grapple-poses.ts",
-      "blob": "45066608e0ad0c428918fcca5e4d71dea03c26fc",
+      "blob": "a7185668a7432d7bb237b8923d62e6cb93e1fd58",
       "features": [
         "G01",
         "G02"
@@ -488,7 +488,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "dbfba0eb05f67c4f7204d0e33b5ad43f4b5b554a",
+      "blob": "fe3db3327528388713132cd5a6d6baf016df4e84",
       "features": [
         "Q01",
         "Q03",
@@ -511,7 +511,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "5ed4cc121beb6056fc6f2af9d2555223fe734711",
+      "blob": "86d88e80592c7d406c1593d86d84f551b4fbab9c",
       "features": [
         "A03",
         "A05",
@@ -684,7 +684,7 @@
     },
     {
       "path": "roster-anatomy.ts",
-      "blob": "7b7df8fa0fdaa8b264cc531e812f773d50c36acf",
+      "blob": "adb325703483ee7138f6d09db427c36358b46006",
       "features": [
         "V01",
         "V03"
@@ -726,7 +726,7 @@
     },
     {
       "path": "skeleton-review.mjs",
-      "blob": "0bfa4caf4fd77420bff8071933e03cbcc3258972",
+      "blob": "c175ac3fd9e6e5bb2d1a86e4aacd2f2094678815",
       "features": [
         "V15"
       ]
