@@ -55,6 +55,8 @@ export function grapplePose(base:BodyPose,anchor:T.Vector3,forward:T.Vector3,sta
   const mid=solve2BoneIK(start,end,l1,l2,hint);
   for(const [n,v,w] of [[a,start,mid],[b,mid,end]] as const){p[n].p.copy(v).lerp(w,.5);p[n].q.copy(safeLimbQuat(v,w,F,U));}p[e].p.copy(end);
  }
+ // GRP-015: a mounted elbow bends the top fighter down from the hips toward the face.
+ if(elbow&&top&&strike>0&&stage===4){const q=new T.Quaternion().setFromAxisAngle(pitchAxis,.66*Math.min(1,strike)),pv=p.pelvis.p.clone();for(const n of Object.keys(p))if(!/Thigh|Shin|Foot|pelvis/i.test(n)){p[n].p.sub(pv).applyQuaternion(q).add(pv);p[n].q.premultiply(q);}}
  for(let j=0;j<2;j++){
   const s=j===0?'left':'right',sign=j===0?-1:1;
   const [a,b,e,th,sh,ft]=c?['UpperArm','Forearm','Glove','Thigh','Shin','Foot'].map(n=>s+n):[' upper arm',' forearm',' hand',' thigh',' shin',' foot'].map(n=>s+n);
@@ -75,7 +77,7 @@ export function grapplePose(base:BodyPose,anchor:T.Vector3,forward:T.Vector3,sta
   if(strike>0&&j===hand)goal.lerp(target?landing(stage===0&&top?target.chest.p:target.head.p,stage===0&&top?.17:.13):top?point(.45,stage===0?.42:stage===1?.59:stage===2?.95:1.42,0):point(-.24,stage===0?.57:.95,0),strike);if(strike>0&&j===hand&&top)goal.y+=Math.sin(Math.PI*strike)*.14;
   let armHint=Rl.clone().multiplyScalar(sign).addScaledVector(U,-.3);
   // GRP-015: a mounted elbow folds the fist back by the head and drives the elbow down at the face.
-  if(elbow&&top&&strike>0&&j===hand&&target){const face=target.head.p.clone(),fold=face.clone().addScaledVector(U,.42).addScaledVector(localF,-.06).addScaledVector(Rl,sign*.10);goal.lerp(fold,Math.min(1,strike*1.4));armHint=face.clone().sub(shoulder).normalize().lerp(armHint,1-strike).normalize();}/* GRP-014: ground strikes arc over the body, not through it */
+  if(elbow&&top&&strike>0&&j===hand&&target){const face=target.head.p.clone().addScaledVector(U,.13),reach=face.clone().sub(shoulder),drive=shoulder.clone().add(reach.setLength(Math.min(.345,reach.length()))),fist=drive.clone().add(shoulder.clone().sub(drive).normalize().multiplyScalar(.22)).addScaledVector(U,.10).addScaledVector(Rl,sign*.06),w=Math.min(1,strike*1.3);goal.lerp(fist,w);armHint=drive.clone().sub(shoulder).normalize().lerp(armHint,1-w).normalize();}/* GRP-014: ground strikes arc over the body, not through it */
   limb(a,b,e,shoulder,goal,l[0],l[1],armHint);
  }
  for(const v of Object.values(p))v.p.y=Math.max(.05,v.p.y);

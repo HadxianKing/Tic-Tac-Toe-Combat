@@ -32,7 +32,7 @@ export function fighterEyeView(head:FighterEye){
  const direction=horizontal.multiplyScalar(Math.cos(pitch)).addScaledVector(up,Math.sin(pitch));
 
  // CAM-004: on the ground the fighter looks at the opponent's body, which lies below his eyes.
- if(head.target){const to=head.target.clone().sub(eye);if(to.lengthSq()>1e-6)direction.lerp(to.normalize(),.85).normalize();}
+ if(head.target){eye.y+=.16;const to=head.target.clone().sub(eye),len=to.length();if(len>1e-6){to.divideScalar(len);if(len<.75)eye.addScaledVector(to,len-.75);direction.lerp(to,.85).normalize();}}/* lift and step the eye back so it never sits inside the opponent */
  return {eye,direction,focus:eye.clone().addScaledVector(direction,2.0)};
 }
 export function angleDelta(from:number,to:number){return Math.atan2(Math.sin(to-from),Math.cos(to-from));}
