@@ -792,7 +792,7 @@ test('Model A native wrist anchors meet the visual forearm endpoints and the sou
  const source=scene.getObjectByName('finger3-1L')!,before=source.quaternion.clone(),cal=calibrateAnatomy(scene);
  assert.ok(Math.abs(before.dot(source.quaternion))>.999999);assert.ok(cal.visualHands);
  const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{
-  for(let i=0;i<18;i++)l.step();l.sync();const f=l.avatarFighters()[0],entry=attachAvatar(f,{root:scene,cal,identity:'Model A',modelHash:'test'});
+  for(let i=0;i<18;i++)l.step();l.sync();const f=l.avatarFighters()[0],entry=attachAvatar(f,{root:scene,cal,identity:'Model A',modelHash:'test'},'blocks');
   try{for(const button of ['idle','jab','leadKick','rearKick'] as const){
    if(button!=='idle')l.action(button,button==='jab'?'neutral':'up');
    for(let i=0;i<10;i++)l.step();l.sync();assert.ok(entry.sync());
@@ -997,5 +997,160 @@ test('approved anatomical roster derives ten independent appearances without loc
    l.action('jab');for(let i=0;i<15;i++){l.step();l.sync();for(const e of entries)assert.ok(e.sync());}
    assert.ok(l.metrics().finite);assert.deepEqual(l.metrics().skins,before.skins);
   }finally{entries.forEach(e=>e.dispose());}
+ }finally{l.dispose();}
+});
+
+// RIG-SKEL: full hierarchical humanoid skeleton (skeleton/*).
+import {readFileSync} from 'node:fs';
+import {HumanoidRig} from './skeleton/rig';
+import {driveFromSegments,type SegmentPose} from './skeleton/drive';
+import {segmentsFromSkeleton} from './skeleton/hit-volumes';
+import {poseMove} from './skeleton/moves';
+import {bindSource,applySourceFrame,type SourceFrame} from './skeleton/clip';
+import {celebrationPose} from './celebrations';
+const skeletonRest=()=>JSON.parse(readFileSync(new URL('./skeleton/model-a-rest.json',import.meta.url),'utf8')).bones;
+const inRange=(rig:HumanoidRig,i:number,eps=1e-3)=>{const a=rig.angles(i),r=rig.range(i);return a.flex>=r.flex[0]-eps&&a.flex<=r.flex[1]+eps&&a.abd>=r.abd[0]-eps&&a.abd<=r.abd[1]+eps&&a.twist>=r.twist[0]-eps&&a.twist<=r.twist[1]+eps;};
+test('RIG-SKEL skeleton covers all 163 avatar bones with a detailed humanoid',()=>{
+ for(const p of ['native','combat'] as const){const rig=new HumanoidRig(skeletonRest(),p);
+  assert.equal(rig.attachments.length,163);assert.equal(rig.joints.length,105);assert.equal(new Set(rig.jointNames()).size,105);
+  for(const n of ['hips','spine','chest','upperChest','neck','head','jaw','leftShoulder','leftUpperArm','leftLowerArm','leftHand','leftThumbDistal','leftLittleDistal','rightIndexIntermediate','leftUpperLeg','leftLowerLeg','leftFoot','leftBigToeDistal','rightToe5Distal','leftUpperArmTwist','rightLowerLegTwist'])assert.ok(rig.has(n),n);
+  assert.ok(rig.finite());assert.ok(rig.nativeMatrices().every(m=>m.elements.every(Number.isFinite)));}
+ const c=new HumanoidRig(skeletonRest(),'combat'),len=(a:string,b:string)=>c.restVector(c.get(a),c.get(b)).length();
+ assert.ok(Math.abs(len('leftUpperArm','leftLowerArm')-.35)<1e-6&&Math.abs(len('leftLowerArm','leftHand')-.31)<1e-6&&Math.abs(len('rightUpperLeg','rightLowerLeg')-.42)<1e-6&&Math.abs(len('rightLowerLeg','rightFoot')-.40)<1e-6);
+});
+test('RIG-SKEL joint limits hold every joint inside its human range',()=>{
+ const rig=new HumanoidRig(skeletonRest(),'combat');let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ for(let k=0;k<20;k++)for(let i=1;i<rig.joints.length;i++){rig.local[i].setFromEuler(new T.Euler((rnd()-.5)*6,(rnd()-.5)*6,(rnd()-.5)*6));rig.clamp(i);assert.ok(inRange(rig,i),rig.joints[i].def.name);}
+ const e=rig.get('leftLowerArm');rig.setAnatomical(e,0);rig.forward();
+ const u=rig.position[rig.get('leftLowerArm')].clone().sub(rig.position[rig.get('leftUpperArm')]).normalize(),l=rig.position[rig.get('leftHand')].clone().sub(rig.position[e]).normalize();
+ assert.ok(u.angleTo(l)<.12,'straight elbow '+u.angleTo(l));
+ rig.setAnatomical(e,-.8);assert.ok(rig.anatomicalFlex(e)>-.1,'no hyperextension');rig.setAnatomical(e,3);assert.ok(rig.anatomicalFlex(e)<2.65);
+ const kn=rig.get('rightLowerLeg');rig.setAnatomical(kn,2.4);assert.ok(Math.abs(rig.anatomicalFlex(kn)-2.4)<1e-3);
+});
+test('RIG-SKEL combat poses steer the skeleton with attached shoulders, outward elbows and knees over toes',async()=>{
+ const rig=new HumanoidRig(skeletonRest(),'combat'),l=await createLab('cannon');try{
+  const f=l.avatarFighters()[0],parts=['pelvis','abdomen','chest','neck','head','leftUpperArm','leftForearm','leftGlove','rightUpperArm','rightForearm','rightGlove','leftThigh','leftShin','leftFoot','rightThigh','rightShin','rightFoot'];
+  const grab=():SegmentPose=>Object.fromEntries(parts.map(n=>[n,{p:f[n+'Mesh'].position.clone(),q:f[n+'Mesh'].quaternion.clone()}]));
+  const tick=(s:number,check:boolean)=>{for(let i=0;i<Math.round(s/l.fixed);i++){l.step();if(!check)continue;const r=driveFromSegments(rig,grab());assert.ok(rig.finite());
+   for(let k=1;k<rig.joints.length;k++)assert.ok(inRange(rig,k),rig.joints[k].def.name);
+   assert.ok(r.wristError.every(e=>e<.06)&&r.ankleError.every(e=>e<.06),JSON.stringify(r));
+   for(const s of ['left','right']){const out=new T.Vector3(0,0,s==='left'?-1:1).applyQuaternion(rig.world[rig.get('upperChest')]),sh=rig.position[rig.get(s+'UpperArm')],wr=rig.position[rig.get(s+'Hand')],el=rig.position[rig.get(s+'LowerArm')],ax=wr.clone().sub(sh).normalize(),bend=el.clone().sub(sh);bend.addScaledVector(ax,-bend.dot(ax));assert.ok(bend.dot(out)>-.03,'elbow inward '+s);
+    // Shoulder stays on the collarbone: socket within the girdle's reach of the rib cage.
+    assert.ok(sh.distanceTo(rig.position[rig.get(s+'Shoulder')])<.25);}
+  }};
+  tick(.5,true);for(const s of ['jab','cross','leadHook','rearUppercut','leadKick','rearHighKick','leadKnee']){l.action(s);tick(.7,true);}
+ }finally{l.dispose();}
+});
+test('RIG-SKEL backflip and handstand play on the full skeleton',()=>{
+ const rig=new HumanoidRig(skeletonRest(),'combat'),origin=new T.Vector3(),face=new T.Quaternion(),up=new T.Vector3(0,1,0);
+ for(const m of ['backflip','handstand'] as const)for(let t=0;t<=1;t+=.02){poseMove(rig,m,t,origin,face);assert.ok(rig.finite());for(let k=1;k<rig.joints.length;k++)assert.ok(inRange(rig,k),m+' '+rig.joints[k].def.name);}
+ poseMove(rig,'backflip',.48,origin,face);assert.ok(up.clone().applyQuaternion(rig.world[0]).y<-.8,'inverted at apex');assert.ok(rig.position[0].y>1.3,'airborne '+rig.position[0].y);
+ poseMove(rig,'backflip',1,origin,face);assert.ok(up.clone().applyQuaternion(rig.world[0]).y>.9,'lands upright');
+ poseMove(rig,'handstand',.7,origin,face);const hand=Math.min(rig.position[rig.get('leftHand')].y,rig.position[rig.get('rightHand')].y),foot=Math.min(rig.position[rig.get('leftFoot')].y,rig.position[rig.get('rightFoot')].y);
+ assert.ok(hand<.12&&foot>1.3,'hands down, feet up '+hand+' '+foot);
+ const seg=segmentsFromSkeleton(rig);assert.equal(Object.keys(seg).length,17);assert.ok(seg.head.p.y<seg.pelvis.p.y,'hit volumes inverted with the body');
+});
+test('RIG-SKEL humanoid clips retarget onto the skeleton within joint limits',()=>{
+ const rig=new HumanoidRig(skeletonRest(),'combat'),names:Record<string,string>={hips:'hips',spine:'spine1',chest:'chest1',upperChest:'upperChest',neck:'neck1',head:'head',leftShoulder:'leftShoulder',leftUpperArm:'leftUpperArm',leftLowerArm:'leftLowerArm',leftHand:'leftHand',leftIndexProximal:'leftIndexProximal',leftLittleProximal:'leftLittleProximal',leftMiddleProximal:'leftMiddleProximal',rightUpperArm:'rightUpperArm',rightLowerArm:'rightLowerArm',rightHand:'rightHand',leftUpperLeg:'leftUpperLeg',leftLowerLeg:'leftLowerLeg',leftFoot:'leftFoot',rightUpperLeg:'rightUpperLeg',rightLowerLeg:'rightLowerLeg',rightFoot:'rightFoot'};
+ // Source = a copy of the skeleton facing +Z (VRM convention), rest rotations identity.
+ const toSrc=(v:T.Vector3)=>new T.Vector3(-v.z,v.y,v.x),rest:SourceFrame={};
+ for(const [vrm,ours] of Object.entries(names))rest[vrm]={q:new T.Quaternion(),p:toSrc(rig.joints[rig.get(ours)].restPos)};
+ const b=bindSource(rig,rest),frame:SourceFrame=Object.fromEntries(Object.entries(rest).map(([k,v])=>[k,{q:v.q.clone(),p:v.p.clone()}]));
+ // Raise the left arm forward 80 degrees in the source: rotate upper and lower arm about the source's lateral axis.
+ const raise=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-80*Math.PI/180);for(const n of ['leftUpperArm','leftLowerArm','leftHand','leftIndexProximal','leftLittleProximal','leftMiddleProximal'])frame[n].q.copy(raise);
+ applySourceFrame(rig,b,rest,frame);assert.ok(rig.finite());for(let k=1;k<rig.joints.length;k++)assert.ok(inRange(rig,k),rig.joints[k].def.name);
+ const arm=rig.position[rig.get('leftLowerArm')].clone().sub(rig.position[rig.get('leftUpperArm')]).normalize(),restArm=rig.restVector(rig.get('leftUpperArm'),rig.get('leftLowerArm')).normalize();
+ assert.ok(arm.x>restArm.x+.5,'arm raised forward '+arm.toArray());
+});
+test('RIG-SKEL Model A skin follows the skeleton: wrists reach the blocks and every bone stays finite',async()=>{
+ const data=readFileSync(new URL('./public/'+ANATOMY_ASSETS.base.path,import.meta.url));
+ const {scene}=await new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'');
+ const cal=calibrateAnatomy(scene),l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{
+  for(let i=0;i<18;i++)l.step();l.sync();const f=l.avatarFighters()[0],entry=attachAvatar(f,{root:scene,cal,identity:'Model A',modelHash:'test'},'skeleton');
+  try{for(const button of ['idle','jab','leadKick','rearKick'] as const){
+   if(button!=='idle')l.action(button,button==='jab'?'neutral':'up');
+   for(let i=0;i<10;i++)l.step();l.sync();assert.ok(entry.sync());assert.ok(f.tttcSkeleton?.finite());
+   const root=f.meshGroup.children.at(-1);let bones=0;root.traverse((o:any)=>{if(o.isBone){bones++;assert.ok(o.matrixWorld.elements.every(Number.isFinite));}});assert.equal(bones,163);
+   for(const [suffix,side] of [['L','left'],['R','right']]){
+    const wrist=root.getObjectByName('wrist'+suffix),forearm=f[side+'ForearmMesh'],end=forearm.position.clone().add(new T.Vector3(0,-.155,0).applyQuaternion(forearm.quaternion));f.meshGroup.localToWorld(end);
+    assert.ok(wrist.getWorldPosition(new T.Vector3()).distanceTo(end)<.045,button+' wrist within reach '+wrist.getWorldPosition(new T.Vector3()).distanceTo(end));
+   }
+   for(let i=0;i<35;i++)l.step();
+  }}finally{entry.dispose();}
+ }finally{l.dispose();}
+});
+test('RIG-SKEL backflip celebration drives hit volumes and the skin pose',()=>{
+ const f:any={rootPosition:new T.Vector3(1,0,0)},base:any={};for(const n of ['pelvis','abdomen','chest','neck','head','leftUpperArm','leftForearm','leftGlove','rightUpperArm','rightForearm','rightGlove','leftThigh','leftShin','leftFoot','rightThigh','rightShin','rightFoot'])base[n]={p:new T.Vector3(),q:new T.Quaternion()};
+ const pose=celebrationPose('backflip',base,new T.Vector3(1,0,0),.5,f);assert.ok(pose&&Object.keys(pose).length===17);assert.ok(f.tttcSkeletonPose?.local.length===105*4);
+});
+test('RIG-SKEL likeness body uses the owner proportions and colours on the same skeleton',async()=>{
+ const {LIKENESS_LENGTH}=await import('./skeleton/humanoid');const {setLikenessColors,setLikenessShorts}=await import('./avatar-overlay');const shortsTexture=new T.Texture();setLikenessShorts(shortsTexture);
+ const native=new HumanoidRig(skeletonRest(),'native'),like=new HumanoidRig(skeletonRest(),'likeness');
+ for(const side of ['left','right'])for(const [joint,child,key] of [['UpperArm','LowerArm','upperArm'],['LowerArm','Hand','lowerArm'],['UpperLeg','LowerLeg','upperLeg'],['LowerLeg','Foot','lowerLeg']] as const){
+  const a=like.index.get(side+joint)!,b=like.index.get(side+child)!,ratio=like.restVector(a,b).length()/native.restVector(a,b).length();
+  assert.ok(Math.abs(ratio-LIKENESS_LENGTH[key])<.01,side+joint+' length ratio '+ratio);
+ }
+ const bytes=readFileSync(new URL('./public/models/hadxian-hero-reference/likeness-colors.bin',import.meta.url));assert.equal(bytes.length,17062*3);
+ const colors=new Float32Array(bytes.length);bytes.forEach((v,i)=>colors[i]=v/255);setLikenessColors(colors);
+ // Node has no image decoder: drop the shorts texture image, keep its material.
+ const raw=readFileSync(new URL('./public/'+ANATOMY_ASSETS.personal.path,import.meta.url)),jl=raw.readUInt32LE(12),gj=JSON.parse(raw.subarray(20,20+jl).toString());
+ delete gj.images;delete gj.textures;delete gj.samplers;for(const m of gj.materials??[])delete m.pbrMetallicRoughness?.baseColorTexture;
+ let js=Buffer.from(JSON.stringify(gj));while(js.length%4)js=Buffer.concat([js,Buffer.from(' ')]);const bin=raw.subarray(20+jl),head=Buffer.alloc(20);
+ head.writeUInt32LE(0x46546C67,0);head.writeUInt32LE(2,4);head.writeUInt32LE(20+js.length+bin.length,8);head.writeUInt32LE(js.length,12);head.writeUInt32LE(0x4E4F534A,16);
+ const data=Buffer.concat([head,js,bin]);
+ const {scene}=await new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'');
+ let template:any=null,panel:any=null;scene.traverse((o:any)=>{if(o.isSkinnedMesh&&o.geometry.getAttribute('color'))template=o.geometry;if(o.isSkinnedMesh&&!o.geometry.getAttribute('color'))panel=o.material;});const panelMap=panel?.map;const before=template.getAttribute('color').getX(100);
+ const cal=calibrateAnatomy(scene),l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{
+  for(let i=0;i<18;i++)l.step();l.sync();const f=l.avatarFighters()[0],entry=attachAvatar(f,{root:scene,cal,identity:'Model A · Hadxian',modelHash:'test'},'likeness');
+  try{
+   const root=f.meshGroup.children.at(-1);let painted:any=null;root.traverse((o:any)=>{if(o.isSkinnedMesh&&o.geometry.getAttribute('color'))painted=o.geometry;});
+   assert.ok(painted!==template,'likeness paints its own copy of the body');
+   let shorts:any=null;root.traverse((o:any)=>{if(o.isSkinnedMesh&&!o.geometry.getAttribute('color'))shorts=o.material;});
+   assert.ok(shorts&&shorts.map===shortsTexture&&shorts!==panel,'likeness shorts use the rebaked texture on a copied material');assert.equal(panel.map,panelMap,'template shorts keep their texture');
+   const seams=JSON.parse(readFileSync(new URL('./skeleton/model-a-seams.json',import.meta.url),'utf8'));assert.equal(painted.getIndex().count,template.getIndex().count+seams.triangles.length,'shorts seams are bridged');assert.ok(Math.abs(painted.getAttribute('color').getX(100)-colors[300])<1e-6);assert.equal(template.getAttribute('color').getX(100),before,'shared template keeps its colours');
+   for(const button of ['idle','jab','leadKick','rearKick'] as const){
+    if(button!=='idle')l.action(button,button==='jab'?'neutral':'up');
+    for(let i=0;i<10;i++)l.step();l.sync();assert.ok(entry.sync());assert.ok(f.tttcSkeleton?.finite());assert.equal(f.tttcSkeleton.proportions,'likeness');
+    root.traverse((o:any)=>{if(o.isBone)assert.ok(o.matrixWorld.elements.every(Number.isFinite));});
+    for(let i=0;i<35;i++)l.step();
+   }
+   assert.ok(l.metrics().finite);
+  }finally{entry.dispose();setLikenessColors(null);setLikenessShorts(null);}
+ }finally{l.dispose();}
+});
+test('RIG-SKEL Model A seam fill closes the shorts slits without touching the block rig body',()=>{
+ const seams=JSON.parse(readFileSync(new URL('./skeleton/model-a-seams.json',import.meta.url),'utf8'));
+ assert.equal(seams.vertexCount,17062);assert.equal(seams.triangles.length%3,0);assert.ok(seams.triangles.length>=3*200);
+ assert.ok(seams.triangles.every((v:number)=>Number.isInteger(v)&&v>=0&&v<17062));
+});
+test('RIG-SKEL skeleton bodies guard taller while the block rig keeps the published stance',async()=>{
+ const {setRigMode,STANCE_LIFT}=await import('./skeleton/humanoid');
+ const height=(mode:string)=>{setRigMode(mode);const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{for(let i=0;i<90;i++)l.step();l.sync();const f=l.avatarFighters()[0];return {lift:f.tttcStanceLift,y:f.pelvisMesh.position.y};}finally{l.dispose();}};
+ try{const blocks=height('blocks'),skeleton=height('skeleton');
+  assert.equal(blocks.lift,0);assert.equal(skeleton.lift,STANCE_LIFT);
+  assert.ok(skeleton.y-blocks.y>.04&&skeleton.y-blocks.y<.1,'pelvis rises by about the lift: '+(skeleton.y-blocks.y));
+ }finally{setRigMode('blocks');}
+});
+test('RIG-SKEL only the owner fighter takes the likeness; other bodies stay themselves on the skeleton',async()=>{
+ const {isLikenessIdentity}=await import('./avatar-overlay');
+ assert.ok(isLikenessIdentity('Model A · Hadxian'));for(const id of ['Model A · Athletic base','Vanguard · game asset experimental','Generic fallback','Personal v1'])assert.ok(!isLikenessIdentity(id),id);
+ const data=readFileSync(new URL('./public/'+ANATOMY_ASSETS.base.path,import.meta.url));
+ const {scene}=await new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'');
+ const cal=calibrateAnatomy(scene),l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{
+  for(let i=0;i<18;i++)l.step();l.sync();const f=l.avatarFighters()[0],entry=attachAvatar(f,{root:scene,cal,identity:'Model A · Athletic base',modelHash:'test'},'likeness');
+  try{assert.ok(entry.sync());assert.equal(f.tttcSkeleton.proportions,'combat');}finally{entry.dispose();}
+ }finally{l.dispose();}
+});
+test('RIG-SKEL skeleton body holds through clinch, grappling and a knockdown with stance and life faded on the ground',async()=>{
+ const data=readFileSync(new URL('./public/'+ANATOMY_ASSETS.base.path,import.meta.url));
+ const {scene}=await new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'');
+ const cal=calibrateAnatomy(scene),l=await createLab('cannon');try{
+  const f=l.avatarFighters()[0],entry=attachAvatar(f,{root:scene,cal,identity:'Model A · Hadxian',modelHash:'test'},'likeness');
+  const check=(what:string)=>{l.sync();assert.ok(entry.sync(),what+' sync');assert.ok(f.tttcSkeleton.finite(),what+' finite');for(let i=0;i<f.tttcSkeleton.joints.length;i++)assert.ok(inRange(f.tttcSkeleton,i,.02),what+' joint '+f.tttcSkeleton.joints[i].def.name);};
+  try{
+   enterOrRelease(l);for(let n=0;n<450;n++){l.step();if(n%15===0)check('clinch '+n);}
+   l.perturb();for(let n=0;n<240;n++){l.step();if(n%15===0)check('perturb '+n);}
+   assert.ok(l.metrics().finite);
+  }finally{entry.dispose();}
  }finally{l.dispose();}
 });

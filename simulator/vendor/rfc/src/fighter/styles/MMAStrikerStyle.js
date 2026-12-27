@@ -150,7 +150,8 @@ export class MMAStrikerStyle extends FightingStyle {
     const slipDip = isSlipBack ? (slipWeight * 0.10) : (isSlipDown ? (slipWeight * 0.38) : (slipWeight * 0.22)); // Deep knee bend under punches
     const jumpDip = fighter.jumpCompression || 0;
     // Deep combat stance with dynamic jelly legs buckling:
-    const baseHeight = 0.845 + fighter.rootPosition.y - crouchDrop - slipDip - jumpDip - jellyLegsDrop + idleOsc * 0.016;
+    // tttcStanceLift: optional taller guard (metres) set by the host game; 0 keeps the original stance.
+    const baseHeight = 0.845 + (fighter.tttcStanceLift || 0) + fighter.rootPosition.y - crouchDrop - slipDip - jumpDip - jellyLegsDrop + idleOsc * 0.016;
 
     // D. Lead hand measuring / framing micro-oscillation (UFC hand fighting)
     const leadHandPump = (!fighter.isMoving && rockIntensity < 0.3) ? Math.sin(time * 3.0) * 0.016 : 0;

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "5010dbd450748857964850da7e71f3ae78ae1d09",
+  "registerBlob": "badd297202d0ffae46b5e11e2074234d44023194",
   "files": [
     {
       "path": "academy.ts",
@@ -104,10 +104,11 @@
     },
     {
       "path": "avatar-overlay.ts",
-      "blob": "4343b1dcfd62b2d9d452d60041c980e0d9a69a3e",
+      "blob": "efed43167650fe4cc3038ea6292cc89e03ccb453",
       "features": [
         "V03",
-        "V05"
+        "V05",
+        "V15"
       ]
     },
     {
@@ -174,11 +175,12 @@
     },
     {
       "path": "celebrations.ts",
-      "blob": "0c4612777d71dbe9611e561cc8ee5cd5a06e0476",
+      "blob": "9db342e661606f43dd7bd63c0474fc27c42593e8",
       "features": [
         "A06",
         "V07",
-        "V08"
+        "V08",
+        "V15"
       ]
     },
     {
@@ -299,7 +301,7 @@
     },
     {
       "path": "crowd.ts",
-      "blob": "40b7f1c6125d4cc1e24dfdf280903fc7f2dc1321",
+      "blob": "f68d669e90b786b3514e21c18a3c1eda4c1b1dba",
       "features": [
         "A01",
         "A02",
@@ -361,7 +363,8 @@
         "V03",
         "V07",
         "V08",
-        "V14"
+        "V14",
+        "V15"
       ]
     },
     {
@@ -468,7 +471,7 @@
     },
     {
       "path": "index.html",
-      "blob": "f5a2c5facc195bec7c4f9ae21b877d16d7677a85",
+      "blob": "e249201090143bd2b194d592a4280bb21e041c94",
       "features": [
         "C03",
         "C08",
@@ -479,12 +482,13 @@
         "U01",
         "U02",
         "U03",
-        "V03"
+        "V03",
+        "V15"
       ]
     },
     {
       "path": "lab.test.ts",
-      "blob": "464918c85423c0af380f5edb4d3fb37eca89b3c1",
+      "blob": "90bdd906a60d9a7524087e0268e2a1beb4aedc7b",
       "features": [
         "Q01",
         "Q03",
@@ -507,7 +511,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "1265ada2864bfd78a2bc1f3cacdbdee5aa3500a8",
+      "blob": "d875fc498f8fcce720e65d025497644ebe755a2e",
       "features": [
         "A03",
         "A05",
@@ -543,7 +547,8 @@
         "U03",
         "V01",
         "V03",
-        "V08"
+        "V08",
+        "V15"
       ]
     },
     {
@@ -710,6 +715,69 @@
         "M03",
         "S09",
         "V01"
+      ]
+    },
+    {
+      "path": "skeleton-record.mjs",
+      "blob": "0243ee0d12031c7d94bd76c232c054b38a11ea0d",
+      "features": [
+        "V15"
+      ]
+    },
+    {
+      "path": "skeleton/clip.ts",
+      "blob": "0ce2b19b5dbc49ab52adfce1abbe6938d545090c",
+      "features": [
+        "V15"
+      ]
+    },
+    {
+      "path": "skeleton/drive.ts",
+      "blob": "817888d5e80a7abd4c9ecc9816e9239adc4000f2",
+      "features": [
+        "V15"
+      ]
+    },
+    {
+      "path": "skeleton/hit-volumes.ts",
+      "blob": "6f6dd7420390b60eaf22f8c0cd692f1d92edd7f1",
+      "features": [
+        "V15"
+      ]
+    },
+    {
+      "path": "skeleton/humanoid.ts",
+      "blob": "033a68e5c938452073095966ba3f3c583b8357bb",
+      "features": [
+        "V15"
+      ]
+    },
+    {
+      "path": "skeleton/model-a-rest.json",
+      "blob": "cd785860a3a608f25298934263ca0189e070c096",
+      "features": [
+        "V15"
+      ]
+    },
+    {
+      "path": "skeleton/model-a-seams.json",
+      "blob": "75daf9dfd231cf17996f302c8de5a5f176c450c1",
+      "features": [
+        "V15"
+      ]
+    },
+    {
+      "path": "skeleton/moves.ts",
+      "blob": "31593bb1df141593a13c4459acc0f6b88b36c4e3",
+      "features": [
+        "V15"
+      ]
+    },
+    {
+      "path": "skeleton/rig.ts",
+      "blob": "cfdf3212ae083a355a33aba020a7bc233d5e8d2a",
+      "features": [
+        "V15"
       ]
     },
     {

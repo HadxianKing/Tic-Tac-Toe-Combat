@@ -4,7 +4,7 @@ Generated from FEATURE-REGISTER.json. Update JSON then run `node audit-register.
 
 Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c57fb09c42063b17ff0d2acf23a4b26f`; Avatar test `a6356414c57fb09c42063b17ff0d2acf23a4b26f`. Active simulator + published generic and isolated Avatar branch + review policies + Studio/legacy boundary. Not exhaustive historical chat access; unknowns stay open. I is code presence, not proof of parity.
 
-**135 feature groups** (not a count of individual tests). I: 28 · mixed: 11 · O: 31 · P: 57 · R: 6 · X: 2. No full parity signoff claimed.
+**136 feature groups** (not a count of individual tests). I: 28 · mixed: 11 · O: 31 · P: 58 · R: 6 · X: 2. No full parity signoff claimed.
 
 - I = Implemented (candidate)
 - P = Partial / discrepancy
@@ -168,6 +168,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 | V12 | Asset license gate and recovered asset exposure remediation | P | P | P0 | CC0 clip hashes present; full allowlist/raw rights gate missing; PR3 hold, owner remediation. |
 | V13 | Legacy source/asset private archive and originals | R | R | P1 | Agent reports local verified archive, no remote legacy source; private backup/readback pending. |
 | V14 | Mobile LOD, geometry/texture budget and 21-fighter FPS | P | P | P0 | Instancing/segmented budget, device profiling not established. |
+| V15 | Optional full hierarchical humanoid skeleton for the anatomical skin | P | P | P0 | Owner direction 2026-12-26: replace the 17 glued rigid blocks with a detailed humanoid skeleton that can take any human motion. 105 joints from the 163-bone Model A bind pose (clavicle, scapula, 5 spine, 3 neck, jaw, eyes, upper/lower arm and leg twist, 4 metacarpals and 15 finger joints per hand, 14 toe joints per foot) with anatomical swing/twist joint limits; hips are a free root. The combat 17-part pose steers the skeleton (spine distribution, clavicle carry, two-bone IK with hinge axes, thorax turn for reach, twist sharing, outward elbows, knees over planted toes, hand shapes, toe floor contact); skin bones are placed hierarchically from it. Combat proportions keep physics lengths, reach and contact unchanged. Physics blocks are placed from the skeleton (hit volumes) for moves authored on the skeleton: backflip and handstand celebrations, and imported VRMA/KayKit clips retargeted full-body. Opt-in: the Build 61 block glue stays the default; the skeleton is chosen in Fighter settings > Body rig (saved in the browser) or with ?rig=skeleton. Full-body playback of imported celebration clips applies only with the skeleton chosen; backflip and handstand are new celebration options in both rigs. Owner visual approval, browser/mobile performance and gameplay authored on the skeleton (strikes from motion capture) remain open. Owner request 2026-12-26: a likeness body option (Body rig: Likeness body) uses proportions measured from the owner turnaround sheet (upper arm x1.24, forearm x0.865, thigh x1.064, shin x0.88 of the Model A bones, slightly fuller limbs) and vertex colours projected from its front, side and back views (public/models/hadxian-hero-reference/likeness-colors.bin, sRGB). Gameplay keeps the physics lengths, so the likeness fist can stop up to about 8 cm short of the hit glove on a full straight punch. It is a painted likeness, not a photoreal scan. Owner review 2026-12-26 fixes: planted feet turn into a fighting stance on the skin (lead toes ~15 degrees, rear toes ~45 degrees toward the rear side, from the fighter facing) so knees track over the toes instead of caving in; skeleton drives bridge the 6 mm see-through slits between the Model A shorts shell and the skin at the waistband and both leg hems (skeleton/model-a-seams.json, 212 triangles, mesh closed); the likeness front shorts panel uses a 512 px texture rebaked from the sheet instead of the 96 px original. Owner review 2026-12-26 (robotic stance): a living layer on the skin (RIG-LIFE-001: breathing, trunk sway and head micro-motion on unrelated frequencies, a 5.5 degree hip hinge with the gaze kept level, rear heel raised 14 degrees onto the ball of the foot). skeleton-record.mjs plays the built game in headless Chrome and saves stills and videos from front, side, three-quarter and rear-side views for review. RIG-STANCE-002: with a skeleton body chosen (skeleton or likeness), fighters guard 7 cm taller through MMAStrikerStyle tttcStanceLift (knees about 25-45 degrees instead of 50-60); the block rig keeps the published stance. Game modes: the likeness applies to the owner fighter (Model A · Hadxian) only; other skeleton-capable bodies run on the full skeleton with their own look and Vanguard stays on its block glue. Stance and living layer fade out when the fighter is not upright (clinch drops, ground, knockdowns). |
 
 ## Presentation
 
@@ -291,6 +292,7 @@ These identifiers are present in source, not proof of actual contact, animation,
 | `fighterVisual` | arcade, athletic |
 | `modelAVariant` | personal, base |
 | `avatarScope` | roster, off, player, all, compare |
+| `avatarRig` | blocks, skeleton, likeness |
 | `lessonSelect` | Generated at runtime |
 | `fighterPreset` | Generated at runtime |
 | `preGrip` | Generated at runtime |
@@ -313,7 +315,7 @@ These identifiers are present in source, not proof of actual contact, animation,
 
 - Shared local imports (21): `./actions`, `./arena-rules`, `./clinch-motion`, `./combat-shared`, `./combinations`, `./defense`, `./gait`, `./grapple`, `./grapple-policy`, `./grapple-poses`, `./grips`, `./impact`, `./melee-contact`, `./official`, `./official-contact`, `./profiles`, `./recovery`, `./skins`, `./vendor/rfc/src/fighter/RagdollFighter.js`, `./vendor/rfc/src/fighter/kinematics/LimbKinematics.js`, `./wrestling-intent`.
 - Duel-only local imports: `./vendor/rfc/src/ai/FighterAI.js`, `./vendor/stick-steel/lib/rig/physics`.
-- Crowd-only local imports: `./celebrations`, `./core`, `./referee-blast`, `./roster`.
+- Crowd-only local imports: `./celebrations`, `./core`, `./referee-blast`, `./roster`, `./skeleton/humanoid`.
 - Duel named functions (50): boundedInput, relativeInput, seekInput, createLab, setSkin, setVisualStyle, rootRotation, rootPoint, initGait, gaitFeet, cannonGait, cameraBodyPoints, bodyPoints, cameraFocus, fighterEye, footPositions, sync, handPositions, targetPair, attackState, sideIndex, toward, kickGoal, cannonClinch, cannonPush, rapierHands, bodyAt, strikeSample, fall, capturePose, applyRise, recover, advanceRise, checkPose, impact, sequenceTargetValid, sequenceStrike, action, beginGround, finishGround, refereeGround, startRefBreak, stepRefBreak, groundStep, step, release, perturb, pose, metrics, dispose.
 - Crowd named functions (31): crowdRoster, nearestTarget, bound, createCrowd, knockDown, unlink, link, direction, resetStrikeContacts, gripAllows, begin, startGround, rearEntry, sequenceTargetValid, beginSequence, endSequence, sequenceStrike, action, poseStrike, step, knockdownPose, sync, faceBars, metrics, setVisualStyle, setSkin, cameraBodyPoints, bodyPoints, cameraFocus, fighterEye, dispose.
 
@@ -322,10 +324,11 @@ These identifiers are present in source, not proof of actual contact, animation,
 Every feature has an explicit modeEvidence object in the canonical JSON for duel-1v1, crowd-1v1, crowd-1v2, teams-3v3, teams-10v10, crowd-1v20, watch, lives/chaos, training, avatar001, rapier-diagnostic, physical-mobile. Absence of a verified scenario remains **not certified**, not a passing checkbox. Current evidence entries:
 
 - C01: duel-1v1 — AUD-C01 command/queue invariant: simulation step passed CI 49069405999; crowd-1v1 — AUD-C01 command/queue invariant: simulation step passed CI 49069405999; crowd-1v2 — AUD-C01 command/queue invariant: simulation step passed CI 49069405999; crowd-1v20 — AUD-C01 command/queue invariant: simulation step passed CI 49069405999.
+- V15: crowd-1v1 — Local only 2026-12-26: backflip and handstand celebrations run on the skeleton in headless tests; browser and owner review pending..
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (164 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (176 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -491,4 +494,16 @@ Source-derived literal-name extraction (164 simulator literals, 1 asset literals
 - KP-GUARD-001 standing lead foot, hip, shoulder and glove project forward together, and jab extends from the lead side
 - head-kick balance doubles clean and intercepted damage only
 - approved anatomical roster derives ten independent appearances without locs or changing body rig and strategy
+- RIG-SKEL skeleton covers all 163 avatar bones with a detailed humanoid
+- RIG-SKEL joint limits hold every joint inside its human range
+- RIG-SKEL combat poses steer the skeleton with attached shoulders, outward elbows and knees over toes
+- RIG-SKEL backflip and handstand play on the full skeleton
+- RIG-SKEL humanoid clips retarget onto the skeleton within joint limits
+- RIG-SKEL Model A skin follows the skeleton: wrists reach the blocks and every bone stays finite
+- RIG-SKEL backflip celebration drives hit volumes and the skin pose
+- RIG-SKEL likeness body uses the owner proportions and colours on the same skeleton
+- RIG-SKEL Model A seam fill closes the shorts slits without touching the block rig body
+- RIG-SKEL skeleton bodies guard taller while the block rig keeps the published stance
+- RIG-SKEL only the owner fighter takes the likeness; other bodies stay themselves on the skeleton
+- RIG-SKEL skeleton body holds through clinch, grappling and a knockdown with stance and life faded on the ground
 - all 17 registered CC0 clips match source manifest and contain humanoid animation
