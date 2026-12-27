@@ -9,7 +9,9 @@ const out='avatar-evidence/skeleton-record/review';await fs.mkdir(out,{recursive
 const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
 const CAMS=['arcade','referee','cinematic','fixed','orbit','firstperson'];
 const moments=[];const log=[];const note=(m)=>{log.push(m);console.log(m);};
-const scenarios=(process.env.TTTC_REVIEW||'strikes:play:idle,grapple:play:grappler,groundpound:play:ground-pound,clinch:play:clinch-attacker,mma:play:profile,watch:watch:profile').split(',').map(s=>s.split(':'));
+// scenario:mode:opponent[:escape] - escape holds Up whenever the player is on the bottom, so
+// every stage of getting back up is reached.
+const scenarios=(process.env.TTTC_REVIEW||'strikes:play:idle,grapple:play:grappler,escape:play:grappler:escape,groundpound:play:ground-pound,mma:play:profile:escape,watch:watch:profile').split(',').map(s=>s.split(':'));
 const state=page=>page.evaluate(()=>{const s=window.__TTTC_STATE__?.(),m=s?.metrics??{};const g=m.grapple;
  return {g:g?{active:g.active,top:g.top,stage:g.stage,advanced:g.advanced}:null,mode:m.action?.mode??null,punch:m.action?.punch??null,downs:m.arenaEvents?.knockdowns??null,takedowns:m.arenaEvents?.takedowns??null,msg:(document.getElementById('status')?.textContent??'').slice(0,80)};});
 const keyOf=s=>[s.g?.active?s.g.stage+'/'+s.g.top:'standing',s.mode,s.downs,s.takedowns].join('|');
@@ -17,14 +19,14 @@ async function shoot(page,scn,label){
  const st=await state(page);const id=`${scn}-${String(moments.filter(m=>m.scenario===scn).length).padStart(2,'0')}`;
  const wasPlaying=await page.evaluate(()=>window.__TTTC_STATE__().playing);if(wasPlaying)await page.evaluate(()=>document.getElementById('play').click());
  const files={};
- for(const cam of CAMS){await page.selectOption('#camera',cam).catch(()=>{});await page.waitForTimeout(800);const box=await page.locator('#view').boundingBox();const f=`${id}-${cam}.jpg`;await page.screenshot({path:`${out}/${f}`,type:'jpeg',quality:72,clip:box??undefined});files[cam]=f;}
+ for(const cam of CAMS){await page.selectOption('#camera',cam).catch(()=>{});await page.waitForTimeout(650);const box=await page.locator('#view').boundingBox();const f=`${id}-${cam}.jpg`;await page.screenshot({path:`${out}/${f}`,type:'jpeg',quality:72,clip:box??undefined});files[cam]=f;}
  await page.selectOption('#camera','arcade').catch(()=>{});
  if(wasPlaying)await page.evaluate(()=>document.getElementById('play').click());
  moments.push({scenario:scn,id,label,state:st,files});note(`${id} ${label} ${JSON.stringify(st)}`);
 }
 const press=(page,id)=>page.evaluate(async id=>{const b=document.getElementById(id);if(!b||b.disabled||b.offsetParent===null)return false;const o={button:0,pointerId:1,pointerType:'touch',bubbles:true,cancelable:true};b.dispatchEvent(new PointerEvent('pointerdown',o));await new Promise(r=>setTimeout(r,90));b.dispatchEvent(new PointerEvent('pointerup',o));return true;},id);
 try{
- for(const [scn,mode,ai] of scenarios){
+ for(const [scn,mode,ai,flag] of scenarios){
   const context=await browser.newContext({viewport:{width:440,height:956},deviceScaleFactor:2,isMobile:true,hasTouch:true});const page=await context.newPage();
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   try{
@@ -46,11 +48,12 @@ try{
      await page.waitForTimeout(hold);await shoot(page,scn,id);await page.waitForTimeout(1200);
     }
    }else{
-    let last=keyOf(await state(page)),lastShot=Date.now();const end=Date.now()+50000;await shoot(page,scn,'start');
-    while(Date.now()<end&&moments.filter(m=>m.scenario===scn).length<11){
+    let last=keyOf(await state(page)),lastShot=Date.now(),holding=false;const end=Date.now()+Number(process.env.TTTC_REVIEW_SECONDS||110)*1000;await shoot(page,scn,'start');
+    while(Date.now()<end&&moments.filter(m=>m.scenario===scn).length<14){
      await page.waitForTimeout(250);const s=await state(page),k=keyOf(s);
+     const bottom=!!(s.g?.active&&s.g.top===1);if(flag==='escape'&&bottom!==holding){holding=bottom;if(holding)await page.keyboard.down('w');else await page.keyboard.up('w');}
      if(k!==last){last=k;await page.waitForTimeout(500);await shoot(page,scn,'change: '+k);lastShot=Date.now();}
-     else if(Date.now()-lastShot>9000){await shoot(page,scn,'periodic: '+k);lastShot=Date.now();}
+     else if(Date.now()-lastShot>12000){await shoot(page,scn,'periodic: '+k);lastShot=Date.now();}
     }
    }
    note(scn+' errors: '+(errors.join(' | ')||'none'));
