@@ -4672,7 +4672,9 @@
    "RIG-SKEL only the owner fighter takes the likeness; other bodies stay themselves on the skeleton",
    "RIG-SKEL skeleton body holds through clinch, grappling and a knockdown with stance and life faded on the ground",
    "AIM-001 range assist steps in only for a slightly long hand strike",
-   "AIM-002 head kicks reach forward at head height and still miss when clearly out of range"
+   "AIM-002 head kicks reach forward at head height and still miss when clearly out of range",
+   "GRP-001/002/005 ground and get-up legs stay in their hip sockets on the right side and bend",
+   "GRP-003 kneeling or a body turned away from the fighter\\"
   ],
   "assetTestNames": [
    "all 17 registered CC0 clips match source manifest and contain humanoid animation"
@@ -4832,6 +4834,7 @@
    "prior": "8bb7d2d5d19fd8dc273349010007eb5c445f480b"
   },
   "2026-12-26 V15: full humanoid skeleton candidate on branch rig/humanoid-skeleton; not merged, owner review required.",
-  "2026-12-27 AIM-001/AIM-002 (owner review: head kicks too high, hitting too strict): head kicks aim the extended foot at head height (elevation floor from target height, minElevation 15) instead of a 40 degree floor; jab and cross aim at the head; hand strikes step in up to 15 cm when slightly out of reach (crowd runtime). Branch combat/strike-aim, owner review pending."
+  "2026-12-27 AIM-001/AIM-002 (owner review: head kicks too high, hitting too strict): head kicks aim the extended foot at head height (elevation floor from target height, minElevation 15) instead of a 40 degree floor; jab and cross aim at the head; hand strikes step in up to 15 cm when slightly out of reach (crowd runtime). Branch combat/strike-aim, owner review pending.",
+  "2026-12-27 GRP-001..005 (owner review: legs out of whack in grappling and on the way back up): ground poses and get-up frames put each thigh in the turned pelvis's own hip socket, so a bottom fighter facing back along the line no longer has his legs crossed to the wrong sides; rear body lock stands with bent knees (pelvis 0.86, was 0.94 with locked legs); the bottom one-knee kneels with the back knee on the mat; the technical stand-up tucks the free knee toward the mat; the skeleton's fighting stance and foot turn stay off when kneeling or when the body faces away from where the fighter faces, and the knee aim ignores toes lined up with the leg. Branch combat/grapple-legs, owner review pending."
  ]
 }

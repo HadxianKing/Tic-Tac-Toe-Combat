@@ -18,7 +18,7 @@ export function recoveryFrames(standing:BodyPose,forward:T.Vector3,engine:'canno
  const pelvis=standing.pelvis.p,root=pelvis.clone();root.y=0;
  const point=(f:number,h:number,r:number)=>root.clone().addScaledVector(F,f).addScaledVector(R,r).addScaledVector(U,h);
  function pose(stage:number){
-  const p=clone(standing),heights=[.24,.40,.57],pitches=[-.35,-.65,.43],shift=[-.18,-.12,-.06];
+  const p=clone(standing),heights=[.24,.42,.57],pitches=[-.35,-.45,.43],shift=[-.18,-.12,-.06];
   const hip=point(shift[stage],heights[stage],0),turn=new T.Quaternion().setFromAxisAngle(new T.Vector3().crossVectors(U,F),pitches[stage]);
   if(stage<2)turn.premultiply(new T.Quaternion().setFromAxisAngle(F,(engine==='cannon'?1:-1)*(stage===0?.28:.52)));
   for(const [n,v] of Object.entries(p)){v.p.sub(pelvis).applyQuaternion(turn).add(hip);v.q.premultiply(turn);}
@@ -30,13 +30,18 @@ export function recoveryFrames(standing:BodyPose,forward:T.Vector3,engine:'canno
     const off=goal.clone().sub(base);if(off.length()>l1+l2-.008)goal=base.clone().add(off.setLength(l1+l2-.008));
     if(off.length()<.09)goal=base.clone().addScaledVector(F,.09);
     const mid=solve2BoneIK(base,goal,l1,l2,hint);
-    const oldA=standing[b].p.clone().sub(standing[a].p).normalize(),oldB=standing[endName].p.clone().sub(standing[b].p).normalize();
+    // Each block turns by its own long axis (local -Y points down the limb on
+    // Cannon), so the knee and elbow ends meet where the solve put them.
+    const own=(n:string)=>new T.Vector3(0,-1,0).applyQuaternion(standing[n].q);
+    const oldA=engine==='cannon'?own(a):standing[b].p.clone().sub(standing[a].p).normalize(),oldB=engine==='cannon'?own(b):standing[endName].p.clone().sub(standing[b].p).normalize();
     const set=(n:string,x:T.Vector3,y:T.Vector3,old:T.Vector3)=>{const dir=y.clone().sub(x).normalize();p[n].p.copy(x).lerp(y,.5);p[n].q.copy(standing[n].q).premultiply(new T.Quaternion().setFromUnitVectors(old,dir));};
     set(a,base,mid,oldA);set(b,mid,goal,oldB);return goal;
    }
-   const legBase=hip.clone().addScaledVector(R,sign*(engine==='cannon'?.15:.12)).addScaledVector(U,-.045);
+   // Hip sockets move with the tilted, rolled pelvis (GRP-001).
+   const legBase=engine==='cannon'?p[thigh].p.clone().add(new T.Vector3(0,lengths[2]/2,0).applyQuaternion(p[thigh].q)):hip.clone().add(R.clone().multiplyScalar(sign*.12).addScaledVector(U,-.045).applyQuaternion(turn));
    const planted=standing[foot].p.clone();planted.y=engine==='cannon'?.055:.075;
-   const free=stage===0?point(.49,.07,.19):stage===1?point(-.12,.13,.24):planted.clone();
+   // Stage 1 tucks the free leg back under the hips with its knee to the mat (GRP-005).
+   const free=stage===0?point(.49,.07,.19):stage===1?point(-.45,.07,.24):planted.clone();
    const end=segmentPair(thigh,shin,foot,legBase,j===0?planted:free,lengths[2],lengths[3],F.clone().addScaledVector(U,.6));
    p[foot].p.copy(end);p[foot].q.copy(standing[foot].q);
    const shoulder=p[upper].p.clone().sub(p[fore].p).normalize().multiplyScalar(lengths[0]/2).add(p[upper].p);

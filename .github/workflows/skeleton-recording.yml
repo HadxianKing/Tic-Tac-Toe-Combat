@@ -3,7 +3,7 @@ name: Skeleton browser recording
 # the fighter body to the evidence/skeleton-recording branch for review.
 on:
   push:
-    branches: ['rig/humanoid-skeleton']
+    branches: ['rig/humanoid-skeleton','combat/grapple-legs']
     paths: ['.github/workflows/skeleton-recording.yml', 'simulator/**']
   workflow_dispatch:
 permissions:
