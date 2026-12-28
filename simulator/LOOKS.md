@@ -24,8 +24,8 @@ colours and Balanced MMA behaviour.
   profiles and celebrations are the same as the preset style.
 - **Random lineup (main.ts, `resolveLineup`).** Player 1 is always the player's own
   fighter. Every other slot set to Random gets a new style and look each match, every
-  style once before any repeats. Picking one style in the Opponent picker makes every
-  opponent that style, each with its own look.
+  style once before any repeats. Random mix is the Opponent picker's default; picking
+  one fighter there puts that exact fighter in every opponent slot.
 - **Fighters sheet.** The Fighters button opens a list of sizes. Tapping a size plays it;
   `Customize ›` beside it picks that size and opens Customize. Fighters picked there
   are saved for that size only and stay every time it is played; Make all random
