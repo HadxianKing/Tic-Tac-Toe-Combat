@@ -131,9 +131,7 @@ try{
  // Exercise the actual staged recovery in the browser, with a known knockdown.
  await page.locator('#load').click();
  await page.waitForFunction(()=>window.__TTTC_STATE__().ready);
- await page.locator('#physicsPanel').evaluate(e=>e.open=true);
- await page.locator('#perturb').click();
- await page.locator('#physicsPanel').evaluate(e=>e.open=false);
+ await page.evaluate(()=>window.__TTTC_PERTURB__());
  await page.locator('#play').click();
  await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.recovering[1]&&window.__TTTC_STATE__().metrics.practice.health[1]===0&&!document.querySelector('#jab').disabled);
  await page.waitForFunction(()=>{const m=window.__TTTC_STATE__().metrics;return m.gettingUp[1]&&m.practice.health[1]>0&&m.practice.health[1]<100;},{},{timeout:30000});
