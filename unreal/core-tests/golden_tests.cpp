@@ -145,3 +145,29 @@ TEST("golden: camera views, screen-relative stick and clinch side match the web 
 	}
 	CHECK(n == 2100);
 }
+
+#include "TTTCActions.h"
+TEST("golden: buttons, stick, gestures and clinch entry match the web game") {
+	Reader r("actions.txt"); Actions A; int n = 0;
+	auto opt = [](const std::string& s) { return s == "-" ? std::string() : s; };
+	while (r.next()) {
+		std::string op = r.s();
+		if (op == "V") {
+			double x = r.d(), y = r.d(), dead = r.d(); std::string a = r.s(); bool close = r.b(), cl = r.b(); std::string g = r.s(); bool h = r.b(); double ts = r.d(); r.eq();
+			Stick sv = stickVector(x, y, dead); r.near(sv.x, r.d(), "stick.x"); r.near(sv.z, r.d(), "stick.z");
+			r.same(stickGesture(x, y), r.s(), "stickGesture"); r.same(attackGesture(x, y, ts), r.s(), "attackGesture"); r.same(contextualStrike(a, close, cl, g, h), r.s(), "contextualStrike");
+			n++; continue;
+		}
+		if (op == "case") { A = Actions(); continue; }
+		if (op == "P") { std::string a = r.s(), g = r.s(); bool h = r.b(); std::string ov = opt(r.s()); A.press(a, g, h, ov); }
+		else if (op == "U") { double dt = r.d(), gap = r.d(); bool st = r.b(), cs = r.b(), pr = r.b(); A.update(dt, gap, st, cs, pr); }
+		r.next(); if (r.line == "K") { A.noteHighKickContact(); r.next(); }
+		r.eq();
+		r.same(A.mode, r.s(), "mode"); r.same(A.punch, opt(r.s()), "punch"); r.same(A.queued, opt(r.s()), "queued");
+		r.near(A.time, r.d(), "time"); r.near(A.modeTime, r.d(), "modeTime"); r.same(A.close, r.b(), "close"); r.same(A.clinchRange, r.s(), "clinchRange");
+		r.same(A.extending, r.b(), "extending"); std::string last = A.last; for (auto& c : last) if (c == ' ') c = '_'; r.same("\"" + last + "\"", r.s(), "last");
+		r.same(A.count, r.i(), "count"); r.near(A.duration(), r.d(), "duration"); r.near(A.envelope(), r.d(), "envelope"); r.near(A.highKickTurnWeight(), r.d(), "turnWeight");
+		n++;
+	}
+	CHECK(n > 10000);
+}

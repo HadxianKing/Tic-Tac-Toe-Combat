@@ -6,6 +6,7 @@ import {Grapple} from '../../simulator/grapple';
 import {wrestlingStep} from '../../simulator/wrestling-intent';
 import {ArenaMatch,RefereePolicy,clearanceDirection,selectRoamTarget} from '../../simulator/arena-rules';
 import * as C from '../../simulator/camera';
+import {Actions,stickVector,stickGesture,attackGesture,contextualStrike} from '../../simulator/actions';
 
 const OUT=new URL('../core-tests/golden/',import.meta.url);
 let s=0x9e3779b9;const rnd=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};
@@ -76,4 +77,14 @@ const rv=(r=3,y=false)=>new T.Vector3((rnd()*2-1)*r,y?rnd()*2:0,(rnd()*2-1)*r);
   const e=C.fighterEyeView({position:hp,rotation:q,fallback:fbv,target:ht});
   L.push(['E',vec(hp),[q.x,q.y,q.z,q.w].map(n).join(' '),vec(fbv),ht?'1 '+vec(ht):'0','=',vec(e.eye),vec(e.direction),vec(e.focus)].join(' '));}
  writeFileSync(new URL('camera.txt',OUT),L.join('\n')+'\n');}
+// Buttons, stick and clinch entry
+{const L:string[]=[];const acts=['jab','cross','clinch','leadHook','rearHook','leadKick','rearKick'],gs=['neutral','up','down','guard','upForward'];
+ for(let c=0;c<1500;c++){const x=rnd()*2.4-1.2,y=rnd()*2.4-1.2,dead=pick([.1,.1,.05,.2]),sv=stickVector(x,y,dead),a=pick(acts.filter(a=>a!=='clinch')),close=rnd()<.5,cl=rnd()<.3,g=pick(gs),h=rnd()<.4,ts=pick([1,-1]);
+  L.push(['V',n(x),n(y),n(dead),a,b(close),b(cl),g,b(h),ts,'=',n(sv.x),n(sv.z),stickGesture(x,y),attackGesture(x,y,ts),contextualStrike(a as any,close,cl,g as any,h)].join(' '));}
+ for(let c=0;c<120;c++){const A=new Actions();L.push('case');let gap=.6+rnd()*1.4;
+  for(let k=0;k<150;k++){const r=rnd();if(r<.25){const a=pick(acts),g=pick(gs),h=rnd()<.3,ov=rnd()<.15?pick(['leadLeap','rearOverhand','leadHighKick']):'';L.push(['P',a,g,b(h),ov||'-'].join(' '));A.press(a as any,g as any,h,ov?ov as any:undefined);}
+   else{gap=Math.max(.3,Math.min(2.2,gap+(rnd()-.5)*.25));const dt=pick([1/60,1/30,.1,.3]),st=rnd()<.95,cs=rnd()<.8,pr=rnd()<.2;L.push(['U',n(dt),n(gap),b(st),b(cs),b(pr)].join(' '));A.update(dt,gap,st,cs,pr);}
+   if(rnd()<.05){L.push('K');A.noteHighKickContact();}
+   L.push(['=',A.mode,A.punch??'-',A.queued??'-',n(A.time),n(A.modeTime),b(A.close),A.clinchRange,b(A.extending),JSON.stringify(A.last).replace(/ /g,'_'),A.count,n(A.duration),n(A.envelope),n(A.highKickTurnWeight)].join(' '));}}
+ writeFileSync(new URL('actions.txt',OUT),L.join('\n')+'\n');}
 console.log('golden traces written');
