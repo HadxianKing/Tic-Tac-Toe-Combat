@@ -1,0 +1,82 @@
+{
+ "source": "simulator/ at the commit this file was exported from",
+ "GRIPS": [
+  "classic",
+  "double-wrist",
+  "lead-collar-biceps",
+  "double-collar",
+  "crossface",
+  "double-underhooks"
+ ],
+ "gripLabels": {
+  "classic": "mutual right collar tie / left elbow control",
+  "double-wrist": "Double wrist control",
+  "lead-collar-biceps": "Lead collar / rear biceps",
+  "double-collar": "Double collar tie",
+  "crossface": "Crossface frame",
+  "double-underhooks": "Double underhooks"
+ },
+ "gripButtons": {
+  "jab": "double-wrist",
+  "cross": "lead-collar-biceps",
+  "leadHook": "double-collar",
+  "rearHook": "crossface",
+  "leadKick": "double-underhooks",
+  "rearKick": "classic"
+ },
+ "gripShort": {
+  "classic": "Standard",
+  "double-wrist": "Double wrist",
+  "lead-collar-biceps": "Collar / biceps",
+  "double-collar": "Double collar",
+  "crossface": "Crossface",
+  "double-underhooks": "Double unders"
+ },
+ "gripNotes": {
+  "classic": "Neutral collar and arm tie. Baseline escape timing.",
+  "double-wrist": "Arm control; knees allowed, hand strikes require grip change (experimental).",
+  "lead-collar-biceps": "One collar tie and opposite biceps control; asymmetrical hand positions.",
+  "double-collar": "Posture and knees; hand strikes require grip change; holder exit 0.50s (experimental).",
+  "crossface": "Defensive frame; 1s response unless opposed by double unders; holder exit 0.50s; hand strikes require grip change (experimental).",
+  "double-underhooks": "Torso control; opponent response 0.50s unless crossface; knees allowed; hand strikes require grip change; holder exit 0.85s (experimental)."
+ },
+ "GRIP_HOLD_MS": 600,
+ "GRIP_TRAITS": {
+  "classic": {
+   "occupiedHands": 2,
+   "maintainedHandStrikes": true,
+   "exitSeconds": 0.6666666666666666,
+   "focus": "Neutral; alternating releases approximated"
+  },
+  "double-wrist": {
+   "occupiedHands": 2,
+   "maintainedHandStrikes": false,
+   "exitSeconds": 0.6666666666666666,
+   "focus": "Arm control"
+  },
+  "lead-collar-biceps": {
+   "occupiedHands": 2,
+   "maintainedHandStrikes": true,
+   "exitSeconds": 0.6666666666666666,
+   "focus": "Asymmetric control; alternating releases approximated"
+  },
+  "double-collar": {
+   "occupiedHands": 2,
+   "maintainedHandStrikes": false,
+   "exitSeconds": 0.5,
+   "focus": "Posture and knees"
+  },
+  "crossface": {
+   "occupiedHands": 2,
+   "maintainedHandStrikes": false,
+   "exitSeconds": 0.5,
+   "focus": "Frame and disengage"
+  },
+  "double-underhooks": {
+   "occupiedHands": 2,
+   "maintainedHandStrikes": false,
+   "exitSeconds": 0.85,
+   "focus": "Torso control and takedowns"
+  }
+ }
+}

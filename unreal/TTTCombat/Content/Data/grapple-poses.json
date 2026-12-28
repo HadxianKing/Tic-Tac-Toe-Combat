@@ -1,0 +1,116 @@
+{
+ "source": "simulator/ at the commit this file was exported from",
+ "HGP": {
+  "topH": 0.43,
+  "topX": 0.28,
+  "topPitch": 1.42,
+  "botH": 0.17,
+  "botX": 0.34,
+  "botPitch": -1.52,
+  "topTrappedFoot": [
+   -0.36,
+   0.07,
+   -0.2
+  ],
+  "topFreeFoot": [
+   0.02,
+   0.07,
+   0.34
+  ],
+  "botTrapFoot": [
+   -0.3,
+   0.1,
+   -0.34
+  ],
+  "botLockFoot": [
+   -0.2,
+   0.24,
+   -0.4
+  ],
+  "topUnderhook": [
+   0.86,
+   0.16,
+   -0.24
+  ],
+  "topPost": [
+   0.82,
+   0.07,
+   0.33
+  ],
+  "botFrame": [
+   0.74,
+   0.52,
+   0.06
+  ],
+  "botUnderhook": [
+   0.58,
+   0.56,
+   -0.22
+  ]
+ },
+ "KBP": {
+  "hipH": 0.58,
+  "hipX": 0.26,
+  "hipZ": 0.34,
+  "pitch": 0.1,
+  "bellyKnee": [
+   0.28,
+   0.31,
+   0.02
+  ],
+  "bellyShin": [
+   -0.5,
+   -0.32,
+   -1
+  ],
+  "bellyKneeFoot": [
+   0,
+   0.22,
+   -0.26
+  ],
+  "postFoot": [
+   0.14,
+   0.07,
+   0.76
+  ],
+  "stomachHand": [
+   0.36,
+   0.41,
+   0.02
+  ],
+  "botHand": [
+   0.4,
+   0.3,
+   0.3
+  ],
+  "botFrame": [
+   0.36,
+   0.47,
+   0.04
+  ],
+  "botGuard": [
+   0.64,
+   0.6,
+   -0.1
+  ],
+  "readyHand": [
+   0.3,
+   0.88,
+   0.12
+  ]
+ },
+ "MBP": {
+  "shield": [
+   0.7,
+   0.6,
+   0.13
+  ]
+ },
+ "OKP": {
+  "hand": [
+   0.24,
+   0.58,
+   0.07
+  ]
+ }
+}

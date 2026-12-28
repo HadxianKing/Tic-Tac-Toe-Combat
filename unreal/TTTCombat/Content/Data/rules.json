@@ -1,0 +1,30 @@
+{
+ "source": "simulator/ at the commit this file was exported from",
+ "GRAPPLE_TIMING": {
+  "shot": 1,
+  "follow": 0.6666666666666666,
+  "defense": 0.6666666666666666,
+  "contestedReset": 10,
+  "soloPassiveRiseDelay": 3,
+  "backControlLimit": 10,
+  "sweep": 2
+ },
+ "GROUND_STAGES": [
+  "half-guard",
+  "turtle",
+  "one-knee",
+  "rear-body-lock",
+  "mount",
+  "back-control"
+ ],
+ "TAKEDOWN_SECONDS": 1,
+ "ESCAPE_SECONDS": 0.85,
+ "REGRESS_SECONDS": 0.6,
+ "arenaRadius": {
+  "small": 2.65,
+  "medium": 3.5,
+  "large": 5.15
+ },
+ "REF_CLEARANCE_RADIUS": 3,
+ "GET_UP_DURATION": 3
+}

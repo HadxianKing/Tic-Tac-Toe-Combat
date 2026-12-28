@@ -1,0 +1,76 @@
+{
+ "source": "simulator/ at the commit this file was exported from",
+ "SECTORS": [
+  "R",
+  "DR",
+  "D",
+  "DL",
+  "L",
+  "UL",
+  "U",
+  "UR"
+ ],
+ "COMBO_BUTTONS": [
+  "jab",
+  "cross",
+  "leadHook",
+  "rearHook",
+  "leadKick",
+  "rearKick"
+ ],
+ "COMBO_STEPS": {
+  "jab": "Jab",
+  "cross": "Cross",
+  "leadElbow": "Lead elbow",
+  "rearElbow": "Rear elbow",
+  "hook": "Hook",
+  "uppercut": "Uppercut",
+  "shortPunch": "Short punch",
+  "knee": "Knee",
+  "leadKnee": "Lead knee",
+  "rearKnee": "Rear knee",
+  "leadKick": "Lead kick",
+  "rearKick": "Rear kick",
+  "leadUppercut": "Lead uppercut",
+  "rearUppercut": "Rear uppercut",
+  "leadBodyPunch": "Lead body punch",
+  "rearBodyPunch": "Rear body punch",
+  "leadHighKick": "Lead high kick",
+  "rearHighKick": "Rear high kick",
+  "leadBodyKick": "Lead body kick",
+  "rearBodyKick": "Rear body kick",
+  "leadLowKick": "Lead low kick",
+  "rearLowKick": "Rear low kick",
+  "leadHook": "Lead hook",
+  "rearHook": "Rear hook",
+  "leadBodyHook": "Lead body hook",
+  "rearBodyHook": "Rear body hook",
+  "leadExtended": "Stiff jab",
+  "rearExtended": "Stiff cross",
+  "leadLeap": "Leaping jab",
+  "rearLeap": "Leaping cross",
+  "leadGazelleHook": "Gazelle hook",
+  "rearOverhand": "Rear overhand",
+  "takedown": "Takedown",
+  "get-up": "Get up",
+  "clinch-entry": "Clinch entry",
+  "close-clinch": "Close clinch"
+ },
+ "SEQUENCE_WINDOW_MS": 3000,
+ "DEFAULT_SEQUENCE": {
+  "id": "tttc-default-jch-v1",
+  "name": "Jab Cross Hook",
+  "directions": [
+   "L",
+   "D",
+   "R"
+  ],
+  "button": "jab",
+  "steps": [
+   "jab",
+   "cross",
+   "leadHook"
+  ],
+  "relative": true
+ }
+}

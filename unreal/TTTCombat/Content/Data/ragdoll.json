@@ -1,0 +1,1127 @@
+{
+ "source": "simulator/vendor/rfc RagdollFighter (MIT), as built by the web game",
+ "bodies": [
+  {
+   "name": "pelvis",
+   "mass": 14.2,
+   "position": [
+    0.024,
+    0.845,
+    0
+   ],
+   "quaternion": [
+    0.002389683483730649,
+    0.1593002836520612,
+    0.014807853941534768,
+    0.9871162223886641
+   ],
+   "linearDamping": 0.4,
+   "angularDamping": 0.68,
+   "material": "fighterMat",
+   "shapes": [
+    {
+     "type": "box",
+     "halfExtents": [
+      0.14,
+      0.1,
+      0.18
+     ],
+     "offset": [
+      0,
+      0,
+      0
+     ],
+     "orientation": [
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "abdomen",
+   "mass": 9.5,
+   "position": [
+    0.025180240119020137,
+    1.025059038397186,
+    -0.0009796039326017167
+   ],
+   "quaternion": [
+    0.0038414561199063366,
+    0.10971106849163438,
+    0.03478136121889204,
+    0.9933473619923011
+   ],
+   "linearDamping": 0.4,
+   "angularDamping": 0.65,
+   "material": "fighterMat",
+   "shapes": [
+    {
+     "type": "box",
+     "halfExtents": [
+      0.13,
+      0.08,
+      0.16
+     ],
+     "offset": [
+      0,
+      0,
+      0
+     ],
+     "orientation": [
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "chest",
+   "mass": 16.5,
+   "position": [
+    0.07854361025727173,
+    1.218962446672463,
+    -0.02268990435659496
+   ],
+   "quaternion": [
+    0.005959185952092936,
+    0.19857993630109222,
+    0.029397587234096193,
+    0.9796255809574678
+   ],
+   "linearDamping": 0.4,
+   "angularDamping": 0.65,
+   "material": "fighterMat",
+   "shapes": [
+    {
+     "type": "box",
+     "halfExtents": [
+      0.15,
+      0.11,
+      0.2
+     ],
+     "offset": [
+      0,
+      0,
+      0
+     ],
+     "orientation": [
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "neck",
+   "mass": 1.8,
+   "position": [
+    0.09225766338230838,
+    1.3849451972421374,
+    -0.028179702243343832
+   ],
+   "quaternion": [
+    -0.0012977978610482649,
+    0.09982498084192674,
+    -0.012934689814334455,
+    0.9949200886101495
+   ],
+   "linearDamping": 0.35,
+   "angularDamping": 0.6,
+   "material": "fighterMat",
+   "shapes": [
+    {
+     "type": "box",
+     "halfExtents": [
+      0.065,
+      0.055,
+      0.065
+     ],
+     "offset": [
+      0,
+      0,
+      0
+     ],
+     "orientation": [
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "head",
+   "mass": 4.5,
+   "position": [
+    0.12451595273501653,
+    1.5371266520682767,
+    -0.028463767379184518
+   ],
+   "quaternion": [
+    0,
+    0,
+    -0.05497227502706773,
+    0.9984878812375985
+   ],
+   "linearDamping": 0.3,
+   "angularDamping": 0.55,
+   "material": "fighterMat",
+   "shapes": [
+    {
+     "type": "sphere",
+     "radius": 0.135,
+     "offset": [
+      0,
+      0,
+      0
+     ],
+     "orientation": [
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "leftUpperArm",
+   "mass": 2.1,
+   "position": [
+    0.11384355279397321,
+    1.1742142663743542,
+    -0.2496443295963451
+   ],
+   "quaternion": [
+    -0.34555940506873567,
+    0.9337381147844905,
+    0.09275432822544982,
+    -0.010884170280393422
+   ],
+   "linearDamping": 0.35,
+   "angularDamping": 0.58,
+   "material": "fighterMat",
+   "shapes": [
+    {
+     "type": "box",
+     "halfExtents": [
+      0.065,
+      0.175,
+      0.065
+     ],
+     "offset": [
+      0,
+      0,
+      0
+     ],
+     "orientation": [
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "leftForearm",
+   "mass": 1.5,
+   "position": [
+    0.2838435527939732,
+    1.1867142663743544,
+    -0.2621443295963451
+   ],
+   "quaternion": [
+    0.9782855776200298,
+    -0.1850283709418573,
+    -0.05712572805480084,
+    -0.07388153870525449
+   ],
+   "linearDamping": 0.3,
+   "angularDamping": 0.52,
+   "material": "fighterMat",
+   "shapes": [
+    {
+     "type": "box",
+     "halfExtents": [
+      0.055,
+      0.155,
+      0.055
+     ],
+     "offset": [
+      0,
+      0,
+      0
+     ],
+     "orientation": [
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "leftGlove",
+   "mass": 0.85,
+   "position": [
+    0.3709021808066817,
+    1.403058095861373,
+    -0.2331418688139119
+   ],
+   "quaternion": [
+    0.17931172736122944,
+    0.7017540279573852,
+    -0.0868405679713444,
+    0.6839936435601811
+   ],
+   "linearDamping": 0.25,
+   "angularDamping": 0.45,
+   "material": "gloveMat",
+   "shapes": [
+    {
+     "type": "box",
+     "halfExtents": [
+      0.06,
+      0.05,
+      0.06
+     ],
+     "offset": [
+      0,
+      0,
+      0
+     ],
+     "orientation": [
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rightUpperArm",
+   "mass": 2.1,
+   "position": [
+    0.28829649119810474,
+    1.158533608483431,
+    0.20135395478932677
+   ],
+   "quaternion": [
+    -0.38283574498349227,
+    0.9189087943827134,
+    -0.08916063636714977,
+    0.0330726607887478
+   ],
+   "linearDamping": 0.35,
+   "angularDamping": 0.58,
+   "material": "fighterMat",
+   "shapes": [
+    {
+     "type": "box",
+     "halfExtents": [
+      0.065,
+      0.175,
+      0.065
+     ],
+     "offset": [
+      0,
+      0,
+      0
+     ],
+     "orientation": [
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rightForearm",
+   "mass": 1.5,
+   "position": [
+    0.41829649119810475,
+    1.1910336084834308,
+    0.21385395478932676
+   ],
+   "quaternion": [
+    0.995244780859192,
+    -0.021080944084555416,
+    0.0662774413873779,
+    0.0681961929449539
+   ],
+   "linearDamping": 0.3,
+   "angularDamping": 0.52,
+   "material": "fighterMat",
+   "shapes": [
+    {
+     "type": "box",
+     "halfExtents": [
+      0.055,
+      0.155,
+      0.055
+     ],
+     "offset": [
+      0,
+      0,
+      0
+     ],
+     "orientation": [
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rightGlove",
+   "mass": 0.85,
+   "position": [
+    0.4302817585136549,
+    1.4236388988236606,
+    0.1826108391778475
+   ],
+   "quaternion": [
+    -0.02915838660062917,
+    0.7040987747279998,
+    -0.06515301548301339,
+    0.706505335075998
+   ],
+   "linearDamping": 0.25,
+   "angularDamping": 0.45,
+   "material": "gloveMat",
+   "shapes": [
+    {
+     "type": "box",
+     "halfExtents": [
+      0.06,
+      0.05,
+      0.06
+     ],
+     "offset": [
+      0,
+      0,
+      0
+     ],
+     "orientation": [
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "leftThigh",
+   "mass": 7.2,
+   "position": [
+    0.1171513104228564,
+    0.6303791902915192,
+    -0.17403767319062405
+   ],
+   "quaternion": [
+    0.07872923813095555,
+    0.0018534513567816393,
+    0.35439052068322224,
+    0.9317755258812404
+   ],
+   "linearDamping": 0.42,
+   "angularDamping": 0.68,
+   "material": "fighterMat",
+   "shapes": [
+    {
+     "type": "box",
+     "halfExtents": [
+      0.085,
+      0.21,
+      0.085
+     ],
+     "offset": [
+      0,
+      0,
+      0
+     ],
+     "orientation": [
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "leftShin",
+   "mass": 3.4,
+   "position": [
+    0.25215131042285643,
+    0.2778656913039889,
+    -0.23403767319062407
+   ],
+   "quaternion": [
+    0.072720363763031,
+    0.030223780583922798,
+    -0.0068935066693346335,
+    0.9968704787218786
+   ],
+   "linearDamping": 0.38,
+   "angularDamping": 0.62,
+   "material": "fighterMat",
+   "shapes": [
+    {
+     "type": "box",
+     "halfExtents": [
+      0.07,
+      0.2,
+      0.07
+     ],
+     "offset": [
+      0,
+      0,
+      0
+     ],
+     "orientation": [
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "leftFoot",
+   "mass": 1.3,
+   "position": [
+    0.2885233833781008,
+    0.04,
+    -0.2629514475923257
+   ],
+   "quaternion": [
+    0,
+    0.0799146939691727,
+    0,
+    0.9968017063026194
+   ],
+   "linearDamping": 0.4,
+   "angularDamping": 0.68,
+   "material": "fighterMat",
+   "shapes": [
+    {
+     "type": "box",
+     "halfExtents": [
+      0.1,
+      0.03,
+      0.055
+     ],
+     "offset": [
+      0,
+      0,
+      0
+     ],
+     "orientation": [
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rightThigh",
+   "mass": 7.2,
+   "position": [
+    0.1202478393117001,
+    0.580695254407961,
+    0.15211922933136424
+   ],
+   "quaternion": [
+    -0.01227560084996651,
+    -0.10736458380058443,
+    0.11552124598330368,
+    0.9874092350669831
+   ],
+   "linearDamping": 0.42,
+   "angularDamping": 0.68,
+   "material": "fighterMat",
+   "shapes": [
+    {
+     "type": "box",
+     "halfExtents": [
+      0.085,
+      0.21,
+      0.085
+     ],
+     "offset": [
+      0,
+      0,
+      0
+     ],
+     "orientation": [
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rightShin",
+   "mass": 3.4,
+   "position": [
+    0.030247839311700095,
+    0.23418175542043068,
+    0.13211922933136425
+   ],
+   "quaternion": [
+    0.041344059082602,
+    -0.09984244092306006,
+    -0.3779368733366695,
+    0.9195030590169897
+   ],
+   "linearDamping": 0.38,
+   "angularDamping": 0.62,
+   "material": "fighterMat",
+   "shapes": [
+    {
+     "type": "box",
+     "halfExtents": [
+      0.07,
+      0.2,
+      0.07
+     ],
+     "offset": [
+      0,
+      0,
+      0
+     ],
+     "orientation": [
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rightFoot",
+   "mass": 1.3,
+   "position": [
+    -0.06710664843706388,
+    0.04,
+    0.10181917783240658
+   ],
+   "quaternion": [
+    0,
+    0.31930878585700095,
+    0,
+    0.9476507264148157
+   ],
+   "linearDamping": 0.4,
+   "angularDamping": 0.68,
+   "material": "fighterMat",
+   "shapes": [
+    {
+     "type": "box",
+     "halfExtents": [
+      0.1,
+      0.03,
+      0.055
+     ],
+     "offset": [
+      0,
+      0,
+      0
+     ],
+     "orientation": [
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ]
+  }
+ ],
+ "joints": [
+  {
+   "type": "coneTwist",
+   "a": "pelvis",
+   "b": "abdomen",
+   "pivotA": [
+    0,
+    0.1,
+    0
+   ],
+   "pivotB": [
+    0,
+    -0.08,
+    0
+   ],
+   "axisA": [
+    0,
+    1,
+    0
+   ],
+   "axisB": [
+    0,
+    1,
+    0
+   ],
+   "angle": 0.6544984694978736,
+   "twistAngle": 0.6283185307179586,
+   "collideConnected": false,
+   "maxForce": 1000000
+  },
+  {
+   "type": "coneTwist",
+   "a": "abdomen",
+   "b": "chest",
+   "pivotA": [
+    0,
+    0.08,
+    0
+   ],
+   "pivotB": [
+    0,
+    -0.11,
+    0
+   ],
+   "axisA": [
+    0,
+    1,
+    0
+   ],
+   "axisB": [
+    0,
+    1,
+    0
+   ],
+   "angle": 0.6041524333826525,
+   "twistAngle": 0.6544984694978736,
+   "collideConnected": false,
+   "maxForce": 1000000
+  },
+  {
+   "type": "coneTwist",
+   "a": "chest",
+   "b": "neck",
+   "pivotA": [
+    0,
+    0.11,
+    0
+   ],
+   "pivotB": [
+    0,
+    -0.055,
+    0
+   ],
+   "axisA": [
+    0,
+    1,
+    0
+   ],
+   "axisB": [
+    0,
+    1,
+    0
+   ],
+   "angle": 0.5711986642890533,
+   "twistAngle": 0.6283185307179586,
+   "collideConnected": false,
+   "maxForce": 1000000
+  },
+  {
+   "type": "coneTwist",
+   "a": "neck",
+   "b": "head",
+   "pivotA": [
+    0,
+    0.055,
+    0
+   ],
+   "pivotB": [
+    0,
+    -0.1,
+    0
+   ],
+   "axisA": [
+    0,
+    1,
+    0
+   ],
+   "axisB": [
+    0,
+    1,
+    0
+   ],
+   "angle": 0.6544984694978736,
+   "twistAngle": 0.6981317007977318,
+   "collideConnected": false,
+   "maxForce": 1000000
+  },
+  {
+   "type": "coneTwist",
+   "a": "chest",
+   "b": "leftUpperArm",
+   "pivotA": [
+    0,
+    0.06,
+    -0.21
+   ],
+   "pivotB": [
+    0,
+    0.175,
+    0
+   ],
+   "axisA": [
+    0,
+    1,
+    0
+   ],
+   "axisB": [
+    0,
+    1,
+    0
+   ],
+   "angle": 1.7278759594743864,
+   "twistAngle": 1.413716694115407,
+   "collideConnected": false,
+   "maxForce": 1000000
+  },
+  {
+   "type": "coneTwist",
+   "a": "chest",
+   "b": "rightUpperArm",
+   "pivotA": [
+    0,
+    0.06,
+    0.21
+   ],
+   "pivotB": [
+    0,
+    0.175,
+    0
+   ],
+   "axisA": [
+    0,
+    1,
+    0
+   ],
+   "axisB": [
+    0,
+    1,
+    0
+   ],
+   "angle": 1.7278759594743864,
+   "twistAngle": 1.413716694115407,
+   "collideConnected": false,
+   "maxForce": 1000000
+  },
+  {
+   "type": "hinge",
+   "a": "leftUpperArm",
+   "b": "leftForearm",
+   "pivotA": [
+    0,
+    -0.175,
+    0
+   ],
+   "pivotB": [
+    0,
+    0.155,
+    0
+   ],
+   "axisA": [
+    0,
+    0,
+    1
+   ],
+   "axisB": [
+    0,
+    0,
+    1
+   ],
+   "collideConnected": false,
+   "maxForce": 1000000
+  },
+  {
+   "type": "hinge",
+   "a": "rightUpperArm",
+   "b": "rightForearm",
+   "pivotA": [
+    0,
+    -0.175,
+    0
+   ],
+   "pivotB": [
+    0,
+    0.155,
+    0
+   ],
+   "axisA": [
+    0,
+    0,
+    1
+   ],
+   "axisB": [
+    0,
+    0,
+    1
+   ],
+   "collideConnected": false,
+   "maxForce": 1000000
+  },
+  {
+   "type": "coneTwist",
+   "a": "leftForearm",
+   "b": "leftGlove",
+   "pivotA": [
+    0,
+    -0.155,
+    0
+   ],
+   "pivotB": [
+    0,
+    -0.05,
+    0
+   ],
+   "axisA": [
+    0,
+    1,
+    0
+   ],
+   "axisB": [
+    0,
+    1,
+    0
+   ],
+   "angle": 0.8267349088394192,
+   "twistAngle": 0.9817477042468103,
+   "collideConnected": false,
+   "maxForce": 1000000
+  },
+  {
+   "type": "coneTwist",
+   "a": "rightForearm",
+   "b": "rightGlove",
+   "pivotA": [
+    0,
+    -0.155,
+    0
+   ],
+   "pivotB": [
+    0,
+    -0.05,
+    0
+   ],
+   "axisA": [
+    0,
+    1,
+    0
+   ],
+   "axisB": [
+    0,
+    1,
+    0
+   ],
+   "angle": 0.8267349088394192,
+   "twistAngle": 0.9817477042468103,
+   "collideConnected": false,
+   "maxForce": 1000000
+  },
+  {
+   "type": "coneTwist",
+   "a": "pelvis",
+   "b": "leftThigh",
+   "pivotA": [
+    0,
+    -0.08,
+    -0.15
+   ],
+   "pivotB": [
+    0,
+    0.21,
+    0
+   ],
+   "axisA": [
+    0,
+    1,
+    0
+   ],
+   "axisB": [
+    0,
+    1,
+    0
+   ],
+   "angle": 1.5079644737231006,
+   "twistAngle": 1.2566370614359172,
+   "collideConnected": false,
+   "maxForce": 1000000
+  },
+  {
+   "type": "coneTwist",
+   "a": "pelvis",
+   "b": "rightThigh",
+   "pivotA": [
+    0,
+    -0.08,
+    0.15
+   ],
+   "pivotB": [
+    0,
+    0.21,
+    0
+   ],
+   "axisA": [
+    0,
+    1,
+    0
+   ],
+   "axisB": [
+    0,
+    1,
+    0
+   ],
+   "angle": 1.5079644737231006,
+   "twistAngle": 1.2566370614359172,
+   "collideConnected": false,
+   "maxForce": 1000000
+  },
+  {
+   "type": "hinge",
+   "a": "leftThigh",
+   "b": "leftShin",
+   "pivotA": [
+    0,
+    -0.21,
+    0
+   ],
+   "pivotB": [
+    0,
+    0.2,
+    0
+   ],
+   "axisA": [
+    0,
+    0,
+    1
+   ],
+   "axisB": [
+    0,
+    0,
+    1
+   ],
+   "collideConnected": false,
+   "maxForce": 1000000
+  },
+  {
+   "type": "hinge",
+   "a": "rightThigh",
+   "b": "rightShin",
+   "pivotA": [
+    0,
+    -0.21,
+    0
+   ],
+   "pivotB": [
+    0,
+    0.2,
+    0
+   ],
+   "axisA": [
+    0,
+    0,
+    1
+   ],
+   "axisB": [
+    0,
+    0,
+    1
+   ],
+   "collideConnected": false,
+   "maxForce": 1000000
+  },
+  {
+   "type": "coneTwist",
+   "a": "leftShin",
+   "b": "leftFoot",
+   "pivotA": [
+    0,
+    -0.2,
+    0
+   ],
+   "pivotB": [
+    -0.04,
+    0.03,
+    0
+   ],
+   "axisA": [
+    0,
+    1,
+    0
+   ],
+   "axisB": [
+    0,
+    1,
+    0
+   ],
+   "angle": 0.6981317007977318,
+   "twistAngle": 0.6283185307179586,
+   "collideConnected": false,
+   "maxForce": 1000000
+  },
+  {
+   "type": "coneTwist",
+   "a": "rightShin",
+   "b": "rightFoot",
+   "pivotA": [
+    0,
+    -0.2,
+    0
+   ],
+   "pivotB": [
+    -0.04,
+    0.03,
+    0
+   ],
+   "axisA": [
+    0,
+    1,
+    0
+   ],
+   "axisB": [
+    0,
+    1,
+    0
+   ],
+   "angle": 0.6981317007977318,
+   "twistAngle": 0.6283185307179586,
+   "collideConnected": false,
+   "maxForce": 1000000
+  }
+ ],
+ "contacts": [],
+ "fighter": {
+  "massMultiplier": 1,
+  "weightScale": 1
+ }
+}

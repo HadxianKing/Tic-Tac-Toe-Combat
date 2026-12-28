@@ -1,0 +1,1685 @@
+{
+ "source": "simulator/ at the commit this file was exported from",
+ "STANCE_LIFT": 0.07,
+ "JOINT_LIMITS": {
+  "root": {
+   "flex": [
+    -180,
+    180
+   ],
+   "abd": [
+    -180,
+    180
+   ],
+   "twist": [
+    180,
+    180
+   ]
+  },
+  "fixed": {
+   "flex": [
+    0,
+    0
+   ],
+   "abd": [
+    0,
+    0
+   ],
+   "twist": [
+    0,
+    0
+   ]
+  },
+  "lumbar": {
+   "flex": [
+    -22,
+    20
+   ],
+   "abd": [
+    -11,
+    11
+   ],
+   "twist": [
+    6,
+    6
+   ]
+  },
+  "thoracic": {
+   "flex": [
+    -12,
+    14
+   ],
+   "abd": [
+    -9,
+    9
+   ],
+   "twist": [
+    14,
+    14
+   ]
+  },
+  "neck": {
+   "flex": [
+    -25,
+    20
+   ],
+   "abd": [
+    -15,
+    15
+   ],
+   "twist": [
+    27,
+    27
+   ]
+  },
+  "head": {
+   "flex": [
+    -20,
+    18
+   ],
+   "abd": [
+    -10,
+    10
+   ],
+   "twist": [
+    12,
+    12
+   ]
+  },
+  "jaw": {
+   "flex": [
+    0,
+    30
+   ],
+   "abd": [
+    -6,
+    6
+   ],
+   "twist": [
+    4,
+    4
+   ]
+  },
+  "eye": {
+   "flex": [
+    -30,
+    30
+   ],
+   "abd": [
+    -35,
+    35
+   ],
+   "twist": [
+    0,
+    0
+   ]
+  },
+  "clavicle": {
+   "flex": [
+    -22,
+    25
+   ],
+   "abd": [
+    -10,
+    38
+   ],
+   "twist": [
+    25,
+    25
+   ]
+  },
+  "scapula": {
+   "flex": [
+    -10,
+    10
+   ],
+   "abd": [
+    -8,
+    12
+   ],
+   "twist": [
+    10,
+    10
+   ]
+  },
+  "shoulder": {
+   "flex": [
+    -70,
+    179
+   ],
+   "abd": [
+    -80,
+    140
+   ],
+   "twist": [
+    95,
+    90
+   ]
+  },
+  "armTwist": {
+   "flex": [
+    0,
+    0
+   ],
+   "abd": [
+    0,
+    0
+   ],
+   "twist": [
+    60,
+    60
+   ]
+  },
+  "elbow": {
+   "flex": [
+    -5,
+    150
+   ],
+   "abd": [
+    -4,
+    4
+   ],
+   "twist": [
+    85,
+    85
+   ]
+  },
+  "wrist": {
+   "flex": [
+    -70,
+    80
+   ],
+   "abd": [
+    -28,
+    28
+   ],
+   "twist": [
+    6,
+    6
+   ]
+  },
+  "metacarpal": {
+   "flex": [
+    -5,
+    12
+   ],
+   "abd": [
+    -6,
+    6
+   ],
+   "twist": [
+    4,
+    4
+   ]
+  },
+  "fingerBase": {
+   "flex": [
+    -30,
+    90
+   ],
+   "abd": [
+    -18,
+    18
+   ],
+   "twist": [
+    8,
+    8
+   ]
+  },
+  "fingerMid": {
+   "flex": [
+    -2,
+    110
+   ],
+   "abd": [
+    -2,
+    2
+   ],
+   "twist": [
+    2,
+    2
+   ]
+  },
+  "fingerTip": {
+   "flex": [
+    -8,
+    85
+   ],
+   "abd": [
+    -2,
+    2
+   ],
+   "twist": [
+    2,
+    2
+   ]
+  },
+  "thumbBase": {
+   "flex": [
+    -45,
+    55
+   ],
+   "abd": [
+    -25,
+    60
+   ],
+   "twist": [
+    35,
+    35
+   ]
+  },
+  "thumbMid": {
+   "flex": [
+    -10,
+    65
+   ],
+   "abd": [
+    -6,
+    6
+   ],
+   "twist": [
+    6,
+    6
+   ]
+  },
+  "thumbTip": {
+   "flex": [
+    -15,
+    85
+   ],
+   "abd": [
+    -2,
+    2
+   ],
+   "twist": [
+    2,
+    2
+   ]
+  },
+  "hipBone": {
+   "flex": [
+    0,
+    0
+   ],
+   "abd": [
+    0,
+    0
+   ],
+   "twist": [
+    0,
+    0
+   ]
+  },
+  "hip": {
+   "flex": [
+    -45,
+    140
+   ],
+   "abd": [
+    -30,
+    95
+   ],
+   "twist": [
+    40,
+    50
+   ]
+  },
+  "legTwist": {
+   "flex": [
+    0,
+    0
+   ],
+   "abd": [
+    0,
+    0
+   ],
+   "twist": [
+    30,
+    30
+   ]
+  },
+  "knee": {
+   "flex": [
+    -5,
+    155
+   ],
+   "abd": [
+    -3,
+    3
+   ],
+   "twist": [
+    25,
+    25
+   ]
+  },
+  "ankle": {
+   "flex": [
+    -50,
+    40
+   ],
+   "abd": [
+    -20,
+    20
+   ],
+   "twist": [
+    20,
+    35
+   ]
+  },
+  "toeBase": {
+   "flex": [
+    -70,
+    40
+   ],
+   "abd": [
+    -10,
+    10
+   ],
+   "twist": [
+    4,
+    4
+   ]
+  },
+  "toeJoint": {
+   "flex": [
+    -10,
+    60
+   ],
+   "abd": [
+    -2,
+    2
+   ],
+   "twist": [
+    2,
+    2
+   ]
+  }
+ },
+ "joints": [
+  {
+   "name": "hips",
+   "native": "root",
+   "parent": null,
+   "side": null,
+   "limit": "root",
+   "tip": "spine04",
+   "toward": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "spine",
+   "native": "spine05",
+   "parent": "hips",
+   "side": null,
+   "limit": "lumbar",
+   "tip": "spine04",
+   "toward": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "spine1",
+   "native": "spine04",
+   "parent": "spine",
+   "side": null,
+   "limit": "lumbar",
+   "tip": "spine03",
+   "toward": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "chest",
+   "native": "spine03",
+   "parent": "spine1",
+   "side": null,
+   "limit": "thoracic",
+   "tip": "spine02",
+   "toward": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "chest1",
+   "native": "spine02",
+   "parent": "chest",
+   "side": null,
+   "limit": "thoracic",
+   "tip": "spine01",
+   "toward": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "upperChest",
+   "native": "spine01",
+   "parent": "chest1",
+   "side": null,
+   "limit": "thoracic",
+   "tip": "neck01",
+   "toward": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "neck",
+   "native": "neck01",
+   "parent": "upperChest",
+   "side": null,
+   "limit": "neck",
+   "tip": "neck02",
+   "toward": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "neck1",
+   "native": "neck02",
+   "parent": "neck",
+   "side": null,
+   "limit": "neck",
+   "tip": "neck03",
+   "toward": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "neck2",
+   "native": "neck03",
+   "parent": "neck1",
+   "side": null,
+   "limit": "neck",
+   "tip": "head",
+   "toward": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "head",
+   "native": "head",
+   "parent": "neck2",
+   "side": null,
+   "limit": "head",
+   "toward": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "jaw",
+   "native": "jaw",
+   "parent": "head",
+   "side": null,
+   "limit": "jaw",
+   "toward": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "name": "leftEye",
+   "native": "eye.L",
+   "parent": "head",
+   "side": "left",
+   "limit": "eye",
+   "toward": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "name": "leftShoulder",
+   "native": "clavicle.L",
+   "parent": "upperChest",
+   "side": "left",
+   "limit": "clavicle",
+   "tip": "shoulder01.L",
+   "toward": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "leftScapula",
+   "native": "shoulder01.L",
+   "parent": "leftShoulder",
+   "side": "left",
+   "limit": "scapula",
+   "tip": "upperarm01.L",
+   "toward": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "leftUpperArm",
+   "native": "upperarm01.L",
+   "parent": "leftScapula",
+   "side": "left",
+   "limit": "shoulder",
+   "tip": "lowerarm01.L",
+   "toward": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "leftUpperArmTwist",
+   "native": "upperarm02.L",
+   "parent": "leftUpperArm",
+   "side": "left",
+   "limit": "armTwist",
+   "tip": "lowerarm01.L",
+   "toward": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "leftLowerArm",
+   "native": "lowerarm01.L",
+   "parent": "leftUpperArmTwist",
+   "side": "left",
+   "limit": "elbow",
+   "tip": "wrist.L",
+   "toward": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "leftLowerArmTwist",
+   "native": "lowerarm02.L",
+   "parent": "leftLowerArm",
+   "side": "left",
+   "limit": "armTwist",
+   "tip": "wrist.L",
+   "toward": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "leftHand",
+   "native": "wrist.L",
+   "parent": "leftLowerArmTwist",
+   "side": "left",
+   "limit": "wrist",
+   "tip": "finger3-1.L",
+   "toward": "palm"
+  },
+  {
+   "name": "leftThumbMetacarpal",
+   "native": "finger1-1.L",
+   "parent": "leftHand",
+   "side": "left",
+   "limit": "thumbBase",
+   "tip": "finger1-2.L",
+   "toward": "thumb"
+  },
+  {
+   "name": "leftThumbProximal",
+   "native": "finger1-2.L",
+   "parent": "leftThumbMetacarpal",
+   "side": "left",
+   "limit": "thumbMid",
+   "tip": "finger1-3.L",
+   "toward": "thumb"
+  },
+  {
+   "name": "leftThumbDistal",
+   "native": "finger1-3.L",
+   "parent": "leftThumbProximal",
+   "side": "left",
+   "limit": "thumbTip",
+   "toward": "thumb"
+  },
+  {
+   "name": "leftIndexMetacarpal",
+   "native": "metacarpal1.L",
+   "parent": "leftHand",
+   "side": "left",
+   "limit": "metacarpal",
+   "tip": "finger2-1.L",
+   "toward": "palm"
+  },
+  {
+   "name": "leftIndexProximal",
+   "native": "finger2-1.L",
+   "parent": "leftIndexMetacarpal",
+   "side": "left",
+   "limit": "fingerBase",
+   "tip": "finger2-2.L",
+   "toward": "palm"
+  },
+  {
+   "name": "leftIndexIntermediate",
+   "native": "finger2-2.L",
+   "parent": "leftIndexProximal",
+   "side": "left",
+   "limit": "fingerMid",
+   "tip": "finger2-3.L",
+   "toward": "palm"
+  },
+  {
+   "name": "leftIndexDistal",
+   "native": "finger2-3.L",
+   "parent": "leftIndexIntermediate",
+   "side": "left",
+   "limit": "fingerTip",
+   "toward": "palm"
+  },
+  {
+   "name": "leftMiddleMetacarpal",
+   "native": "metacarpal2.L",
+   "parent": "leftHand",
+   "side": "left",
+   "limit": "metacarpal",
+   "tip": "finger3-1.L",
+   "toward": "palm"
+  },
+  {
+   "name": "leftMiddleProximal",
+   "native": "finger3-1.L",
+   "parent": "leftMiddleMetacarpal",
+   "side": "left",
+   "limit": "fingerBase",
+   "tip": "finger3-2.L",
+   "toward": "palm"
+  },
+  {
+   "name": "leftMiddleIntermediate",
+   "native": "finger3-2.L",
+   "parent": "leftMiddleProximal",
+   "side": "left",
+   "limit": "fingerMid",
+   "tip": "finger3-3.L",
+   "toward": "palm"
+  },
+  {
+   "name": "leftMiddleDistal",
+   "native": "finger3-3.L",
+   "parent": "leftMiddleIntermediate",
+   "side": "left",
+   "limit": "fingerTip",
+   "toward": "palm"
+  },
+  {
+   "name": "leftRingMetacarpal",
+   "native": "metacarpal3.L",
+   "parent": "leftHand",
+   "side": "left",
+   "limit": "metacarpal",
+   "tip": "finger4-1.L",
+   "toward": "palm"
+  },
+  {
+   "name": "leftRingProximal",
+   "native": "finger4-1.L",
+   "parent": "leftRingMetacarpal",
+   "side": "left",
+   "limit": "fingerBase",
+   "tip": "finger4-2.L",
+   "toward": "palm"
+  },
+  {
+   "name": "leftRingIntermediate",
+   "native": "finger4-2.L",
+   "parent": "leftRingProximal",
+   "side": "left",
+   "limit": "fingerMid",
+   "tip": "finger4-3.L",
+   "toward": "palm"
+  },
+  {
+   "name": "leftRingDistal",
+   "native": "finger4-3.L",
+   "parent": "leftRingIntermediate",
+   "side": "left",
+   "limit": "fingerTip",
+   "toward": "palm"
+  },
+  {
+   "name": "leftLittleMetacarpal",
+   "native": "metacarpal4.L",
+   "parent": "leftHand",
+   "side": "left",
+   "limit": "metacarpal",
+   "tip": "finger5-1.L",
+   "toward": "palm"
+  },
+  {
+   "name": "leftLittleProximal",
+   "native": "finger5-1.L",
+   "parent": "leftLittleMetacarpal",
+   "side": "left",
+   "limit": "fingerBase",
+   "tip": "finger5-2.L",
+   "toward": "palm"
+  },
+  {
+   "name": "leftLittleIntermediate",
+   "native": "finger5-2.L",
+   "parent": "leftLittleProximal",
+   "side": "left",
+   "limit": "fingerMid",
+   "tip": "finger5-3.L",
+   "toward": "palm"
+  },
+  {
+   "name": "leftLittleDistal",
+   "native": "finger5-3.L",
+   "parent": "leftLittleIntermediate",
+   "side": "left",
+   "limit": "fingerTip",
+   "toward": "palm"
+  },
+  {
+   "name": "leftHipBone",
+   "native": "pelvis.L",
+   "parent": "hips",
+   "side": "left",
+   "limit": "hipBone",
+   "tip": "upperleg01.L",
+   "toward": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "leftUpperLeg",
+   "native": "upperleg01.L",
+   "parent": "leftHipBone",
+   "side": "left",
+   "limit": "hip",
+   "tip": "lowerleg01.L",
+   "toward": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "leftUpperLegTwist",
+   "native": "upperleg02.L",
+   "parent": "leftUpperLeg",
+   "side": "left",
+   "limit": "legTwist",
+   "tip": "lowerleg01.L",
+   "toward": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "leftLowerLeg",
+   "native": "lowerleg01.L",
+   "parent": "leftUpperLegTwist",
+   "side": "left",
+   "limit": "knee",
+   "tip": "foot.L",
+   "toward": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "leftLowerLegTwist",
+   "native": "lowerleg02.L",
+   "parent": "leftLowerLeg",
+   "side": "left",
+   "limit": "legTwist",
+   "tip": "foot.L",
+   "toward": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "leftFoot",
+   "native": "foot.L",
+   "parent": "leftLowerLegTwist",
+   "side": "left",
+   "limit": "ankle",
+   "tip": "toe3-1.L",
+   "toward": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "name": "leftBigToeProximal",
+   "native": "toe1-1.L",
+   "parent": "leftFoot",
+   "side": "left",
+   "limit": "toeBase",
+   "tip": "toe1-2.L",
+   "toward": "sole"
+  },
+  {
+   "name": "leftBigToeDistal",
+   "native": "toe1-2.L",
+   "parent": "leftBigToeProximal",
+   "side": "left",
+   "limit": "toeJoint",
+   "toward": "sole"
+  },
+  {
+   "name": "leftToe2Proximal",
+   "native": "toe2-1.L",
+   "parent": "leftFoot",
+   "side": "left",
+   "limit": "toeBase",
+   "tip": "toe2-2.L",
+   "toward": "sole"
+  },
+  {
+   "name": "leftToe2Intermediate",
+   "native": "toe2-2.L",
+   "parent": "leftToe2Proximal",
+   "side": "left",
+   "limit": "toeJoint",
+   "tip": "toe2-3.L",
+   "toward": "sole"
+  },
+  {
+   "name": "leftToe2Distal",
+   "native": "toe2-3.L",
+   "parent": "leftToe2Intermediate",
+   "side": "left",
+   "limit": "toeJoint",
+   "toward": "sole"
+  },
+  {
+   "name": "leftToe3Proximal",
+   "native": "toe3-1.L",
+   "parent": "leftFoot",
+   "side": "left",
+   "limit": "toeBase",
+   "tip": "toe3-2.L",
+   "toward": "sole"
+  },
+  {
+   "name": "leftToe3Intermediate",
+   "native": "toe3-2.L",
+   "parent": "leftToe3Proximal",
+   "side": "left",
+   "limit": "toeJoint",
+   "tip": "toe3-3.L",
+   "toward": "sole"
+  },
+  {
+   "name": "leftToe3Distal",
+   "native": "toe3-3.L",
+   "parent": "leftToe3Intermediate",
+   "side": "left",
+   "limit": "toeJoint",
+   "toward": "sole"
+  },
+  {
+   "name": "leftToe4Proximal",
+   "native": "toe4-1.L",
+   "parent": "leftFoot",
+   "side": "left",
+   "limit": "toeBase",
+   "tip": "toe4-2.L",
+   "toward": "sole"
+  },
+  {
+   "name": "leftToe4Intermediate",
+   "native": "toe4-2.L",
+   "parent": "leftToe4Proximal",
+   "side": "left",
+   "limit": "toeJoint",
+   "tip": "toe4-3.L",
+   "toward": "sole"
+  },
+  {
+   "name": "leftToe4Distal",
+   "native": "toe4-3.L",
+   "parent": "leftToe4Intermediate",
+   "side": "left",
+   "limit": "toeJoint",
+   "toward": "sole"
+  },
+  {
+   "name": "leftToe5Proximal",
+   "native": "toe5-1.L",
+   "parent": "leftFoot",
+   "side": "left",
+   "limit": "toeBase",
+   "tip": "toe5-2.L",
+   "toward": "sole"
+  },
+  {
+   "name": "leftToe5Intermediate",
+   "native": "toe5-2.L",
+   "parent": "leftToe5Proximal",
+   "side": "left",
+   "limit": "toeJoint",
+   "tip": "toe5-3.L",
+   "toward": "sole"
+  },
+  {
+   "name": "leftToe5Distal",
+   "native": "toe5-3.L",
+   "parent": "leftToe5Intermediate",
+   "side": "left",
+   "limit": "toeJoint",
+   "toward": "sole"
+  },
+  {
+   "name": "rightEye",
+   "native": "eye.R",
+   "parent": "head",
+   "side": "right",
+   "limit": "eye",
+   "toward": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "name": "rightShoulder",
+   "native": "clavicle.R",
+   "parent": "upperChest",
+   "side": "right",
+   "limit": "clavicle",
+   "tip": "shoulder01.R",
+   "toward": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "rightScapula",
+   "native": "shoulder01.R",
+   "parent": "rightShoulder",
+   "side": "right",
+   "limit": "scapula",
+   "tip": "upperarm01.R",
+   "toward": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "rightUpperArm",
+   "native": "upperarm01.R",
+   "parent": "rightScapula",
+   "side": "right",
+   "limit": "shoulder",
+   "tip": "lowerarm01.R",
+   "toward": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "rightUpperArmTwist",
+   "native": "upperarm02.R",
+   "parent": "rightUpperArm",
+   "side": "right",
+   "limit": "armTwist",
+   "tip": "lowerarm01.R",
+   "toward": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "rightLowerArm",
+   "native": "lowerarm01.R",
+   "parent": "rightUpperArmTwist",
+   "side": "right",
+   "limit": "elbow",
+   "tip": "wrist.R",
+   "toward": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "rightLowerArmTwist",
+   "native": "lowerarm02.R",
+   "parent": "rightLowerArm",
+   "side": "right",
+   "limit": "armTwist",
+   "tip": "wrist.R",
+   "toward": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "rightHand",
+   "native": "wrist.R",
+   "parent": "rightLowerArmTwist",
+   "side": "right",
+   "limit": "wrist",
+   "tip": "finger3-1.R",
+   "toward": "palm"
+  },
+  {
+   "name": "rightThumbMetacarpal",
+   "native": "finger1-1.R",
+   "parent": "rightHand",
+   "side": "right",
+   "limit": "thumbBase",
+   "tip": "finger1-2.R",
+   "toward": "thumb"
+  },
+  {
+   "name": "rightThumbProximal",
+   "native": "finger1-2.R",
+   "parent": "rightThumbMetacarpal",
+   "side": "right",
+   "limit": "thumbMid",
+   "tip": "finger1-3.R",
+   "toward": "thumb"
+  },
+  {
+   "name": "rightThumbDistal",
+   "native": "finger1-3.R",
+   "parent": "rightThumbProximal",
+   "side": "right",
+   "limit": "thumbTip",
+   "toward": "thumb"
+  },
+  {
+   "name": "rightIndexMetacarpal",
+   "native": "metacarpal1.R",
+   "parent": "rightHand",
+   "side": "right",
+   "limit": "metacarpal",
+   "tip": "finger2-1.R",
+   "toward": "palm"
+  },
+  {
+   "name": "rightIndexProximal",
+   "native": "finger2-1.R",
+   "parent": "rightIndexMetacarpal",
+   "side": "right",
+   "limit": "fingerBase",
+   "tip": "finger2-2.R",
+   "toward": "palm"
+  },
+  {
+   "name": "rightIndexIntermediate",
+   "native": "finger2-2.R",
+   "parent": "rightIndexProximal",
+   "side": "right",
+   "limit": "fingerMid",
+   "tip": "finger2-3.R",
+   "toward": "palm"
+  },
+  {
+   "name": "rightIndexDistal",
+   "native": "finger2-3.R",
+   "parent": "rightIndexIntermediate",
+   "side": "right",
+   "limit": "fingerTip",
+   "toward": "palm"
+  },
+  {
+   "name": "rightMiddleMetacarpal",
+   "native": "metacarpal2.R",
+   "parent": "rightHand",
+   "side": "right",
+   "limit": "metacarpal",
+   "tip": "finger3-1.R",
+   "toward": "palm"
+  },
+  {
+   "name": "rightMiddleProximal",
+   "native": "finger3-1.R",
+   "parent": "rightMiddleMetacarpal",
+   "side": "right",
+   "limit": "fingerBase",
+   "tip": "finger3-2.R",
+   "toward": "palm"
+  },
+  {
+   "name": "rightMiddleIntermediate",
+   "native": "finger3-2.R",
+   "parent": "rightMiddleProximal",
+   "side": "right",
+   "limit": "fingerMid",
+   "tip": "finger3-3.R",
+   "toward": "palm"
+  },
+  {
+   "name": "rightMiddleDistal",
+   "native": "finger3-3.R",
+   "parent": "rightMiddleIntermediate",
+   "side": "right",
+   "limit": "fingerTip",
+   "toward": "palm"
+  },
+  {
+   "name": "rightRingMetacarpal",
+   "native": "metacarpal3.R",
+   "parent": "rightHand",
+   "side": "right",
+   "limit": "metacarpal",
+   "tip": "finger4-1.R",
+   "toward": "palm"
+  },
+  {
+   "name": "rightRingProximal",
+   "native": "finger4-1.R",
+   "parent": "rightRingMetacarpal",
+   "side": "right",
+   "limit": "fingerBase",
+   "tip": "finger4-2.R",
+   "toward": "palm"
+  },
+  {
+   "name": "rightRingIntermediate",
+   "native": "finger4-2.R",
+   "parent": "rightRingProximal",
+   "side": "right",
+   "limit": "fingerMid",
+   "tip": "finger4-3.R",
+   "toward": "palm"
+  },
+  {
+   "name": "rightRingDistal",
+   "native": "finger4-3.R",
+   "parent": "rightRingIntermediate",
+   "side": "right",
+   "limit": "fingerTip",
+   "toward": "palm"
+  },
+  {
+   "name": "rightLittleMetacarpal",
+   "native": "metacarpal4.R",
+   "parent": "rightHand",
+   "side": "right",
+   "limit": "metacarpal",
+   "tip": "finger5-1.R",
+   "toward": "palm"
+  },
+  {
+   "name": "rightLittleProximal",
+   "native": "finger5-1.R",
+   "parent": "rightLittleMetacarpal",
+   "side": "right",
+   "limit": "fingerBase",
+   "tip": "finger5-2.R",
+   "toward": "palm"
+  },
+  {
+   "name": "rightLittleIntermediate",
+   "native": "finger5-2.R",
+   "parent": "rightLittleProximal",
+   "side": "right",
+   "limit": "fingerMid",
+   "tip": "finger5-3.R",
+   "toward": "palm"
+  },
+  {
+   "name": "rightLittleDistal",
+   "native": "finger5-3.R",
+   "parent": "rightLittleIntermediate",
+   "side": "right",
+   "limit": "fingerTip",
+   "toward": "palm"
+  },
+  {
+   "name": "rightHipBone",
+   "native": "pelvis.R",
+   "parent": "hips",
+   "side": "right",
+   "limit": "hipBone",
+   "tip": "upperleg01.R",
+   "toward": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "rightUpperLeg",
+   "native": "upperleg01.R",
+   "parent": "rightHipBone",
+   "side": "right",
+   "limit": "hip",
+   "tip": "lowerleg01.R",
+   "toward": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "rightUpperLegTwist",
+   "native": "upperleg02.R",
+   "parent": "rightUpperLeg",
+   "side": "right",
+   "limit": "legTwist",
+   "tip": "lowerleg01.R",
+   "toward": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "rightLowerLeg",
+   "native": "lowerleg01.R",
+   "parent": "rightUpperLegTwist",
+   "side": "right",
+   "limit": "knee",
+   "tip": "foot.R",
+   "toward": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "rightLowerLegTwist",
+   "native": "lowerleg02.R",
+   "parent": "rightLowerLeg",
+   "side": "right",
+   "limit": "legTwist",
+   "tip": "foot.R",
+   "toward": [
+    -1,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "rightFoot",
+   "native": "foot.R",
+   "parent": "rightLowerLegTwist",
+   "side": "right",
+   "limit": "ankle",
+   "tip": "toe3-1.R",
+   "toward": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "name": "rightBigToeProximal",
+   "native": "toe1-1.R",
+   "parent": "rightFoot",
+   "side": "right",
+   "limit": "toeBase",
+   "tip": "toe1-2.R",
+   "toward": "sole"
+  },
+  {
+   "name": "rightBigToeDistal",
+   "native": "toe1-2.R",
+   "parent": "rightBigToeProximal",
+   "side": "right",
+   "limit": "toeJoint",
+   "toward": "sole"
+  },
+  {
+   "name": "rightToe2Proximal",
+   "native": "toe2-1.R",
+   "parent": "rightFoot",
+   "side": "right",
+   "limit": "toeBase",
+   "tip": "toe2-2.R",
+   "toward": "sole"
+  },
+  {
+   "name": "rightToe2Intermediate",
+   "native": "toe2-2.R",
+   "parent": "rightToe2Proximal",
+   "side": "right",
+   "limit": "toeJoint",
+   "tip": "toe2-3.R",
+   "toward": "sole"
+  },
+  {
+   "name": "rightToe2Distal",
+   "native": "toe2-3.R",
+   "parent": "rightToe2Intermediate",
+   "side": "right",
+   "limit": "toeJoint",
+   "toward": "sole"
+  },
+  {
+   "name": "rightToe3Proximal",
+   "native": "toe3-1.R",
+   "parent": "rightFoot",
+   "side": "right",
+   "limit": "toeBase",
+   "tip": "toe3-2.R",
+   "toward": "sole"
+  },
+  {
+   "name": "rightToe3Intermediate",
+   "native": "toe3-2.R",
+   "parent": "rightToe3Proximal",
+   "side": "right",
+   "limit": "toeJoint",
+   "tip": "toe3-3.R",
+   "toward": "sole"
+  },
+  {
+   "name": "rightToe3Distal",
+   "native": "toe3-3.R",
+   "parent": "rightToe3Intermediate",
+   "side": "right",
+   "limit": "toeJoint",
+   "toward": "sole"
+  },
+  {
+   "name": "rightToe4Proximal",
+   "native": "toe4-1.R",
+   "parent": "rightFoot",
+   "side": "right",
+   "limit": "toeBase",
+   "tip": "toe4-2.R",
+   "toward": "sole"
+  },
+  {
+   "name": "rightToe4Intermediate",
+   "native": "toe4-2.R",
+   "parent": "rightToe4Proximal",
+   "side": "right",
+   "limit": "toeJoint",
+   "tip": "toe4-3.R",
+   "toward": "sole"
+  },
+  {
+   "name": "rightToe4Distal",
+   "native": "toe4-3.R",
+   "parent": "rightToe4Intermediate",
+   "side": "right",
+   "limit": "toeJoint",
+   "toward": "sole"
+  },
+  {
+   "name": "rightToe5Proximal",
+   "native": "toe5-1.R",
+   "parent": "rightFoot",
+   "side": "right",
+   "limit": "toeBase",
+   "tip": "toe5-2.R",
+   "toward": "sole"
+  },
+  {
+   "name": "rightToe5Intermediate",
+   "native": "toe5-2.R",
+   "parent": "rightToe5Proximal",
+   "side": "right",
+   "limit": "toeJoint",
+   "tip": "toe5-3.R",
+   "toward": "sole"
+  },
+  {
+   "name": "rightToe5Distal",
+   "native": "toe5-3.R",
+   "parent": "rightToe5Intermediate",
+   "side": "right",
+   "limit": "toeJoint",
+   "toward": "sole"
+  }
+ ],
+ "LIKENESS_LENGTH": {
+  "upperArm": 1.24,
+  "lowerArm": 0.865,
+  "upperLeg": 1.064,
+  "lowerLeg": 0.88
+ },
+ "LIKENESS_BULK": {
+  "pelvis": [
+   1.02,
+   1,
+   1.04
+  ],
+  "abdomen": [
+   1.04,
+   1,
+   1.08
+  ],
+  "chest": [
+   1,
+   1,
+   1
+  ],
+  "neck": [
+   1,
+   1,
+   1
+  ],
+  "head": [
+   1,
+   1,
+   1
+  ],
+  "upperArm": 1.06,
+  "lowerArm": 1.06,
+  "upperLeg": 1.1,
+  "lowerLeg": 1.1
+ },
+ "COMBAT_SEGMENT_LENGTHS": {
+  "upperArm": 0.35,
+  "lowerArm": 0.31,
+  "upperLeg": 0.42,
+  "lowerLeg": 0.4
+ },
+ "COMBAT_BULK": {
+  "pelvis": [
+   1.18,
+   0.87,
+   1.25
+  ],
+  "abdomen": [
+   1.27,
+   0.87,
+   1.12
+  ],
+  "chest": [
+   1.32,
+   0.87,
+   1.12
+  ],
+  "neck": [
+   1,
+   0.9,
+   1
+  ],
+  "head": [
+   1,
+   1,
+   1
+  ],
+  "upperArm": 1.15,
+  "lowerArm": 1.12,
+  "upperLeg": 1.1,
+  "lowerLeg": 1.07
+ },
+ "LIFE": {
+  "hinge": 5.5,
+  "breath": 1.1,
+  "breathPeriod": 3.6,
+  "sway": 0.8,
+  "headYaw": 1.6,
+  "headPitch": 1,
+  "heelRaise": 14
+ },
+ "HAND_SHAPES": {
+  "fist": {
+   "finger": [
+    6,
+    85,
+    100,
+    65
+   ],
+   "thumb": [
+    30,
+    30,
+    50,
+    40
+   ],
+   "spread": 0
+  },
+  "guard": {
+   "finger": [
+    4,
+    70,
+    88,
+    52
+   ],
+   "thumb": [
+    22,
+    24,
+    38,
+    28
+   ],
+   "spread": 0
+  },
+  "relaxed": {
+   "finger": [
+    2,
+    28,
+    38,
+    22
+   ],
+   "thumb": [
+    8,
+    12,
+    14,
+    10
+   ],
+   "spread": 2
+  },
+  "open": {
+   "finger": [
+    0,
+    4,
+    4,
+    2
+   ],
+   "thumb": [
+    0,
+    8,
+    2,
+    0
+   ],
+   "spread": 4
+  },
+  "grip": {
+   "finger": [
+    4,
+    48,
+    62,
+    38
+   ],
+   "thumb": [
+    26,
+    36,
+    22,
+    16
+   ],
+   "spread": 1
+  },
+  "spread": {
+   "finger": [
+    0,
+    -8,
+    0,
+    0
+   ],
+   "thumb": [
+    -10,
+    40,
+    0,
+    0
+   ],
+   "spread": 14
+  }
+ },
+ "STANCE_YAW": {
+  "lead": 15,
+  "rear": 45
+ },
+ "RIG_LENGTHS": {
+  "cannon": [
+   0.35,
+   0.31,
+   0.42,
+   0.4
+  ],
+  "rapier": [
+   0.36,
+   0.34,
+   0.51,
+   0.5
+  ]
+ },
+ "CANONICAL_BODY_PARTS": {
+  "hips": "pelvis",
+  "spine": "abdomen",
+  "chest": "chest",
+  "neck": "neck",
+  "head": "head",
+  "leftUpperArm": "leftUpperArm",
+  "leftLowerArm": "leftForearm",
+  "leftHand": "leftGlove",
+  "rightUpperArm": "rightUpperArm",
+  "rightLowerArm": "rightForearm",
+  "rightHand": "rightGlove",
+  "leftUpperLeg": "leftThigh",
+  "leftLowerLeg": "leftShin",
+  "leftFoot": "leftFoot",
+  "rightUpperLeg": "rightThigh",
+  "rightLowerLeg": "rightShin",
+  "rightFoot": "rightFoot"
+ },
+ "RIG_SIDES": [
+  "left",
+  "right"
+ ]
+}
