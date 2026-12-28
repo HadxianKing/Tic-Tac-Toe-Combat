@@ -51,7 +51,8 @@ is automatic: "it should not feel like the Matrix".
 
 Owner request 2026-12-28: AI fighters use the same defense in every mode except Passive. Each new
 strike aimed at an AI fighter gets one seeded roll against its style's `guard` number in
-profiles.ts (for example classic .35, kickboxer .42, boxer .52, wrestler and counter striker .65).
+profiles.ts (for example classic .35, wrestler .35, kickboxer .42, boxer .70, counter striker .75;
+DEF-009, owner 2026-12-28: boxers and counter strikers raised, wrestlers lowered).
 A yes raises its guard for that strike and calls the defense brain (AI read chance .30); a no means
 it takes the strike with no defense. Defensive mode keeps the guard up for every strike, as before.
 The player still defends only by pulling back.
