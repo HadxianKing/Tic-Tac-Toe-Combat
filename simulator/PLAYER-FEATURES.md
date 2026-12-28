@@ -84,6 +84,7 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-62 | Grappling | From mount the top row punches and the bottom row throws elbows, and all four land | lab:GRP-021 mount punches and elbows land |
 | PF-63 | Grappling | The bottom fighter's hands stay up in front: a shield in mount, framing in knee on belly | lab:GRP-021 mount punches and elbows land, and the bottom fighter keeps his hands up in front |
 | PF-64 | Cameras | The referee fades to a ghost when he stands in the middle of the view, Fighter POV included | lab:REF-003 the referee fades when he fills the view, as in Fighter POV from under mount, and stays solid off to the side |
+| PF-65 | Knockdowns | A fighter knocked down at the fence falls, lies and gets up inside the cage, at every fighter count | lab:KO-002 a knockdown at the fence lands, lies and gets up inside the cage, at every fighter count, with no jump when he stands |
 
 ## Retired on purpose
 
