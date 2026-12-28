@@ -1424,6 +1424,17 @@ test('CLN-004 a mostly sideways stick in a clinch pulls straight away instead of
 
 // GRP-021/022/023 (owner review 2026-12-28): mount punches and elbows land, and the bottom fighter's
 // hands are up in front, as a shield in mount and framing in knee on belly.
+test('KO-002 a knockdown at the fence lands, lies and gets up inside the cage, at every fighter count, with no jump when he stands',()=>{
+ for(const n of [1,2,3]){const l:any=createCrowd(new T.Scene(),n,'classic','classic',['classic'],'idle',{referee:true});try{const lim=l.metrics().arenaRadius,fence=lim+.196;for(let i=0;i<20;i++)l.step();
+  for(let k=0;k<8;k++)for(const turn of [0,Math.PI/2,Math.PI]){const id=k%(n+1),a=k*Math.PI/4,p={x:Math.cos(a)*(lim-.3),z:Math.sin(a)*(lim-.3)};
+   assert.ok(l.debugKnockdown(id,p,Math.atan2(p.z,-p.x)+turn));let lastDown:T.Vector3|null=null,up:T.Vector3|null=null;
+   for(let t=0;t<420&&!up;t++){l.step();l.sync();const f=l.avatarFighters()[id],downNow=l.isDown(id);
+    for(const key of Object.keys(f.currentPoseTarget??{})){const m=f[key+'Mesh'];if(m)assert.ok(Math.hypot(m.position.x,m.position.z)<fence,`${n}v fighter ${id} at ${k*45} deg, turn ${turn.toFixed(2)}: ${key} through the fence`);}
+    const pel=f.pelvisMesh.position.clone().setY(0);if(downNow)lastDown=pel;else if(lastDown)up=pel;}
+   assert.ok(lastDown&&up,`${n}v fighter ${id} got back up`);
+   if(lastDown&&up)assert.ok(lastDown.distanceTo(up)<.25,`${n}v fighter ${id}: stands where he got up, moved ${lastDown.distanceTo(up).toFixed(2)} m`);}
+ }finally{l.dispose();}}
+});
 test('REF-003 the referee fades when he fills the view, as in Fighter POV from under mount, and stays solid off to the side',()=>{
  const l:any=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle',{referee:true});try{for(let i=0;i<30;i++)l.step();l.debugGround(4,'mount',1,false);for(let i=0;i<60;i++)l.step();l.sync?.();
   const eye=l.fighterEye().position as T.Vector3,ref=(l.officialPosition() as T.Vector3).setY(1.2);
