@@ -11,6 +11,7 @@
 #include "TTTCGameData.h"
 #include "TTTCCore/TTTCActions.h"
 #include "TTTCCore/TTTCGrapplePoses.h"
+#include "TTTCSkinComponent.h"
 #include "TTTCFighter.generated.h"
 
 class UStaticMeshComponent;
@@ -48,6 +49,13 @@ public:
 	tttc::BodyPose StandingPoseWeb(const tttc::Vec3& AnchorWeb, double Yaw) const;
 	bool bPosed = false;
 	FName StrikingPart() const;
+
+	// The skin body on the full skeleton (avatar-overlay.ts). When it loads, the blocks
+	// stay as the physics and collision but are no longer drawn.
+	bool SetupSkin(ETTTCSkinBody Body);
+	void UpdateSkin(double ClockSeconds, bool bGrounded);
+	UPROPERTY() TObjectPtr<UTTTCSkinComponent> Skin;
+	bool bShowingBlocks = true;
 
 	tttc::Vec3 PartWeb(FName Part) const;
 	tttc::Quat PartRotationWeb(FName Part) const;

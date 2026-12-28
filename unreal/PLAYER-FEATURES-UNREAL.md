@@ -50,7 +50,7 @@ still needs its Unreal side before a player can use it on the phone.
 | PF-42 | Arcade referee with health, blast and five-second down | arcade official ported |
 | PF-43 | Crowd of up to 20 fighters picking their own targets | target picking ported; crowd to do |
 | PF-44 | Celebrations after a win, chosen per fighter | to do |
-| PF-45 | Your likeness fighter on a full humanoid skeleton, on by default; other fighters keep their own bodies | to do |
+| PF-45 | Your likeness fighter on a full humanoid skeleton, on by default; other fighters keep their own bodies | ported: your fighter wears the likeness body (proportions, colours, shorts), the opponent the anatomy body; the roster's own looks are still to do |
 | PF-46 | Fighter visual choices: Model A, Vanguard, compare and swap, restore roster | to do |
 | PF-47 | Fighter presets, saved moves and default moves | to do |
 | PF-48 | Custom fighter: skin tone, shorts, hair, style and beard | to do |
@@ -64,7 +64,7 @@ still needs its Unreal side before a player can use it on the phone.
 | PF-56 | Motion preview and full-body rig retarget | to do |
 | PF-57 | Physics panel: speed, single step, push test and release | to do |
 | PF-58 | Stock fighters have painted faces (brows, lids, lips, irises) | to do |
-| PF-59 | On the ground no skin sinks into the mat, with you on top or underneath | mat-depth check ported; skin check comes with the likeness body |
+| PF-59 | On the ground no skin sinks into the mat, with you on top or underneath | ported: mat-depth check and the skeleton's foot, toe, knee and ankle floor rules |
 | PF-60 | A third fighter steps back out of a pair on the ground instead of standing in them | to do |
 | PF-61 | In a clinch, left and right on the stick follow the screen as it is now; a mostly sideways push pulls straight away | ported |
 | PF-62 | From mount the top row punches and the bottom row throws elbows, and all four land | mount strikes ported (elbows on the second row to do) |

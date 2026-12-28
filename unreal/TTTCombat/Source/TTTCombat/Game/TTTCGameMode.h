@@ -33,6 +33,8 @@ public:
 	UPROPERTY(EditAnywhere, Config, Category = "TTTC") FString ArenaSize = TEXT("medium");
 	UPROPERTY(EditAnywhere, Config, Category = "TTTC") int32 Lives = 0;
 	UPROPERTY(EditAnywhere, Config, Category = "TTTC") bool bReferee = true;
+	// Draw the skin bodies on the full skeleton (false: the physics blocks, as the web Blocks view).
+	UPROPERTY(EditAnywhere, Config, Category = "TTTC") bool bSkins = true;
 	// Opponent style (profiles.ts): classic, boxer, muay-thai, kickboxer, bjj, wrestler, topknot, undercut, chinstrap, mustache.
 	UPROPERTY(EditAnywhere, Config, Category = "TTTC") FString OpponentStyle = TEXT("classic");
 

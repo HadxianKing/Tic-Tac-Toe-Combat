@@ -274,3 +274,41 @@ BodyPose ATTTCFighter::StandingPoseWeb(const Vec3& Anchor, double Yaw) const
 	}
 	return P;
 }
+
+bool ATTTCFighter::SetupSkin(ETTTCSkinBody Body)
+{
+	if (!Skin)
+	{
+		Skin = NewObject<UTTTCSkinComponent>(this, TEXT("Skin"));
+		Skin->SetupAttachment(RootComponent);
+		Skin->RegisterComponent();
+	}
+	const bool bOk = Skin->Setup(Body);
+	bShowingBlocks = !bOk;
+	for (auto& It : Parts) { if (It.Value) It.Value->SetVisibility(!bOk); }
+	Skin->SetVisibility(bOk);
+	if (bOk) UpdateSkin(0, false);
+	return bOk;
+}
+
+void ATTTCFighter::UpdateSkin(double ClockSeconds, bool bGrounded)
+{
+	if (!Skin || !Skin->IsReady()) return;
+	// avatar-overlay.ts: guard hands, floor at 0, block feet and block limbs on the mat,
+	// facing toward the opponent, and the living layer only while standing.
+	DriveOptions O;
+	O.floorY = 0;
+	O.stance = !bGrounded;
+	O.followBlocks = bGrounded;
+	O.facing = Vec3(1, 0, 0).applyQuaternion(Quat::fromAxisAngle({0, 1, 0}, FacingYaw));
+	if (!bGrounded) O.life = ClockSeconds;
+	Skin->UpdateFromPose(CapturePoseWeb(), O);
+	// Show the blocks again for any frame the skeleton rejects, as the web game does.
+	const bool bBlocks = !Skin->IsVisible();
+	if (bBlocks != bShowingBlocks)
+	{
+		bShowingBlocks = bBlocks;
+		for (auto& It : Parts) { if (It.Value) It.Value->SetVisibility(bBlocks); }
+	}
+}
+

@@ -10,7 +10,8 @@ public class TTTCombat : ModuleRules
 		PublicIncludePaths.Add(ModuleDirectory);
 		PublicDependencyModuleNames.AddRange(new string[] {
 			"Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput",
-			"PhysicsCore", "UMG", "Slate", "SlateCore", "Json", "JsonUtilities"
+			"PhysicsCore", "UMG", "Slate", "SlateCore", "Json", "JsonUtilities",
+			"ProceduralMeshComponent", "ImageCore", "ImageWrapper"
 		});
 		bEnableExceptions = false;
 		// Game/ files use the rules namespace; keep each file on its own.

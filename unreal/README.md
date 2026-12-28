@@ -7,7 +7,10 @@ unchanged and stays the reference until the Unreal build matches it.
   - `Source/TTTCombat/TTTCCore/` — the game rules in plain C++ (no Unreal headers),
     ported line by line from the web game.
   - `Source/TTTCombat/Game/` — the Unreal side: arena, fighters, cameras, touch controls (in progress).
-  - `Content/Data/` — tuned numbers exported from the web game as JSON.
+  - `Content/Data/` — tuned numbers exported from the web game (JSON), the built skeleton
+    (`rig-*.txt`) and the two skin bodies (`skin-*.bin`).
+  - `Content/Python/init_unreal.py` — runs when the editor opens and makes the two skin materials.
+- `tools/` — the scripts that export the data and record the web game's golden traces.
 - `core-tests/` — builds `TTTCCore/` on any computer and runs the web game's tests on it.
 - `PORT-MAP.md` — what carries over from the web game and where it lives now.
 - `PLAYER-FEATURES-UNREAL.md` — the 63 player features and their Unreal status.
@@ -36,5 +39,6 @@ requirements page, read 2026-12-28).
    `com.hadxianking.tttcombat` as a placeholder (Config/DefaultEngine.ini).
 6. Open `TTTCombat.uproject`. Unreal offers to build the C++ module; say yes. The
    Unreal-side code has not been compiled yet (no Mac here), so send the build log
-   if it stops, and the fixes go in this branch.
+   if it stops, and the fixes go in this branch. On this first open the editor also
+   makes the skin materials in Content/TTTC (Output Log lines start with "TTTC:").
 7. In the editor: Platforms > iOS > Package or Launch to your connected iPhone.

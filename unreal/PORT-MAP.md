@@ -10,13 +10,13 @@ Unreal project. Status: **ported** = in C++ and checked by `core-tests`,
 | Web source | What | Unreal home | Status |
 |---|---|---|---|
 | grapple-poses.ts (HGP, KBP, MBP, OKP) | Tuned paired ground positions, feet, hands, knees | Content/Data/grapple-poses.json and TTTCCore/TTTCGrapplePoses.h | exported and ported |
-| skeleton/humanoid.ts, model-a-rest.json, model-a-seams.json | ~105 driven joints, joint limits, rest pose, shorts seam fix | Content/Data/skeleton.json, model-a-rest.json, model-a-seams.json | exported; drive code to do |
+| skeleton/humanoid.ts, model-a-rest.json, model-a-seams.json | ~105 driven joints, joint limits, rest pose, shorts seam fix | Content/Data/skeleton.json, model-a-rest.json, model-a-seams.json, rig-combat.txt, rig-likeness.txt | exported; the built skeleton is exported for both proportions (tools/export-rig.mts) |
 | grapple-policy.ts, grapple.ts timings | Shot 1 s, escape .85 s, sweep 2 s, regress .6 s, idle reset 10 s | TTTCCore/TTTCGrapplePolicy.h | ported |
 | arena-rules.ts | Arena radii 2.65 / 3.5 / 5.15 m, lives, teams | TTTCCore/TTTCArena.h | ported |
 | profiles.ts | 10 opponent behaviours | Content/Data/profiles.json | exported; AI to do |
 | actions.ts, combinations.ts, grips.ts, loadouts.ts | Buttons, combos, grips, presets | TTTCCore + Content/Data | buttons ported; combos and grips exported |
 | roster.ts, skins.ts, celebrations.ts | Fighters, looks, celebrations | Content/Data | to do |
-| public/models/*.glb, likeness-colors.bin, likeness-shorts.png | Fighter bodies, your likeness paint | imported with Content/Python/import_fighters.py | to do |
+| public/models/*.glb, likeness-colors.bin, likeness-shorts.png | Fighter bodies, your likeness paint | Content/Data/skin-likeness.bin, skin-anatomy.bin (tools/export-skin.mts, with the shorts seam fill) | exported; skinned on the CPU, golden check against three.js passes |
 | public/motions/*.vrma | Walk, run, idle, punch clips | retargeted in Unreal (IK Retargeter) | to do |
 | FEATURE-REGISTER.json, PLAYER-FEATURES.md | Feature list (63 rows) | unreal/PLAYER-FEATURES-UNREAL.md | started (below) |
 | lab.test.ts (189 tests) | The behaviour spec | core-tests (same test names) | 30 ported, plus golden traces |
@@ -39,7 +39,8 @@ the web tests. Unreal compiles the same files into the game.
 | impact.ts (health, knockdowns, swept contact), strike damage | 3 KB | ported, tests pass |
 | main.ts fitCamera (six camera views) | 3 KB | ported (TTTCCameraRig), framing test passes |
 | defense.ts guard, official*.ts, melee-contact.ts | ~10 KB | to do |
-| skeleton/ (rig, drive, clip, moves, hit volumes) | 72 KB | to do |
+| skeleton/rig.ts, drive.ts | 44 KB | ported (TTTCSkeleton, TTTCDrive, TTTCSkin); golden checks pass on 120 drive poses and 1,800 skinned vertices; UE layer: Game/TTTCSkinComponent (uncompiled) |
+| skeleton/ (clip, moves, hit volumes) | 28 KB | to do |
 | grapple-poses.ts with blendPose, two-bone IK, limb frames | 13 KB | ported, golden checks pass; the Unreal duel uses it for every ground position |
 | recovery.ts (get-up) | 4 KB | ported, golden checks pass; used after knockdowns and referee stand-ups |
 | body-volumes.ts (skin volumes, overlap alarm, pair and cage resolvers) | 10 KB | ported, golden checks pass; used on every ground step |

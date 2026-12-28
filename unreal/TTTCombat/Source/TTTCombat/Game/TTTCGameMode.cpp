@@ -58,6 +58,8 @@ void ATTTCGameMode::BuildMatch()
 	{
 		ATTTCFighter* F = W->SpawnActor<ATTTCFighter>();
 		F->Build(Ragdoll, I, Vec3(I == 0 ? -1.35 : 1.35, 0, 0), I == 0 ? 0 : kPi, I == 0 ? Red : Blue);
+		// The player's own fighter wears the likeness body; the opponent the anatomy body.
+		if (bSkins) F->SetupSkin(I == 0 ? ETTTCSkinBody::Likeness : ETTTCSkinBody::Anatomy);
 		Fighters.Add(F);
 	}
 	if (bReferee && CylinderMesh)
@@ -380,6 +382,8 @@ void ATTTCGameMode::Tick(float DeltaSeconds)
 		Accumulator = FMath::Min(Accumulator + DeltaSeconds, .25);
 		while (Accumulator >= DT) { StepRules(DT, PC); Accumulator -= DT; }
 	}
+	// Skin bodies follow the blocks once per frame (the web game syncs them per render).
+	for (ATTTCFighter* F : Fighters) F->UpdateSkin(GetWorld()->GetTimeSeconds(), Grapple.active());
 
 	// Camera (camera.ts / fitCamera) from the fighters' blocks.
 	if (CameraActor->Rig.mode == CameraMode::Orbit) CameraActor->OrbitBy(T.OrbitDrag);
