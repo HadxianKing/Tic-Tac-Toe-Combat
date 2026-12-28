@@ -56,6 +56,22 @@ A yes raises its guard for that strike and calls the defense brain (AI read chan
 it takes the strike with no defense. Defensive mode keeps the guard up for every strike, as before.
 The player still defends only by pulling back.
 
+DEF-007 (owner request 2026-12-28): when the opponent menu picks a mode that overrides the
+fighters' own styles, the mode sets the guard level instead (`MODE_GUARD` in defense-brain.ts):
+
+| Opponent menu | Crowd mode | Guard chance per strike |
+|---|---|---|
+| Passive | idle | 0 (never defends) |
+| Defensive / evasive | defensive | 1 (guard up for every strike) |
+| Retreat / spacing test | retreat | .60 |
+| Grappler | grappler | .45 |
+| Approach + clinch, Active clinch | clinch | .40 |
+| Clinch attacker | clinch-attacker | .35 |
+| Pressure test | pressure | .30 |
+| Ground & pound | ground-pound | .30 |
+| MMA, Fight nearest, Get the referee | nearest | each style's own guard |
+| Approach + strike, RFC AI + clinch | hunt | each style's own guard |
+
 ## For the Unreal port (unreal/ios-port)
 
 - `defense-brain.ts` is engine-free and can be copied line for line into TTTCCore

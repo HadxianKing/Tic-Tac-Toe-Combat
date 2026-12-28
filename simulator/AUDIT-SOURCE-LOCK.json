@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "f645a51e9986b233ddb8ea3ad48e47077a51d504",
+  "registerBlob": "2e2219096b2a0546c524bca6a6f5883e7b2f72c4",
   "files": [
     {
       "path": "academy.ts",
@@ -316,7 +316,7 @@
     },
     {
       "path": "crowd.ts",
-      "blob": "4702ece379f6d05f088655c1f7e750f0b28a05ef",
+      "blob": "737627809e1ee972dc35a3955d27da17ebeca4fe",
       "features": [
         "A01",
         "A02",
@@ -385,7 +385,7 @@
     },
     {
       "path": "defense-brain.ts",
-      "blob": "eeb915ec3d0aa4a7582b9cad582440cba5da29cd",
+      "blob": "c959a1534785ea5d05ccdd29e1b88a0f3f965417",
       "features": [
         "S14"
       ]
@@ -526,7 +526,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "7986431f2df0030bdb3064a39912dbff5ccd8d9c",
+      "blob": "0d3f421bf0b65f91b9c78943dead592b82c9e8cb",
       "features": [
         "Q01",
         "Q03",

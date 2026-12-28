@@ -152,3 +152,19 @@ export class DefenseBrain{
 /** Seeded 0..1 numbers for one defense decision. */
 export function defenseRandom(seed:number,defender:number,attacker:number,serial:number){let h=(seed^Math.imul(defender+1,0x9e3779b1)^Math.imul(attacker+7,0x85ebca6b)^Math.imul(serial+13,0xc2b2ae35))>>>0;
  return ()=>{h=(h+0x6d2b79f5)>>>0;let t=h;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
+
+// DEF-007: how often AI fighters defend a strike in each opponent mode. Fight nearest and
+// Approach + strike (and the menu choices that map to them) play each fighter's own style, so they
+// use the style profile's guard number; the modes that override the style use these levels instead.
+export const MODE_GUARD:Record<string,number>={
+ idle:0,// Passive: a practice dummy that never defends
+ defensive:1,// Defensive / evasive: guard up for every strike
+ retreat:.60,// Retreat / spacing: backs off with the hands up
+ clinch:.40,// Approach + clinch and Active clinch: covers up on the way in
+ grappler:.45,// Grappler: covers up to set up the shot
+ 'clinch-attacker':.35,
+ 'ground-pound':.30,
+ pressure:.30,// Pressure: walks through strikes
+};
+/** The chance an AI fighter defends one strike: the mode's level where the mode overrides the style, otherwise the style's own guard. */
+export function aiGuardChance(mode:string,styleGuard:number){return mode in MODE_GUARD?MODE_GUARD[mode]:styleGuard;}

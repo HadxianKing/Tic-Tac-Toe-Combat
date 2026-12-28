@@ -92,6 +92,7 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-81 | Setup | A new random lineup of styles and looks every match; you stay player 1; fighters picked in Customize for a size stay for that size until you make them random again | lab:LOOK-002 a random lineup each match keeps you as player 1 |
 | PF-82 | Setup | The Fighters button opens a list of sizes, each with its own Customize: tap a size to play it, or Customize to pick the fighters for that size | ui:countPicker; ui:countPanel; ui:countRows; browser:Fighters sheet |
 | PF-83 | Defense | AI fighters defend in every mode except Passive: each strike at them gets a random roll against their style's guard number, and a yes runs the same blocks, parries, slips and rolls, which can still fail | lab:DEF-006 AI fighters defend in every mode |
+| PF-84 | Defense | Opponent modes that override the fighters' styles set their own guard level (Passive never, Defensive always, Retreat often, Grappler and Clinch sometimes, Pressure and Ground and pound less); Fight nearest and Approach + strike keep each style's own guard | lab:DEF-007 opponent modes that override the style set their own guard level |
 
 ## Retired on purpose
 
