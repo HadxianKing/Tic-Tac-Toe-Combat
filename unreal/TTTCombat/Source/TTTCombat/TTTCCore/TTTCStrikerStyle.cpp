@@ -2,6 +2,7 @@
 // 17-block pose from its state. Kept in the vendor's order and wording so a line
 // here can be found in the original.
 #include "TTTCVendorFighter.h"
+#include "TTTCCombatShared.h"
 
 namespace tttc {
 
@@ -28,31 +29,6 @@ Quat eulerYXZ(double x, double y, double z) {
 	return {s1 * c2 * c3 + c1 * s2 * s3, c1 * s2 * c3 - s1 * c2 * s3, c1 * c2 * s3 - s1 * s2 * c3, c1 * c2 * c3 + s1 * s2 * s3};
 }
 double lerp(double a, double b, double t) { return threeLerp(a, b, t); }
-Quat safeGloveQuat(const Vec3& fromElbow, const Vec3& toWrist, const Vec3& forwardDir, double pronationAngle) {
-	V dir = sub(toWrist, fromElbow);
-	const double len = dir.length();
-	if (len < 1e-4) return Quat();
-	dir.multiplyScalar(1 / len);
-	V knuckle = V(forwardDir);
-	knuckle.addScaledVector(dir, -knuckle.dot(dir));
-	if (knuckle.lengthSq() < 1e-4) { knuckle = V(0, 0, 1); knuckle.addScaledVector(dir, -knuckle.dot(dir)); }
-	knuckle.normalize();
-	V lateral = V(dir.cross(knuckle)).normalize();
-	V trueKnuckle = V(lateral.cross(dir)).normalize();
-	if (pronationAngle != 0) { const Quat q = Quat::fromAxisAngle(dir, pronationAngle); lateral.applyQuaternion(q); trueKnuckle.applyQuaternion(q); }
-	return quatFromBasis(lateral, dir, trueKnuckle);
-}
-JointPose solveArticulatedFoot(const Vec3& ankle, const Vec3& knee, const Quat& shinQuat, const Vec3& groundPos, const Quat& groundQuat, bool isKicking, const std::string& strikeType, double kickExt, const Vec3& F, const Vec3& U) {
-	if (!isKicking || kickExt <= 0.001) return {groundPos, groundQuat};
-	V shinVec = sub(ankle, knee);
-	const double sLen = shinVec.length();
-	const V shinDir = sLen > 1e-4 ? V(shinVec.multiplyScalar(1 / sLen)) : V(F);
-	V footPos = V(ankle);
-	Quat footQuat;
-	if (strikeType == "TEEP") { footPos.addScaledVector(F, 0.12).addScaledVector(U, -0.04); footQuat = shinQuat * Quat::fromAxisAngle({0, 0, 1}, -kPi / 2.2); }
-	else { footPos.addScaledVector(shinDir, 0.14); footQuat = shinQuat * Quat::fromAxisAngle({0, 0, 1}, 0.12); }
-	return {footPos, footQuat};
-}
 bool isOneOf(const std::string& s, std::initializer_list<const char*> names) { for (const char* n : names) if (s == n) return true; return false; }
 }
 
