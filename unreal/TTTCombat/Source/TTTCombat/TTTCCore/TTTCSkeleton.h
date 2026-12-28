@@ -26,6 +26,8 @@ struct RigJoint {
 	JointFrame frame;
 	JointRange range;
 	double bind = 0;
+	double scale[9] = {1, 0, 0, 0, 1, 0, 0, 0, 1};  // proportion scale (three.js Matrix3, column-major)
+	Vec3 scaled(const Vec3& v) const { return {scale[0] * v.x + scale[3] * v.y + scale[6] * v.z, scale[1] * v.x + scale[4] * v.y + scale[7] * v.z, scale[2] * v.x + scale[5] * v.y + scale[8] * v.z}; }
 };
 struct RigAttachment { std::string bone; int joint = 0; Vec3 offset; Mat4 linear; };
 struct HandFrame { Vec3 x, y, z; };

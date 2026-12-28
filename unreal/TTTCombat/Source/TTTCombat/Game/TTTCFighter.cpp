@@ -199,7 +199,7 @@ void ATTTCFighter::ApplyKinematic(const BodyPose& Pose)
 	}
 }
 
-void ATTTCFighter::ShowPose(const BodyPose& Pose, double FacingAngle, double ClockSeconds, bool bGrounded)
+void ATTTCFighter::ShowPose(const BodyPose& Pose, double FacingAngle, double ClockSeconds, bool bGrounded, const RigSnapshot* Skeleton)
 {
 	if (!bShowOnly)
 	{
@@ -210,7 +210,13 @@ void ATTTCFighter::ShowPose(const BodyPose& Pose, double FacingAngle, double Clo
 	}
 	FacingYaw = FacingAngle;
 	ApplyKinematic(Pose);
-	UpdateSkin(ClockSeconds, bGrounded);
+	if (Skeleton && Skin && Skin->IsReady())
+	{
+		Skin->UpdateFromSkeleton(Skeleton->root, Skeleton->local);
+		const bool bBlocks = !Skin->IsVisible();
+		if (bBlocks != bShowingBlocks) { bShowingBlocks = bBlocks; for (auto& It : Parts) { if (It.Value) It.Value->SetVisibility(bBlocks); } }
+	}
+	else UpdateSkin(ClockSeconds, bGrounded);
 }
 
 void ATTTCFighter::Drive(float Dt, const FTTTCDriveInput& In)

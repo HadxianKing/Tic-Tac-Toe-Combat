@@ -90,7 +90,7 @@ Crowd::Crowd(int count, const std::string& skin, const std::string& playerSkin, 
 	landed.assign(n, false); actions.assign(n, Actions()); hitCount.assign(n, 0); fighterHitCount.assign(n, 0); koCount.assign(n, 0);
 	gaitStates.assign(n, std::nullopt); checkLeg.assign(n, -1); checkAttacker.assign(n, -1); koRise.assign(n, std::nullopt);
 	victimsPerStrike.assign(n, {}); previousContacts.assign(n, {}); contactSerial.assign(n, -1);
-	locks.assign(n, Lock()); opponents.assign(n, -1);
+	locks.assign(n, Lock()); opponents.assign(n, -1); skeletonPose.assign(n, std::nullopt);
 	for (int i = 0; i < n; i++) {
 		const double angle = (i - 1) * 2 * kPi / (n - 1), r = std::min(limit - .35, n > 8 ? limit - .60 : 2.55);
 		const double x = n == 2 ? (i ? 1.35 : -1.35) : i ? js::cos(angle) * r : 0, z = n == 2 ? 0 : i ? js::sin(angle) * r : 0;
@@ -555,7 +555,7 @@ void Crowd::step(Stick input, const std::string& gesture) {
 		if (len < min) { if (len < .001) d = Vec3(1, 0, 0); else d = d * (1 / len); const double push = (min - len) * 3; velocities[i] += d * -push; velocities[j] += d * push; }
 	}
 	for (int i = 0; i < n; i++) {
-		VendorFighter& f = fighters[i]; f.tttcStanceLift = options.blocksRig ? 0 : STANCE_LIFT;
+		VendorFighter& f = fighters[i]; skeletonPose[i].reset(); f.tttcStanceLift = options.blocksRig ? 0 : STANCE_LIFT;
 		if (!live[i] || ground.has(i)) { gaitStates[i].reset(); continue; }
 		Vec3& v = velocities[i];
 		if (breakAway[i] > 0) v = clearanceDirection(f.rootPosition, tempAnchor ? *tempAnchor : positions[targets[i] >= 0 ? targets[i] : i], refOn ? observer.position : tempRef, limit, positions) * 1.4;
@@ -590,10 +590,12 @@ void Crowd::step(Stick input, const std::string& gesture) {
 			f.currentPoseTarget = grapplePose(f.currentPoseTarget, f.rootPosition, d.lengthSq() > .01 ? d : Vec3(1, 0, 0), 1, false, 0, 0, nullptr, now * 10);
 		} else if (j >= 0 || refAim[i]) poseStrike(i, j >= 0 ? j : 1);
 		if ((i > 0 || watch) && roam[i].celebrate > now && !f.currentPoseTarget.empty()) {
-			// Celebration: the imported clips and skeleton moves are not ported yet, so every
-			// celebration plays the web game's own fallback (hands raised).
 			BodyPose& q = f.currentPoseTarget;
-			for (const char* sideC : {"left", "right"}) {
+			const Vec3 forward = Vec3(1, 0, 0).applyQuaternion(q.at("pelvis").q);
+			RigSnapshot snap;
+			if (auto imported = celebrationPose(activeCelebration[i], q, forward, 1 - (roam[i].celebrate - now) / 1.1, f.rootPosition, options.blocksRig, &snap)) {
+				f.currentPoseTarget = *imported; if (!snap.local.empty()) skeletonPose[i] = snap;
+			} else for (const char* sideC : {"left", "right"}) {
 				const std::string side = sideC; const JointPose upper = q[side + "UpperArm"]; const Vec3 shoulder = shoulderOf(upper);
 				const Vec3 elbow = shoulder + Vec3(0, .28, side == "left" ? -.15 : .15), hand = elbow + Vec3(0, .30, 0), X(1, 0, 0);
 				q[side + "UpperArm"] = {shoulder.lerp(elbow, .5), safeLimbQuat(shoulder, elbow, &UP, &X)};

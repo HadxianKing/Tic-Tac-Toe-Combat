@@ -4,7 +4,7 @@ The same 63 features as simulator/PLAYER-FEATURES.md, with where each stands in 
 Unreal build. "Rules ported" means the C++ in TTTCCore/ passes the web tests; the feature
 still needs its Unreal side before a player can use it on the phone. "Ported in the
 engine" means it is part of TTTCCrowd, the web game's own fight engine, which the Unreal
-match now runs: ten recorded web matches replay on it tick for tick.
+match now runs: twelve recorded web matches replay on it tick for tick.
 
 | ID | Feature | Unreal status |
 |---|---|---|
@@ -51,7 +51,7 @@ match now runs: ten recorded web matches replay on it tick for tick.
 | PF-41 | Referee breaks stalemates, separates fighters and calls the next downed fighter | ported in the engine (stalemate break, separation, inactivity call); referee model is a stand-in column |
 | PF-42 | Arcade referee with health, blast and five-second down | ported in the engine (health, blast and its drain, five-second down) |
 | PF-43 | Crowd of up to 20 fighters picking their own targets | ported: the crowd engine itself (Opponents setting up to 20); roster screen to do |
-| PF-44 | Celebrations after a win, chosen per fighter | engine ported with the hands-raised fallback; the imported cheer, wave and dance clips and the flips to do |
+| PF-44 | Celebrations after a win, chosen per fighter | ported: backflip, handstand, cheer, wave and dance play on the skeleton and the skin, as in the web game; choosing them per fighter (roster screen) to do |
 | PF-45 | Your likeness fighter on a full humanoid skeleton, on by default; other fighters keep their own bodies | ported: your fighter wears the likeness body (proportions, colours, shorts), the opponent the anatomy body; the roster's own looks are still to do |
 | PF-46 | Fighter visual choices: Model A, Vanguard, compare and swap, restore roster | to do |
 | PF-47 | Fighter presets, saved moves and default moves | to do |

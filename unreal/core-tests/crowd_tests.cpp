@@ -36,7 +36,10 @@ const std::vector<std::string> SKINS = {"classic", "boxer", "muay-thai", "kickbo
 std::string jsonish(const std::string& v) { std::string o = "\""; for (char c : v) o += c == ' ' ? '_' : c == '"' ? '\'' : c; return o + "\""; }
 }
 
+void loadCelebrationsForTests();  // celebration_tests.cpp
+
 TEST("golden: whole matches of the live game's fight engine replay tick for tick (crowd.ts): duels, clinch, ground game, crowds, referee, arcade blast, teams") {
+	loadCelebrationsForTests();  // the live game loads its motion files before a match
 	GReader r("crowd.txt");
 	std::unique_ptr<Crowd> C; int scenarios = 0, ticks = 0, poses = 0;
 	std::vector<std::string> failures; bool skipping = false;
@@ -87,5 +90,5 @@ TEST("golden: whole matches of the live game's fight engine replay tick for tick
 	}
 	for (const auto& f : failures) std::fprintf(stderr, "     %s\n", f.c_str());
 	CHECK(failures.empty());
-	CHECK(scenarios == 10 && ticks == 5200 && poses == 520);
+	CHECK(scenarios == 12 && ticks == 7000 && poses == 700);
 }

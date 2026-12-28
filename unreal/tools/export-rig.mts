@@ -18,6 +18,8 @@ for(const proportions of ['combat','likeness'] as const){
  L.push(['RIG',proportions,rig.joints.length,rig.attachments.length].join(' '));
  rig.joints.forEach((j,i)=>L.push(['J',word(j.def.name),j.parent,word(j.def.side),word(j.def.limit),n(j.bind),v(j.restPos),v(j.restOffset),v(j.frame.twist),v(j.frame.flex),v(j.frame.abd),
   ...j.range.flex.map(n),...j.range.abd.map(n),...j.range.twist.map(n),v(rig.nativeRestPos[i])].join(' ')));
+ // Proportion scale of each joint's segment (three.js Matrix3, column-major).
+ rig.joints.forEach((j,i)=>L.push(['S',i,...j.scale.elements.map(n)].join(' ')));
  for(const side of ['left','right'] as const){const f=rig.handFrames[side];L.push(['H',side,v(f.x),v(f.y),v(f.z)].join(' '));}
  for(const a of rig.attachments)L.push(['A',word(a.bone),a.joint,v(a.offset),...a.linear.elements.map(n)].join(' '));
  writeFileSync(new URL(`rig-${proportions}.txt`,OUT),L.join('\n')+'\n');

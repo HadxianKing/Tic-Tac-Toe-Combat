@@ -12,6 +12,7 @@
 #include "TTTCCore/TTTCActions.h"
 #include "TTTCCore/TTTCGrapplePoses.h"
 #include "TTTCCore/TTTCVendorFighter.h"
+#include "TTTCCore/TTTCMoves.h"
 #include "TTTCSkinComponent.h"
 #include "TTTCFighter.generated.h"
 
@@ -45,7 +46,8 @@ public:
 	void SetKnockedDown(bool bDown);
 	// The fight engine (TTTCCrowd) poses every body: draw that pose on the blocks and the
 	// skin. Facing is the web facing angle; grounded: paired on the mat (tttcGrounded).
-	void ShowPose(const tttc::BodyPose& Pose, double FacingAngle, double ClockSeconds, bool bGrounded);
+	// Skeleton: a move or clip playing on the skeleton itself, which the skin loads directly.
+	void ShowPose(const tttc::BodyPose& Pose, double FacingAngle, double ClockSeconds, bool bGrounded, const tttc::RigSnapshot* Skeleton = nullptr);
 
 	// Ground positions (grapple-poses.ts): while paired on the mat the blocks follow the
 	// ported pose exactly, as the web fighters follow currentPoseTarget.

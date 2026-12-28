@@ -125,6 +125,20 @@ void UTTTCSkinComponent::UpdateFromPose(const BodyPose& PoseWeb, const DriveOpti
 	if (!bReady) return;
 	LastReport = driveFromSegments(*Rig, PoseWeb, Options);
 	// The web game keeps the blocks when the skeleton pose is not finite (avatar-overlay.ts).
+	Reskin();
+}
+
+void UTTTCSkinComponent::UpdateFromSkeleton(const Vec3& RootWeb, const std::vector<Quat>& Local)
+{
+	if (!bReady || Local.size() != Rig->local.size()) return;
+	Rig->rootPosition = RootWeb;
+	for (size_t I = 0; I < Local.size(); I++) Rig->local[I] = Local[I].normalized();
+	Rig->forward();
+	Reskin();
+}
+
+void UTTTCSkinComponent::Reskin()
+{
 	if (!Rig->finite()) { SetVisibility(false); return; }
 	SetVisibility(true);
 	Body->update(*Rig);

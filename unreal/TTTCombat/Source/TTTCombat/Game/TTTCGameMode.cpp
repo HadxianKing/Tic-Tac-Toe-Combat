@@ -10,6 +10,8 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
 #include "UObject/ConstructorHelpers.h"
 
 using namespace tttc;
@@ -35,6 +37,15 @@ void ATTTCGameMode::StartPlay()
 {
 	Super::StartPlay();
 	if (!TTTCData::LoadRagdoll(Ragdoll)) UE_LOG(LogTTTC, Error, TEXT("Fighter data did not load; check Content/Data/ragdoll.json is staged."));
+	// The celebration skeleton and clips, loaded before a match as the web game does.
+	if (!celebrationsLoaded())
+	{
+		FString RigText, ClipText; RigData Rig; std::string Error;
+		const FString Dir = FPaths::ProjectContentDir() / TEXT("Data");
+		if (FFileHelper::LoadFileToString(RigText, *(Dir / TEXT("rig-combat.txt"))) && FFileHelper::LoadFileToString(ClipText, *(Dir / TEXT("celebration-clips.txt")))
+			&& RigData::parse(TCHAR_TO_UTF8(*RigText), Rig, &Error) && loadCelebrations(Rig, TCHAR_TO_UTF8(*ClipText), &Error)) {}
+		else UE_LOG(LogTTTC, Warning, TEXT("Celebrations did not load (%s); winners raise their hands instead."), UTF8_TO_TCHAR(Error.c_str()));
+	}
 	BuildMatch();
 }
 
@@ -186,7 +197,7 @@ void ATTTCGameMode::Draw()
 				: R.zone == "body" ? std::vector<const char*>{"chest", "abdomen", "head", "neck"} : std::vector<const char*>{"leftThigh", "rightThigh"};
 			for (const char* K : Names) { auto It = P.find(K); if (It == P.end()) continue; It->second.p += R.direction * ((R.zone == "head" ? .10 : .05) * Wt); It->second.q = Q * It->second.q; }
 		}
-		F->ShowPose(P, C.facing(I), Now, C.isGround(I));
+		F->ShowPose(P, C.facing(I), Now, C.isGround(I), C.skeletonPose[I] ? &*C.skeletonPose[I] : nullptr);
 	}
 	if (RefereeActor)
 	{

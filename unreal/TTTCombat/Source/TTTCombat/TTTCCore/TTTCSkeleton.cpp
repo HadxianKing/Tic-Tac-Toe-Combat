@@ -27,6 +27,9 @@ bool RigData::parse(const std::string& text, RigData& out, std::string* error) {
 			if (j.parent >= int(out.joints.size())) return fail("joint before its parent " + j.name);
 			if (j.parent >= 0) out.joints[j.parent].children.push_back(int(out.joints.size()));
 			out.joints.push_back(j); out.nativeRestPos.push_back(nat);
+		} else if (tag == "S") {
+			size_t i = 0; if (!(s >> i) || i >= out.joints.size()) return fail("bad scale line");
+			for (double& e : out.joints[i].scale) if (!(s >> e)) return fail("bad scale " + out.joints[i].name);
 		} else if (tag == "H") {
 			std::string side; HandFrame f;
 			if (!(s >> side) || !readVec(s, f.x) || !readVec(s, f.y) || !readVec(s, f.z)) return fail("bad hand frame");

@@ -8,6 +8,7 @@
 // model) belongs to the game layer, which reads the poses and metrics here.
 #include "TTTCActions.h"
 #include "TTTCArena.h"
+#include "TTTCCelebrations.h"
 #include "TTTCClinchMotion.h"
 #include "TTTCCombatShared.h"
 #include "TTTCCombos.h"
@@ -108,6 +109,9 @@ public:
 	double limit;
 	std::vector<VendorFighter> fighters;
 	std::vector<Vec3> chestBody;  // the vendor's chest body: what other fighters turn to face
+	// A move or clip playing on the skeleton itself this step (tttcSkeletonPose): the skin
+	// loads it directly instead of following the blocks.
+	std::vector<std::optional<RigSnapshot>> skeletonPose;
 	const Grapple* grapple(int i = 0) const { auto p = ground.get(i); return p ? &p->state : nullptr; }
 	int groundTop(int i = 0) const;     // fighter on top of i's ground pair, -1 when none
 	int groundPartner(int i = 0) const { auto p = ground.get(i); return p ? (p->ids[0] == i ? p->ids[1] : p->ids[0]) : -1; }

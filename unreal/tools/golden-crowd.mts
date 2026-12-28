@@ -1,11 +1,15 @@
 // Golden matches for crowd.ts (TTTCCrowd): the live game's fight engine, run headless
 // on scripted player input. Each tick records the input, then the fighters' state.
-// Run from simulator/:  npx tsx ../unreal/tools/golden-crowd.mts
+// The web game's motion files are loaded, as the live game does before a match.
+// Run from simulator/:
+//   node --import tsx --import ../unreal/tools/node-hooks.mjs ../unreal/tools/golden-crowd.mts
+import './serve-motions.mts';
 import {writeFileSync} from 'node:fs';
 import * as T from 'three';
 import {createCrowd} from '../../simulator/crowd';
 import {setRigMode} from '../../simulator/skeleton/humanoid';
 import {Grapple} from '../../simulator/grapple';
+import {warmCelebrations} from '../../simulator/celebrations';
 
 const OUT=new URL('../core-tests/golden/',import.meta.url);
 let s=0x2545f491;const rnd=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};
@@ -15,6 +19,7 @@ const exact=(v:number)=>Number.isFinite(v)?v.toPrecision(17):(Number.isNaN(v)?'n
 const ORDER=['pelvis','abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove','leftThigh','rightThigh','leftShin','rightShin','leftFoot','rightFoot'];
 (Date as any).now=()=>1.7e12;
 setRigMode('likeness');
+await warmCelebrations();
 const SKINS=['classic','boxer','muay-thai','kickboxer','bjj','wrestler','topknot','undercut','chinstrap','mustache','hadxian'];
 const ACTIONS=['jab','cross','leadHook','rearHook','leadKick','rearKick','clinch'];
 type Scenario={name:string,count:number,mode:string,ticks:number,roster:string[],options:any,player:'aggressive'|'passive'|'grappler'|'still'};
@@ -28,6 +33,8 @@ const SC:Scenario[]=[
  {name:'duel-pressure',count:1,mode:'pressure',ticks:400,roster:['classic','chinstrap'],options:{size:'medium'},player:'still'},
  {name:'crowd-hunt-ref',count:3,mode:'hunt',ticks:500,roster:['classic','boxer','kickboxer','topknot'],options:{size:'large',referee:true,lives:2},player:'aggressive'},
  {name:'crowd-arcade',count:2,mode:'nearest',ticks:600,roster:['classic','mustache','bjj'],options:{size:'medium',referee:true,arcadeReferee:true,refHunt:true,lives:3,duration:300},player:'aggressive'},
+ {name:'duel-celebrate',count:1,mode:'nearest',ticks:900,roster:['classic','kickboxer'],options:{size:'small'},player:'still'},
+ {name:'crowd-celebrate',count:2,mode:'nearest',ticks:900,roster:['classic','wrestler','muay-thai'],options:{size:'small'},player:'still'},
  {name:'crowd-teams-watch',count:3,mode:'nearest',ticks:500,roster:['classic','boxer','wrestler','muay-thai'],options:{size:'large',teams:true,watch:true,lives:1},player:'still'},
 ];
 const L:string[]=[];
@@ -54,7 +61,7 @@ for(const sc of SC){
   const pts=k%10===0?lab.bodyPoints().map((p:T.Vector3)=>[p.x,p.y,p.z].map(n).join(' ')):[];
   L.push(['T',exact(stick.x),exact(stick.z),gesture,acts.length?acts.join(','):'-','=',M.ticks,M.playerTarget,M.arenaEvents.takedowns,M.arenaEvents.knockdowns,M.totalHits,M.refHits,M.rearEntries,M.groundPairs,M.activeTies,M.match.done?1:0,JSON.stringify(M.practice.last).replace(/ /g,'_'),fs.join(' '),k%10===0?1:0,pose,pts.length,pts.join(' ')].join(' '));
  }
- const M=lab.metrics();console.log(sc.name,'takedowns',M.arenaEvents.takedowns,'kds',M.arenaEvents.knockdowns,'hits',M.totalHits,'refHits',M.refHits,'ground',M.groundPairs,'last',M.practice.last);
+ const M=lab.metrics();console.log(sc.name,'roam',JSON.stringify(M.roaming),'cel',JSON.stringify(M.celebrations),'takedowns',M.arenaEvents.takedowns,'kds',M.arenaEvents.knockdowns,'hits',M.totalHits,'refHits',M.refHits,'ground',M.groundPairs,'last',M.practice.last);
  lab.dispose();
 }
 writeFileSync(new URL('crowd.txt',OUT),L.join('\n')+'\n');console.log('crowd lines',L.length);

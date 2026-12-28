@@ -28,11 +28,15 @@ public:
 	bool Setup(ETTTCSkinBody Body);
 	// Poses the skeleton from the blocks (web space) and reskins the body.
 	void UpdateFromPose(const tttc::BodyPose& PoseWeb, const tttc::DriveOptions& Options);
+	// A move or clip playing on the skeleton itself (the web fighter's tttcSkeletonPose):
+	// load it as is (HumanoidRig.load) and reskin.
+	void UpdateFromSkeleton(const tttc::Vec3& RootWeb, const std::vector<tttc::Quat>& Local);
 	bool IsReady() const { return bReady; }
 	const tttc::HumanoidRig* Skeleton() const { return Rig.get(); }
 	tttc::DriveReport LastReport;
 
 private:
+	void Reskin();
 	struct FSection { TArray<int32> Vertices; };  // section vertex -> body vertex
 	TArray<FSection> Sections;
 	std::unique_ptr<tttc::HumanoidRig> Rig;
