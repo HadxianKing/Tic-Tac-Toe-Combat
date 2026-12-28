@@ -31,6 +31,9 @@ void ATTTCFighter::Build(const FTTTCRagdollData& Data, int32 InIndex, const Vec3
 {
 	Index = InIndex;
 	FacingYaw = Yaw;
+	Vendor = VendorFighter(InIndex == 0, Origin.x, Origin.z);
+	Vendor.facingAngle = Yaw; Vendor.targetFacingAngle = Yaw; Vendor.hasTarget = true;
+	Vendor.currentPoseTarget = Vendor.combatPose(0, Vendor.idleTimer);
 	const Quat Facing = Quat::fromAxisAngle({0, 1, 0}, Yaw);
 	const FTTTCBody* Pelvis = Data.Find(TEXT("pelvis"));
 	const Vec3 PelvisAt = Pelvis ? Pelvis->Position : Vec3();
@@ -115,6 +118,9 @@ void ATTTCFighter::Build(const FTTTCRagdollData& Data, int32 InIndex, const Vec3
 		Joints.Add(C);
 	}
 	UE_LOG(LogTTTC, Log, TEXT("Fighter %d: %d bodies, %d joints, %.1f kg"), Index, Parts.Num(), Joints.Num(), TotalMassKg);
+	// Standing fighters are kinematic, posed by the web fighter (RagdollFighter.snapBodiesToStance).
+	SetKinematic(true);
+	ApplyKinematic(Vendor.currentPoseTarget);
 }
 
 Vec3 ATTTCFighter::PartWeb(FName N) const
@@ -148,84 +154,89 @@ FName ATTTCFighter::StrikingPart() const
 	return FName(*FString::Printf(TEXT("%sGlove"), Side));
 }
 
-Vec3 ATTTCFighter::StrikeTarget(const FTTTCDriveInput& In) const
+namespace
 {
-	const std::string& S = Actions.punch;
-	if (S.find("Low") != std::string::npos) return In.OpponentPelvis + Vec3(0, -.35, 0);
-	if (S.find("Body") != std::string::npos || S.find("Knee") != std::string::npos) return In.OpponentPelvis + Vec3(0, .30, 0);
-	if (S == "leadKick" || S == "rearKick") return In.OpponentPelvis + Vec3(0, .25, 0);
-	return In.OpponentHead;  // AIM: jab, cross, hooks, high kicks and leaps go to the head
+	// The game's strike names to the vendor style's strikes, for the pose only. Knees and
+	// elbows have no vendor pose (the guard holds) until combat-shared.ts is ported.
+	std::string VendorStrikeFor(const std::string& P)
+	{
+		if (P == "jab" || P == "leadBodyPunch" || P == "shortPunch") return "JAB";
+		if (P == "cross" || P == "rearBodyPunch") return "CROSS";
+		if (P == "hook" || P == "leadHook" || P == "leadBodyHook" || P == "leadGazelleHook") return "HOOK";
+		if (P == "rearHook" || P == "rearBodyHook") return "OVERHAND";
+		if (P.find("Uppercut") != std::string::npos) return "UPPERCUT";
+		if (P.find("HighKick") != std::string::npos) return "HEADKICK";
+		if (P.find("BodyKick") != std::string::npos || P == "rearKick") return "BODYKICK";
+		if (P.find("LowKick") != std::string::npos) return "LOWKICK";
+		if (P == "leadKick") return "TEEP";
+		return "";
+	}
 }
 
-void ATTTCFighter::HoldUpright(UStaticMeshComponent* C, double Kp, double Kd, double YawGoal, bool bFace)
+void ATTTCFighter::SetKinematic(bool bKinematic)
 {
-	if (!C) return;
-	const FQuat Q = C->GetComponentQuat();
-	const FVector Up = Q.GetUpVector();
-	FVector Torque = FVector::CrossProduct(Up, FVector::UpVector) * Kp;
-	if (bFace)
+	for (const auto& It : Parts)
 	{
-		// Yaw toward the goal: Unreal yaw of web azimuth a (facing +X rotated by a about web Y) is -a.
-		const double Current = FMath::DegreesToRadians(Q.Rotator().Yaw);
-		const double Err = FMath::FindDeltaAngleRadians(Current, -YawGoal);
-		Torque.Z += Err * Kp * .6;
+		UStaticMeshComponent* C = It.Value;
+		if (!C) continue;
+		if (bKinematic && C->IsSimulatingPhysics()) C->SetSimulatePhysics(false);
+		if (!bKinematic && !C->IsSimulatingPhysics()) { C->SetSimulatePhysics(true); C->SetPhysicsLinearVelocity(FVector::ZeroVector); C->SetPhysicsAngularVelocityInRadians(FVector::ZeroVector); }
 	}
-	Torque -= C->GetPhysicsAngularVelocityInRadians() * Kd;
-	C->AddTorqueInRadians(Torque, NAME_None, true);
+}
+
+void ATTTCFighter::ApplyKinematic(const BodyPose& Pose)
+{
+	// RagdollFighter.applyKinematicTransforms: no part goes past the cage wire (4.16 m).
+	for (const auto& It : Parts)
+	{
+		UStaticMeshComponent* C = It.Value;
+		auto Found = Pose.find(TCHAR_TO_UTF8(*It.Key.ToString()));
+		if (!C || Found == Pose.end()) continue;
+		Vec3 P = Found->second.p;
+		const double D = jsHypot({P.x, P.z});
+		if (D > 4.16) { const double Sc = 4.16 / D; P.x *= Sc; P.z *= Sc; }
+		C->SetWorldLocationAndRotation(TTTCConvert::ToUE(P), TTTCConvert::ToUE(Found->second.q));
+	}
 }
 
 void ATTTCFighter::Drive(float Dt, const FTTTCDriveInput& In)
 {
-	UStaticMeshComponent* Pelvis = Part(TEXT("pelvis"));
-	if (!Pelvis || Dt <= 0) return;
-	if (bKnockedDown || bPosed) return;  // limp, or following a ground position: the joints' motors alone, like a knockdown in the web game
-
-	const Vec3 P = PelvisWeb();
-	const Vec3 ToOpp = (In.OpponentPelvis - P).flat();
-	if (ToOpp.lengthSq() > 1e-6) FacingYaw = std::atan2(-ToOpp.z, ToOpp.x);  // camera.ts combatAzimuth convention
-	const double Height = In.bGrounded ? .35 : In.StanceHeight;
-
-	// Height and walking: one force on the pelvis carrying the whole body's weight.
-	const FVector V = Pelvis->GetPhysicsLinearVelocity() / 100.0;  // m/s, Unreal axes
-	const double Up = (Height - P.y) * 60.0 - V.Z * 9.0 + 9.81;
-	const Vec3 Want = In.Move * 1.6;  // m/s
-	const FVector WantUE = TTTCConvert::DirToUE(Want);
-	const FVector Accel(((WantUE.X - V.X) * 8.0), ((WantUE.Y - V.Y) * 8.0), Up);
-	Pelvis->AddForce(Accel * 100.0 * TotalMassKg * .55);  // cm/s^2 * kg; the legs carry the rest
-	HoldUpright(Pelvis, 900, 60, FacingYaw, true);
-	HoldUpright(Part(TEXT("chest")), 700, 45, FacingYaw, true);
-	HoldUpright(Part(TEXT("head")), 200, 15, FacingYaw, false);
-
-	// Feet: keep each under the body at its stance offset, stepping when it falls behind.
-	const Quat Facing = Quat::fromAxisAngle({0, 1, 0}, FacingYaw);
-	for (const TCHAR* FootName : {TEXT("leftFoot"), TEXT("rightFoot")})
+	if (Dt <= 0 || bKnockedDown || bPosed) return;  // a ragdoll, or following a ground position or a rise
+	Vendor.arenaRadius = In.ArenaLimit; Vendor.hasArenaRadius = true; Vendor.hasTarget = true;
+	// core.ts: a new strike from the game's actions starts the vendor strike of that name.
+	if (!Actions.punch.empty() && Actions.count != Dispatched)
 	{
-		UStaticMeshComponent* Foot = Part(FootName);
-		const Vec3* Rest = RestOffsetWeb.Find(FootName);
-		if (!Foot || !Rest) continue;
-		Vec3 Target = P + Vec3(Rest->x, 0, Rest->z).applyQuaternion(Facing) + Want * .18;
-		Target.y = .04;
-		const Vec3 F = PartWeb(FootName);
-		if ((Target - F).flat().length() > .22) Target.y = .14;  // lift to step
-		const FVector Err = TTTCConvert::ToUE(Target) - Foot->GetComponentLocation();
-		Foot->AddForce((Err * 120.0 - Foot->GetPhysicsLinearVelocity() * 14.0), NAME_None, true);
+		const std::string S = VendorStrikeFor(Actions.punch);
+		if (!S.empty() && !Vendor.cannotAct()) { Vendor.triggerStrike(S, Actions.duration()); Dispatched = Actions.count; }
 	}
-
-	// The active strike: drive the striking part to its target over the strike's envelope.
-	const FName Striker = StrikingPart();
-	if (UStaticMeshComponent* S = Part(Striker))
-	{
-		const double E = Actions.envelope();
-		const FVector Err = TTTCConvert::ToUE(StrikeTarget(In)) - S->GetComponentLocation();
-		S->AddForce((Err * 420.0 - S->GetPhysicsLinearVelocity() * 18.0) * E, NAME_None, true);
-	}
+	Vendor.setBlocking(In.bGuard && Actions.punch.empty());
+	Vendor.move(In.Move.x * .76, In.Move.z * .76);
+	Vendor.update(Dt, In.OpponentChest);
+	Vendor.clockMs += Dt * 1000.0;
+	FacingYaw = Vendor.facingAngle;
+	ApplyKinematic(Vendor.currentPoseTarget);
 }
 
 void ATTTCFighter::SetKnockedDown(bool bDown)
 {
+	// RagdollFighter.knockout: the passive ragdoll on the joints; back on its feet the
+	// fighter is kinematic again from where the rise left it.
 	bKnockedDown = bDown;
 	for (UPhysicsConstraintComponent* J : Joints)
 		if (J) J->SetAngularDriveParams(bDown ? 300.f : 4000.f, bDown ? 20.f : 120.f, 0.f);
+	if (bDown) SetKinematic(false);
+	else ResumeStanding();
+}
+
+void ATTTCFighter::ResumeStanding()
+{
+	SetKinematic(true);
+	const Vec3 P = PelvisWeb();
+	Vendor.rootPosition = Vec3(P.x, 0, P.z);
+	Vendor.rootVelocity = Vec3(); Vendor.targetMoveVelocity = Vec3();
+	Vendor.state = "STAND_IDLE"; Vendor.strikeCooldown = 0; Vendor.slipTimer = 0;
+	const Vec3 Fwd = Vec3(1, 0, 0).applyQuaternion(PartRotationWeb(TEXT("pelvis"))).flat();
+	if (Fwd.lengthSq() > 1e-6) { Vendor.facingAngle = std::atan2(-Fwd.z, Fwd.x); Vendor.targetFacingAngle = Vendor.facingAngle; }
 }
 
 void ATTTCFighter::OnPartHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
@@ -259,20 +270,18 @@ void ATTTCFighter::FollowPose(const BodyPose& Pose)
 void ATTTCFighter::ReleasePose()
 {
 	if (!bPosed) return;
-	for (const auto& It : Parts) if (It.Value) { It.Value->SetSimulatePhysics(true); It.Value->SetPhysicsLinearVelocity(FVector::ZeroVector); It.Value->SetPhysicsAngularVelocityInRadians(FVector::ZeroVector); }
 	bPosed = false;
+	if (bKnockedDown) SetKinematic(false);
+	else ResumeStanding();
 }
 
 BodyPose ATTTCFighter::StandingPoseWeb(const Vec3& Anchor, double Yaw) const
 {
-	const Quat Facing = Quat::fromAxisAngle({0, 1, 0}, Yaw);
-	BodyPose P;
-	for (const auto& It : RestOffsetWeb)
-	{
-		const Quat* R = RestRotationWeb.Find(It.Key);
-		P[TCHAR_TO_UTF8(*It.Key.ToString())] = {Anchor.flat() + Vec3(0, RestPelvisHeight, 0) + It.Value.applyQuaternion(Facing), Facing * (R ? *R : Quat())};
-	}
-	return P;
+	// The fighter's own guard (MMAStrikerStyle) standing at the anchor.
+	VendorFighter Stand = Vendor;
+	Stand.rootPosition = Anchor.flat(); Stand.rootVelocity = Vec3(); Stand.facingAngle = Yaw;
+	Stand.state = "STAND_IDLE"; Stand.slipTimer = 0; Stand.isMoving = false; Stand.isBlocking = false; Stand.jumpCompression = 0;
+	return Stand.combatPose(0, Stand.idleTimer);
 }
 
 bool ATTTCFighter::SetupSkin(ETTTCSkinBody Body)

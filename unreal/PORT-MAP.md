@@ -55,8 +55,8 @@ the web tests. Unreal compiles the same files into the game.
 
 | Web piece | Unreal replacement | Status |
 |---|---|---|
-| cannon-es ragdoll (vendor RagdollFighter.js: 17 boxes, cone-twist joints) | Chaos bodies and constraints built from ragdoll.json (Game/TTTCFighter) | scaffolded |
-| MMAStrikerStyle.js (90 KB force-driven stance and strikes) | Stand-in drive in TTTCFighter (upright, walk, feet, strike to target); the real port replaces it | stand-in scaffolded; port to do, numbers need retuning in Chaos |
+| cannon-es ragdoll (vendor RagdollFighter.js: 17 boxes, cone-twist joints) | Chaos bodies and constraints built from ragdoll.json (Game/TTTCFighter); kinematic while standing, a ragdoll when knocked down, as in the web game | built (uncompiled) |
+| RagdollFighter.update, MMAStrikerStyle.js, StaminaSystem.js (vendor, MIT) | TTTCCore/TTTCVendorFighter, TTTCStrikerStyle: footwork, facing, jumps, slips, flinches, stamina, combos and the 17-block pose; the UE fighter follows it kinematically | ported, golden checks pass on 30 recorded fights; the web game's own strike posing on top (combat-shared.ts) to do |
 | Rapier rig | dropped (diagnostic only in the web game) | n/a |
 | three.js scene, octagon, lights | Game/TTTCArenaActor (mat, eight fence panels at the web positions, sun and sky) | scaffolded |
 | Six camera views | Game/TTTCCameraActor using TTTCCameraRig | scaffolded |

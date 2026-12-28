@@ -2,15 +2,17 @@
 // One fighter: the web game's 17 physics blocks and 16 joints (vendor RagdollFighter,
 // exported to Content/Data/ragdoll.json) rebuilt as Chaos bodies and constraints.
 //
-// The drive here is a first stand-in: it keeps the fighter upright at the web stance
-// height, walks it, faces the opponent, holds the guard with the joints' motors and
-// throws each strike toward its target. The web game's own drive (MMAStrikerStyle and
-// combat-shared.ts) is the next port; its numbers then replace these.
+// Standing, the blocks follow the web fighter's own pose (TTTCCore/TTTCVendorFighter:
+// RagdollFighter.update and MMAStrikerStyle) kinematically, as the web game does with
+// Cannon's kinematic bodies. Knocked down they become a ragdoll on the joints; on the
+// mat they follow the ground positions. The web game's extra strike posing on top of
+// the vendor pose (combat-shared.ts) is the next port.
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "TTTCGameData.h"
 #include "TTTCCore/TTTCActions.h"
 #include "TTTCCore/TTTCGrapplePoses.h"
+#include "TTTCCore/TTTCVendorFighter.h"
 #include "TTTCSkinComponent.h"
 #include "TTTCFighter.generated.h"
 
@@ -24,6 +26,9 @@ struct FTTTCDriveInput
 	tttc::Vec3 Move;          // web-space walking direction, length 0..1
 	tttc::Vec3 OpponentPelvis;
 	tttc::Vec3 OpponentHead;
+	tttc::Vec3 OpponentChest;  // the point the fighter faces (getTorsoPosition)
+	bool bGuard = false;       // hold the high guard (setBlocking)
+	double ArenaLimit = 3.96;  // core.ts f.arenaRadius = limit
 	double StanceHeight = .845;  // web pelvis height in guard
 	bool bGrounded = false;      // on the mat in a grappling position (stand-in pose)
 };
@@ -64,6 +69,8 @@ public:
 
 	int32 Index = 0;
 	tttc::Actions Actions;
+	tttc::VendorFighter Vendor;  // the standing fighter's state and pose (web axes)
+	int32 Dispatched = -1;       // Actions.count last handed to the vendor strike
 	bool bKnockedDown = false;
 
 	// A strike that touched the other fighter this step: the part that struck and the part it hit.
@@ -85,6 +92,7 @@ private:
 	double RestPelvisHeight = .845;
 	double FacingYaw = 0;
 	UStaticMeshComponent* Part(FName N) const;
-	tttc::Vec3 StrikeTarget(const FTTTCDriveInput& In) const;
-	void HoldUpright(UStaticMeshComponent* C, double Kp, double Kd, double YawGoal, bool bFace);
+	void ApplyKinematic(const tttc::BodyPose& Pose);
+	void SetKinematic(bool bKinematic);
+	void ResumeStanding();
 };

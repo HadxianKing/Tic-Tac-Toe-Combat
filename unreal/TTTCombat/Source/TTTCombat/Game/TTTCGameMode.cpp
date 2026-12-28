@@ -214,6 +214,8 @@ void ATTTCGameMode::StepRules(double Dt, ATTTCPlayerController* PC)
 	StepGroundPoses();
 
 	// Drive both fighters (a fighter in a ground position follows its pose instead).
+	Vec3 StrikeBefore[2]; FName StrikePart[2];
+	for (int32 I = 0; I < 2; I++) { StrikePart[I] = Fighters[I]->StrikingPart(); StrikeBefore[I] = Fighters[I]->PartWeb(StrikePart[I]); }
 	for (int32 I = 0; I < 2; I++)
 	{
 		ATTTCFighter& F = *Fighters[I];
@@ -221,11 +223,30 @@ void ATTTCGameMode::StepRules(double Dt, ATTTCPlayerController* PC)
 		FTTTCDriveInput D;
 		D.OpponentPelvis = O.PelvisWeb();
 		D.OpponentHead = O.PartWeb(TEXT("head"));
+		D.OpponentChest = O.PartWeb(TEXT("chest"));
+		D.ArenaLimit = Radius;
 		D.bGrounded = Grapple.active();
 		D.Move = I == 0 ? Vec3(Move.x, 0, Move.z) : AiMove;
 		if (D.bGrounded) D.Move = Vec3();
 		F.Drive((float)Dt, D);
 	}
+
+	// Standing strikes land by swept contact on the other fighter's head and chest (core.ts
+	// impact()), as on the ground: the standing blocks are kinematic, as in the web game.
+	if (!Grapple.active())
+		for (int32 I = 0; I < 2; I++)
+		{
+			ATTTCFighter& F = *Fighters[I];
+			const tttc::Actions& A = F.Actions;
+			if (A.punch.empty() || StrikePart[I] == NAME_None || F.bKnockedDown || F.bPosed) continue;
+			const double Phase = A.time / A.duration();
+			if (Phase <= .25 || Phase >= .78) continue;
+			const ATTTCFighter& O = *Fighters[1 - I];
+			if (O.bKnockedDown) continue;
+			const std::vector<ContactTarget> Targets{{"head", O.PartWeb(TEXT("head")), .13}, {"body", O.PartWeb(TEXT("chest")), .17}};
+			const Contact C = sweptContact({StrikeBefore[I], Targets}, {F.PartWeb(StrikePart[I]), Targets}, .06);
+			if (C.hit && Health.land(I, A.count, C.zone, baseStrikeDamage(A.punch))) bDamageThisStep = true;
+		}
 
 	// Strikes that touched: practice health (impact.ts) with the ground damage scale.
 	for (int32 I = 0; I < 2; I++)
