@@ -11,6 +11,8 @@ import {recoveryFrames,recoveryPose,recoveryStage} from '../../simulator/recover
 import {overlaps,matDepth,selfOverlaps,settlePair,keepInsideCage} from '../../simulator/body-volumes';
 import * as CANNON from 'cannon-es';
 import {RagdollFighter} from '../../simulator/vendor/rfc/src/fighter/RagdollFighter.js';
+import * as CB from '../../simulator/combinations';
+import * as GR from '../../simulator/grips';
 import {Actions,stickVector,stickGesture,attackGesture,contextualStrike} from '../../simulator/actions';
 
 const OUT=new URL('../core-tests/golden/',import.meta.url);
@@ -124,4 +126,19 @@ const rv=(r=3,y=false)=>new T.Vector3((rnd()*2-1)*r,y?rnd()*2:0,(rnd()*2-1)*r);
   const cnt=settlePair(A,B,fw);const an=anchor.clone(),cap=pick([2.3,2.8,3.4]);const moved=keepInsideCage([A,B],an,cap);
   L.push(['=',cnt,vec(anchor),n(cap),n(moved),vec(an),fmtPose(A),fmtPose(B)].join(' '));}
  writeFileSync(new URL('body-volumes.txt',OUT),L.join('\n')+'\n');}
+// Combos and grips
+{const L:string[]=[];const secs=[...CB.SECTORS],btn=[...CB.COMBO_BUTTONS],steps=Object.keys(CB.COMBO_STEPS),grips=[...GR.GRIPS],modes=['free','clinch','entering','exiting'];
+ const fc=(c:any)=>[c.id,c.button,b(!!c.relative),c.directions.length,c.directions.join(' '),c.steps.length,c.steps.join(' ')].join(' ');
+ const rc=()=>({id:'c'+Math.floor(rnd()*1e6),name:'x',button:pick(btn),relative:rnd()<.5,directions:Array.from({length:2+Math.floor(rnd()*3)},()=>pick(secs)),steps:Array.from({length:1+Math.floor(rnd()*3)},()=>pick(steps))});
+ for(let c=0;c<600;c++){const x=rnd()*2-1,z=rnd()*2-1,ctx={ground:rnd()<.3,top:rnd()<.5,tied:rnd()<.4,close:rnd()<.5,gap:rnd()*2.5},st=pick(steps),m=pick(modes),gnd=rnd()<.3,cg=rnd()<.5,A=rc(),B=rnd()<.3?{...A,directions:A.directions.map(CB.mirrorSector),relative:!A.relative}:rc();
+  L.push(['S',n(x),n(z),b(ctx.ground),b(ctx.top),b(ctx.tied),b(ctx.close),n(ctx.gap),st,m,b(gnd),b(cg),fc(A),fc(B),'=',CB.sector(x,z)??'-',CB.validDirections(A.directions)?1:0,CB.planComboStep(st as any,ctx),b(CB.sequenceStrikeAllowed(st as any,m,gnd,cg)),b(CB.sameTrigger(A,B)),b(CB.overlappingTrigger(A,B)),b(!!CB.validateCombo(A))].join(' '));}
+ for(let c=0;c<120;c++){const h=new CB.GestureHistory();const combos=[CB.DEFAULT_SEQUENCE,...Array.from({length:4},rc)];L.push('case '+combos.length+' '+combos.map(fc).join(' '));let t=0;
+  for(let k=0;k<80;k++){t+=pick([16,40,90,200,600]);const x=rnd()<.25?0:rnd()*2-1,z=rnd()<.25?0:rnd()*2-1;h.update(x,z,t);const a=pick(btn),f=pick([1,-1]),cap=h.capture(t,f,rnd()<.5),mt=h.match(a,t,combos,f);
+   L.push(['H',n(x),n(z),n(t),a,f,'=',h.sequence().length,h.sequence().join(' '),mt?combos.indexOf(mt):-1].join(' '));}}
+ const lm=()=>({head:rv(1,true),neck:rv(1,true),chest:rv(1,true),abdomen:rv(1,true),leftWrist:rv(1,true),rightWrist:rv(1,true),leftBiceps:rv(1,true),rightBiceps:rv(1,true)});
+ const fl=(l:any)=>['head','neck','chest','abdomen','leftWrist','rightWrist','leftBiceps','rightBiceps'].map(k=>vec(l[k])).join(' ');
+ for(let c=0;c<800;c++){const g=pick(grips),o=rnd()<.5,l=lm(),d=rv(1).normalize(),lead=rnd()<.5?0:1,el=rv(1,true),fo=rv(1,true),gap=.6+rnd()*.9,t1=GR.gripTargets(g,o,l,d,lead),t2=GR.rangedGripTargets(g,o,{...l},el,fo,d,gap,lead),sk=pick(['boxer','kickboxer','topknot','wrestler','bjj','chinstrap','muay-thai','undercut','classic']),stk=pick(['jab','leadKnee','rearElbow','rearKnee']);
+  L.push(['T',g,b(o),fl(l),vec(d),lead,vec(el),vec(fo),n(gap),sk,stk,'=',t1.map(vec).join(' '),t2.map(vec).join(' '),GR.styleGrip(sk),n(GR.retreatWindow(g,lead,1-lead)),b(GR.maintainedGripStrikeAllowed(g,o,stk)),n(GR.holderExitWindow(g,o))].join(' '));}
+ for(let c=0;c<60;c++){const gb=new GR.GripBook(2);L.push('book');for(let k=0;k<20;k++){const i=rnd()<.5?0:1,g=pick(grips),r=rnd()<.15;let ret;if(r){gb.reset(i);ret=0;}else ret=gb.choose(i,g as any)?1:0;const res=gb.resolution(0,1);L.push(['B',i,g,b(r),'=',ret,n(gb.retreat(0,1)),n(gb.retreat(1,0)),res.owner,res.grip,res.kind].join(' '));}}
+ writeFileSync(new URL('combos-grips.txt',OUT),L.join('\n')+'\n');}
 console.log('golden traces written');

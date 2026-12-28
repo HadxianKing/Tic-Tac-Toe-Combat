@@ -10,6 +10,7 @@
 #include "TTTCCore/TTTCGrapplePoses.h"
 #include "TTTCCore/TTTCRecovery.h"
 #include "TTTCCore/TTTCProfiles.h"
+#include "TTTCCore/TTTCCombos.h"
 #include <memory>
 #include "TTTCGameMode.generated.h"
 
@@ -59,6 +60,13 @@ private:
 	int32 Ticks = 0;
 	tttc::ProfileOpponent Opponent;
 	FString OpponentLabel;
+	// Gesture combos (combinations.ts; the default Jab Cross Hook is on) and clinch grips (grips.ts).
+	tttc::GestureHistory Gestures;
+	std::vector<tttc::Combo> Combos{tttc::defaultSequence()};
+	std::vector<std::string> ComboQueue;
+	double NowMs = 0;
+	tttc::GripBook Grips{2};
+	bool bAiGripChosen = false;
 	bool bPaused = false, bSnapCamera = true, bDamageThisStep = false;
 	// Ground pairing (core.ts groundBase / groundStart / groundAnchor / groundForward).
 	tttc::BodyPose GroundBase[2], GroundStart[2];

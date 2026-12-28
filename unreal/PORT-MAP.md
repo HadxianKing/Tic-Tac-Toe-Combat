@@ -34,7 +34,8 @@ the web tests. Unreal compiles the same files into the game.
 | arena-rules.ts (match, referee, arcade official) | 9 KB | ported, tests pass |
 | camera.ts (six views, screen-relative stick, clinch side) | 7 KB | ported, tests pass |
 | actions.ts | 7 KB | ported, golden checks pass |
-| combinations.ts, gamepad.ts | 9 KB | to do |
+| combinations.ts (gesture combos), grips.ts (clinch grips) | 14 KB | ported, golden checks pass; the default Jab Cross Hook combo and the opponent's grips run in the Unreal duel |
+| gamepad.ts (controller) | 2 KB | to do |
 | impact.ts (health, knockdowns, swept contact), strike damage | 3 KB | ported, tests pass |
 | main.ts fitCamera (six camera views) | 3 KB | ported (TTTCCameraRig), framing test passes |
 | defense.ts guard, official*.ts, melee-contact.ts | ~10 KB | to do |

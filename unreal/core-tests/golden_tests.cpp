@@ -252,3 +252,40 @@ TEST("golden: overlap alarm, mat depth and the ground pair resolvers match the w
 	}
 	CHECK(n == 160); CHECK(fixes > 100);
 }
+
+#include "TTTCCombos.h"
+TEST("golden: combos (gestures, matching, planning) and clinch grips match the web game") {
+	Reader r("combos-grips.txt"); int n = 0; std::vector<Combo> combos; GestureHistory h; GripBook gb(2);
+	auto readCombo = [&]() { Combo c; c.id = r.s(); c.button = r.s(); c.relative = r.b(); int nd = r.i(); for (int i = 0; i < nd; i++) c.directions.push_back(r.s()); int ns = r.i(); for (int i = 0; i < ns; i++) c.steps.push_back(r.s()); return c; };
+	while (r.next()) {
+		std::string op = r.s();
+		if (op == "S") {
+			double x = r.d(), z = r.d(); ComboContext ctx; ctx.ground = r.b(); ctx.top = r.b(); ctx.tied = r.b(); ctx.close = r.b(); ctx.gap = r.d();
+			std::string st = r.s(), m = r.s(); bool gnd = r.b(), cg = r.b(); Combo A = readCombo(), B = readCombo(); r.eq();
+			std::string sec = sector(x, z); r.same(sec.empty() ? std::string("-") : sec, r.s(), "sector"); r.same(validDirections(A.directions), r.b(), "validDirections");
+			r.same(planComboStep(st, ctx), r.s(), "plan"); r.same(sequenceStrikeAllowed(st, m, gnd, cg), r.b(), "strikeAllowed");
+			r.same(sameTrigger(A, B), r.b(), "same"); r.same(overlappingTrigger(A, B), r.b(), "overlap"); r.same(validCombo(A), r.b(), "validCombo");
+		} else if (op == "case") {
+			int k = r.i(); combos.clear(); for (int i = 0; i < k; i++) combos.push_back(readCombo()); h = GestureHistory(); continue;
+		} else if (op == "H") {
+			double x = r.d(), z = r.d(), t = r.d(); std::string a = r.s(); int f = r.i(); r.eq(); h.update(x, z, t);
+			auto seq = h.sequence(); r.same((int)seq.size(), r.i(), "seq len"); for (auto& d : seq) r.same(d, r.s(), "seq");
+			const Combo* m = h.match(a, t, combos, f); r.same(m ? (int)(m - combos.data()) : -1, r.i(), "match");
+		} else if (op == "T") {
+			std::string g = r.s(); bool o = r.b(); Landmarks l; l.head = r.v(); l.neck = r.v(); l.chest = r.v(); l.abdomen = r.v(); l.leftWrist = r.v(); l.rightWrist = r.v(); l.leftBiceps = r.v(); l.rightBiceps = r.v();
+			Vec3 d = r.v(); int lead = r.i(); Vec3 el = r.v(), fo = r.v(); double gap = r.d(); std::string sk = r.s(), stk = r.s(); r.eq();
+			auto t1 = gripTargets(g, o, l, d, lead), t2 = rangedGripTargets(g, o, l, el, fo, d, gap, lead);
+			for (auto& v : t1) r.nearV(v, r.v(), "gripTargets"); for (auto& v : t2) r.nearV(v, r.v(), "rangedGripTargets");
+			r.same(styleGrip(sk), r.s(), "styleGrip"); r.near(retreatWindow(g, lead, 1 - lead), r.d(), "retreatWindow");
+			r.same(maintainedGripStrikeAllowed(g, o, stk), r.b(), "strike allowed"); r.near(holderExitWindow(g, o), r.d(), "exit");
+		} else if (op == "book") { gb = GripBook(2); continue; }
+		else {
+			int i = r.i(); std::string g = r.s(); bool rs = r.b(); r.eq(); int ret = 0;
+			if (rs) gb.reset(i); else ret = gb.choose(i, g) ? 1 : 0;
+			r.same(ret, r.i(), "choose"); r.near(gb.retreat(0, 1), r.d(), "retreat01"); r.near(gb.retreat(1, 0), r.d(), "retreat10");
+			auto res = gb.resolution(0, 1); r.same(res.owner, r.i(), "owner"); r.same(res.grip, r.s(), "grip"); r.same(res.kind, r.s(), "kind");
+		}
+		n++;
+	}
+	CHECK(n > 10000);
+}

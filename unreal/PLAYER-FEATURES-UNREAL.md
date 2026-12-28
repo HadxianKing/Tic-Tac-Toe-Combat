@@ -31,7 +31,7 @@ still needs its Unreal side before a player can use it on the phone.
 | PF-23 | Close range turns punches into elbows and kicks into knees, in and out of the clinch | elbow and knee switch ported |
 | PF-24 | Guard on the diagonals, with real blocking | to do |
 | PF-25 | Game controller support with remappable buttons | to do |
-| PF-26 | Clinch entry, push off, framing and release, with grips (collar tie, double collar, underhooks, crossface and more) | to do |
+| PF-26 | Clinch entry, push off, framing and release, with grips (collar tie, double collar, underhooks, crossface and more) | grips and their takedown windows ported; opponent grips in the duel; player grip menu to do |
 | PF-27 | Clinch knees and elbows land real damage; clinch turns and fence pressure | to do |
 | PF-28 | Rear body lock entry from behind | to do |
 | PF-29 | Long-range tie leans in so the elbows bend | to do |
@@ -55,7 +55,7 @@ still needs its Unreal side before a player can use it on the phone.
 | PF-47 | Fighter presets, saved moves and default moves | to do |
 | PF-48 | Custom fighter: skin tone, shorts, hair, style and beard | to do |
 | PF-49 | Toughness setting expands health without weakening strikes | to do |
-| PF-50 | Record, confirm, save, enable, watch and test gesture combos | to do |
+| PF-50 | Record, confirm, save, enable, watch and test gesture combos | combo matching ported; default Jab Cross Hook runs; record and save screens to do |
 | PF-51 | Technique library with favourites | to do |
 | PF-52 | Academy lessons and the read-aloud controls guide | to do |
 | PF-53 | Spectator stands, crowd sound and volume; the crowd reacts to takedowns and knockouts | to do |

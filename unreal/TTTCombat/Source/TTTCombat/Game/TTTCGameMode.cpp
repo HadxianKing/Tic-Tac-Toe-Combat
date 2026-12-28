@@ -80,6 +80,7 @@ void ATTTCGameMode::BuildMatch()
 	Accumulator = 0;
 	Rise[0] = FRise(); Rise[1] = FRise(); bWasGround = false;
 	Opponent = ProfileOpponent(TCHAR_TO_UTF8(*OpponentStyle)); Ticks = 0; Clock = 0; AutoClinchCooldown = 0;
+	Gestures.clear(); ComboQueue.clear(); NowMs = 0; Grips = GripBook(2); bAiGripChosen = false;
 }
 
 FString ATTTCGameMode::StatusLine() const
@@ -87,7 +88,12 @@ FString ATTTCGameMode::StatusLine() const
 	if (!Grapple.active())
 	{
 		const std::string& M = Fighters[0]->Actions.mode;
-		return M == "clinch" ? TEXT("Clinch") : M == "entering" ? TEXT("Entering the clinch") : TEXT("Standing");
+		if (M == "clinch")
+		{
+			const GripBook::Resolution R = Grips.resolution(0, 1);
+			return FString::Printf(TEXT("Clinch \u00B7 %s grip"), UTF8_TO_TCHAR(R.grip.c_str()));
+		}
+		return M == "entering" ? TEXT("Entering the clinch") : TEXT("Standing");
 	}
 	static const TMap<FString, FString> Names = {{TEXT("half-guard"), TEXT("Half guard")}, {TEXT("turtle"), TEXT("Turtle")}, {TEXT("one-knee"), TEXT("One knee")},
 		{TEXT("rear-body-lock"), TEXT("Rear body lock")}, {TEXT("mount"), TEXT("Mount")}, {TEXT("knee-on-belly"), TEXT("Knee on belly")}, {TEXT("back-control"), TEXT("Back control")}};
@@ -120,9 +126,27 @@ void ATTTCGameMode::StepRules(double Dt, ATTTCPlayerController* PC)
 
 	// Strike buttons and knob taps.
 	const int Toward = sideForView(combatAzimuth(P0, P1), ViewYaw);
+	NowMs += Dt * 1000.0;
+	Gestures.update(S.x, S.z, NowMs);
 	for (const FTTTCTouchState::FPress& Pr : T.Presses)
-		Me.Actions.press(TCHAR_TO_UTF8(*Pr.Action), attackGesture(S.x, S.z, Toward), Pr.bHeld);
+	{
+		const std::string Action = TCHAR_TO_UTF8(*Pr.Action);
+		// PF-50: a stick gesture finished with a button runs its combo's strikes in order.
+		if (const Combo* M = Gestures.match(Action, NowMs, Combos, Toward))
+		{
+			ComboQueue.clear();
+			const ComboContext Ctx{bGround, Grapple.top == 0, bTied, Me.Actions.close, Gap};
+			for (const std::string& St : M->steps)
+				if (planComboStep(St, Ctx) == "strike" && sequenceStrikeAllowed(St, Me.Actions.mode, bGround, Grapple.canStrike(0))) ComboQueue.push_back(St);
+			Me.Actions.last = M->name;
+			if (!ComboQueue.empty()) { Me.Actions.requestStrike(ComboQueue.front()); ComboQueue.erase(ComboQueue.begin()); }
+			Gestures.clear();
+			continue;
+		}
+		Me.Actions.press(Action, attackGesture(S.x, S.z, Toward), Pr.bHeld);
+	}
 	T.Presses.Reset();
+	if (!ComboQueue.empty() && Me.Actions.punch.empty()) { Me.Actions.requestStrike(ComboQueue.front()); ComboQueue.erase(ComboQueue.begin()); }
 	const bool bClinchReady = !bGround && Me.Actions.mode == "free" && Gap <= CLINCH_ENTRY_RANGE;
 	if (T.KnobTaps)
 	{
@@ -172,7 +196,11 @@ void ATTTCGameMode::StepRules(double Dt, ATTTCPlayerController* PC)
 	{
 		const bool bTie = bTied;
 		const bool bCloseTie = bTie && Me.Actions.clinchRange == "close" && !Me.Actions.extending;
-		if (Grapple.updateStanding(Dt, bCloseTie, In, bTie)) { Me.Actions = tttc::Actions(); Opp.Actions = tttc::Actions(); }
+		// Grips (grips.ts): the opponent takes its style's grip; the takedown defence windows follow them.
+		if (bTie && !bAiGripChosen) { Grips.choose(1, styleGrip(TCHAR_TO_UTF8(*OpponentStyle))); bAiGripChosen = true; }
+		if (Me.Actions.mode == "free") { bAiGripChosen = false; Grips.reset(1); }
+		const std::array<double, 2> Windows{Grips.retreat(1, 0), Grips.retreat(0, 1)};
+		if (Grapple.updateStanding(Dt, bCloseTie, In, bTie, Windows)) { Me.Actions = tttc::Actions(); Opp.Actions = tttc::Actions(); }
 		T.bLoadRing = bTie && In[0].down; T.LoadRing = (float)FMath::Min(1.0, Grapple.shot[0] / TAKEDOWN_SECONDS);
 	}
 	else
