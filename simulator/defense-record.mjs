@@ -20,6 +20,9 @@ try{
    await page.selectOption('#crowdCount','1',{force:true});
    await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready&&window.__TTTC_STATE__().metrics.count===2,{},{timeout:60000});
    if(await page.locator('#referee').isChecked().catch(()=>false))await page.locator('#referee').uncheck({force:true});
+   // A boxer opponent throws punches and rarely clinches, so the defense gets to work.
+   await page.selectOption('#blueSkin','boxer',{force:true}).catch(e=>note('boxer skin: '+e.message));
+   await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready&&window.__TTTC_STATE__().metrics.count===2,{},{timeout:60000});
    await page.selectOption('#ai','hunt',{force:true});
    if(!(await page.evaluate(()=>window.__TTTC_STATE__().playing)))await page.evaluate(()=>document.getElementById('play').click());
    // Pull back: the lower diagonal (down + left) is the guard gesture.
@@ -27,7 +30,9 @@ try{
    for(const cam of CAMERAS){
     await page.selectOption('#camera',cam,{force:true});await page.waitForTimeout(1200);
     const shots={};const start=Date.now();
-    while(Date.now()-start<16000&&Object.keys(shots).length<3){
+    let tiedSince=0;
+    while(Date.now()-start<25000&&Object.keys(shots).length<3){
+     const tied=await page.evaluate(()=>window.__TTTC_STATE__().metrics.ties?.[0]>=0);if(tied){tiedSince||=Date.now();if(Date.now()-tiedSince>1500){await page.locator('#clinch').click({force:true}).catch(()=>{});tiedSince=Date.now();}}else tiedSince=0;
      const d=await page.evaluate(()=>{const m=window.__TTTC_STATE__().metrics,a=m.defense?.player?.active??[],h=m.defense?.headShift?.[0];return {a,h:h?Math.hypot(...h):0,last:m.practice?.last??'',counts:m.defense?.player?.counts,outcomes:m.defense?.player?.outcomes};});
      const live=d.a.find(p=>p.success&&(p.kind==='slip'||p.kind==='roll'))&&d.h>.18?d.a.find(p=>p.success):d.a.find(p=>p.success&&(p.kind==='parry'||p.kind==='block'));
      if(live&&!shots[live.kind]){shots[live.kind]=true;const name=`${size}-${cam}-${live.kind}`;await page.screenshot({path:`${out}/${name}.png`});note(`${name}: ${live.combo??live.kind} vs ${live.strike} (read ${live.read}, head moved ${d.h.toFixed(2)} m) | ${d.last}`);}
