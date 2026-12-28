@@ -1,0 +1,70 @@
+#pragma once
+// One fighter: the web game's 17 physics blocks and 16 joints (vendor RagdollFighter,
+// exported to Content/Data/ragdoll.json) rebuilt as Chaos bodies and constraints.
+//
+// The drive here is a first stand-in: it keeps the fighter upright at the web stance
+// height, walks it, faces the opponent, holds the guard with the joints' motors and
+// throws each strike toward its target. The web game's own drive (MMAStrikerStyle and
+// combat-shared.ts) is the next port; its numbers then replace these.
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "TTTCGameData.h"
+#include "TTTCCore/TTTCActions.h"
+#include "TTTCFighter.generated.h"
+
+class UStaticMeshComponent;
+class UPhysicsConstraintComponent;
+class UStaticMesh;
+class UMaterialInterface;
+
+struct FTTTCDriveInput
+{
+	tttc::Vec3 Move;          // web-space walking direction, length 0..1
+	tttc::Vec3 OpponentPelvis;
+	tttc::Vec3 OpponentHead;
+	double StanceHeight = .845;  // web pelvis height in guard
+	bool bGrounded = false;      // on the mat in a grappling position (stand-in pose)
+};
+
+UCLASS()
+class TTTCOMBAT_API ATTTCFighter : public AActor
+{
+	GENERATED_BODY()
+public:
+	ATTTCFighter();
+
+	// Index 0 is the player (red collision group), 1 the opponent (blue), as in the web game.
+	void Build(const FTTTCRagdollData& Data, int32 InIndex, const tttc::Vec3& OriginWeb, double YawWeb, const FLinearColor& Color);
+	void Drive(float Dt, const FTTTCDriveInput& In);
+	void SetKnockedDown(bool bDown);
+
+	tttc::Vec3 PartWeb(FName Part) const;
+	tttc::Quat PartRotationWeb(FName Part) const;
+	tttc::Vec3 PelvisWeb() const { return PartWeb(TEXT("pelvis")); }
+	void BodyPointsWeb(std::vector<tttc::Vec3>& Out) const;
+
+	int32 Index = 0;
+	tttc::Actions Actions;
+	bool bKnockedDown = false;
+
+	// A strike that touched the other fighter this step: the part that struck and the part it hit.
+	struct FStrikeContact { FName Striker; FName Target; };
+	TArray<FStrikeContact> PendingContacts;
+
+	UPROPERTY() TObjectPtr<UStaticMesh> CubeMesh;
+	UPROPERTY() TObjectPtr<UStaticMesh> SphereMesh;
+	UPROPERTY() TObjectPtr<UMaterialInterface> ShapeMaterial;
+	UPROPERTY() TMap<FName, TObjectPtr<UStaticMeshComponent>> Parts;
+	UPROPERTY() TArray<TObjectPtr<UPhysicsConstraintComponent>> Joints;
+
+	UFUNCTION() void OnPartHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
+
+private:
+	double TotalMassKg = 0;
+	TMap<FName, tttc::Vec3> RestOffsetWeb;  // each part's spawn offset from the pelvis, fighter frame
+	double FacingYaw = 0;
+	UStaticMeshComponent* Part(FName N) const;
+	FName StrikingPart() const;
+	tttc::Vec3 StrikeTarget(const FTTTCDriveInput& In) const;
+	void HoldUpright(UStaticMeshComponent* C, double Kp, double Kd, double YawGoal, bool bFace);
+};

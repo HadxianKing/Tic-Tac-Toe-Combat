@@ -252,3 +252,20 @@ TEST("camera rig keeps both fighters on screen in Arcade, Cinematic, Fixed and R
 				else CHECK(all);
 			}
 }
+
+#include "TTTCImpact.h"
+TEST("practice hit deduplication, recovery delay and knockdown") {
+	PracticeHealth h; CHECK(h.land(0, 1, "body", 20)); CHECK_EQ(h.health[1], 80.0); CHECK(!h.land(0, 1, "body", 20));
+	h.tick(1.9); CHECK_EQ(h.health[1], 80.0); h.tick(.2); CHECK(h.health[1] > 80);
+	for (int i = 2; i < 8; i++) h.land(0, i, "body", 20); CHECK_EQ(h.health[1], 0.0); CHECK_EQ(h.knockdowns[1], 1);
+	h.tick(1.9); CHECK_EQ(h.health[1], 0.0); CHECK(!h.canRise(1)); h.tick(.2); CHECK(h.health[1] > 0 && h.health[1] < 100); CHECK(h.canRise(1));
+	h.tick(3); CHECK_EQ(h.health[1], 100.0); CHECK(!h.land(0, 99, "body", 20)); h.ready(1); CHECK(h.land(0, 99, "body", 20));
+}
+TEST("swept proxy checks contact and misses") {
+	std::vector<ContactTarget> t{{"body", {0, 0, 0}, .2}};
+	CHECK(sweptContact({{-1, 0, 0}, t}, {{1, 0, 0}, t}, .1).hit); CHECK(!sweptContact({{-1, 1, 0}, t}, {{1, 1, 0}, t}, .1).hit);
+}
+TEST("strike damage table (defense.ts baseStrikeDamage)") {
+	CHECK_EQ(baseStrikeDamage("jab"), 14.0); CHECK_EQ(baseStrikeDamage("cross"), 18.0); CHECK_EQ(baseStrikeDamage("rearExtended"), 25.0);
+	CHECK_EQ(baseStrikeDamage("leadHighKick"), 40.0); CHECK_EQ(baseStrikeDamage("leadHook"), 20.0);
+}

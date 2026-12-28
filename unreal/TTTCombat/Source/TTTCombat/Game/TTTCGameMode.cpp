@@ -1,0 +1,280 @@
+#include "TTTCGameMode.h"
+#include "TTTCombat.h"
+#include "TTTCFighter.h"
+#include "TTTCArenaActor.h"
+#include "TTTCCameraActor.h"
+#include "TTTCPlayerController.h"
+#include "TTTCConvert.h"
+#include "TTTCCore/TTTCActions.h"
+#include "TTTCCore/TTTCCamera.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "UObject/ConstructorHelpers.h"
+
+using namespace tttc;
+
+namespace
+{
+	constexpr double DT = 1.0 / 120.0;  // core.ts DT
+	const FLinearColor Red(.72f, .29f, .27f), Blue(.27f, .48f, .72f);
+}
+
+ATTTCGameMode::ATTTCGameMode()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bTickEvenWhenPaused = true;
+	PlayerControllerClass = ATTTCPlayerController::StaticClass();
+	DefaultPawnClass = nullptr;
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cyl(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+	CylinderMesh = Cyl.Object;
+}
+
+void ATTTCGameMode::StartPlay()
+{
+	Super::StartPlay();
+	if (!TTTCData::LoadRagdoll(Ragdoll)) UE_LOG(LogTTTC, Error, TEXT("Fighter data did not load; check Content/Data/ragdoll.json is staged."));
+	BuildMatch();
+}
+
+void ATTTCGameMode::ClearMatch()
+{
+	for (ATTTCFighter* F : Fighters) if (F) F->Destroy();
+	Fighters.Reset();
+	if (Arena) Arena->Destroy();
+	if (RefereeActor) RefereeActor->Destroy();
+}
+
+void ATTTCGameMode::BuildMatch()
+{
+	ClearMatch();
+	UWorld* W = GetWorld();
+	Radius = arenaRadius(ArenaSize == TEXT("small") ? tttc::ArenaSize::Small : ArenaSize == TEXT("large") ? tttc::ArenaSize::Large : tttc::ArenaSize::Medium);
+	Arena = W->SpawnActor<ATTTCArenaActor>();
+	Arena->Build(Radius);
+	// core.ts: Red at x = -1.35 facing Blue at x = +1.35.
+	for (int32 I = 0; I < 2; I++)
+	{
+		ATTTCFighter* F = W->SpawnActor<ATTTCFighter>();
+		F->Build(Ragdoll, I, Vec3(I == 0 ? -1.35 : 1.35, 0, 0), I == 0 ? 0 : kPi, I == 0 ? Red : Blue);
+		Fighters.Add(F);
+	}
+	if (bReferee && CylinderMesh)
+	{
+		RefereeActor = W->SpawnActor<AActor>();
+		UStaticMeshComponent* M = NewObject<UStaticMeshComponent>(RefereeActor, TEXT("Referee"));
+		M->SetStaticMesh(CylinderMesh);
+		M->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		M->SetWorldScale3D(FVector(.42, .42, 1.8));
+		RefereeActor->SetRootComponent(M);
+		M->RegisterComponent();
+	}
+	if (!CameraActor) CameraActor = W->SpawnActor<ATTTCCameraActor>();
+	if (APlayerController* PC = W->GetFirstPlayerController()) PC->SetViewTarget(CameraActor);
+	Grapple = tttc::Grapple();
+	Match = std::make_unique<ArenaMatch>(2, Lives, false);
+	Referee = RefereePolicy();
+	Health = PracticeHealth();
+	bSnapCamera = true;
+	Accumulator = 0;
+}
+
+void ATTTCGameMode::OpponentIntent(double Dt, FVector2D& Stick, FString& Press, bool& bDown, bool& bUp)
+{
+	// Stand-in opponent until FighterAI.js and profiles.ts are ported: close to striking
+	// range and throw a strike every second or so.
+	auto Roll = [this]() { AiSeed = AiSeed * 1664525u + 1013904223u; return (AiSeed >> 8) / 16777216.0; };
+	const Vec3 A = Fighters[1]->PelvisWeb(), B = Fighters[0]->PelvisWeb();
+	const Vec3 D = (B - A).flat();
+	const double Gap = D.length();
+	Stick = FVector2D::ZeroVector;
+	if (Gap > 1.05) { const Vec3 N = D.normalized(); Stick = FVector2D(N.x, N.z); }
+	AiClock += Dt;
+	if (AiClock >= AiNextAttack && Gap < 1.6)
+	{
+		static const TCHAR* const Moves[] = {TEXT("jab"), TEXT("cross"), TEXT("jab"), TEXT("leadHook"), TEXT("rearKick"), TEXT("leadKick")};
+		Press = Moves[FMath::Min(5, (int32)(Roll() * 6))];
+		AiClock = 0;
+		AiNextAttack = .9 + Roll() * .9;
+	}
+	bDown = false;
+	bUp = Grapple.active() && Grapple.bottom() == 1 && Roll() < .02;
+}
+
+FString ATTTCGameMode::StatusLine() const
+{
+	if (!Grapple.active())
+	{
+		const std::string& M = Fighters[0]->Actions.mode;
+		return M == "clinch" ? TEXT("Clinch") : M == "entering" ? TEXT("Entering the clinch") : TEXT("Standing");
+	}
+	static const TMap<FString, FString> Names = {{TEXT("half-guard"), TEXT("Half guard")}, {TEXT("turtle"), TEXT("Turtle")}, {TEXT("one-knee"), TEXT("One knee")},
+		{TEXT("rear-body-lock"), TEXT("Rear body lock")}, {TEXT("mount"), TEXT("Mount")}, {TEXT("knee-on-belly"), TEXT("Knee on belly")}, {TEXT("back-control"), TEXT("Back control")}};
+	const FString Pos = UTF8_TO_TCHAR(Grapple.position().c_str());
+	FString Line = Names.Contains(Pos) ? Names[Pos] : Pos;
+	// PF-08: half guard names the trapped leg (GRP-011: side 1 = left).
+	if (Pos == TEXT("half-guard")) Line += Grapple.side == 1 ? TEXT(" (left leg trapped)") : TEXT(" (right leg trapped)");
+	Line += Grapple.top == 0 ? TEXT(" \u00B7 you are on top") : TEXT(" \u00B7 you are underneath");
+	return Line;
+}
+
+void ATTTCGameMode::StepRules(double Dt, ATTTCPlayerController* PC)
+{
+	FTTTCTouchState& T = *PC->Touch;
+	ATTTCFighter& Me = *Fighters[0];
+	ATTTCFighter& Opp = *Fighters[1];
+	const Vec3 P0 = Me.PelvisWeb(), P1 = Opp.PelvisWeb();
+	const double Gap = (P1 - P0).flat().length();
+	const bool bGround = Grapple.active();
+
+	// Player stick: dead zone, gesture, then screen-relative movement (camera.ts).
+	const Stick S = stickVector(T.Stick.X, T.Stick.Y);
+	const std::string Gesture = stickGesture(S.x, S.z);
+	const FVector CamBack = -CameraActor->GetActorForwardVector();
+	const Vec3 Back = TTTCConvert::DirFromUE(CamBack);
+	const double ViewYaw = std::atan2(Back.x, Back.z);
+	const bool bTied = Me.Actions.mode == "clinch";
+	Input2 Move{0, 0};
+	if (!bGround) Move = combatMovement({S.x, S.z}, P0, P1, bTied, ViewYaw);
+
+	// Strike buttons and knob taps.
+	const int Toward = sideForView(combatAzimuth(P0, P1), ViewYaw);
+	for (const FTTTCTouchState::FPress& Pr : T.Presses)
+		Me.Actions.press(TCHAR_TO_UTF8(*Pr.Action), attackGesture(S.x, S.z, Toward), Pr.bHeld);
+	T.Presses.Reset();
+	const bool bClinchReady = !bGround && Me.Actions.mode == "free" && Gap <= 1.22;
+	if (T.KnobTaps)
+	{
+		// PF-16: one tap clinches when the knob is green; two taps let go; three open the
+		// ground choice (stand-in: switch the favourite between mount and knee on belly).
+		if (T.KnobTaps == 1 && bClinchReady) Me.Actions.press("clinch");
+		else if (T.KnobTaps == 2 && Me.Actions.mode == "clinch") { Me.Actions.press("clinch"); Me.Actions.press("clinch"); }
+		else if (T.KnobTaps == 3) Grapple.setAdvanced(Grapple.advanced == AdvancedGround::Mount ? AdvancedGround::KneeOnBelly : AdvancedGround::Mount);
+		T.KnobTaps = 0;
+	}
+
+	// Opponent.
+	FVector2D AiStick; FString AiPress; bool bAiDown = false, bAiUp = false;
+	OpponentIntent(Dt, AiStick, AiPress, bAiDown, bAiUp);
+	if (!AiPress.IsEmpty()) Opp.Actions.press(TCHAR_TO_UTF8(*AiPress));
+
+	Me.Actions.update(Dt, Gap, !bGround);
+	Opp.Actions.update(Dt, Gap, !bGround);
+
+	// Grappling (grapple.ts): standing takedowns from the clinch, then the ground ladder.
+	std::array<IntentFlags, 2> In;
+	In[0].down = Gesture == "down"; In[0].up = Gesture == "up"; In[0].striking = !Me.Actions.punch.empty();
+	In[1].down = bAiDown; In[1].up = bAiUp; In[1].striking = !Opp.Actions.punch.empty();
+	if (bGround && Grapple.bottom() == 0 && Gesture == "guard")
+	{
+		const GroundMotion GM = groundMotionIntent(S.x, S.z, P1.x - P0.x, P1.z - P0.z, false, Gesture, In[0].striking, Grapple.position());
+		In[0].groundDefense = GM.defense;
+	}
+	if (!bGround)
+	{
+		const bool bTie = bTied || Opp.Actions.mode == "clinch";
+		if (Grapple.updateStanding(Dt, Me.Actions.close, In, bTie)) { Me.Actions = tttc::Actions(); Opp.Actions = tttc::Actions(); }
+		T.bLoadRing = bTie && In[0].down; T.LoadRing = (float)FMath::Min(1.0, Grapple.shot[0] / TAKEDOWN_SECONDS);
+	}
+	else
+	{
+		if (Grapple.updateGround(Dt, In, bDamageThisStep)) { Me.Actions = tttc::Actions(); Opp.Actions = tttc::Actions(); }
+		T.bLoadRing = Grapple.bottom() == 0 && In[0].up; T.LoadRing = (float)FMath::Min(1.0, Grapple.progress / ESCAPE_SECONDS);
+	}
+	bDamageThisStep = false;
+
+	// Drive both fighters.
+	for (int32 I = 0; I < 2; I++)
+	{
+		ATTTCFighter& F = *Fighters[I];
+		ATTTCFighter& O = *Fighters[1 - I];
+		FTTTCDriveInput D;
+		D.OpponentPelvis = O.PelvisWeb();
+		D.OpponentHead = O.PartWeb(TEXT("head"));
+		D.bGrounded = Grapple.active();
+		D.Move = I == 0 ? Vec3(Move.x, 0, Move.z) : Vec3(AiStick.X, 0, AiStick.Y);
+		if (D.bGrounded) D.Move = Vec3();
+		F.Drive((float)Dt, D);
+	}
+
+	// Strikes that touched: practice health (impact.ts) with the ground damage scale.
+	for (int32 I = 0; I < 2; I++)
+	{
+		ATTTCFighter& F = *Fighters[I];
+		for (const ATTTCFighter::FStrikeContact& C : F.PendingContacts)
+		{
+			const FString Target = C.Target.ToString();
+			const std::string Zone = Target.Contains(TEXT("head")) || Target.Contains(TEXT("neck")) ? "head" : "body";
+			const double Amount = baseStrikeDamage(F.Actions.punch) * (Grapple.active() ? Grapple.damageScale(I) : 1.0);
+			if (Health.land(I, F.Actions.count, Zone, Amount))
+			{
+				bDamageThisStep = true;
+				if (Grapple.active() && I == Grapple.top) Grapple.noteBottomHit();
+			}
+		}
+		F.PendingContacts.Reset();
+	}
+	Health.tick(Dt);
+	for (int32 I = 0; I < 2; I++)
+	{
+		ATTTCFighter& F = *Fighters[I];
+		if (Health.grounded[I] && !F.bKnockedDown) { F.SetKnockedDown(true); Match->down(I, 1 - I); Grapple.reset(); }
+		else if (F.bKnockedDown && Health.canRise(I) && Health.health[I] >= Health.maxHP[I] * .3) { Health.ready(I); F.SetKnockedDown(false); }
+	}
+
+	// Referee (arena-rules.ts), kept out of the camera's line (REF-001).
+	if (RefereeActor)
+	{
+		Referee.view = TTTCConvert::FromUE(CameraActor->GetActorLocation()).flat();
+		Referee.update(Dt, {P0, P1}, {Health.grounded[0], Health.grounded[1]}, Radius);
+		RefereeActor->SetActorLocation(TTTCConvert::ToUE(Referee.position) + FVector(0, 0, 90));
+	}
+}
+
+void ATTTCGameMode::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	ATTTCPlayerController* PC = Cast<ATTTCPlayerController>(GetWorld()->GetFirstPlayerController());
+	if (!PC || Fighters.Num() < 2 || !CameraActor) return;
+	FTTTCTouchState& T = *PC->Touch;
+	if (T.bResetPressed) { T.bResetPressed = false; BuildMatch(); return; }
+	if (T.bPausePressed) { T.bPausePressed = false; bPaused = !bPaused; GetWorld()->GetFirstPlayerController()->SetPause(bPaused); }
+	if (T.bCameraPressed) { T.bCameraPressed = false; CameraActor->NextMode(); bSnapCamera = true; }
+	if (!bPaused)
+	{
+		Accumulator = FMath::Min(Accumulator + DeltaSeconds, .25);
+		while (Accumulator >= DT) { StepRules(DT, PC); Accumulator -= DT; }
+	}
+
+	// Camera (camera.ts / fitCamera) from the fighters' blocks.
+	if (CameraActor->Rig.mode == CameraMode::Orbit) CameraActor->OrbitBy(T.OrbitDrag);
+	T.OrbitDrag = 0;
+	CameraInputs In;
+	In.player = Fighters[0]->PelvisWeb();
+	In.opponent = Fighters[1]->PelvisWeb();
+	for (ATTTCFighter* F : Fighters) F->BodyPointsWeb(In.bodyPoints);
+	In.arenaRadius = Radius;
+	In.isGround = Grapple.active();
+	In.hasRefereeView = RefereeActor != nullptr;
+	In.refereePosition = Referee.position;
+	In.refereeFocus = (In.player + In.opponent) * .5;
+	In.hasEye = true;
+	In.eye.position = Fighters[0]->PartWeb(TEXT("head"));
+	In.eye.rotation = Fighters[0]->PartRotationWeb(TEXT("head"));
+	In.eye.fallback = (In.opponent - In.player).flat();
+	if (Grapple.active()) { In.eye.hasTarget = true; In.eye.target = Fighters[1]->PartWeb(TEXT("chest")); }
+	CameraActor->Apply(DeltaSeconds, bSnapCamera, In);
+	bSnapCamera = false;
+
+	// HUD.
+	T.Health[0] = Health.health[0] / Health.maxHP[0];
+	T.Health[1] = Health.health[1] / Health.maxHP[1];
+	T.Status = StatusLine();
+	T.Message = UTF8_TO_TCHAR(Health.last.c_str());
+	T.CameraName = CameraActor->ModeName();
+	const double Gap = (In.opponent - In.player).flat().length();
+	T.bKnobGreen = !Grapple.active() && Fighters[0]->Actions.mode == "free" && Gap <= 1.22;
+	T.KnobHint = Grapple.active() ? (Grapple.top == 0 ? TEXT("Hold down to advance, up to step back") : TEXT("Hold up to escape"))
+		: Fighters[0]->Actions.mode == "clinch" ? TEXT("Hold down: takedown \u00B7 two taps: let go")
+		: T.bKnobGreen ? TEXT("Tap: clinch") : TEXT("Get close to clinch");
+}

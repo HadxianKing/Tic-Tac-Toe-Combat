@@ -10,25 +10,25 @@ still needs its Unreal side before a player can use it on the phone.
 | PF-02 | Fighters count, 1 v 1 up to 10 v 11 | to do |
 | PF-03 | Customize roster: pick, preview (front, side, back, zoom), mix and apply opponents | to do |
 | PF-04 | Arena size, lives, teams, referee and referee chaos switches | rules ported (lives, teams); setup screen to do |
-| PF-05 | Reset and Play / Pause buttons | to do |
+| PF-05 | Reset and Play / Pause buttons | Reset and Pause buttons scaffolded |
 | PF-06 | Opponent behaviour picker (passive, pressure, grappler and the rest) | to do |
-| PF-07 | Health bars for you and your target, practice status and hit messages | to do |
-| PF-08 | Status line names the ground position and whether you are on top, and which leg is trapped in half guard | ground positions ported; status line to do |
+| PF-07 | Health bars for you and your target, practice status and hit messages | health bars and hit message scaffolded |
+| PF-08 | Status line names the ground position and whether you are on top, and which leg is trapped in half guard | status line scaffolded (position, top or bottom, trapped leg) |
 | PF-09 | Target referee button, referee health and drain, referee messages | to do |
-| PF-10 | Six camera views: Arcade, Ref cam, Cinematic, Fixed (close), Manual orbit, Fighter POV | camera maths ported; six views to do |
-| PF-11 | Reset camera button | to do |
+| PF-10 | Six camera views: Arcade, Ref cam, Cinematic, Fixed (close), Manual orbit, Fighter POV | six views scaffolded (camera button cycles them) |
+| PF-11 | Reset camera button | Reset scaffolded |
 | PF-12 | Ref cam fits both fighters, feet to head, and stays inside the cage | to do |
 | PF-13 | Fighter POV follows your head, looks at the opponent on the ground and never flips | POV maths ported; view to do |
 | PF-14 | Referee keeps out of the camera's line and fades when he would block it | referee path ported; fade to do |
-| PF-15 | Joystick moves your fighter, with dead zone and proportional speed | to do |
-| PF-16 | Clinch on the joystick knob: it turns green in clinch range; one tap clinches, then one tap does what the knob reads, two taps let go, three taps open the grip or ground menu | to do |
-| PF-17 | Knob hint line under the joystick says what the knob does now | to do |
-| PF-18 | Green load ring round the joystick while you pull down for a takedown, and while escaping or reversing on the ground | to do |
-| PF-19 | Jab, cross, lead hook and rear hook buttons, with head or body by joystick direction | to do |
-| PF-20 | Lead and rear kick buttons: low, body and head kicks by joystick direction; head kicks travel at jaw height | to do |
-| PF-21 | Hold a punch for the long-extension version (stiff jab, stiff cross); leaping attacks on the forward diagonal | to do |
+| PF-15 | Joystick moves your fighter, with dead zone and proportional speed | joystick with dead zone scaffolded |
+| PF-16 | Clinch on the joystick knob: it turns green in clinch range; one tap clinches, then one tap does what the knob reads, two taps let go, three taps open the grip or ground menu | knob taps scaffolded (1 clinch, 2 let go, 3 ground choice) |
+| PF-17 | Knob hint line under the joystick says what the knob does now | knob hint scaffolded |
+| PF-18 | Green load ring round the joystick while you pull down for a takedown, and while escaping or reversing on the ground | load ring scaffolded |
+| PF-19 | Jab, cross, lead hook and rear hook buttons, with head or body by joystick direction | buttons scaffolded; head or body by stick ported |
+| PF-20 | Lead and rear kick buttons: low, body and head kicks by joystick direction; head kicks travel at jaw height | kick buttons scaffolded; low, body, head by stick ported |
+| PF-21 | Hold a punch for the long-extension version (stiff jab, stiff cross); leaping attacks on the forward diagonal | hold for long versions scaffolded and ported |
 | PF-22 | Range assist: a slightly long jab or cross steps in and lands | to do |
-| PF-23 | Close range turns punches into elbows and kicks into knees, in and out of the clinch | to do |
+| PF-23 | Close range turns punches into elbows and kicks into knees, in and out of the clinch | elbow and knee switch ported |
 | PF-24 | Guard on the diagonals, with real blocking | to do |
 | PF-25 | Game controller support with remappable buttons | to do |
 | PF-26 | Clinch entry, push off, framing and release, with grips (collar tie, double collar, underhooks, crossface and more) | to do |
@@ -45,7 +45,7 @@ still needs its Unreal side before a player can use it on the phone.
 | PF-37 | Bottom fighter escapes, stands up, reverses, covers or holds | rules ported |
 | PF-38 | No body part goes inside the other fighter, and the pair never goes through the cage | to do |
 | PF-39 | Wall assist on escapes and the referee's stand-up after inactivity | rules ported (wall assist, inactivity) |
-| PF-40 | Knockdowns, getting back up, and recovery while the other fighter keeps moving | to do |
+| PF-40 | Knockdowns, getting back up, and recovery while the other fighter keeps moving | knockdown and recovery rules ported; limp knockdown scaffolded |
 | PF-41 | Referee breaks stalemates, separates fighters and calls the next downed fighter | referee rules ported |
 | PF-42 | Arcade referee with health, blast and five-second down | arcade official ported |
 | PF-43 | Crowd of up to 20 fighters picking their own targets | target picking ported; crowd to do |
@@ -59,7 +59,7 @@ still needs its Unreal side before a player can use it on the phone.
 | PF-51 | Technique library with favourites | to do |
 | PF-52 | Academy lessons and the read-aloud controls guide | to do |
 | PF-53 | Spectator stands, crowd sound and volume; the crowd reacts to takedowns and knockouts | to do |
-| PF-54 | Octagon cage with fence collision | to do |
+| PF-54 | Octagon cage with fence collision | octagon fence collision scaffolded |
 | PF-55 | Record the game to a video | to do |
 | PF-56 | Motion preview and full-body rig retarget | to do |
 | PF-57 | Physics panel: speed, single step, push test and release | to do |

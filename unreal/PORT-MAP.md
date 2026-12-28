@@ -3,7 +3,7 @@
 Source: `simulator/` on `review/hero-body-approval` at 43d789b (the merged build the
 live game moves to). The web game stays where it is; this folder only adds the
 Unreal project. Status: **ported** = in C++ and checked by `core-tests`,
-**scaffolded** = Unreal code written, needs a Mac build to check, **to do** = not started.
+**scaffolded** = Unreal code written but not yet compiled (that needs a Mac with Unreal), **to do** = not started.
 
 ## 1. Carries over as data (numbers kept exactly)
 
@@ -19,7 +19,7 @@ Unreal project. Status: **ported** = in C++ and checked by `core-tests`,
 | public/models/*.glb, likeness-colors.bin, likeness-shorts.png | Fighter bodies, your likeness paint | imported with Content/Python/import_fighters.py | to do |
 | public/motions/*.vrma | Walk, run, idle, punch clips | retargeted in Unreal (IK Retargeter) | to do |
 | FEATURE-REGISTER.json, PLAYER-FEATURES.md | Feature list (63 rows) | unreal/PLAYER-FEATURES-UNREAL.md | started (below) |
-| lab.test.ts (189 tests) | The behaviour spec | core-tests (same test names) | 26 ported |
+| lab.test.ts (189 tests) | The behaviour spec | core-tests (same test names) | 30 ported, plus golden traces |
 
 ## 2. Ported line by line to engine-free C++ (TTTCCore/)
 
@@ -33,8 +33,11 @@ the web tests. Unreal compiles the same files into the game.
 | grapple.ts (ground state machine) | 7 KB | ported, tests pass |
 | arena-rules.ts (match, referee, arcade official) | 9 KB | ported, tests pass |
 | camera.ts (six views, screen-relative stick, clinch side) | 7 KB | ported, tests pass |
-| actions.ts, combinations.ts, gamepad.ts | 9 KB | to do |
-| impact.ts, defense.ts, official*.ts, melee-contact.ts | ~12 KB | to do |
+| actions.ts | 7 KB | ported, golden checks pass |
+| combinations.ts, gamepad.ts | 9 KB | to do |
+| impact.ts (health, knockdowns, swept contact), strike damage | 3 KB | ported, tests pass |
+| main.ts fitCamera (six camera views) | 3 KB | ported (TTTCCameraRig), framing test passes |
+| defense.ts guard, official*.ts, melee-contact.ts | ~10 KB | to do |
 | skeleton/ (rig, drive, clip, moves, hit volumes) | 72 KB | to do |
 | grapple-poses.ts, recovery.ts, gait.ts, body-volumes.ts | ~35 KB | to do |
 | vendor LimbKinematics.js (two-bone IK), FighterAI.js | 21 KB, MIT | to do |
@@ -45,11 +48,13 @@ the web tests. Unreal compiles the same files into the game.
 
 | Web piece | Unreal replacement | Status |
 |---|---|---|
-| cannon-es ragdoll (vendor RagdollFighter.js: 17 boxes, cone-twist joints) | Chaos physics bodies and constraints built from the same table | to do |
-| MMAStrikerStyle.js (90 KB force-driven stance and strikes) | Physical Animation + the ported drive | to do; numbers need retuning in Chaos |
+| cannon-es ragdoll (vendor RagdollFighter.js: 17 boxes, cone-twist joints) | Chaos bodies and constraints built from ragdoll.json (Game/TTTCFighter) | scaffolded |
+| MMAStrikerStyle.js (90 KB force-driven stance and strikes) | Stand-in drive in TTTCFighter (upright, walk, feet, strike to target); the real port replaces it | stand-in scaffolded; port to do, numbers need retuning in Chaos |
 | Rapier rig | dropped (diagnostic only in the web game) | n/a |
-| three.js scene, lights, materials | Unreal mobile renderer, materials | scaffolded config |
-| index.html HUD, joystick, knob, buttons (main.ts 73 KB) | Native touch controls (UMG/Slate) | to do |
+| three.js scene, octagon, lights | Game/TTTCArenaActor (mat, eight fence panels at the web positions, sun and sky) | scaffolded |
+| Six camera views | Game/TTTCCameraActor using TTTCCameraRig | scaffolded |
+| index.html HUD, joystick, knob, buttons (main.ts 73 KB) | Game/STTTCTouchControls (native Slate: joystick, knob taps, six strike buttons with hold, camera/reset/pause, health bars, status line, knob hint) | scaffolded |
+| Duel loop (core.ts) | Game/TTTCGameMode: 1/120 s rules step, grappling, health, referee, camera; stand-in opponent | scaffolded |
 | Setup menus, roster customiser, character studio | Unreal menus | to do |
 | arena-audio.ts | Unreal audio | to do |
 | gameplay-recorder.ts (video) | iOS ReplayKit | to do |

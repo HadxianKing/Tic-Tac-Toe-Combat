@@ -1,0 +1,54 @@
+#pragma once
+// The duel (web core.ts createLab, 1 v 1): builds the octagon, two physics fighters,
+// the referee and the camera, then steps the ported rules every 1/120 s, as the web game does.
+#include "CoreMinimal.h"
+#include "GameFramework/GameModeBase.h"
+#include "TTTCGameData.h"
+#include "TTTCCore/TTTCGrapple.h"
+#include "TTTCCore/TTTCArena.h"
+#include "TTTCCore/TTTCImpact.h"
+#include <memory>
+#include "TTTCGameMode.generated.h"
+
+class ATTTCFighter;
+class ATTTCArenaActor;
+class ATTTCCameraActor;
+class ATTTCPlayerController;
+class UStaticMeshComponent;
+
+UCLASS(Config = Game)
+class TTTCOMBAT_API ATTTCGameMode : public AGameModeBase
+{
+	GENERATED_BODY()
+public:
+	ATTTCGameMode();
+	virtual void StartPlay() override;
+	virtual void Tick(float DeltaSeconds) override;
+
+	// Setup (PF-04); the setup screen comes later, these are its defaults.
+	UPROPERTY(EditAnywhere, Config, Category = "TTTC") FString ArenaSize = TEXT("medium");
+	UPROPERTY(EditAnywhere, Config, Category = "TTTC") int32 Lives = 0;
+	UPROPERTY(EditAnywhere, Config, Category = "TTTC") bool bReferee = true;
+
+private:
+	void BuildMatch();
+	void ClearMatch();
+	void StepRules(double Dt, ATTTCPlayerController* PC);
+	void OpponentIntent(double Dt, FVector2D& OutStick, FString& OutPress, bool& bOutDown, bool& bOutUp);
+	FString StatusLine() const;
+
+	FTTTCRagdollData Ragdoll;
+	UPROPERTY() TArray<TObjectPtr<ATTTCFighter>> Fighters;
+	UPROPERTY() TObjectPtr<ATTTCArenaActor> Arena;
+	UPROPERTY() TObjectPtr<ATTTCCameraActor> CameraActor;
+	UPROPERTY() TObjectPtr<AActor> RefereeActor;
+	UPROPERTY() TObjectPtr<class UStaticMesh> CylinderMesh;
+
+	tttc::Grapple Grapple;
+	std::unique_ptr<tttc::ArenaMatch> Match;
+	tttc::RefereePolicy Referee;
+	tttc::PracticeHealth Health;
+	double Radius = 3.5, Accumulator = 0, AiClock = 0, AiNextAttack = 1.2;
+	bool bPaused = false, bSnapCamera = true, bDamageThisStep = false;
+	uint32 AiSeed = 0x9e3779b9;
+};
