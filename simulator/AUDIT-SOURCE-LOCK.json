@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "eea40a2fe5a1fd77bfabb9886ac3476476364b82",
+  "registerBlob": "f4828a88faaa6e8c648b0209cb3339f00862a760",
   "files": [
     {
       "path": "academy.ts",
@@ -127,7 +127,7 @@
     },
     {
       "path": "browser-test.mjs",
-      "blob": "4e498d2c65a3ce09cc168a0612179c314d79eafe",
+      "blob": "98ee0e83eeb053880d97ec9d710dcf6dc004d5fa",
       "features": [
         "Q01",
         "Q06",
@@ -182,12 +182,13 @@
     },
     {
       "path": "celebrations.ts",
-      "blob": "9db342e661606f43dd7bd63c0474fc27c42593e8",
+      "blob": "19e1d3b1ba195b2916bd385396fe2cab0d5ed238",
       "features": [
         "A06",
         "V07",
         "V08",
-        "V15"
+        "V15",
+        "V20"
       ]
     },
     {
@@ -507,7 +508,7 @@
     },
     {
       "path": "index.html",
-      "blob": "4c2b68d62515b683e7d342dfd575789b98424b3f",
+      "blob": "ad01124e80247a5f0d0c53ca26107d63462493d1",
       "features": [
         "C03",
         "C08",
@@ -519,12 +520,13 @@
         "U02",
         "U03",
         "V03",
-        "V15"
+        "V15",
+        "V20"
       ]
     },
     {
       "path": "lab.test.ts",
-      "blob": "033c268bc7ae61e27ecd44731131f14c78041595",
+      "blob": "759fccf688515b369eed9f108b684a90734d6e6f",
       "features": [
         "Q01",
         "Q03",
@@ -546,8 +548,22 @@
       ]
     },
     {
+      "path": "looks-record.mjs",
+      "blob": "4f25bc057dc4b712989b22b8165259e64dd3f57b",
+      "features": [
+        "V20"
+      ]
+    },
+    {
+      "path": "looks.ts",
+      "blob": "f218287d6ef067d4f2d5fbd797c0c2bfb0edf544",
+      "features": [
+        "V20"
+      ]
+    },
+    {
       "path": "main.ts",
-      "blob": "27425ea05c6023e3ef2674ef2196bb645a8704be",
+      "blob": "54f4191585953c79338debc6c2e9b194043aa00e",
       "features": [
         "A03",
         "A05",
@@ -584,7 +600,8 @@
         "V01",
         "V03",
         "V08",
-        "V15"
+        "V15",
+        "V20"
       ]
     },
     {
@@ -666,12 +683,13 @@
     },
     {
       "path": "profiles.ts",
-      "blob": "821baf75274a28d6673ace0fb392dfd3b558e591",
+      "blob": "6d5af214430033a61ae66eeca040ec890bc93d0f",
       "features": [
         "A01",
         "A04",
         "A05",
-        "M05"
+        "M05",
+        "V20"
       ]
     },
     {
@@ -720,15 +738,16 @@
     },
     {
       "path": "roster-anatomy.ts",
-      "blob": "adb325703483ee7138f6d09db427c36358b46006",
+      "blob": "9e134c6708138423d191e137d0d05877ddfd5fb8",
       "features": [
         "V01",
-        "V03"
+        "V03",
+        "V20"
       ]
     },
     {
       "path": "roster-customizer-test.mjs",
-      "blob": "e30d2002fff538f8d02fd9132e13af471d37d2cd",
+      "blob": "6307cf3af4ff12b0deee57a51cb5ec445ae45eea",
       "features": [
         "Q06"
       ]
@@ -825,11 +844,12 @@
     },
     {
       "path": "skins.ts",
-      "blob": "10dbd90bdae36f8e38a485f459a89d5e8d09e3fd",
+      "blob": "689cacef440956c744a34fc1176cd1eb3b38946c",
       "features": [
         "M09",
         "V01",
-        "V02"
+        "V02",
+        "V20"
       ]
     },
     {

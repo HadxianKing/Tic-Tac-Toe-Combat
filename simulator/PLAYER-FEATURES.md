@@ -22,7 +22,7 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 |---|---|---|---|
 | PF-01 | Setup | Mode picker: Play, Watch, MMA series and the other game modes | ui:gameMode; lab:AUD-M01 canonical match routing |
 | PF-02 | Setup | Fighters count, 1 v 1 up to 10 v 11 | ui:crowdCount; lab:crowd roster sizes |
-| PF-03 | Setup | Customize roster: pick, preview (front, side, back, zoom), mix and apply opponents | ui:editRoster; ui:rosterRows; ui:applyRoster; ui:mixRoster |
+| PF-03 | Setup | Customize roster: pick, preview (front, side, back, zoom), make all random and apply opponents; tap any fighter's card to see it in the preview | ui:countRows; ui:rosterRows; ui:applyRoster; ui:mixRoster |
 | PF-04 | Setup | Arena size, lives, teams, referee and referee chaos switches | ui:arenaSize; ui:matchLives; ui:matchTeams; ui:referee; ui:arcadeReferee; lab:three-life match, teams |
 | PF-05 | Setup | Reset and Play / Pause buttons | ui:load; ui:play; ui:stop |
 | PF-06 | Setup | Opponent behaviour picker (passive, pressure, grappler and the rest) | ui:ai; lab:profiles distinguish tactics |
@@ -88,6 +88,9 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-66 | Defense | Pulling back defends with a mix of blocks, parries, slips and rolls picked by the strike coming in (straights slip and parry, hooks roll, body shots and kicks block); any defense can meet any strike | lab:DEF-001 every defense can meet every strike; lab:DEF-004 a slip or roll moves the head off the line |
 | PF-67 | Defense | Timing matters: pulling back just as a strike starts reads it (more slips, rolls and parries that work); holding the guard for seconds shells up and mostly blocks | lab:DEF-002 pulling back just before the strike is a read |
 | PF-68 | Defense | Defense can fail: combinations tire it out and chain into sequences (slip then roll, block then roll), a failed slip or roll gets hit clean, a parry takes no damage; the status line names the defense | lab:DEF-003 strikes in quick succession tire the defense; lab:DEF-005 crowd: pulling back defends with real geometry |
+| PF-80 | Setup | Every opponent is dressed for his style (boxing trunks, Muay Thai shorts and ankle wraps, wrestling singlet and shoes, rash guard, kickboxing pants, spats) and has his own skin tone, hair, beard, eye colour and face shape | lab:LOOK-001 each opponent is dressed for his style |
+| PF-81 | Setup | A new random lineup of styles and looks every match; you stay player 1; fighters picked in Customize for a size stay for that size until you make them random again | lab:LOOK-002 a random lineup each match keeps you as player 1 |
+| PF-82 | Setup | The Fighters button opens a list of sizes, each with its own Customize: tap a size to play it, or Customize to pick the fighters for that size | ui:countPicker; ui:countPanel; ui:countRows; browser:Fighters sheet |
 
 ## Retired on purpose
 

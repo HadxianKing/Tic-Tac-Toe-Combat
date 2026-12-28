@@ -119,7 +119,7 @@ try{
   await touch.detach();
  }
  await page.locator('#skinPanel').evaluate(e=>e.open=true);
- assert.equal(await page.locator('#redSkin option').count(),11);assert.equal(await page.locator('#blueSkin option').count(),11);
+ assert.equal(await page.locator('#redSkin option').count(),11);assert.equal(await page.locator('#blueSkin option').count(),12,'ten styles, All skins and Random mix');
  await page.selectOption('#redSkin','boxer');await page.selectOption('#blueSkin','topknot');
  await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.skins.join(',')==='boxer,topknot');
  await page.selectOption('#engine','cannon');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.engine==='cannon'&&window.__TTTC_STATE__().metrics.skins.join(',')==='boxer,topknot');
@@ -262,5 +262,14 @@ try{
 
  await page.locator('#academyPanel').evaluate(e=>e.open=true);await page.waitForFunction(()=>document.querySelector('#guideText').textContent.includes('standing striking-range'));await page.locator('#guideNext').click();await page.waitForFunction(()=>document.querySelector('#guideText').textContent.includes('Button 1'));await page.locator('#guideStop').click();assert.ok((await page.locator('#guideStatus').textContent()).includes('stopped'));await page.locator('#lessonStart').click();await page.waitForFunction(()=>!document.querySelector('#lessonHud').hidden);await page.locator('#lessonEnd').click();assert.ok(await page.locator('#lessonHud').isHidden());
  const arenaState=(await state()).arena;assert.equal(arenaState.panels,8);assert.equal(arenaState.paddedPosts,8);assert.equal(arenaState.topPads,8);assert.equal(arenaState.spectators,480);await page.locator('#arenaPanel').evaluate(e=>e.open=true);await page.locator('#arenaAudience').uncheck();assert.equal((await state()).arena.audience,false);await page.locator('#arenaAudience').check();assert.equal((await state()).arena.audience,true);await page.locator('#arenaSound').check();await page.waitForFunction(()=>window.__TTTC_STATE__().audience.sound||document.querySelector('#arenaSoundStatus').textContent.includes('unavailable'));await page.locator('#arenaSound').uncheck();await page.locator('#fighterVisualPanel').evaluate(e=>e.open=true);const beforeStyle=(await state()).metrics;await page.selectOption('#fighterVisual','athletic');await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.visualStyle==='athletic');assert.deepEqual((await state()).metrics.positions,beforeStyle.positions);await page.screenshot({path:'original-athletic-fighter-preview.png'});await page.selectOption('#fighterVisual','arcade');await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.visualStyle==='arcade');assert.deepEqual(errors,[]);
+ // LOOK-003 Fighters sheet: each size has its own Customize; a tap on any card shows that fighter.
+ await page.locator('#skinPanel').evaluate(e=>e.open=true);await page.selectOption('#blueSkin','random');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.skins.slice(1).every(id=>id.startsWith('look:')),{},{timeout:60000});await page.locator('#skinPanel').evaluate(e=>e.open=false);
+ await page.locator('#countPicker').click();await page.waitForFunction(()=>document.querySelector('#countPanel').open&&document.querySelectorAll('#countRows .countRow').length===21);
+ await page.getByRole('button',{name:'2 v 2 · 4 · customize',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('#countPanel').open&&document.querySelector('#rosterPanel').open&&document.querySelectorAll('.rosterCard').length===4);
+ assert.equal(await page.locator('#crowdCount').inputValue(),'3');assert.equal(await page.getByLabel('Fighter 2 appearance',{exact:true}).inputValue(),'random');
+ await page.locator('.rosterCard[data-slot="2"] .rosterName').click();await page.waitForFunction(()=>document.querySelector('.rosterCard[data-slot="2"]').classList.contains('selected')&&document.querySelector('#rosterPreviewStatus').dataset.slot==='2');
+ await page.locator('#closeRoster').click();await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.count===4,{},{timeout:60000});
+ {const m=(await state()).metrics;assert.ok(m.skins.slice(1).every(id=>id.startsWith('look:')),'random lineup');assert.equal(new Set(m.skins.slice(1)).size,3);}
+ console.log('Fighters sheet: per-size Customize, card tap selects the fighter, random lineup passed.');
  console.log('Browser acceptance: two simultaneous touch pointers, movement during jab, elbow buttons, portrait/landscape, both engines, framing, Arcade/Cinematic/fixed/orbit and side-lock controls; four-direction joystick no-scroll checks passed.');
 }finally{await browser.close();}

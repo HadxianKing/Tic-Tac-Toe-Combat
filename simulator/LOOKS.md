@@ -1,0 +1,46 @@
+# Opponent looks and random lineups (LOOK-001 to LOOK-004)
+
+Asked by King on 2026-12-28 after a 20 v 20 where every opponent looked the same.
+
+## What was wrong
+Fighting styles already existed (profiles.ts, ten styles keyed by skin id), but the
+Opponent picker defaulted to Classic and a crowd match used that one skin for every
+opponent. So twenty opponents were twenty Classic fighters with the same body,
+colours and Balanced MMA behaviour.
+
+## What it does now
+- **Dressed by style (looks.ts, roster-anatomy.ts).** Each style has gear painted on the
+  shared Model A body: MMA shorts or shorts over spats, boxing trunks with a high
+  contrast waistband, wrist wraps and coloured gloves, Muay Thai shorts with a wide
+  band, ankle wraps and arm bands, kickboxing pants with a side stripe and cuffs, a
+  wrestling singlet with straps and wrestling shoes, a rash guard with sleeves.
+- **Own look per fighter.** A generated id `look:<style>:<seed>` decodes, always the same
+  way, to a skin tone (10), hair colour, haircut (shaved, buzz, fade, undercut, crew,
+  mohawk, high top, bleached), beard, eye colour, glove, trim and wrap colours, and a
+  face shape (jaw, chin, nose, cheek, brow), applied as smooth millimetre offsets on
+  the head only (eyes and body untouched). Styles named after a look keep it (Topknot,
+  Undercut, Chinstrap, Mustache) and vary the rest. All looks are original.
+- **Behaviour follows the style.** `baseStyle(id)` maps a look id back to its style, so
+  profiles and celebrations are the same as the preset style.
+- **Random lineup (main.ts, `resolveLineup`).** Player 1 is always the player's own
+  fighter. Every other slot set to Random gets a new style and look each match, every
+  style once before any repeats. Random mix is the Opponent picker's default; picking
+  one fighter there puts that exact fighter in every opponent slot.
+- **Fighters sheet.** The Fighters button opens a list of sizes. Tapping a size plays it;
+  `Customize ›` beside it picks that size and opens Customize. Fighters picked there
+  are saved for that size only and stay every time it is played; Make all random
+  then Apply puts that size back to random. Sizes never customized stay random.
+  Saved lineups from before (tttc-rosters-v1) mostly were filled in automatically, so
+  their opponents start as Random (tttc-rosters-v2).
+- **Customize cards.** Tapping anywhere on a fighter's card selects it and shows it in
+  the preview (before, only the View 3D button did).
+
+## Unreal port notes (unreal/ios-port)
+- Port `looks.ts` as data plus the mulberry32 generator: same tables, same seed
+  decoding, so a lineup id means the same fighter in both games.
+- Gear is vertex-colour painting by bone region (spine/breast/pelvis/clavicle/shoulder,
+  upperarm, lowerarm01, lowerarm02, upperleg, lowerleg, foot/toe) and height bands in
+  roster-anatomy.ts; a material with region masks can do the same.
+- Face shape: five offsets by head-space position (see the LOOK-001 face pass), skipped
+  for vertices weighted to the eye bones.
+- UI: the Fighters sheet (size row plus Customize) and the per-size saved lineup rule.

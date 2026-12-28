@@ -1496,3 +1496,50 @@ test('DEF-005 crowd: pulling back defends with real geometry, strikes still land
  assert.ok(Object.keys(o).some(k=>k.endsWith('-fail:landed')),'failed defenses get hit');
  assert.deepEqual(again.m.defense.player.outcomes,o,'same fight, same defenses');assert.equal(again.clean,guarded.clean);assert.ok(guarded.parries>0,'some strikes were parried');
 });
+
+import {lookAppearance,lookId,parseLook,baseStyle,resolveLineup,shuffledStyles,STYLE_IDS,RANDOM,mulberry32} from './looks';
+import {defaultCelebration} from './celebrations';
+test('LOOK-001 each opponent is dressed for his style with his own skin, hair, beard, eyes and face',async()=>{
+ const bytes=readFileSync(new URL('./public/'+ANATOMY_ASSETS.base.path,import.meta.url));
+ const {scene}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
+ const source={root:scene,cal:calibrateAnatomy(scene),identity:'Model A',modelHash:'base-hash'};
+ const native=(r:T.Object3D)=>{let m:T.SkinnedMesh|undefined;r.traverse(x=>{if(x instanceof T.SkinnedMesh)m=x;});return m!;};
+ const gearOf:Record<string,string[]>={classic:['mma','spats'],boxer:['boxing'],'muay-thai':['thai'],kickboxer:['kick-pants'],bjj:['rashguard'],wrestler:['singlet'],topknot:['thai','mma'],undercut:['boxing'],chinstrap:['rashguard','singlet'],mustache:['mma','spats']};
+ // Same id, same look; ids round-trip; behaviour and celebration follow the style.
+ const a=lookAppearance(lookId('wrestler',12345))!,b=lookAppearance(lookId('wrestler',12345))!;assert.deepEqual(a,b);assert.deepEqual(parseLook(lookId('muay-thai',77)),{style:'muay-thai',seed:77});
+ assert.equal(parseLook('look:robot:1'),null);assert.equal(baseStyle(lookId('bjj',5)),'bjj');assert.equal(profileFor(lookId('wrestler',9)),profileFor('wrestler'));assert.equal(defaultCelebration(lookId('boxer',3)),defaultCelebration('boxer'));
+ assert.equal(skinById(lookId('boxer',3)).id,lookId('boxer',3));assert.equal(skinById('wrestler').gear,'singlet');assert.equal(skinById('boxer').gear,'boxing');
+ const ids=STYLE_IDS.flatMap(s=>[1,2].map(k=>lookId(s,k*7919+s.length)));const looks=ids.map(id=>skinById(id));
+ for(const l of looks){const s=baseStyle(l.id);assert.ok(gearOf[s].includes(l.gear!),s+' wears '+l.gear);assert.ok(l.face&&Object.values(l.face).every(v=>Math.abs(v)<=1));if(s==='topknot')assert.equal(l.style,'SAMURAI_TOPKNOT');if(s==='chinstrap')assert.equal(l.beard,'DAGESTANI_CHINSTRAP');}
+ // A crowd of the same style still varies.
+ const crowd=Array.from({length:12},(_,k)=>skinById(lookId('wrestler',1000+k)));for(const key of ['skin','hair','style','beard','shorts'] as const)assert.ok(new Set(crowd.map(c=>c[key])).size>=3,'wrestlers vary in '+key);
+ const original=native(scene).geometry.getAttribute('position'),signatures=new Set<string>();
+ for(const [k,l] of looks.entries()){
+  const v=deriveRosterAnatomy(source,l,k+1),m=native(v.root),g=m.geometry,p=g.getAttribute('position'),color=g.getAttribute('color');
+  assert.ok(Array.from(color.array).every(Number.isFinite)&&Array.from(p.array).every(Number.isFinite));assert.equal(v.root.userData.rosterAppearance.gear,l.gear);
+  signatures.add(Array.from(color.array).reduce((sum,c,j)=>sum+c*(1+j%11),0).toFixed(5));
+  // Face shape moves only the head, a few millimetres at most, and never the eyes or the body.
+  let moved=0;const bones=m.skeleton.bones;for(let j=0;j<p.count;j++){const d=Math.hypot(p.getX(j)-original.getX(j),p.getY(j)-original.getY(j),p.getZ(j)-original.getZ(j));if(original.getY(j)<1.53)assert.equal(d,0,'body unchanged');
+   let eye=0;for(let q=0;q<4;q++)if(/^eye[LR]?$/i.test(bones[g.getAttribute('skinIndex').getComponent(j,q)].name))eye+=g.getAttribute('skinWeight').getComponent(j,q);if(eye>.5)assert.equal(d,0,'eyes stay put');
+   if(original.getY(j)<1.70&&d>0){moved++;assert.ok(d<.012,'face offset small');}}
+  assert.ok(moved>50,'face shape applied');
+  // Gear shows on the skin: a singlet covers the belly, kickboxing pants the shins, a rash guard the upper arm.
+  const sample=(pred:(x:number,y:number,z:number)=>boolean)=>{const c=new T.Color(),out:number[]=[0,0,0];let n=0;for(let j=0;j<p.count;j++){if(!pred(original.getX(j),original.getY(j),original.getZ(j)))continue;c.fromBufferAttribute(color as T.BufferAttribute,j);out[0]+=c.r;out[1]+=c.g;out[2]+=c.b;n++;}return out.map(x=>x/n);};
+  const near=(rgb:number[],hex:number)=>{const c=new T.Color(hex);return Math.hypot(rgb[0]-c.r,rgb[1]-c.g,rgb[2]-c.b);};
+  if(l.gear==='singlet')assert.ok(near(sample((x,y,z)=>Math.abs(x)<.05&&y>1.18&&y<1.30&&z>.12),l.shorts)<near(sample((x,y,z)=>Math.abs(x)<.05&&y>1.18&&y<1.30&&z>.12),l.skin),'singlet over the belly');
+  if(l.gear==='kick-pants')assert.ok(near(sample((x,y,z)=>Math.abs(x)>.16&&y>.25&&y<.40&&z>.03),l.shorts)<.25,'pants down the shins');
+  if(l.gear==='rashguard')assert.ok(near(sample((x,y,z)=>Math.abs(x)>.25&&Math.abs(x)<.33&&y>1.28&&y<1.36),l.shorts)<.25,'rash guard sleeves');
+ }
+ assert.equal(signatures.size,looks.length,'every look is its own');
+});
+test('LOOK-002 a random lineup each match keeps you as player 1 and any fighter picked by hand',()=>{
+ const r=mulberry32(4);
+ const lineup=resolveLineup(['hadxian',...Array(20).fill(RANDOM)],STYLE_IDS,r);assert.equal(lineup[0],'hadxian');assert.equal(lineup.length,21);
+ const styles=lineup.slice(1).map(baseStyle);assert.equal(new Set(styles.slice(0,10)).size,10,'every style once before repeats');assert.ok(lineup.slice(1).every(id=>parseLook(id)));assert.equal(new Set(lineup.slice(1)).size,20,'twenty different fighters');
+ const again=resolveLineup(['hadxian',...Array(20).fill(RANDOM)],STYLE_IDS,mulberry32(5));assert.notDeepEqual(again.slice(1),lineup.slice(1),'a new lineup next match');
+ const mixed=resolveLineup(['hadxian','wrestler',RANDOM,'boxer',RANDOM],STYLE_IDS,r);assert.equal(mixed[1],'wrestler');assert.equal(mixed[3],'boxer');assert.ok(parseLook(mixed[2])&&parseLook(mixed[4]));
+ const all=resolveLineup(['hadxian',RANDOM,RANDOM,RANDOM],STYLE_IDS,r,'bjj');assert.ok(all.slice(1).every(id=>baseStyle(id)==='bjj'));assert.equal(new Set(all.slice(1)).size,3,'one style, three looks');
+ assert.deepEqual(shuffledStyles(3,['wrestler'],r),['wrestler','wrestler','wrestler']);
+ const l=createCrowd(new T.Scene(),4,'classic','hadxian',SKINS.map(s=>s.id),'idle',{roster:lineup.slice(0,5).map(skin=>({skin,toughness:1}))});
+ try{const m=l.metrics();assert.deepEqual(m.skins,lineup.slice(0,5));assert.deepEqual(m.profiles.slice(1),lineup.slice(1,5).map(id=>profileFor(id).label));}finally{l.dispose();}
+});
