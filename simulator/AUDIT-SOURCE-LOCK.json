@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "e7b6cce08afc1367c1fb633d196af837618750bd",
+  "registerBlob": "11263f3d21e0b5b91ff00426e9897e00f25da0bd",
   "files": [
     {
       "path": "academy.ts",
@@ -315,7 +315,7 @@
     },
     {
       "path": "crowd.ts",
-      "blob": "52aac7f01c77a25d7f3499656f52444c924aef21",
+      "blob": "46dbfe77290bf50c0f88ff20556b10d2c204f60f",
       "features": [
         "A01",
         "A02",
@@ -370,6 +370,7 @@
         "S10",
         "S11",
         "S12",
+        "S14",
         "U02",
         "U03",
         "U05",
@@ -379,6 +380,27 @@
         "V08",
         "V14",
         "V15"
+      ]
+    },
+    {
+      "path": "defense-brain.ts",
+      "blob": "eeb915ec3d0aa4a7582b9cad582440cba5da29cd",
+      "features": [
+        "S14"
+      ]
+    },
+    {
+      "path": "defense-pose.ts",
+      "blob": "2faa7fdd26c233d4d50c03ce3bfdda22ca47deb4",
+      "features": [
+        "S14"
+      ]
+    },
+    {
+      "path": "defense-record.mjs",
+      "blob": "4d48f1ba10d35f0779f302cd9fc4d7f7076d7777",
+      "features": [
+        "S14"
       ]
     },
     {
@@ -502,7 +524,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "7d2024d9e36cdd0e5918b176cc87c30877524df0",
+      "blob": "1ca1902b9869cc7cb193e6b7a0d9ee95b29d6824",
       "features": [
         "Q01",
         "Q03",

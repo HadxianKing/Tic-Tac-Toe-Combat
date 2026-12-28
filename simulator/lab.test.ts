@@ -1440,3 +1440,48 @@ test('GRP-021 mount punches and elbows land, and the bottom fighter keeps his ha
   const F=l.avatarFighters(),g=l.metrics().grapple,b=F[g.top===0?1:0].currentPoseTarget,head=b.head.p,toward=b.chest.p.clone().sub(b.pelvis.p).setY(0).normalize();
   for(const s of ['left','right']){const p=b[s+'Glove'].p;assert.ok(p.y>head.y+.05,adv+' side '+sd+' '+s+' hand above the face line');assert.ok(p.clone().sub(b.pelvis.p).setY(0).dot(toward)>.15,adv+' '+s+' hand in front of the body, not behind it');}}finally{l.dispose();}}
 });
+
+// DEF-001..005: joystick defense (blocks, slips, rolls, parries and combined sequences).
+import {DefenseBrain,defenseRandom,DEFENSE_WEIGHTS,DEFENSE_KINDS,strikeFamily} from './defense-brain';
+import {leanHead} from './defense-pose';
+const defenseTrial=(strike:string,duration:number,guardLead:number,firstGap=0,N=1500)=>{const kinds:Record<string,number>={};let ok=0;
+ for(let s=0;s<N;s++){const b=new DefenseBrain(),t0=10;b.update(0,t0-guardLead-.01,false);b.update(.01,t0-guardLead,true);
+  if(firstGap>0)b.incoming({attacker:1,serial:2*s,strike:'jab',strikeStart:t0-firstGap,duration:.46,now:t0-firstGap+.033,armSide:1,roll:defenseRandom(3,0,1,2*s)});
+  const p=b.incoming({attacker:1,serial:2*s+1,strike,strikeStart:t0,duration,now:t0+.033,armSide:1,roll:defenseRandom(3,0,1,2*s+1)})!;kinds[p.kind]=(kinds[p.kind]??0)+1;if(p.success)ok++;}
+ return {share:(k:string)=>(kinds[k]??0)/N,success:ok/N};};
+test('DEF-001 every defense can meet every strike, weighted by the strike: straights slip and parry, hooks roll, body shots block',()=>{
+ for(const [f,row] of Object.entries(DEFENSE_WEIGHTS)){if(f==='lowKick')continue;for(const k of DEFENSE_KINDS)assert.ok(row[k]>0,f+' '+k);assert.ok(Math.abs(Object.values(row).reduce((a,b)=>a+b,0)-1)<1e-9,f);}
+ assert.equal(strikeFamily('jab'),'straight');assert.equal(strikeFamily('rearExtended'),'straight');assert.equal(strikeFamily('leadHook'),'hook');assert.equal(strikeFamily('rearOverhand'),'overhand');assert.equal(strikeFamily('leadBodyHook'),'bodyShot');assert.equal(strikeFamily('rearHighKick'),'highKick');
+ const jab=defenseTrial('jab',.46,.15),hook=defenseTrial('leadHook',.55,.15),body=defenseTrial('leadBodyHook',.55,.15);
+ assert.ok(jab.share('slip')+jab.share('parry')>.55,'straights mostly slipped or parried');assert.ok(jab.share('roll')>.03,'a roll can still meet a jab');
+ assert.ok(hook.share('roll')>hook.share('slip')*3,'hooks are rolled far more than slipped');assert.ok(hook.share('slip')>.03,'a hook can still be slipped');
+ assert.ok(body.share('block')>.6,'body shots are mostly blocked');
+});
+test('DEF-002 pulling back just before the strike is a read; a guard held for seconds is a shell that blocks and rarely slips',()=>{
+ const read=defenseTrial('jab',.46,.15),shell=defenseTrial('jab',.46,3);
+ assert.ok(read.success>shell.success+.1,JSON.stringify({read:read.success,shell:shell.success}));
+ assert.ok(shell.share('block')>read.share('block')+.15,'the shell leans on the block');
+ assert.ok(read.success<.9,'no defense is certain, even on a perfect read');
+});
+test('DEF-003 strikes in quick succession tire the defense and chain combined sequences',()=>{
+ const fresh=defenseTrial('leadHook',.55,.15),second=defenseTrial('leadHook',.55,.15,.45);assert.ok(second.success<fresh.success,JSON.stringify({fresh:fresh.success,second:second.success}));
+ const b=new DefenseBrain();b.update(0,0,true);let combo='';for(let s=0;s<40&&!combo;s++){b.reset();b.update(0,0,true);const roll=defenseRandom(11,0,1,s);b.incoming({attacker:1,serial:1,strike:'jab',strikeStart:.1,duration:.46,now:.13,armSide:1,roll});const p=b.incoming({attacker:1,serial:2,strike:'leadHook',strikeStart:.5,duration:.55,now:.53,armSide:1,roll})!;if(p.combo)combo=p.combo;}
+ assert.match(combo,/then/);
+});
+test('DEF-004 a slip or roll moves the head off the line while the feet stay planted; misses beat the guard, a failed parry leaves one hand',()=>{
+ const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{for(let n=0;n<20;n++)l.step();const p=l.avatarFighters()[0].currentPoseTarget,ankle=(s:string)=>p[s+'Shin'].p.clone().add(new T.Vector3(0,-.20,0).applyQuaternion(p[s+'Shin'].q));
+  const feet=['left','right'].map(ankle),head=p.head.p.clone(),move=new T.Vector3(0,-.30,.12),shift=leanHead(p,move);
+  assert.ok(p.head.p.distanceTo(head.clone().add(move))<.09,'head reached '+p.head.p.toArray());assert.ok(shift.get('head')!.length()>.25);
+  for(const [k,s] of ['left','right'].entries())assert.ok(ankle(s).distanceTo(feet[k])<.03,s+' foot stays planted');
+ }finally{l.dispose();}
+ const b=new DefenseBrain();b.update(0,0,true);let slip=null,parry=null;for(let s=0;s<200&&(!slip||!parry);s++){const p=b.incoming({attacker:1,serial:s,strike:'cross',strikeStart:s,duration:.56,now:s+.03,armSide:1,roll:defenseRandom(5,0,1,s)});if(p&&!p.success&&p.kind==='slip')slip=b.guardCovers(1,s);if(p&&!p.success&&p.kind==='parry')parry=b.guardCovers(1,s);b.update(1,s+1,true);b.load=0;}
+ assert.ok(slip&&parry);assert.deepEqual(slip,{left:false,right:false,parried:false});assert.ok(parry!.left!==parry!.right&&!parry!.parried,'one hand still guards after a missed parry');
+});
+test('DEF-005 crowd: pulling back defends with real geometry, strikes still land, parries take no damage, and a fight replays the same',()=>{
+ const fight=(guard:boolean)=>{const l=createCrowd(new T.Scene(),1,'boxer','classic',SKINS.map(s=>s.id),'hunt',{toughness:[50,50]});try{let hits=0,clean=0,parries=0;for(let n=0;n<75*30;n++){const hp=l.metrics().allHealth[0];l.step({x:0,z:0},'hunt',.6,guard?'guard':'neutral');const m=l.metrics();if(m.totalHits!==hits){hits=m.totalHits;if(/parried/.test(m.practice.last)){parries++;assert.ok(m.allHealth[0]>=hp,'a parry takes no damage');}if(!/blocked|parried/.test(m.practice.last))clean++;}}return {clean,parries,m:l.metrics()};}finally{l.dispose();}};
+ const open=fight(false),guarded=fight(true),again=fight(true),o=guarded.m.defense.player.outcomes;
+ assert.ok(guarded.clean<open.clean*.7,JSON.stringify({open:open.clean,guarded:guarded.clean}));assert.ok(guarded.clean>0,'strikes still land through the guard');
+ assert.ok((o['slip:avoided']??0)+(o['roll:avoided']??0)>0,'a slip or roll made a strike miss '+JSON.stringify(o));
+ assert.ok(Object.keys(o).some(k=>k.endsWith('-fail:landed')),'failed defenses get hit');
+ assert.deepEqual(again.m.defense.player.outcomes,o,'same fight, same defenses');assert.equal(again.clean,guarded.clean);assert.ok(guarded.parries>0,'some strikes were parried');
+});

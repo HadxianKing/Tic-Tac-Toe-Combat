@@ -100,3 +100,12 @@ Open tie down circles; close tie down starts a continuous 1s takedown attempt an
 Experimental custom motion combinations: open saved fighters > Custom motion combinations. Record joystick sectors then press one of the six attack buttons; or type sectors (R DR D DL L UL U UR). Assign 1–3 actions, save with a name or auto-name. A matching button completes a recent sequence; direction alone does nothing. Enable/disable per current saved fighter, global library stays. Try vs idle uses normal action system. Repeated takedown steps plan approach, entry, close or hold based on actual state at each step. No new guaranteed damage. Manual motion after neutral interrupts. AI per-slot customization and true animation previews remain future.
 
 Celebration candidate: select up to three choices in saved fighter options, or one in roster. Empty uses profile default. Cheer, wave and dance use imported arm motion if mapped successfully; hands-raised fallback. Crowd AI celebrates within existing 5-second retarget window. Imported motion viewer now includes dance and selected KayKit tracks. Full-body movement, player/duel celebrations and visual approval pending.
+## Defense (2026-12-28)
+
+There is no block button. Pull back (the lower diagonals) to defend; the game picks how you
+defend each strike: block, parry, slip or roll, and combined sequences like slip then roll.
+Straights tend to be slipped or parried, hooks rolled, body shots and kicks blocked, but any
+defense can meet any strike. Pull back just as a strike starts to read it: slips, rolls and
+parries come more often and work more often. Holding the guard for seconds is a shell that
+mostly blocks. Defense can fail: combinations tire it out, a failed slip or roll is hit clean,
+and a parried strike does no damage. The status line names what happened. See DEFENSE.md.

@@ -4,7 +4,7 @@ Generated from FEATURE-REGISTER.json. Update JSON then run `node audit-register.
 
 Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c57fb09c42063b17ff0d2acf23a4b26f`; Avatar test `a6356414c57fb09c42063b17ff0d2acf23a4b26f`. Active simulator + published generic and isolated Avatar branch + review policies + Studio/legacy boundary. Not exhaustive historical chat access; unknowns stay open. I is code presence, not proof of parity.
 
-**136 feature groups** (not a count of individual tests). I: 28 · mixed: 11 · O: 31 · P: 58 · R: 6 · X: 2. No full parity signoff claimed.
+**137 feature groups** (not a count of individual tests). I: 28 · mixed: 12 · O: 31 · P: 58 · R: 6 · X: 2. No full parity signoff claimed.
 
 - I = Implemented (candidate)
 - P = Partial / discrepancy
@@ -79,6 +79,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 | S11 | Stationary guard bonus, angle and rotation mitigation | P | P | P0 | Guard chip 2.5/5 candidate; no damage for miss; compare both adapters. |
 | S12 | Directional hit reactions, clean/block/stumble/KO | P | P | P0 | Duel physical impulse vs crowd render recoil; common reaction state/strength, no intersection. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial. |
 | S13 | Controller rumble and striking audiovisual feedback | O | O | P2 | Contact-only strength/zone cues; device support; no damage rule change. |
+| S14 | Joystick defense: block, parry, slip, roll and combined sequences | N | I | P0 | Guard gesture (pulling back) picks a defense per incoming strike, weighted by strike family (straights slip/parry, hooks roll, body shots and kicks block); every defense possible against every strike. Read (guard started up to 0.4 s before the strike) raises active-defense odds; a shell (guard held 1.2 s or more) mostly blocks. Defense load from strikes in quick succession lowers success; back-to-back defenses chain (slip then roll, block then roll, roll then slip, parry then slip). Slips and rolls move the real pose target with feet planted; attackers aim where the head was. Failed slip/roll = clean hit with guard off the line; failed parry = one hand left; successful parry = no damage. Seeded so a fight replays the same. |
 
 ## Clinch
 
@@ -315,9 +316,9 @@ These identifiers are present in source, not proof of actual contact, animation,
 
 - Shared local imports (22): `./actions`, `./arena-rules`, `./body-volumes`, `./clinch-motion`, `./combat-shared`, `./combinations`, `./defense`, `./gait`, `./grapple`, `./grapple-policy`, `./grapple-poses`, `./grips`, `./impact`, `./melee-contact`, `./official`, `./official-contact`, `./profiles`, `./recovery`, `./skins`, `./vendor/rfc/src/fighter/RagdollFighter.js`, `./vendor/rfc/src/fighter/kinematics/LimbKinematics.js`, `./wrestling-intent`.
 - Duel-only local imports: `./vendor/rfc/src/ai/FighterAI.js`, `./vendor/stick-steel/lib/rig/physics`.
-- Crowd-only local imports: `./celebrations`, `./core`, `./referee-blast`, `./roster`, `./skeleton/humanoid`.
+- Crowd-only local imports: `./celebrations`, `./core`, `./defense-brain`, `./defense-pose`, `./referee-blast`, `./roster`, `./skeleton/humanoid`.
 - Duel named functions (50): boundedInput, relativeInput, seekInput, createLab, setSkin, setVisualStyle, rootRotation, rootPoint, initGait, gaitFeet, cannonGait, cameraBodyPoints, bodyPoints, cameraFocus, fighterEye, footPositions, sync, handPositions, targetPair, attackState, sideIndex, toward, kickGoal, cannonClinch, cannonPush, rapierHands, bodyAt, strikeSample, fall, capturePose, applyRise, recover, advanceRise, checkPose, impact, sequenceTargetValid, sequenceStrike, action, beginGround, finishGround, refereeGround, startRefBreak, stepRefBreak, groundStep, step, release, perturb, pose, metrics, dispose.
-- Crowd named functions (32): crowdRoster, nearestTarget, bound, createCrowd, knockDown, unlink, link, direction, resetStrikeContacts, gripAllows, begin, startGround, rearEntry, sequenceTargetValid, beginSequence, endSequence, sequenceStrike, action, poseStrike, step, knockdownPose, sync, faceBars, metrics, setVisualStyle, setSkin, cameraBodyPoints, bodyPoints, cameraFocus, fighterEye, dispose, fadeOfficial.
+- Crowd named functions (33): crowdRoster, nearestTarget, bound, createCrowd, finishDefense, knockDown, unlink, link, direction, resetStrikeContacts, gripAllows, begin, startGround, rearEntry, sequenceTargetValid, beginSequence, endSequence, sequenceStrike, action, poseStrike, step, knockdownPose, sync, faceBars, metrics, setVisualStyle, setSkin, cameraBodyPoints, bodyPoints, cameraFocus, fighterEye, dispose, fadeOfficial.
 
 ### Per-mode acceptance matrix
 
@@ -325,10 +326,11 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 - C01: duel-1v1 — AUD-C01 command/queue invariant: simulation step passed CI 49069405999; crowd-1v1 — AUD-C01 command/queue invariant: simulation step passed CI 49069405999; crowd-1v2 — AUD-C01 command/queue invariant: simulation step passed CI 49069405999; crowd-1v20 — AUD-C01 command/queue invariant: simulation step passed CI 49069405999.
 - V15: crowd-1v1 — Local only 2026-12-26: backflip and handstand celebrations run on the skeleton in headless tests; browser and owner review pending..
+- S14: crowd-1v1 — lab DEF-005 (75 s scripted fight against a boxer AI, guard held vs not).
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (196 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (201 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -526,4 +528,9 @@ Source-derived literal-name extraction (196 simulator literals, 1 asset literals
 - CLN-004 a mostly sideways stick in a clinch pulls straight away instead of circling
 - REF-003 the referee fades when he fills the view, as in Fighter POV from under mount, and stays solid off to the side
 - GRP-021 mount punches and elbows land, and the bottom fighter keeps his hands up in front
+- DEF-001 every defense can meet every strike, weighted by the strike: straights slip and parry, hooks roll, body shots block
+- DEF-002 pulling back just before the strike is a read; a guard held for seconds is a shell that blocks and rarely slips
+- DEF-003 strikes in quick succession tire the defense and chain combined sequences
+- DEF-004 a slip or roll moves the head off the line while the feet stay planted; misses beat the guard, a failed parry leaves one hand
+- DEF-005 crowd: pulling back defends with real geometry, strikes still land, parries take no damage, and a fight replays the same
 - all 17 registered CC0 clips match source manifest and contain humanoid animation

@@ -1,0 +1,70 @@
+# Joystick defense (DEF-001..005)
+
+Owner request 2026-12-28 (King): no block button. Pulling back on the joystick (the guard
+gesture, the lower diagonals today) defends, and the game picks the defense from the strike
+coming in. Every defense can meet every strike, but the strike changes the odds, and nothing
+is automatic: "it should not feel like the Matrix".
+
+## What the player sees
+
+- **Block:** the guard. Against a hook or high kick the glove on that side covers the temple;
+  against body shots and knees the elbow drops to the ribs. A blocked strike still chips (5).
+- **Parry:** the hand nearest the punch meets it and pushes it off the line. A parried strike
+  does no damage.
+- **Slip:** the head moves about 30 cm to one side (usually the outside of the arm), knees and
+  waist doing the work, feet planted.
+- **Roll:** the knees bend and the head dips about 34 cm and comes up on the outside of the hook.
+- **Combined sequences:** a second strike soon after (within 0.8 s) favours a follow-up:
+  slip then roll, block then roll, roll then slip, parry then slip, slip then slip, block then
+  slip, roll then block, parry then block. The status line names them ("Player slip then roll ·
+  lead hook").
+
+## How the choice is made (defense-brain.ts)
+
+1. Strike family from the strike ID: straight, hook, overhand, uppercut, body shot, elbow, knee,
+   high kick, body kick, low kick (low kicks keep the existing shin check).
+2. Base weights per family (`DEFENSE_WEIGHTS`). Straights: slip .35, block .30, parry .25,
+   roll .10. Hooks: roll .45, block .40, slip .10, parry .05. Body shots: block .80.
+3. Timing: a **read** is a guard started at most 0.4 s before the strike starts (or during it):
+   slips, rolls and parries weigh x1.6 and succeed x1.15, and need 0.07 s less reaction time.
+   A **shell** is a guard held 1.2 s or more: active defenses weigh x0.45, blocks x1.3,
+   success x0.9. AI defenders (defensive mode) read 30% of strikes.
+4. Reaction: each defense needs time before contact (block .10 s, parry .17, slip .16,
+   roll .19). Strikes can first reach the target at 30% of their duration, so a jab from the
+   guard gives about 0.10 s: a jab can only really be slipped on a read.
+5. Load: every defense adds 1, decaying 0.9 per second; success x(1 - 0.18 x load), never below
+   x0.35. Combinations break through.
+6. Success = base (block .90, parry .55, slip .62, roll .60) x load x timing x read/shell,
+   capped at 0.92. Rolled from a seeded random source, so a fight replays the same.
+
+## What failure means (crowd.ts, defense-pose.ts)
+
+- Slips and rolls move the real pose target that strikes are tested against; the attacker aims
+  where the head was when the strike started. Whether the strike lands is geometry.
+- During a slip or roll the guard gloves travel with the head and are no shield. A failed slip
+  or roll starts late, so the strike lands clean; slipping into a hook or rolling into a knee,
+  uppercut or body kick costs x1.2.
+- A failed parry leaves only the other hand guarding. A failed block leaves the plain guard (no
+  cover on the hook side), so hooks can wrap around it.
+
+## For the Unreal port (unreal/ios-port)
+
+- `defense-brain.ts` is engine-free and can be copied line for line into TTTCCore
+  (DefenseBrain, the tables, defenseRandom). Golden traces: feed the same Incoming list.
+- In the crowd step, before the pose loop: for each guarding standing fighter, update the brain,
+  then call `incoming` for each new strike aimed at it within 2.4 m. `armSide` is the sign of the
+  striking limb (upper arm, or thigh for kicks) relative to the defender's head along the
+  defender's right axis (-dir.z, 0, dir.x).
+- After the pose loop and before contact: `applyDefense` (lean with planted feet, then glove
+  covers/parry). Keep the per-part shift so attackers posed later aim at the unshifted target.
+- Contact: filter guard proxies by `guardCovers`; a parried contact does no damage; a clean hit
+  multiplies by `cleanHitScale`; set the plan outcome (landed, blocked, parried; avoided at expiry).
+- New metrics: `defense.player` (last, load, counts, outcomes, active) and `defense.events`.
+
+## Open
+
+- The guard gesture is still the two lower diagonals; pulling straight away only backs off.
+- Style AIs outside defensive mode still do not defend; this only covers the player and AIs in
+  defensive mode.
+- No counter window after a parry yet. Duel engine (core.ts) is not wired, since matches run on
+  the crowd engine.
