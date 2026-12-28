@@ -4094,6 +4094,42 @@
     "rapier-diagnostic": "not certified",
     "physical-mobile": "not certified"
    }
+  },
+  {
+   "id": "V20",
+   "domain": "Characters",
+   "title": "Opponents dressed by style with their own looks, random lineup and the Fighters sheet",
+   "duel": "I",
+   "crowd": "I",
+   "priority": "P1",
+   "files": [
+    "looks.ts",
+    "roster-anatomy.ts",
+    "skins.ts",
+    "main.ts",
+    "profiles.ts",
+    "celebrations.ts",
+    "index.html",
+    "looks-record.mjs",
+    "LOOKS.md"
+   ],
+   "acceptance": "Each style wears its own gear (trunks, Muay Thai shorts and wraps, singlet and shoes, rash guard, kickboxing pants, spats) and every opponent has its own skin tone, hair, beard, eyes and face shape; player 1 stays the player; Random slots get a new style and look each match; Customize picks stay for their size until made random; the Fighters sheet offers Customize beside each size; tapping a Customize card previews that fighter.",
+   "verification": "lab LOOK-001, LOOK-002; browser Fighters sheet; looks-record.mjs stills (LOOK-004) pending owner review",
+   "evidence": "King 2026-12-28 (opponent looks thread); LOOKS.md",
+   "modeEvidence": {
+    "duel-1v1": "not certified",
+    "crowd-1v1": "not certified",
+    "crowd-1v2": "not certified",
+    "teams-3v3": "not certified",
+    "teams-10v10": "not certified",
+    "crowd-1v20": "not certified",
+    "watch": "not certified",
+    "lives/chaos": "not certified",
+    "training": "not certified",
+    "avatar001": "not certified",
+    "rapier-diagnostic": "not certified",
+    "physical-mobile": "not certified"
+   }
   }
  ],
  "sourceCatalog": {
@@ -4750,7 +4786,9 @@
    "DEF-002 pulling back just before the strike is a read; a guard held for seconds is a shell that blocks and rarely slips",
    "DEF-003 strikes in quick succession tire the defense and chain combined sequences",
    "DEF-004 a slip or roll moves the head off the line while the feet stay planted; misses beat the guard, a failed parry leaves one hand",
-   "DEF-005 crowd: pulling back defends with real geometry, strikes still land, parries take no damage, and a fight replays the same"
+   "DEF-005 crowd: pulling back defends with real geometry, strikes still land, parries take no damage, and a fight replays the same",
+   "LOOK-001 each opponent is dressed for his style with his own skin, hair, beard, eyes and face",
+   "LOOK-002 a random lineup each match keeps you as player 1 and any fighter picked by hand"
   ],
   "assetTestNames": [
    "all 17 registered CC0 clips match source manifest and contain humanoid animation"

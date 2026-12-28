@@ -13,6 +13,7 @@ export const PROFILES:Record<string,Profile>={
  chinstrap:{label:'Control grappler',clinch:.86,shot:.85,strike:.30,range:1.35,body:.35,guard:.55,groundStrike:.28,exit:.10},
  mustache:{label:'Mixed counter grappler',clinch:.50,shot:.48,strike:.58,range:1.3,body:.45,guard:.50,groundStrike:.40,exit:.40},
 };
-export const profileFor=(id:string)=>PROFILES[id]??PROFILES.classic;
+import {baseStyle} from './looks';
+export const profileFor=(id:string)=>PROFILES[baseStyle(id)]??PROFILES.classic;
 // Deterministic variation allows reproducible practice and regression tests.
 export function choice(t:number,salt=0){const x=Math.sin(t*127.1+salt*311.7)*43758.5453;return x-Math.floor(x);}
