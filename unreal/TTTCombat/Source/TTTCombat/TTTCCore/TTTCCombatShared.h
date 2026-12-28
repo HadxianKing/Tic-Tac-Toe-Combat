@@ -14,7 +14,8 @@ struct CombatVector { double x = 0, z = 0; };
 double strikeReach(const std::string& strike);  // STRIKE_REACH, NaN when none
 constexpr double ASSIST_RANGE = .15, ASSIST_WINDOW = .30;
 double rangeAssist(const std::string& strike, double time, double gap);  // gap NaN: none
-CombatVector attackDrive(CombatVector command, const std::string& strike, double time, bool free, CombatVector toward, bool allowStiff = true, double gap = std::nan(""));
+// same (optional): set true when the web function returns its command object unchanged.
+CombatVector attackDrive(CombatVector command, const std::string& strike, double time, bool free, CombatVector toward, bool allowStiff = true, double gap = std::nan(""), bool* same = nullptr);
 double strikeContactRadius(const std::string& strike);
 struct StrikeContactSpec { std::string part; double offsetY; };
 StrikeContactSpec strikeContactSpec(const std::string& strike);

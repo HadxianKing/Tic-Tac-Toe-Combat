@@ -38,25 +38,27 @@ the web tests. Unreal compiles the same files into the game.
 | gamepad.ts (controller) | 2 KB | to do |
 | impact.ts (health, knockdowns, swept contact), strike damage | 3 KB | ported, tests pass |
 | main.ts fitCamera (six camera views) | 3 KB | ported (TTTCCameraRig), framing test passes |
-| defense.ts guard, official*.ts, melee-contact.ts | ~10 KB | to do |
+| defense.ts, official-contact.ts, melee-contact.ts, referee-blast.ts | ~10 KB | ported (TTTCDefense, TTTCContacts), golden checks pass |
 | skeleton/rig.ts, drive.ts | 44 KB | ported (TTTCSkeleton, TTTCDrive, TTTCSkin); golden checks pass on 120 drive poses and 1,800 skinned vertices; UE layer: Game/TTTCSkinComponent (uncompiled) |
 | skeleton/ (clip, moves, hit volumes) | 28 KB | to do |
 | grapple-poses.ts with blendPose, two-bone IK, limb frames | 13 KB | ported, golden checks pass; the Unreal duel uses it for every ground position |
 | recovery.ts (get-up) | 4 KB | ported, golden checks pass; used after knockdowns and referee stand-ups |
 | body-volumes.ts (skin volumes, overlap alarm, pair and cage resolvers) | 10 KB | ported, golden checks pass; used on every ground step |
-| gait.ts (feet and stepping) | 9 KB | to do |
+| gait.ts (feet and stepping) | 9 KB | ported (TTTCGait), golden checks pass |
 | vendor LimbKinematics.js (two-bone IK) | 5 KB, MIT | ported with grapple-poses |
 | profiles.ts and the duel's profile opponent (core.ts) | ~6 KB | ported (TTTCProfiles), tactics tests pass; runs the Unreal opponent |
-| vendor FighterAI.js (crowd and older modes) | 16 KB, MIT | to do |
-| combat-shared.ts, clinch-motion.ts | 33 KB | to do |
-| core.ts (duel), crowd.ts (arena of up to 21) | 123 KB | to do: split into Core logic + Unreal actors |
+| vendor FighterAI.js | 16 KB, MIT | not needed: the live game's opponents run on profiles.ts inside crowd.ts |
+| combat-shared.ts, clinch-motion.ts | 33 KB | ported (TTTCCombatShared, TTTCClinchMotion), golden checks pass |
+| crowd.ts (the fight engine the live game runs for every match, one on one included) | 61 KB | ported (TTTCCrowd); 10 recorded web matches (duels, clinch, takedowns, ground game, crowds, referee, arcade blast, teams) replay tick for tick, bit for bit; celebrations play the hands-raised fallback (clips and skeleton moves to do) |
+| core.ts (the older duel, only with ?legacyDuel=1) | 62 KB | not ported: the live game never runs it |
+| V8's Math.sin, cos, tan, atan, atan2, asin, acos | fdlibm | ported (TTTCJsMath) so every last bit matches the browser; checked on 21,000 values |
 
 ## 3. Rebuilt with Unreal's own tools
 
 | Web piece | Unreal replacement | Status |
 |---|---|---|
 | cannon-es ragdoll (vendor RagdollFighter.js: 17 boxes, cone-twist joints) | Chaos bodies and constraints built from ragdoll.json (Game/TTTCFighter); kinematic while standing, a ragdoll when knocked down, as in the web game | built (uncompiled) |
-| RagdollFighter.update, MMAStrikerStyle.js, StaminaSystem.js (vendor, MIT) | TTTCCore/TTTCVendorFighter, TTTCStrikerStyle: footwork, facing, jumps, slips, flinches, stamina, combos and the 17-block pose; the UE fighter follows it kinematically | ported, golden checks pass on 30 recorded fights; the web game's own strike posing on top (combat-shared.ts) to do |
+| RagdollFighter.update, MMAStrikerStyle.js, StaminaSystem.js (vendor, MIT) | TTTCCore/TTTCVendorFighter, TTTCStrikerStyle: footwork, facing, jumps, slips, flinches, stamina, combos and the 17-block pose; the UE fighter follows it kinematically | ported, golden checks pass on 30 recorded fights; the web game's strike posing on top now runs in TTTCCrowd |
 | Rapier rig | dropped (diagnostic only in the web game) | n/a |
 | three.js scene, octagon, lights | Game/TTTCArenaActor (mat, eight fence panels at the web positions, sun and sky) | scaffolded |
 | Six camera views | Game/TTTCCameraActor using TTTCCameraRig | scaffolded |

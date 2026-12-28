@@ -97,8 +97,8 @@ void applyLife(HumanoidRig& rig, const BodyPose& pose, double t, double weight) 
 	Vec3 right = Vec3(0, 0, 1).applyQuaternion(cq), fwd = Vec3(1, 0, 0).applyQuaternion(cq);
 	fwd.y = 0; if (fwd.lengthSq() < 1e-6) return; fwd = fwd.normalized(); right = fwd.cross(UP).normalized();
 	auto turn = [&](const char* n, const Vec3& axis, double deg) { const int i = J(rig, n); rig.setWorld(i, Quat::fromAxisAngle(axis, deg * D * weight) * rig.world[i], false); };
-	const double breath = std::sin(2 * kPi * t / LIFE.breathPeriod), sway = std::sin(2 * kPi * .23 * t) * .7 + std::sin(2 * kPi * .37 * t + 1.3) * .3;
-	const double yaw = std::sin(2 * kPi * .29 * t + .4) * .7 + std::sin(2 * kPi * .61 * t) * .3, pitch = std::sin(2 * kPi * .43 * t + 2.1);
+	const double breath = js::sin(2 * kPi * t / LIFE.breathPeriod), sway = js::sin(2 * kPi * .23 * t) * .7 + js::sin(2 * kPi * .37 * t + 1.3) * .3;
+	const double yaw = js::sin(2 * kPi * .29 * t + .4) * .7 + js::sin(2 * kPi * .61 * t) * .3, pitch = js::sin(2 * kPi * .43 * t + 2.1);
 	const char* chain[9] = {"spine", "spine1", "chest", "chest1", "upperChest", "neck", "neck1", "neck2", "head"};
 	const double shares[3] = {.35, .35, .3};
 	for (int n = 0; n < 3; n++) for (int k = n; k < 9; k++) turn(chain[k], right, -LIFE.hinge * shares[n]);
@@ -244,14 +244,14 @@ StanceFeet stanceFeet(const BodyPose& pose, const std::optional<Vec3>& facing, d
 		Vec3 toe = Vec3(1, 0, 0).applyQuaternion(f.q); toe.y = 0; if (toe.lengthSq() < 1e-6) continue; toe = toe.normalized();
 		const bool lead = (k == 0) == leadLeft;
 		const double yaw = (lead ? STANCE_YAW.lead : STANCE_YAW.rear) * D * rearSign;
-		const double now = std::atan2(toe.dot(right), toe.dot(fwd)), delta = (yaw - now) * planted;
+		const double now = js::atan2(toe.dot(right), toe.dot(fwd)), delta = (yaw - now) * planted;
 		f.q = Quat::fromAxisAngle(UP, -delta) * f.q;
 		if (!lead && heelRaise > 0) {
 			const Vec3 sideAx = Vec3(0, 0, 1).applyQuaternion(f.q);
 			const double a = heelRaise * D * planted;
 			auto down = [&](double sg) { return Vec3(1, 0, 0).applyQuaternion(Quat::fromAxisAngle(sideAx, sg * a) * f.q).y; };
 			f.q = Quat::fromAxisAngle(sideAx, down(1) < down(-1) ? a : -a) * f.q;
-			f.lift = BALL_REACH * std::sin(a);
+			f.lift = BALL_REACH * js::sin(a);
 		}
 	}
 	return out;

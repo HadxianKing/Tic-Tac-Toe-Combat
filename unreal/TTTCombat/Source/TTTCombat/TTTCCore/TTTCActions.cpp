@@ -126,6 +126,6 @@ double Actions::duration() const {
 	return .55;
 }
 
-double Actions::envelope() const { return punch.empty() ? 0 : std::sin(kPi * std::min(1.0, time / duration())); }
+double Actions::envelope() const { return punch.empty() ? 0 : js::sin(kPi * std::min(1.0, time / duration())); }
 
 } // namespace tttc

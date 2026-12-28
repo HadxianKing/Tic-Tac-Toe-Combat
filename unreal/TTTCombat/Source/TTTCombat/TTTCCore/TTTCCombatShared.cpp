@@ -34,7 +34,7 @@ void premul(Quat& q, const Quat& a) { q = a * q; }
 // Quaternion.slerp in place, as three r186.
 void slerpIn(Quat& q, const Quat& b, double t) { q = q.slerp(b, t); }
 Quat eulerYXZ(double x, double y, double z) {
-	const double c1 = std::cos(x / 2), c2 = std::cos(y / 2), c3 = std::cos(z / 2), s1 = std::sin(x / 2), s2 = std::sin(y / 2), s3 = std::sin(z / 2);
+	const double c1 = js::cos(x / 2), c2 = js::cos(y / 2), c3 = js::cos(z / 2), s1 = js::sin(x / 2), s2 = js::sin(y / 2), s3 = js::sin(z / 2);
 	return {s1 * c2 * c3 + c1 * s2 * s3, c1 * s2 * c3 - s1 * c2 * s3, c1 * c2 * s3 - s1 * s2 * c3, c1 * c2 * c3 + s1 * s2 * s3};
 }
 V shinEnd(const JointPose& shin, double y) { return V(shin.p).add(V(0, y, 0).applyQuaternion(shin.q)); }
@@ -65,15 +65,17 @@ double rangeAssist(const std::string& strike, double time, double gap) {
 	return shortBy / ASSIST_WINDOW;
 }
 
-CombatVector attackDrive(CombatVector command, const std::string& strike, double time, bool free, CombatVector toward, bool allowStiff, double gap) {
+CombatVector attackDrive(CombatVector command, const std::string& strike, double time, bool free, CombatVector toward, bool allowStiff, double gap, bool* same) {
+	if (same) *same = false;
 	const bool stiffKick = has(strike, "HighKick") || has(strike, "BodyKick");
-	if (!free) return stiffKick ? CombatVector{0, 0} : command;
+	if (!free) { if (stiffKick) return {0, 0}; if (same) *same = true; return command; }
 	const double assist = rangeAssist(strike, time, gap);
 	if (assist > 0) return {command.x + toward.x * assist, command.z + toward.z * assist};
 	if (stiffKick) return {0, 0};
 	if ((has(strike, "Leap") || has(strike, "Gazelle") || has(strike, "Overhand")) && time < .36) return {toward.x * 1.8, toward.z * 1.8};
 	if (strike == "rearExtended" && time < .32 && allowStiff) return {command.x + toward.x * .78, command.z + toward.z * .78};
 	if ((strike == "leadKick" || strike == "rearKick") && time < .38) { const double drive = strike == "leadKick" ? .20 : 1.25; return {toward.x * drive, toward.z * drive}; }
+	if (same) *same = true;
 	return command;
 }
 
@@ -103,7 +105,7 @@ int strikeSideIndex(const std::string& s, bool southpaw) {
 HighKickSequence highKickSequence(double phase) {
 	auto f = [&](double a, double b) { return smoothstep(phase, a, b); };
 	const double settle = 1 - f(.76, .91), step = f(.015, .15) * (1 - f(.91, .995));
-	return {step, .045 * std::sin(kPi * f(.015, .15)) + .025 * std::sin(kPi * f(.91, .995)), f(0, .12) * (1 - f(.15, .31)), f(.01, .13) * (1 - f(.19, .35)),
+	return {step, .045 * js::sin(kPi * f(.015, .15)) + .025 * js::sin(kPi * f(.91, .995)), f(0, .12) * (1 - f(.15, .31)), f(.01, .13) * (1 - f(.19, .35)),
 		f(.13, .30) * settle, f(.12, .27) * settle, f(.18, .34) * settle, f(.19, .36), f(.18, .255) * (1 - f(.27, .36))};
 }
 
@@ -140,7 +142,7 @@ void applyHeadKickUpperPose(BodyPose& p, int j, double w, const Vec3& dir, const
 	const double sign = j == 0 ? -1 : 1;
 	const V gaze = V(goalIn).sub(p["head"].p);
 	if (gaze.lengthSq() > 1e-6) {
-		const double yaw = std::atan2(-gaze.z, gaze.x), pitch = clampd(std::atan2(gaze.y, jsHypot({gaze.x, gaze.z})), -.30, .30);
+		const double yaw = js::atan2(-gaze.z, gaze.x), pitch = clampd(js::atan2(gaze.y, jsHypot({gaze.x, gaze.z})), -.30, .30);
 		const Quat look = eulerYXZ(0, yaw, pitch);
 		const double gazeWeight = std::max(rawWeight, seq.load);
 		slerpIn(p["head"].q, look, gazeWeight); slerpIn(p["neck"].q, look, .55 * gazeWeight);
@@ -297,9 +299,9 @@ void applyLegStrikePose(BodyPose& p, const std::string& strike, int j, double w,
 			V horizontal = v.clone().setY(0);
 			if (horizontal.lengthSq() < 1e-8) horizontal.copy(dir);
 			horizontal.normalize();
-			const double headHeight = std::asin(clampd(v.y / HEAD_KICK_APEX.legReach, -1, 1));
-			const double elevation = clampd(std::max(std::atan2(v.y, jsHypot({v.x, v.z})), headHeight), degToRad(HEAD_KICK_APEX.minElevation), degToRad(75));
-			const V aim = horizontal.multiplyScalar(std::cos(elevation)).addScaledVector(up, std::sin(elevation));
+			const double headHeight = js::asin(clampd(v.y / HEAD_KICK_APEX.legReach, -1, 1));
+			const double elevation = clampd(std::max(js::atan2(v.y, jsHypot({v.x, v.z})), headHeight), degToRad(HEAD_KICK_APEX.minElevation), degToRad(75));
+			const V aim = horizontal.multiplyScalar(js::cos(elevation)).addScaledVector(up, js::sin(elevation));
 			V from = rest.clone().sub(hip);
 			const double restReach = clampd(from.length(), .08, .815);
 			from.normalize();
@@ -415,7 +417,7 @@ ArmPath armStrikeTrajectory(const std::string& strike, int j, double w, double p
 		const double phase = clampd(progress, 0, 1), sign = j == 0 ? -1 : 1;
 		const V side(-dir.z, 0, dir.x);
 		const double theta = threeLerp(1.32, -.74, smoothstep(phase, .12, .78));
-		const V arc = V(dir).multiplyScalar(std::cos(theta)).addScaledVector(side, sign * std::sin(theta));
+		const V arc = V(dir).multiplyScalar(js::cos(theta)).addScaledVector(side, sign * js::sin(theta));
 		V goal = V(shoulder).addScaledVector(arc, .49); goal.y = target.y;
 		const V wanted = V(target).addScaledVector(dir, -.06).addScaledVector(side, sign * (.5 - phase) * .65);
 		goal.lerp(wanted, .40); end.lerp(goal, w);
@@ -425,7 +427,7 @@ ArmPath armStrikeTrajectory(const std::string& strike, int j, double w, double p
 	} else {
 		V goal = V(target).addScaledVector(dir, -.06);
 		if (has(strike, "Uppercut")) goal.y -= .28 * (1 - w);
-		if (strike == "rearOverhand") goal.y += .35 * std::sin(kPi * std::min(1.0, progress * 1.6));
+		if (strike == "rearOverhand") goal.y += .35 * js::sin(kPi * std::min(1.0, progress * 1.6));
 		if (ends(strike, "Extended")) { const V side(-dir.z, 0, dir.x); const double sign = j == 0 ? -1 : 1; goal.addScaledVector(side, sign * (.5 - progress) * .85); }
 		end.lerp(goal, w);
 		V v = end.clone().sub(shoulder);
@@ -457,7 +459,7 @@ double leanIntoReach(BodyPose& p, const Vec3& dir, const Vec3 goals[2], double c
 	auto sh = [&](const char* s) { const JointPose& u = p[std::string(s) + "UpperArm"]; return V(u.p).add(V(0, .175, 0).applyQuaternion(u.q)); };
 	const double need = (sh("left").distanceTo(goals[0]) + sh("right").distanceTo(goals[1])) / 2 - comfortable;
 	if (!(need > 0)) return 0;
-	const double angle = std::min(maxAngle, std::asin(std::min(1.0, need / .55)));
+	const double angle = std::min(maxAngle, js::asin(std::min(1.0, need / .55)));
 	const V axis = crossv(V(0, 1, 0), V(dir).setY(0).normalize()).normalize();
 	if (axis.lengthSq() < .5) return 0;
 	const V pivot = V(p["pelvis"].p);

@@ -86,6 +86,17 @@ VendorFighter::VendorFighter(bool player, double startX, double startZ, double s
 	currentPoseTarget = combatPose(0, idleTimer);  // snapBodiesToStance
 }
 
+void VendorFighter::reset(double x, double z) {
+	headHealth = maxHeadHealth; bodyHealth = maxBodyHealth; legHealth = maxLegHealth; blockHealth = maxBlockHealth;
+	headDamageTimer = bodyDamageTimer = legDamageTimer = 0; health = maxHealth;
+	stamina.reset();
+	concussionLevel = 0; isKnockedOut = false; limp = false; isRocked = false; state = "STAND_IDLE";
+	strikeCooldown = 0; stumbleTimer = 0; rockTimer = 0; getUpTimer = 0;
+	facingAngle = isPlayer ? 0 : kPi; targetFacingAngle = facingAngle;
+	rootPosition = Vec3(x, 0, z); rootVelocity = Vec3(); targetMoveVelocity = Vec3();  // snapBodiesToStance
+	currentPoseTarget = combatPose(0, idleTimer);  // emotes are not ported, so the time is idleTimer
+}
+
 void VendorFighter::move(double dirX, double dirZ, bool isSprint) {
 	if (isKnockedOut || limp) return;
 	isSprinting = isSprint && (dirX != 0 || dirZ != 0);
@@ -94,7 +105,7 @@ void VendorFighter::move(double dirX, double dirZ, bool isSprint) {
 	const double baseSpeed = (isSprint ? 3.0 : (isCrouching ? 1.0 : 1.75)) * speedRatio;
 	const double speed = (isRocked ? 0.9 : baseSpeed) * fatigue;
 	targetMoveVelocity = Vec3(dirX * speed, 0, dirZ * speed);
-	if (!hasTarget && (dirX != 0 || dirZ != 0)) targetFacingAngle = std::atan2(-dirZ, dirX);
+	if (!hasTarget && (dirX != 0 || dirZ != 0)) targetFacingAngle = js::atan2(-dirZ, dirX);
 }
 
 void VendorFighter::jump() {
@@ -207,17 +218,17 @@ void VendorFighter::update(double delta, const std::optional<Vec3>& opponentTors
 	const double currentSpeed = jsHypot({rootVelocity.x, rootVelocity.z});
 	isMoving = currentSpeed > 0.15;
 
-	if (opponentTorso) targetFacingAngle = std::atan2(-(opponentTorso->z - rootPosition.z), opponentTorso->x - rootPosition.x);
+	if (opponentTorso) targetFacingAngle = js::atan2(-(opponentTorso->z - rootPosition.z), opponentTorso->x - rootPosition.x);
 	double diff = targetFacingAngle - facingAngle;
 	while (diff > kPi) diff -= kPi * 2;
 	while (diff < -kPi) diff += kPi * 2;
 	facingAngle += diff * std::min(1.0, delta * 14.0);
-	facingDir = std::cos(facingAngle) >= 0 ? 1 : -1;
+	facingDir = js::cos(facingAngle) >= 0 ? 1 : -1;
 
 	if (jumpState == "WINDUP") {
 		jumpTimer -= delta;
 		const double t = std::max(0.0, std::min(1.0, 1.0 - (jumpTimer / 0.11)));
-		jumpCompression = std::sin(t * kPi * 0.5) * 0.14;
+		jumpCompression = js::sin(t * kPi * 0.5) * 0.14;
 		if (jumpTimer <= 0) { jumpState = "AIR"; rootVelocity.y = 3.6; jumpCompression = 0; }
 	} else if (rootPosition.y > 0 || rootVelocity.y != 0) {
 		jumpState = "AIR";
@@ -226,7 +237,7 @@ void VendorFighter::update(double delta, const std::optional<Vec3>& opponentTors
 		if (rootPosition.y <= 0) { rootPosition.y = 0; rootVelocity.y = 0; jumpState = "LAND"; jumpLandTimer = 0.16; }
 	} else if (jumpState == "LAND") {
 		jumpLandTimer -= delta;
-		if (jumpLandTimer > 0) { const double t = jumpLandTimer / 0.16; jumpCompression = std::sin(t * kPi) * 0.14; }
+		if (jumpLandTimer > 0) { const double t = jumpLandTimer / 0.16; jumpCompression = js::sin(t * kPi) * 0.14; }
 		else { jumpCompression = 0; jumpState = "GROUNDED"; }
 	} else { jumpCompression = 0; jumpState = "GROUNDED"; }
 

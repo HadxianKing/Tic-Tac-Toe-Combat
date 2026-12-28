@@ -20,7 +20,7 @@ double swingArc(double t, double walk) {
 	const double ARC_PEAK = 0.25, RUN_ARC_PEAK = 0.38;
 	const double peak = RUN_ARC_PEAK + (ARC_PEAK - RUN_ARC_PEAK) * walk;
 	if (t >= peak) return 1 - sstep((t - peak) / (1 - peak));
-	return mix(std::sin((kPi / 2) * (t / peak)), sstep(t / peak), walk);
+	return mix(js::sin((kPi / 2) * (t / peak)), sstep(t / peak), walk);
 }
 
 std::vector<Vec3> FootPlanner::advance(const std::vector<Vec3>& desired, const Vec3& velocity, double dt) {

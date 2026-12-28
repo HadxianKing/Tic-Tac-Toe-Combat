@@ -4,6 +4,7 @@
 // at the boundary (see Game/TTTCConvert.h). Numbers are doubles, like JavaScript,
 // so results match the web build to rounding.
 #include <cmath>
+#include "TTTCJsMath.h"
 #include <algorithm>
 #include <vector>
 #include <limits>
@@ -33,7 +34,7 @@ inline double jsHypot(std::initializer_list<double> vs) {
 }
 inline double jsSign(double v) { return v > 0 ? 1 : v < 0 ? -1 : v; }
 inline double degToRad(double d) { return d * kPi / 180.0; }
-inline double angleDelta(double from, double to) { return std::atan2(std::sin(to - from), std::cos(to - from)); }
+inline double angleDelta(double from, double to) { return js::atan2(js::sin(to - from), js::cos(to - from)); }
 
 struct Quat;
 
@@ -60,7 +61,7 @@ struct Vec3 {
 	double distanceToSquared(const Vec3& o) const { return (*this - o).lengthSq(); }
 	double angleTo(const Vec3& o) const {
 		double d = std::sqrt(lengthSq() * o.lengthSq()); if (d == 0) return kPi / 2;
-		return std::acos(clampd(dot(o) / d, -1, 1));
+		return js::acos(clampd(dot(o) / d, -1, 1));
 	}
 	Vec3 lerp(const Vec3& o, double t) const { return {x + (o.x - x) * t, y + (o.y - y) * t, z + (o.z - z) * t}; }
 	Vec3 applyQuaternion(const Quat& q) const;
@@ -71,7 +72,7 @@ struct Quat {
 	Quat() = default;
 	Quat(double X, double Y, double Z, double W) : x(X), y(Y), z(Z), w(W) {}
 	static Quat fromAxisAngle(const Vec3& axis, double angle) {
-		double h = angle / 2, s = std::sin(h); return {axis.x * s, axis.y * s, axis.z * s, std::cos(h)};
+		double h = angle / 2, s = js::sin(h); return {axis.x * s, axis.y * s, axis.z * s, js::cos(h)};
 	}
 	// three.js multiply: this * b
 	Quat operator*(const Quat& b) const {
@@ -86,7 +87,7 @@ struct Quat {
 	double dot(const Quat& o) const { return x * o.x + y * o.y + z * o.z + w * o.w; }
 	double lengthSq() const { return x * x + y * y + z * z + w * w; }
 	// three.js angleTo
-	double angleTo(const Quat& o) const { return 2 * std::acos(std::abs(clampd(dot(o), -1, 1))); }
+	double angleTo(const Quat& o) const { return 2 * js::acos(std::abs(clampd(dot(o), -1, 1))); }
 	// three.js setFromUnitVectors
 	static Quat fromUnitVectors(const Vec3& from, const Vec3& to);
 	Quat slerp(const Quat& b, double t) const;
@@ -111,8 +112,8 @@ inline Quat Quat::slerp(const Quat& qb, double t) const {
 	if (d < 0) { bx = -bx; by = -by; bz = -bz; bw = -bw; d = -d; }
 	double s = 1 - t;
 	if (d < 0.9995) {
-		double theta = std::acos(d), sn = std::sin(theta);
-		s = std::sin(s * theta) / sn; t = std::sin(t * theta) / sn;
+		double theta = js::acos(d), sn = js::sin(theta);
+		s = js::sin(s * theta) / sn; t = js::sin(t * theta) / sn;
 		return {x * s + bx * t, y * s + by * t, z * s + bz * t, w * s + bw * t};
 	}
 	return Quat{x * s + bx * t, y * s + by * t, z * s + bz * t, w * s + bw * t}.normalized();

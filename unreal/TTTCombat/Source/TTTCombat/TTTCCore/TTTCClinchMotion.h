@@ -3,6 +3,7 @@
 // (coupleClinch) and the follow, retreat and angle-change contest that breaks
 // or drives a clinch (ClinchContest).
 #include "TTTCGrapplePolicy.h"
+#include "TTTCProfiles.h"
 #include <string>
 
 namespace tttc {
@@ -11,9 +12,9 @@ struct Motion { double x = 0, z = 0; };
 constexpr double RELEASE_GAP = 1.43;
 struct CoupledClinch { Motion red, blue; double rotation = 0, translation = 0; std::string interaction; };
 CoupledClinch coupleClinch(const Motion& red, const Motion& blue, const Vec3& axis);
-inline double strikePhase(double t) { return std::sin(kPi * clampd(t, 0, 1)); }
+inline double strikePhase(double t) { return js::sin(kPi * clampd(t, 0, 1)); }
 
-constexpr double CLINCH_ENTRY_RANGE = 1.25;
+// CLINCH_ENTRY_RANGE (1.25) lives in TTTCProfiles.h.
 struct ContestStep { bool release = false; int drive = -1; };
 class ClinchContest {
 public:

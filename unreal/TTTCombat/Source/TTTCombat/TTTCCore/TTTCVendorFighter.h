@@ -44,6 +44,8 @@ public:
 	std::string switchStance();
 	bool cannotAct() const;
 	void triggerFlashKnockdown();
+	// RagdollFighter.reset: full health, standing, snapped to the stance pose at (x, z).
+	void reset(double x = 0, double z = 0);
 
 	// One standing step (RagdollFighter.update, hybrid and active modes). opponentTorso is the
 	// point the fighter turns to face (lockTarget, or the opponent's torso); null keeps the move facing.

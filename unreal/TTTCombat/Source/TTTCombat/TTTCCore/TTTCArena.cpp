@@ -93,7 +93,7 @@ Vec3 RefereePolicy::observe(const std::vector<Vec3>& positions, const std::vecto
 	Vec3 center; for (auto& p : live) center += p; center = (center * (1.0 / std::max<size_t>(1, live.size()))).flat();
 	Vec3 best; double score = -std::numeric_limits<double>::infinity();
 	for (int k = 0; k < 12; k++) {
-		double a = k * kPi / 6; Vec3 p = center + Vec3(std::cos(a) * 2.15, 0, std::sin(a) * 2.15);
+		double a = k * kPi / 6; Vec3 p = center + Vec3(js::cos(a) * 2.15, 0, js::sin(a) * 2.15);
 		if (p.length() > radius - .3) continue;
 		double clearance = 4; for (auto& v : live) clearance = std::min(clearance, v.distanceTo(p));
 		double s = clearance - .12 * p.distanceTo(position) - blocking(p, center);
@@ -154,7 +154,7 @@ Vec3 clearanceDirection(const Vec3& self, const Vec3& protectedAt, const Vec3& o
 	if (away.length() < .001) away = {1, 0, 0}; else away = away.normalized();
 	Vec3 best; double score = -std::numeric_limits<double>::infinity();
 	for (int k = 0; k < 16; k++) {
-		double a = k * kPi / 8; Vec3 d(std::cos(a), 0, std::sin(a)), next = self.flat() + d * .65;
+		double a = k * kPi / 8; Vec3 d(js::cos(a), 0, js::sin(a)), next = self.flat() + d * .65;
 		if (next.length() > radius - .08) continue;
 		double gain = next.distanceTo(protectedAt.flat()) - self.flat().distanceTo(protectedAt.flat());
 		double room = 1; for (auto& p : others) if (p.distanceTo(self) > .05) room = std::min(room, next.distanceTo(p.flat()));

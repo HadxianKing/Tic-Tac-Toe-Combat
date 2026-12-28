@@ -25,7 +25,7 @@ using OV = std::optional<V>;
 V sub(const Vec3& a, const Vec3& b) { return V(a.x - b.x, a.y - b.y, a.z - b.z); }
 V addv(const Vec3& a, const Vec3& b) { return V(a.x + b.x, a.y + b.y, a.z + b.z); }
 Quat eulerYXZ(double x, double y, double z) {
-	const double c1 = std::cos(x / 2), c2 = std::cos(y / 2), c3 = std::cos(z / 2), s1 = std::sin(x / 2), s2 = std::sin(y / 2), s3 = std::sin(z / 2);
+	const double c1 = js::cos(x / 2), c2 = js::cos(y / 2), c3 = js::cos(z / 2), s1 = js::sin(x / 2), s2 = js::sin(y / 2), s3 = js::sin(z / 2);
 	return {s1 * c2 * c3 + c1 * s2 * s3, c1 * s2 * c3 - s1 * c2 * s3, c1 * c2 * s3 - s1 * s2 * c3, c1 * c2 * c3 + s1 * s2 * s3};
 }
 double lerp(double a, double b, double t) { return threeLerp(a, b, t); }
@@ -47,16 +47,16 @@ BodyPose VendorFighter::combatPose(double /*currentSpeed*/, double time) const {
 	double slipWeight = 0;
 	if (fighter.slipTimer > 0 && fighter.slipDuration > 0) {
 		const double sp = std::max(0.0, std::min(1.0, 1.0 - (fighter.slipTimer / fighter.slipDuration)));
-		slipWeight = std::sin(sp * kPi);
+		slipWeight = js::sin(sp * kPi);
 	}
 	const double sDir = fighter.slipDirection;
 	const bool isSlipBack = fighter.slipType == "BACK";
 	const bool isSlipDown = fighter.slipType == "DOWN";
 
 	// 3. Idle rhythm.
-	const double idleOsc = !fighter.isMoving ? std::sin(time * 2.6) : std::sin(fighter.walkCycle * 2.0);
-	const double weightSway = !fighter.isMoving ? std::cos(time * 2.6) * 0.024 : 0;
-	const double breath = std::sin(time * 3.2) * 0.008;
+	const double idleOsc = !fighter.isMoving ? js::sin(time * 2.6) : js::sin(fighter.walkCycle * 2.0);
+	const double weightSway = !fighter.isMoving ? js::cos(time * 2.6) * 0.024 : 0;
+	const double breath = js::sin(time * 3.2) * 0.008;
 
 	// B. Rocked, stumbling or badly hurt.
 	double rockIntensity = 0;
@@ -71,20 +71,20 @@ BodyPose VendorFighter::combatPose(double /*currentSpeed*/, double time) const {
 	double jellyLegsDrop = 0, wobblePelvisX = 0, wobblePelvisZ = 0, wobblePelvisYaw = 0, wobbleChestRoll = 0, wobbleChestPitch = 0;
 	double wobbleHeadPitch = 0, wobbleHeadRoll = 0, wobbleHeadYaw = 0, emergencyFootSpread = 0;
 	if (rockIntensity > 0.02) {
-		const double buckleCycle = std::sin(time * 6.5);
+		const double buckleCycle = js::sin(time * 6.5);
 		jellyLegsDrop = std::pow(std::max(0.0, buckleCycle), 2.8) * 0.12 * rockIntensity;
-		wobblePelvisX = (std::sin(time * 8.5) * 0.05 + std::cos(time * 14.2) * 0.03) * rockIntensity;
-		wobblePelvisZ = (std::cos(time * 6.5) * 0.06 + std::sin(time * 11.8) * 0.035) * rockIntensity;
-		wobblePelvisYaw = (std::sin(time * 5.8) * 0.22 + std::cos(time * 9.5) * 0.10) * rockIntensity;
+		wobblePelvisX = (js::sin(time * 8.5) * 0.05 + js::cos(time * 14.2) * 0.03) * rockIntensity;
+		wobblePelvisZ = (js::cos(time * 6.5) * 0.06 + js::sin(time * 11.8) * 0.035) * rockIntensity;
+		wobblePelvisYaw = (js::sin(time * 5.8) * 0.22 + js::cos(time * 9.5) * 0.10) * rockIntensity;
 		wobbleChestRoll = -wobblePelvisZ * 1.5;
-		wobbleChestPitch = (std::sin(time * 7.5) * 0.18 - 0.06) * rockIntensity;
-		wobbleHeadPitch = (std::cos(time * 9.0) * 0.18) * rockIntensity;
-		wobbleHeadRoll = (std::sin(time * 8.2) * 0.22) * rockIntensity;
-		wobbleHeadYaw = (std::cos(time * 7.0) * 0.20) * rockIntensity;
-		emergencyFootSpread = (0.11 + std::sin(time * 6.0) * 0.03) * rockIntensity;
+		wobbleChestPitch = (js::sin(time * 7.5) * 0.18 - 0.06) * rockIntensity;
+		wobbleHeadPitch = (js::cos(time * 9.0) * 0.18) * rockIntensity;
+		wobbleHeadRoll = (js::sin(time * 8.2) * 0.22) * rockIntensity;
+		wobbleHeadYaw = (js::cos(time * 7.0) * 0.20) * rockIntensity;
+		emergencyFootSpread = (0.11 + js::sin(time * 6.0) * 0.03) * rockIntensity;
 		if (bodyCrit > 0.15) { wobbleChestPitch += 0.24 * bodyCrit; jellyLegsDrop += 0.035 * bodyCrit; }
-		if (headCrit > 0.15) { wobbleHeadPitch += 0.18 * headCrit; wobbleHeadRoll += std::sin(time * 4.2) * 0.26 * headCrit; }
-		if (legCrit > 0.15) jellyLegsDrop += std::sin(time * 8.5) * 0.04 * legCrit;
+		if (headCrit > 0.15) { wobbleHeadPitch += 0.18 * headCrit; wobbleHeadRoll += js::sin(time * 4.2) * 0.26 * headCrit; }
+		if (legCrit > 0.15) jellyLegsDrop += js::sin(time * 8.5) * 0.04 * legCrit;
 	}
 
 	// C. Height.
@@ -92,7 +92,7 @@ BodyPose VendorFighter::combatPose(double /*currentSpeed*/, double time) const {
 	const double slipDip = isSlipBack ? (slipWeight * 0.10) : (isSlipDown ? (slipWeight * 0.38) : (slipWeight * 0.22));
 	const double jumpDip = fighter.jumpCompression;
 	const double baseHeight = 0.845 + fighter.tttcStanceLift + fighter.rootPosition.y - crouchDrop - slipDip - jumpDip - jellyLegsDrop + idleOsc * 0.016;
-	const double leadHandPump = (!fighter.isMoving && rockIntensity < 0.3) ? std::sin(time * 3.0) * 0.016 : 0;
+	const double leadHandPump = (!fighter.isMoving && rockIntensity < 0.3) ? js::sin(time * 3.0) * 0.016 : 0;
 
 	// 4. Rotations and offsets.
 	double pelvisPitch = 0.03 + idleOsc * 0.01;
@@ -158,11 +158,11 @@ BodyPose VendorFighter::combatPose(double /*currentSpeed*/, double time) const {
 		const bool isPunch = isOneOf(fighter.strikeType, {"JAB", "CROSS", "HOOK", "UPPERCUT", "OVERHAND"});
 		double coil = 0, kineticWave = 0, ext = 0, pronate = 0;
 		if (isPunch) {
-			if (p < 0.16) { const double t = p / 0.16; coil = std::sin(t * kPi * 0.5); ext = -0.05 * coil; }
+			if (p < 0.16) { const double t = p / 0.16; coil = js::sin(t * kPi * 0.5); ext = -0.05 * coil; }
 			else if (p < 0.46) { const double t = (p - 0.16) / 0.30; kineticWave = t; ext = 1.0 - std::pow(1.0 - t, 3.2); pronate = std::pow(t, 2.2) * (kPi * 0.5); }
 			else if (p < 0.56) { ext = 1.0; kineticWave = 1.0; pronate = kPi * 0.5; }
 			else { const double t = (p - 0.56) / 0.44; const double ease = t * t * (3.0 - 2.0 * t); ext = 1.0 - ease; kineticWave = 1.0 - ease; pronate = (1.0 - ease) * (kPi * 0.5); }
-		} else { ext = std::sin(p * kPi); kineticWave = ext; }
+		} else { ext = js::sin(p * kPi); kineticWave = ext; }
 		const double restLeadFwd = 0.34 + leadHandPump, restLeadLat = isOrthodox ? -0.08 : 0.08, restLeadUp = 0.025;
 		const double restRearFwd = 0.26, restRearLat = isOrthodox ? 0.08 : -0.08, restRearUp = 0.065;
 		const std::string& st = fighter.strikeType;
@@ -252,7 +252,7 @@ BodyPose VendorFighter::combatPose(double /*currentSpeed*/, double time) const {
 			if (isOrthodox) {
 				footLiftR = 0.04 * kineticWave; footPitchR = -0.42 * kineticWave;
 				rightShoulderFwd += 0.09 * kineticWave; rightShoulderUp += 0.07 * kineticWave; rightGlovePronation = pronate * 1.25;
-				const double arcHeight = std::sin(ext * kPi) * 0.10;
+				const double arcHeight = js::sin(ext * kPi) * 0.10;
 				rightGloveTarget = V().addScaledVector(F, lerp(restRearFwd, 0.54, ext)).addScaledVector(R, lerp(restRearLat, -0.04, ext)).addScaledVector(U, lerp(restRearUp, 0.12, ext) + arcHeight);
 				leftGloveTarget = V().addScaledVector(F, restLeadFwd * 0.65).addScaledVector(R, restLeadLat).addScaledVector(U, restLeadUp + 0.05 * ext);
 				customRightElbowHint = V().addScaledVector(R, 0.72).addScaledVector(U, 0.45).normalize();
@@ -260,7 +260,7 @@ BodyPose VendorFighter::combatPose(double /*currentSpeed*/, double time) const {
 			} else {
 				footLiftL = 0.04 * kineticWave; footPitchL = -0.42 * kineticWave;
 				leftShoulderFwd += 0.09 * kineticWave; leftShoulderUp += 0.07 * kineticWave; leftGlovePronation = -pronate * 1.25;
-				const double arcHeight = std::sin(ext * kPi) * 0.10;
+				const double arcHeight = js::sin(ext * kPi) * 0.10;
 				leftGloveTarget = V().addScaledVector(F, lerp(restRearFwd, 0.54, ext)).addScaledVector(R, lerp(restRearLat, 0.04, ext)).addScaledVector(U, lerp(restRearUp, 0.12, ext) + arcHeight);
 				rightGloveTarget = V().addScaledVector(F, restLeadFwd * 0.65).addScaledVector(R, restLeadLat).addScaledVector(U, restLeadUp + 0.05 * ext);
 				customLeftElbowHint = V().addScaledVector(L, 0.72).addScaledVector(U, 0.45).normalize();
@@ -321,14 +321,14 @@ BodyPose VendorFighter::combatPose(double /*currentSpeed*/, double time) const {
 	// 7. Flinch and stumble.
 	if (fighter.flinchTimer > 0) {
 		const double flinchProgress = std::max(0.0, std::min(1.0, fighter.flinchTimer / 0.38));
-		const double flinchCurve = std::sin(flinchProgress * kPi) * fighter.flinchIntensity;
+		const double flinchCurve = js::sin(flinchProgress * kPi) * fighter.flinchIntensity;
 		if (!fighter.flinchIsHead) { lumbarPitch += 0.40 * flinchCurve; chestPitch += 0.48 * flinchCurve; pelvisPitch -= 0.15 * flinchCurve; }
 	}
 	if (fighter.stumbleTimer > 0) {
 		const double stumbleFactor = fighter.stumbleTimer / 0.65;
-		const double stumbleOsc = std::sin(fighter.clockMs * 0.014);
+		const double stumbleOsc = js::sin(fighter.clockMs * 0.014);
 		pelvisRoll += stumbleOsc * 0.14 * stumbleFactor;
-		pelvisYaw += std::cos(fighter.clockMs * 0.010) * 0.18 * stumbleFactor;
+		pelvisYaw += js::cos(fighter.clockMs * 0.010) * 0.18 * stumbleFactor;
 		chestRoll += stumbleOsc * 0.26 * stumbleFactor;
 		chestPitch -= 0.16 * stumbleFactor;
 		leftShoulderUp += 0.42 * stumbleFactor; rightShoulderUp += 0.42 * stumbleFactor;
@@ -336,7 +336,7 @@ BodyPose VendorFighter::combatPose(double /*currentSpeed*/, double time) const {
 
 	// 8. Spine chain.
 	const double pelvisSlipLateral = isSlipBack ? 0 : (sDir * 0.24 * slipWeight);
-	const double hipSway = fighter.isMoving ? std::sin(fighter.walkCycle) * 0.03 : 0;
+	const double hipSway = fighter.isMoving ? js::sin(fighter.walkCycle) * 0.03 : 0;
 	const V pelvisPos(fighter.rootPosition.x + R.x * (hipSway + pelvisSlipLateral) + F.x * pelvisFwd, baseHeight + pelvisLift, fighter.rootPosition.z + R.z * (hipSway + pelvisSlipLateral) + F.z * pelvisFwd);
 	const Quat pelvisQuat = rootQuat * eulerYXZ(pelvisRoll, pelvisYaw, pelvisPitch);
 	const V leftHip = pelvisPos.clone().add(V(0, -0.06, -0.15).applyQuaternion(pelvisQuat));
@@ -352,7 +352,7 @@ BodyPose VendorFighter::combatPose(double /*currentSpeed*/, double time) const {
 	if (slipWeight > 0) { if (isSlipBack) neckPitch += 0.22 * slipWeight; else neckRoll += sDir * 0.08 * slipWeight; }
 	if (fighter.flinchTimer > 0 && fighter.flinchIsHead) {
 		const double flinchProgress = std::max(0.0, std::min(1.0, fighter.flinchTimer / 0.38));
-		const double flinchCurve = std::sin(flinchProgress * kPi) * fighter.flinchIntensity;
+		const double flinchCurve = js::sin(flinchProgress * kPi) * fighter.flinchIntensity;
 		neckPitch -= 0.35 * flinchCurve; neckRoll += fighter.flinchSide * 0.28 * flinchCurve; neckYaw += fighter.flinchSide * 0.18 * flinchCurve;
 	}
 	const Quat neckQuat = rootQuat * eulerYXZ(neckRoll, neckYaw, neckPitch);
@@ -367,7 +367,7 @@ BodyPose VendorFighter::combatPose(double /*currentSpeed*/, double time) const {
 	}
 	if (fighter.flinchTimer > 0 && fighter.flinchIsHead) {
 		const double flinchProgress = std::max(0.0, std::min(1.0, fighter.flinchTimer / 0.38));
-		const double flinchCurve = std::sin(flinchProgress * kPi) * fighter.flinchIntensity;
+		const double flinchCurve = js::sin(flinchProgress * kPi) * fighter.flinchIntensity;
 		headPitch -= 0.58 * flinchCurve; headRoll += fighter.flinchSide * 0.44 * flinchCurve; headYaw += fighter.flinchSide * 0.32 * flinchCurve;
 	}
 	headPitch += wobbleHeadPitch; headRoll += wobbleHeadRoll; headYaw += wobbleHeadYaw;
@@ -375,23 +375,23 @@ BodyPose VendorFighter::combatPose(double /*currentSpeed*/, double time) const {
 	const V headPos = neckTopJoint.clone().add(V(0.02, 0.10, 0).applyQuaternion(headQuat));
 
 	// 9. Legs and feet.
-	const double stepL = fighter.isMoving ? std::sin(fighter.walkCycle) * 0.16 : 0;
-	const double stepR = fighter.isMoving ? -std::sin(fighter.walkCycle) * 0.16 : 0;
-	const double liftL = fighter.isMoving ? std::max(0.0, std::cos(fighter.walkCycle)) * 0.08 : 0;
-	const double liftR = fighter.isMoving ? std::max(0.0, -std::cos(fighter.walkCycle)) * 0.08 : 0;
+	const double stepL = fighter.isMoving ? js::sin(fighter.walkCycle) * 0.16 : 0;
+	const double stepR = fighter.isMoving ? -js::sin(fighter.walkCycle) * 0.16 : 0;
+	const double liftL = fighter.isMoving ? std::max(0.0, js::cos(fighter.walkCycle)) * 0.08 : 0;
+	const double liftR = fighter.isMoving ? std::max(0.0, -js::cos(fighter.walkCycle)) * 0.08 : 0;
 	double stumbleStepL = 0, stumbleStepR = 0, stumbleLiftL = 0, stumbleLiftR = 0;
 	if (fighter.stumbleTimer > 0 || rockIntensity > 0.25) {
 		const double factor = std::max(rockIntensity * 0.75, fighter.stumbleTimer / 0.65);
 		const double stumblePhase = (fighter.clockMs * 0.001) * 15.0;
-		stumbleStepL = std::sin(stumblePhase) * 0.14 * factor; stumbleStepR = -std::sin(stumblePhase) * 0.14 * factor;
-		stumbleLiftL = std::max(0.0, std::cos(stumblePhase)) * 0.085 * factor; stumbleLiftR = std::max(0.0, -std::cos(stumblePhase)) * 0.085 * factor;
+		stumbleStepL = js::sin(stumblePhase) * 0.14 * factor; stumbleStepR = -js::sin(stumblePhase) * 0.14 * factor;
+		stumbleLiftL = std::max(0.0, js::cos(stumblePhase)) * 0.085 * factor; stumbleLiftR = std::max(0.0, -js::cos(stumblePhase)) * 0.085 * factor;
 	}
 	const double lateralVel = fighter.isMoving ? (fighter.rootVelocity.x * R.x + fighter.rootVelocity.z * R.z) : 0;
-	const double strafeL = fighter.isMoving ? std::sin(fighter.walkCycle) * (lateralVel * 0.04) : 0;
-	const double strafeR = fighter.isMoving ? -std::sin(fighter.walkCycle) * (lateralVel * 0.04) : 0;
+	const double strafeL = fighter.isMoving ? js::sin(fighter.walkCycle) * (lateralVel * 0.04) : 0;
+	const double strafeR = fighter.isMoving ? -js::sin(fighter.walkCycle) * (lateralVel * 0.04) : 0;
 	const bool isAirborne = fighter.rootPosition.y > 0.04;
 	const double airProgress = std::min(1.0, fighter.rootPosition.y / 0.52);
-	const double midAirKneeTuck = isAirborne ? std::sin(airProgress * kPi) * 0.16 : 0;
+	const double midAirKneeTuck = isAirborne ? js::sin(airProgress * kPi) * 0.16 : 0;
 	const double footGroundY = (fighter.jumpState == "WINDUP" || fighter.jumpState == "LAND") ? 0.04 : (0.04 + fighter.rootPosition.y);
 	const double leadFwdL = 0.02 + 0.25 * stanceSign, leadFwdR = 0.02 - 0.20 * stanceSign, lateralOffsetL = 0.06 * stanceSign, lateralOffsetR = -0.12 * stanceSign;
 	V leftAnkle = leftHip.clone().addScaledVector(F, leadFwdL + stepL + stumbleStepL).addScaledVector(L, 0.06 + lateralOffsetL + strafeL + emergencyFootSpread);
@@ -402,7 +402,7 @@ BodyPose VendorFighter::combatPose(double /*currentSpeed*/, double time) const {
 
 	if (fighter.state == "STRIKING") {
 		const double p = fighter.strikeProgress;
-		const double ext = std::sin(p * kPi);
+		const double ext = js::sin(p * kPi);
 		const V groundLeftAnkle = leftAnkle.clone(), groundRightAnkle = rightAnkle.clone();
 		const std::string& st = fighter.strikeType;
 		auto roundKick = [&](double fwd, double side, double apexY, double chamber) {
@@ -417,7 +417,7 @@ BodyPose VendorFighter::combatPose(double /*currentSpeed*/, double time) const {
 			const double kLen = kickDelta.length();
 			if (kLen > 0.812) { kickDelta.multiplyScalar(0.812 / kLen); apex.copy(kickingHip).add(kickDelta); }
 			kickingAnkle.lerpVectors(groundPos, apex, ext);
-			const double lateralChamber = std::sin(p * kPi) * (1.0 - p) * chamber;
+			const double lateralChamber = js::sin(p * kPi) * (1.0 - p) * chamber;
 			kickingAnkle.addScaledVector(outSideVec, lateralChamber);
 		};
 		if (st == "HEADKICK") {
@@ -484,7 +484,7 @@ BodyPose VendorFighter::combatPose(double /*currentSpeed*/, double time) const {
 	const Quat rightShinQuat = safeLimbQuat(rightKnee, rightAnkle, &rightKneeHint, &U);
 
 	double kickExt = 0; bool isKick = false;
-	if (fighter.state == "STRIKING") { kickExt = std::sin(fighter.strikeProgress * kPi); isKick = isOneOf(fighter.strikeType, {"HEADKICK", "BODYKICK", "LOWKICK", "TEEP"}); }
+	if (fighter.state == "STRIKING") { kickExt = js::sin(fighter.strikeProgress * kPi); isKick = isOneOf(fighter.strikeType, {"HEADKICK", "BODYKICK", "LOWKICK", "TEEP"}); }
 	const bool roundhouse = isOneOf(fighter.strikeType, {"HEADKICK", "BODYKICK", "LOWKICK"});
 	const bool isKickingRight = isKick && kickExt > 0.001 && ((roundhouse && isOrthodox) || (fighter.strikeType == "TEEP" && !isOrthodox));
 	const bool isKickingLeft = isKick && kickExt > 0.001 && ((roundhouse && !isOrthodox) || (fighter.strikeType == "TEEP" && isOrthodox));
@@ -545,14 +545,14 @@ BodyPose VendorFighter::combatPose(double /*currentSpeed*/, double time) const {
 	}
 	if (rockIntensity > 0.02 && fighter.state != "STRIKING") {
 		const double survivalLift = 0.15 * rockIntensity;
-		leftWristPos.addScaledVector(U, survivalLift + std::sin(time * 7.4) * 0.05 * rockIntensity);
-		rightWristPos.addScaledVector(U, survivalLift + std::cos(time * 7.4) * 0.05 * rockIntensity);
+		leftWristPos.addScaledVector(U, survivalLift + js::sin(time * 7.4) * 0.05 * rockIntensity);
+		rightWristPos.addScaledVector(U, survivalLift + js::cos(time * 7.4) * 0.05 * rockIntensity);
 		leftWristPos.addScaledVector(R, 0.04 * rockIntensity);
 		rightWristPos.addScaledVector(L, 0.04 * rockIntensity);
-		leftWristPos.addScaledVector(L, (0.05 + std::sin(time * 8.8) * 0.04) * rockIntensity);
-		rightWristPos.addScaledVector(R, (0.05 + std::cos(time * 8.8) * 0.04) * rockIntensity);
-		leftWristPos.addScaledVector(F, (std::sin(time * 18.0) * 0.02) * rockIntensity);
-		rightWristPos.addScaledVector(F, (std::cos(time * 18.0) * 0.02) * rockIntensity);
+		leftWristPos.addScaledVector(L, (0.05 + js::sin(time * 8.8) * 0.04) * rockIntensity);
+		rightWristPos.addScaledVector(R, (0.05 + js::cos(time * 8.8) * 0.04) * rockIntensity);
+		leftWristPos.addScaledVector(F, (js::sin(time * 18.0) * 0.02) * rockIntensity);
+		rightWristPos.addScaledVector(F, (js::cos(time * 18.0) * 0.02) * rockIntensity);
 		if (bodyCrit > 0.25) {
 			V& rearWrist = isOrthodox ? rightWristPos : leftWristPos;
 			const V tuckTarget = pelvisPos.clone().addScaledVector(F, 0.16).addScaledVector(U, 0.06);

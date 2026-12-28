@@ -23,7 +23,7 @@ std::string mirrorSector(const std::string& d) {
 std::string sector(double x, double z) {
 	if (std::hypot(x, z) < .36) return "";
 	// Math.round rounds halves toward +infinity.
-	const double k = std::floor(std::atan2(z, x) / (kPi / 4) + .5);
+	const double k = std::floor(js::atan2(z, x) / (kPi / 4) + .5);
 	return SECTORS[((int)k + 8) % 8];
 }
 

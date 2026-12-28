@@ -4,18 +4,18 @@ namespace tttc {
 
 double combatAzimuth(const Vec3& p, const Vec3& o, double fallback) {
 	double dx = o.x - p.x, dz = o.z - p.z;
-	return std::hypot(dx, dz) < .001 ? fallback : std::atan2(-dz, dx);
+	return std::hypot(dx, dz) < .001 ? fallback : js::atan2(-dz, dx);
 }
 
 double smoothAzimuth(double c, double g, double dt) {
-	double d = std::atan2(std::sin(g - c), std::cos(g - c));
+	double d = js::atan2(js::sin(g - c), js::cos(g - c));
 	return c + d * (1 - std::exp(-14 * std::max(0.0, dt)));
 }
 
-Vec3 cameraDirection(double a) { return Vec3(std::sin(a), .23, std::cos(a)).normalized(); }
+Vec3 cameraDirection(double a) { return Vec3(js::sin(a), .23, js::cos(a)).normalized(); }
 
 Input2 screenMovement(Input2 in, double a) {
-	double c = std::cos(a), s = std::sin(a);
+	double c = js::cos(a), s = js::sin(a);
 	return {in.x * c + in.z * s, -in.x * s + in.z * c};
 }
 
@@ -26,7 +26,7 @@ EyeView fighterEyeView(const FighterEye& head) {
 	if (horizontal.lengthSq() < 1e-6) horizontal = head.fallback.flat();
 	if (horizontal.lengthSq() < 1e-6) horizontal = {1, 0, 0};
 	horizontal = horizontal.normalized();
-	double pitch = clampd(std::atan2(forward.y, std::hypot(forward.x, forward.z)), -1.12, 1.12);
+	double pitch = clampd(js::atan2(forward.y, std::hypot(forward.x, forward.z)), -1.12, 1.12);
 	Vec3 eye = head.position + forward * .185 + up.applyQuaternion(head.rotation) * .035;
 	eye.y = std::max(.10, eye.y);
 	// CAM-002: head down on the mat -> look toward the opponent, easing in as the head drops.
@@ -35,7 +35,7 @@ EyeView fighterEyeView(const FighterEye& head) {
 		horizontal = horizontal.lerp(toward.normalized(), low).normalized();
 		pitch = lerpd(pitch, clampd(pitch, -.45, .40), low);
 	}
-	Vec3 direction = horizontal * std::cos(pitch) + up * std::sin(pitch);
+	Vec3 direction = horizontal * js::cos(pitch) + up * js::sin(pitch);
 	// CAM-004: on the ground look at the opponent's body; never straight down.
 	if (head.hasTarget) {
 		eye.y += .16; Vec3 to = head.target - eye; double len = to.length();
@@ -53,17 +53,17 @@ EyeView fighterEyeView(const FighterEye& head) {
 	return {eye, direction, eye + direction * 2.0};
 }
 
-int sideForView(double pairYaw, double viewYaw) { return std::cos(pairYaw - viewYaw) >= 0 ? 1 : -1; }
+int sideForView(double pairYaw, double viewYaw) { return js::cos(pairYaw - viewYaw) >= 0 ? 1 : -1; }
 
 int clinchSideForView(double pairYaw, double viewYaw, int previous) {
-	double c = std::cos(pairYaw - viewYaw);
+	double c = js::cos(pairYaw - viewYaw);
 	if (previous && std::abs(c) < .25) return previous;
 	return c >= 0 ? 1 : -1;
 }
 
 double followGoal(double pairYaw, bool cinematic, bool locked, int side, double anchor) {
 	double offset = cinematic ? .24 : 0;
-	return locked ? pairYaw + (side == -1 ? kPi : 0) + offset : anchor + (.66 * std::sin(2 * (pairYaw - anchor))) + offset;
+	return locked ? pairYaw + (side == -1 ? kPi : 0) + offset : anchor + (.66 * js::sin(2 * (pairYaw - anchor))) + offset;
 }
 
 double trackingYaw(double current, double goal, double dt, bool cinematic) {
@@ -75,7 +75,7 @@ double trackingYaw(double current, double goal, double dt, bool cinematic) {
 Frame combatFrame(const std::vector<Vec3>& points, double aspect, double fov, const Vec3& direction, double margin) {
 	Vec3 center = boxCenter(points);
 	Vec3 back = direction.normalized(), right = Vec3(0, 1, 0).cross(back).normalized(), up = back.cross(right);
-	double v = std::tan(degToRad(fov / 2)), h = v * std::max(.1, aspect);
+	double v = js::tan(degToRad(fov / 2)), h = v * std::max(.1, aspect);
 	double distance = 1.2;
 	for (auto& p : points) {
 		Vec3 d = p - center; double depth = d.dot(back) + margin;

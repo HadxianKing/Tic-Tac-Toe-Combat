@@ -21,7 +21,7 @@ static const std::map<std::string, Profile>& table() {
 const Profile& profileFor(const std::string& id) { auto it = table().find(id); return it == table().end() ? table().at("classic") : it->second; }
 std::vector<std::string> profileIds() { std::vector<std::string> v; for (auto& [k, p] : table()) v.push_back(k); return v; }
 
-double choice(double t, double salt) { const double x = std::sin(t * 127.1 + salt * 311.7) * 43758.5453; return x - std::floor(x); }
+double choice(double t, double salt) { const double x = js::sin(t * 127.1 + salt * 311.7) * 43758.5453; return x - std::floor(x); }
 
 OpponentDecision ProfileOpponent::standing(double dt, const OpponentView& v, const Actions& shared, Actions& own) {
 	const Profile& p = profileFor(skin);

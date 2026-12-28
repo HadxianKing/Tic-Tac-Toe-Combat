@@ -49,10 +49,10 @@ SwingTwistResult swingTwist(const Quat& q, const Vec3& axis) {
 	if (twist.w < 0) twist = twist.negated();
 	double sign = jsSign(twist.x * axis.x + twist.y * axis.y + twist.z * axis.z);
 	if (sign == 0 || std::isnan(sign)) sign = 1;
-	const double twistAngle = 2 * std::atan2(jsHypot({twist.x, twist.y, twist.z}), twist.w) * sign;
+	const double twistAngle = 2 * js::atan2(jsHypot({twist.x, twist.y, twist.z}), twist.w) * sign;
 	Quat swing = q * twist.conjugate();
 	if (swing.w < 0) swing = swing.negated();
-	const double s = jsHypot({swing.x, swing.y, swing.z}), angle = 2 * std::atan2(s, swing.w);
+	const double s = jsHypot({swing.x, swing.y, swing.z}), angle = 2 * js::atan2(s, swing.w);
 	const Vec3 rotvec = s < 1e-9 ? Vec3() : Vec3(swing.x, swing.y, swing.z) * (angle / s);
 	return {twistAngle, rotvec};
 }

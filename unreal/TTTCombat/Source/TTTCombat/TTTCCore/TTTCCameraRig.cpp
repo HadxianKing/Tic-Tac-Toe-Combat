@@ -9,7 +9,7 @@ Vec3 projectPoint(const Vec3& p, const Vec3& eye, const Vec3& focus, const Proje
 	if (x.lengthSq() == 0) { z = Vec3(z.x + (std::abs(up.z) == 1 ? .0001 : 0), z.y, z.z + (std::abs(up.z) == 1 ? 0 : .0001)).normalized(); x = up.cross(z); }
 	x = x.normalized(); Vec3 y = z.cross(x);
 	Vec3 d = p - eye; double xc = d.dot(x), yc = d.dot(y), zc = d.dot(z);
-	double top = pr.nearPlane * std::tan(degToRad(.5 * pr.fov)), height = 2 * top, width = pr.aspect * height;
+	double top = pr.nearPlane * js::tan(degToRad(.5 * pr.fov)), height = 2 * top, width = pr.aspect * height;
 	double f = 2 * pr.nearPlane / height, fx = 2 * pr.nearPlane / width;
 	double a = -(pr.farPlane + pr.nearPlane) / (pr.farPlane - pr.nearPlane), b = -2 * pr.farPlane * pr.nearPlane / (pr.farPlane - pr.nearPlane);
 	double w = -zc;
@@ -52,7 +52,7 @@ std::optional<CameraPose> CameraRig::fit(double dt, bool snap, const CameraInput
 	double target = wide ? 0 : followGoal(pair, cinematic, fixed || lockSides, lockedSide, anchor);
 	azimuth = snap ? target : trackingYaw(azimuth, target, dt, fixed || cinematic);
 	double elevation = wide ? .95 : (cinematic ? .36 : .23) + .55 * smoothstep(gap, 2.4, 6.5);
-	Vec3 direction = Vec3(std::sin(azimuth), elevation, std::cos(azimuth)).normalized();
+	Vec3 direction = Vec3(js::sin(azimuth), elevation, js::cos(azimuth)).normalized();
 	double padding = .17 + .13 * smoothstep(gap, .8, 2.6);
 	Frame f = combatFrame(in.bodyPoints, aspect, out.fov, direction, padding);
 	double required = f.distance * (cinematic ? 1.06 : 1);

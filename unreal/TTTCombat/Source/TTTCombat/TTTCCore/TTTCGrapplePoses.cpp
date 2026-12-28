@@ -18,11 +18,11 @@ Vec3 solve2BoneIK(const Vec3& root, const Vec3& target, double l1, double l2, co
 	Vec3 toTarget = target - root;
 	double d = std::max(0.08, std::min(l1 + l2 - 0.005, toTarget.length()));
 	Vec3 dir = toTarget * (1 / d);
-	double cosAlpha = clampd((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1), alpha = std::acos(cosAlpha);
+	double cosAlpha = clampd((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1), alpha = js::acos(cosAlpha);
 	Vec3 bend = fwdHint; bend = bend - dir * bend.dot(dir);
 	if (bend.lengthSq() < 0.001) { bend = {0, 0, 1}; bend = bend - dir * bend.dot(dir); }
 	bend = bend.normalized();
-	return root + dir * (l1 * std::cos(alpha)) + bend * (l1 * std::sin(alpha));
+	return root + dir * (l1 * js::cos(alpha)) + bend * (l1 * js::sin(alpha));
 }
 
 Quat safeLimbQuat(const Vec3& fromPt, const Vec3& toPt, const Vec3* hintFwd, const Vec3* hintUp) {
@@ -108,7 +108,7 @@ BodyPose grapplePose(const BodyPose& base, const Vec3& anchor, const Vec3& forwa
 		const int tj = side == 1 ? 0 : 1, kb = side == 1 ? 0 : 1;
 		std::optional<Vec3> bellyKnee, bellyDir;
 		if (kneeBelly && top && j == kb) { bellyKnee = W(G.kbBellyKnee); bellyDir = (W(G.kbBellyShin) - W({0, 0, 0})).normalized(); }
-		const double crawl = !top && crawlPhase != 0 ? std::sin(crawlPhase + j * kPi) * .10 : 0;
+		const double crawl = !top && crawlPhase != 0 ? js::sin(crawlPhase + j * kPi) * .10 : 0;
 		Vec3 foot;
 		if (kneeBelly && top) foot = j == kb ? *bellyKnee + *bellyDir * (l[3] * .98) : W(G.kbPostFoot);
 		else if (HG) foot = top ? (j == tj ? W(G.hgTopTrappedFoot) : W(G.hgTopFreeFoot)) : (j == tj ? W(G.hgBotTrapFoot) : W(G.hgBotLockFoot));
@@ -131,7 +131,7 @@ BodyPose grapplePose(const BodyPose& base, const Vec3& anchor, const Vec3& forwa
 		const Vec3 shoulder = p[a].p + (p[a].p - p[b].p).normalized() * (l[0] / 2);
 		// GRP-016: a strike lands on the surface of the head or chest, not at its centre inside it.
 		auto landing = [&](const Vec3& at, double r) { return at + (shoulder - at).normalized() * r; };
-		const double crawlHand = crawlPhase != 0 ? std::sin(crawlPhase + j * kPi) * .13 : 0;
+		const double crawlHand = crawlPhase != 0 ? js::sin(crawlPhase + j * kPi) * .13 : 0;
 		Vec3 goal;
 		if (kneeBelly && top) goal = j == kb ? W(G.kbStomachHand) : W(G.kbReadyHand);
 		else if (HG) goal = top ? (j == tj ? W(G.hgTopUnderhook) : W(G.hgTopPost)) : (j == tj ? W(G.hgBotFrame) : W(G.hgBotUnderhook));
@@ -148,7 +148,7 @@ BodyPose grapplePose(const BodyPose& base, const Vec3& anchor, const Vec3& forwa
 			else to = top ? point(.45, stage == 0 ? .42 : stage == 1 ? .59 : stage == 2 ? .95 : 1.42, 0) : point(-.24, stage == 0 ? .57 : .95, 0);
 			goal = goal.lerp(to, strike);
 		}
-		if (strike > 0 && j == hand && top) goal.y += std::sin(kPi * strike) * .20;
+		if (strike > 0 && j == hand && top) goal.y += js::sin(kPi * strike) * .20;
 		Vec3 armHint = Rl * sign + U * -.3;
 		// GRP-015: a mounted elbow folds the fist back by the head and drives the elbow down at the face.
 		if (elbow && top && strike > 0 && j == hand && target) {
