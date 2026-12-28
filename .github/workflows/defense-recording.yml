@@ -4,7 +4,7 @@ name: Defense browser recording
 # It never deploys anything and never touches the live game.
 on:
   push:
-    branches: ['defense/joystick-defense']
+    branches: ['defense/**']
     paths: ['.github/workflows/defense-recording.yml', 'simulator/**']
   workflow_dispatch:
 permissions:

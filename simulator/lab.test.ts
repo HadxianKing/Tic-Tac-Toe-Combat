@@ -1543,3 +1543,13 @@ test('LOOK-002 a random lineup each match keeps you as player 1 and any fighter 
  const l=createCrowd(new T.Scene(),4,'classic','hadxian',SKINS.map(s=>s.id),'idle',{roster:lineup.slice(0,5).map(skin=>({skin,toughness:1}))});
  try{const m=l.metrics();assert.deepEqual(m.skins,lineup.slice(0,5));assert.deepEqual(m.profiles.slice(1),lineup.slice(1,5).map(id=>profileFor(id).label));}finally{l.dispose();}
 });
+test('DEF-006 AI fighters defend in every mode, as often as their style guard says, and the defense can still fail',()=>{
+ const run=()=>{const l=createCrowd(new T.Scene(),5,'all','classic',SKINS.map(s=>s.id),'nearest',{toughness:[50,50,50,50,50,50]});try{for(let n=0;n<60*30;n++)l.step({x:0,z:0},'nearest',.6,'neutral');return l.metrics().defense.fighters;}finally{l.dispose();}};
+ const f=run(),again=run();let strikes=0,defended=0,ok=0,failed=0;
+ for(const [i,x] of f.entries()){if(i===0)continue;strikes+=x.reactive.strikes;defended+=x.reactive.defended;for(const [k,v] of Object.entries(x.outcomes))if(/-fail:landed/.test(k))failed+=v as number;else if(/:(avoided|parried|blocked)$/.test(k))ok+=v as number;}
+ assert.ok(strikes>20,'AIs are attacked '+strikes);const mean=f.slice(1).reduce((a,x)=>a+x.guard,0)/(f.length-1);
+ assert.ok(Math.abs(defended/strikes-mean)<.2,JSON.stringify({rate:defended/strikes,mean}));
+ assert.ok(ok>0&&failed>0,'some AI defenses work and some fail '+JSON.stringify({ok,failed}));
+ assert.deepEqual(again,f,'same fight, same AI defenses');
+ assert.equal(f[0].reactive.strikes,0,'the player only defends by pulling back');
+});

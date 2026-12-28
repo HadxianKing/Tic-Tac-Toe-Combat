@@ -79,7 +79,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 | S11 | Stationary guard bonus, angle and rotation mitigation | P | P | P0 | Guard chip 2.5/5 candidate; no damage for miss; compare both adapters. |
 | S12 | Directional hit reactions, clean/block/stumble/KO | P | P | P0 | Duel physical impulse vs crowd render recoil; common reaction state/strength, no intersection. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial. |
 | S13 | Controller rumble and striking audiovisual feedback | O | O | P2 | Contact-only strength/zone cues; device support; no damage rule change. |
-| S14 | Joystick defense: block, parry, slip, roll and combined sequences | N | I | P0 | Guard gesture (pulling back) picks a defense per incoming strike, weighted by strike family (straights slip/parry, hooks roll, body shots and kicks block); every defense possible against every strike. Read (guard started up to 0.4 s before the strike) raises active-defense odds; a shell (guard held 1.2 s or more) mostly blocks. Defense load from strikes in quick succession lowers success; back-to-back defenses chain (slip then roll, block then roll, roll then slip, parry then slip). Slips and rolls move the real pose target with feet planted; attackers aim where the head was. Failed slip/roll = clean hit with guard off the line; failed parry = one hand left; successful parry = no damage. Seeded so a fight replays the same. |
+| S14 | Joystick defense: block, parry, slip, roll and combined sequences | N | I | P0 | Guard gesture (pulling back) picks a defense per incoming strike, weighted by strike family (straights slip/parry, hooks roll, body shots and kicks block); every defense possible against every strike. Read (guard started up to 0.4 s before the strike) raises active-defense odds; a shell (guard held 1.2 s or more) mostly blocks. Defense load from strikes in quick succession lowers success; back-to-back defenses chain (slip then roll, block then roll, roll then slip, parry then slip). Slips and rolls move the real pose target with feet planted; attackers aim where the head was. Failed slip/roll = clean hit with guard off the line; failed parry = one hand left; successful parry = no damage. Seeded so a fight replays the same. DEF-006 (owner request 2026-12-28): AI fighters in every mode except Passive roll each new strike at them once against their style profile guard value; a yes raises the guard for that strike and runs the same defense. Defensive mode keeps the guard up for every strike. |
 
 ## Clinch
 
@@ -327,11 +327,11 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 - C01: duel-1v1 — AUD-C01 command/queue invariant: simulation step passed CI 49069405999; crowd-1v1 — AUD-C01 command/queue invariant: simulation step passed CI 49069405999; crowd-1v2 — AUD-C01 command/queue invariant: simulation step passed CI 49069405999; crowd-1v20 — AUD-C01 command/queue invariant: simulation step passed CI 49069405999.
 - V15: crowd-1v1 — Local only 2026-12-26: backflip and handstand celebrations run on the skeleton in headless tests; browser and owner review pending..
-- S14: crowd-1v1 — lab DEF-005 (75 s scripted fight against a boxer AI, guard held vs not).
+- S14: crowd-1v1 — lab DEF-005 (75 s scripted fight against a boxer AI, guard held vs not); crowd-1v20 — lab DEF-006 (1v5 free-for-all, AI defense rate tracks style guard).
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (204 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (205 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -537,4 +537,5 @@ Source-derived literal-name extraction (204 simulator literals, 1 asset literals
 - DEF-005 crowd: pulling back defends with real geometry, strikes still land, parries take no damage, and a fight replays the same
 - LOOK-001 each opponent is dressed for his style with his own skin, hair, beard, eyes and face
 - LOOK-002 a random lineup each match keeps you as player 1 and any fighter picked by hand
+- DEF-006 AI fighters defend in every mode, as often as their style guard says, and the defense can still fail
 - all 17 registered CC0 clips match source manifest and contain humanoid animation

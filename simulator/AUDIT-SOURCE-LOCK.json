@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "f4828a88faaa6e8c648b0209cb3339f00862a760",
+  "registerBlob": "f645a51e9986b233ddb8ea3ad48e47077a51d504",
   "files": [
     {
       "path": "academy.ts",
@@ -316,7 +316,7 @@
     },
     {
       "path": "crowd.ts",
-      "blob": "b74d82c2cc76114af945ce7c75f1327bd7c74ef0",
+      "blob": "4702ece379f6d05f088655c1f7e750f0b28a05ef",
       "features": [
         "A01",
         "A02",
@@ -399,7 +399,7 @@
     },
     {
       "path": "defense-record.mjs",
-      "blob": "1408e76be17b82d575b298fa7ed78135cb4dbd12",
+      "blob": "704a6dc6ba81a9fbbe48a93ccae78bf9cb9a7dd9",
       "features": [
         "S14"
       ]
@@ -526,7 +526,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "759fccf688515b369eed9f108b684a90734d6e6f",
+      "blob": "7986431f2df0030bdb3064a39912dbff5ccd8d9c",
       "features": [
         "Q01",
         "Q03",
