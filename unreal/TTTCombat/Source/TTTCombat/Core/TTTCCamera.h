@@ -1,0 +1,32 @@
+#pragma once
+// Port of simulator/camera.ts: the six camera views' maths and the screen-relative
+// joystick (screen movement, clinch side, ground turning). Web coordinates.
+#include "TTTCMath.h"
+#include <string>
+
+namespace tttc {
+
+enum class CameraMode { Arcade, Cinematic, Fixed, Orbit, Referee, FirstPerson };
+struct Input2 { double x = 0, z = 0; };
+
+double combatAzimuth(const Vec3& player, const Vec3& opponent, double fallback = 0);
+double smoothAzimuth(double current, double goal, double dt);
+Vec3 cameraDirection(double azimuth);
+Input2 screenMovement(Input2 in, double azimuth);
+inline double firstPersonFov(double aspect) { return aspect < 1 ? 82 : 74; }
+
+struct FighterEye { Vec3 position; Quat rotation; Vec3 fallback; bool hasTarget = false; Vec3 target; };
+struct EyeView { Vec3 eye, direction, focus; };
+EyeView fighterEyeView(const FighterEye& head);
+
+int sideForView(double pairYaw, double viewYaw);
+int clinchSideForView(double pairYaw, double viewYaw, int previous = 0);
+double followGoal(double pairYaw, bool cinematic, bool locked, int side, double anchor);
+double trackingYaw(double current, double goal, double dt, bool cinematic);
+struct Frame { Vec3 center; double distance; };
+Frame combatFrame(const std::vector<Vec3>& points, double aspect, double fov, const Vec3& direction, double margin = .22);
+Input2 clinchScreenMovement(Input2 in, const Vec3& player, const Vec3& opponent, int side);
+Input2 combatMovement(Input2 in, const Vec3& player, const Vec3& opponent, bool tied, double viewYaw, int lockedSide = 0);
+Input2 groundScreenMovement(Input2 in, const Vec3& forward, bool top, const std::string& gesture, double viewYaw, int lockedSide = 0);
+
+} // namespace tttc

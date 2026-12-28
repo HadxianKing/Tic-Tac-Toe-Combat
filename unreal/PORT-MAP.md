@@ -1,0 +1,62 @@
+# Web game → Unreal: what carries over
+
+Source: `simulator/` on `review/hero-body-approval` at 43d789b (the merged build the
+live game moves to). The web game stays where it is; this folder only adds the
+Unreal project. Status: **ported** = in C++ and checked by `core-tests`,
+**scaffolded** = Unreal code written, needs a Mac build to check, **to do** = not started.
+
+## 1. Carries over as data (numbers kept exactly)
+
+| Web source | What | Unreal home | Status |
+|---|---|---|---|
+| grapple-poses.ts (HGP, KBP, MBP, OKP, RBL, turtle, back) | Tuned paired ground positions, feet, hands, knees | Content/Data/grapple-poses.json | to do (export script) |
+| skeleton/humanoid.ts, model-a-rest.json, model-a-seams.json | ~105 driven joints, joint limits, rest pose, shorts seam fix | Content/Data/skeleton.json | to do |
+| grapple-policy.ts, grapple.ts timings | Shot 1 s, escape .85 s, sweep 2 s, regress .6 s, idle reset 10 s | Core/TTTCGrapplePolicy.h | ported |
+| arena-rules.ts | Arena radii 2.65 / 3.5 / 5.15 m, lives, teams | Core/TTTCArena.h | ported |
+| profiles.ts | 10 opponent behaviours | Content/Data/profiles.json | to do |
+| actions.ts, combinations.ts, grips.ts, loadouts.ts | Buttons, combos, grips, presets | Core + Content/Data | to do |
+| roster.ts, skins.ts, celebrations.ts | Fighters, looks, celebrations | Content/Data | to do |
+| public/models/*.glb, likeness-colors.bin, likeness-shorts.png | Fighter bodies, your likeness paint | imported with Content/Python/import_fighters.py | to do |
+| public/motions/*.vrma | Walk, run, idle, punch clips | retargeted in Unreal (IK Retargeter) | to do |
+| FEATURE-REGISTER.json, PLAYER-FEATURES.md | Feature list (63 rows) | unreal/PLAYER-FEATURES-UNREAL.md | started (below) |
+| lab.test.ts (189 tests) | The behaviour spec | core-tests (same test names) | 26 ported |
+
+## 2. Ported line by line to engine-free C++ (Core/)
+
+Core/ uses only the C++ standard library and the web game's own coordinates
+(metres, +Y up), so `core-tests` builds it on any computer and checks it against
+the web tests. Unreal compiles the same files into the game.
+
+| Web source | Size | Status |
+|---|---|---|
+| grapple-policy.ts, wrestling-intent.ts | 5 KB | ported, tests pass |
+| grapple.ts (ground state machine) | 7 KB | ported, tests pass |
+| arena-rules.ts (match, referee, arcade official) | 9 KB | ported, tests pass |
+| camera.ts (six views, screen-relative stick, clinch side) | 7 KB | ported, tests pass |
+| actions.ts, combinations.ts, gamepad.ts | 9 KB | to do |
+| impact.ts, defense.ts, official*.ts, melee-contact.ts | ~12 KB | to do |
+| skeleton/ (rig, drive, clip, moves, hit volumes) | 72 KB | to do |
+| grapple-poses.ts, recovery.ts, gait.ts, body-volumes.ts | ~35 KB | to do |
+| vendor LimbKinematics.js (two-bone IK), FighterAI.js | 21 KB, MIT | to do |
+| combat-shared.ts, clinch-motion.ts | 33 KB | to do |
+| core.ts (duel), crowd.ts (arena of up to 21) | 123 KB | to do: split into Core logic + Unreal actors |
+
+## 3. Rebuilt with Unreal's own tools
+
+| Web piece | Unreal replacement | Status |
+|---|---|---|
+| cannon-es ragdoll (vendor RagdollFighter.js: 17 boxes, cone-twist joints) | Chaos physics bodies and constraints built from the same table | to do |
+| MMAStrikerStyle.js (90 KB force-driven stance and strikes) | Physical Animation + the ported drive | to do; numbers need retuning in Chaos |
+| Rapier rig | dropped (diagnostic only in the web game) | n/a |
+| three.js scene, lights, materials | Unreal mobile renderer, materials | scaffolded config |
+| index.html HUD, joystick, knob, buttons (main.ts 73 KB) | Native touch controls (UMG/Slate) | to do |
+| Setup menus, roster customiser, character studio | Unreal menus | to do |
+| arena-audio.ts | Unreal audio | to do |
+| gameplay-recorder.ts (video) | iOS ReplayKit | to do |
+| browser tests, Pages workflows | core-tests + a Mac build check | started |
+
+## 4. Coordinates
+
+Web: metres, +Y up, right-handed. Unreal: centimetres, +Z up, left-handed.
+Unreal = (web.x, web.z, web.y) × 100. A rotation (x, y, z, w) becomes
+(−x, −z, −y, w). Core/ stays in web units so the numbers match the tests.

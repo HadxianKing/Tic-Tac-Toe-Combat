@@ -1,0 +1,40 @@
+# Tic-Tac-Toe-Combat for iPhone (Unreal Engine 5.8)
+
+This is the native iPhone rebuild of the web game in `simulator/`. The web game is
+unchanged and stays the reference until the Unreal build matches it.
+
+- `TTTCombat/` — the Unreal project (`TTTCombat.uproject`), set up for iPhone.
+  - `Source/TTTCombat/Core/` — the game rules in plain C++ (no Unreal headers),
+    ported line by line from the web game.
+  - `Source/TTTCombat/Game/` — the Unreal side: arena, fighters, cameras, touch controls (in progress).
+  - `Content/Data/` — tuned numbers exported from the web game as JSON.
+- `core-tests/` — builds `Core/` on any computer and runs the web game's tests on it.
+- `PORT-MAP.md` — what carries over from the web game and where it lives now.
+- `PLAYER-FEATURES-UNREAL.md` — the 63 player features and their Unreal status.
+
+## Check the rules on any computer
+
+```
+cmake -S unreal/core-tests -B /tmp/core-build -DCMAKE_BUILD_TYPE=Release
+cmake --build /tmp/core-build -j
+/tmp/core-build/core_tests
+```
+
+## What building onto an iPhone needs (owner's steps)
+
+Versions are Epic's current recommendation for Unreal 5.8 (iOS development
+requirements page, read 2026-12-28).
+
+1. A Mac, ideally Apple silicon, on macOS 15 (Sequoia), with Xcode 26.1 or later from the App Store.
+2. An Epic Games account, the Epic Games Launcher, and Unreal Engine 5.8 installed
+   with the iOS target platform. Creating the account and accepting Epic's licence is the owner's step.
+3. An Apple Account signed in to Xcode (Xcode > Settings > Accounts). A free account can
+   install on your own iPhone for testing; TestFlight and the App Store need a paid
+   Apple Developer Program membership. Joining and accepting Apple's terms is the owner's step.
+4. An iPhone 11 or later on iOS 17 or later, with Developer Mode on, connected by cable.
+5. A bundle identifier registered to your Apple team. The project uses
+   `com.hadxianking.tttcombat` as a placeholder (Config/DefaultEngine.ini).
+6. Open `TTTCombat.uproject`. Unreal offers to build the C++ module; say yes. The
+   Unreal-side code has not been compiled yet (no Mac here), so send the build log
+   if it stops, and the fixes go in this branch.
+7. In the editor: Platforms > iOS > Package or Launch to your connected iPhone.
