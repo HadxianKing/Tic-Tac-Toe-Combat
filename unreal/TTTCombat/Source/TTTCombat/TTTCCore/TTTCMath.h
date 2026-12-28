@@ -85,20 +85,18 @@ inline Quat Quat::fromUnitVectors(const Vec3& f, const Vec3& t) {
 	return q.normalized();
 }
 
+// three.js r186 Quaternion.slerp: shortest arc, and lerp-then-normalize for small angles.
 inline Quat Quat::slerp(const Quat& qb, double t) const {
-	if (t == 0) return *this;
-	if (t == 1) return qb;
-	double X = x, Y = y, Z = z, W = w;
-	double cosHalf = W * qb.w + X * qb.x + Y * qb.y + Z * qb.z; Quat r;
-	if (cosHalf < 0) { r = {-qb.x, -qb.y, -qb.z, -qb.w}; cosHalf = -cosHalf; } else r = qb;
-	if (cosHalf >= 1.0) return *this;
-	double sqrSin = 1.0 - cosHalf * cosHalf;
-	if (sqrSin <= std::numeric_limits<double>::epsilon()) {
-		double s = 1 - t; return Quat{s * X + t * r.x, s * Y + t * r.y, s * Z + t * r.z, s * W + t * r.w}.normalized();
+	double bx = qb.x, by = qb.y, bz = qb.z, bw = qb.w;
+	double d = x * qb.x + y * qb.y + z * qb.z + w * qb.w;
+	if (d < 0) { bx = -bx; by = -by; bz = -bz; bw = -bw; d = -d; }
+	double s = 1 - t;
+	if (d < 0.9995) {
+		double theta = std::acos(d), sn = std::sin(theta);
+		s = std::sin(s * theta) / sn; t = std::sin(t * theta) / sn;
+		return {x * s + bx * t, y * s + by * t, z * s + bz * t, w * s + bw * t};
 	}
-	double sinHalf = std::sqrt(sqrSin), halfTheta = std::atan2(sinHalf, cosHalf);
-	double ra = std::sin((1 - t) * halfTheta) / sinHalf, rb = std::sin(t * halfTheta) / sinHalf;
-	return {X * ra + r.x * rb, Y * ra + r.y * rb, Z * ra + r.z * rb, W * ra + r.w * rb};
+	return Quat{x * s + bx * t, y * s + by * t, z * s + bz * t, w * s + bw * t}.normalized();
 }
 
 // Centre of the axis-aligned box around points (three.js Box3.setFromPoints().getCenter()).

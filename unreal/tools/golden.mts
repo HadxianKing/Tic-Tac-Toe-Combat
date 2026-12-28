@@ -6,6 +6,7 @@ import {Grapple} from '../../simulator/grapple';
 import {wrestlingStep} from '../../simulator/wrestling-intent';
 import {ArenaMatch,RefereePolicy,clearanceDirection,selectRoamTarget} from '../../simulator/arena-rules';
 import * as C from '../../simulator/camera';
+import {grapplePose,blendPose} from '../../simulator/grapple-poses';
 import {Actions,stickVector,stickGesture,attackGesture,contextualStrike} from '../../simulator/actions';
 
 const OUT=new URL('../core-tests/golden/',import.meta.url);
@@ -87,4 +88,14 @@ const rv=(r=3,y=false)=>new T.Vector3((rnd()*2-1)*r,y?rnd()*2:0,(rnd()*2-1)*r);
    if(rnd()<.05){L.push('K');A.noteHighKickContact();}
    L.push(['=',A.mode,A.punch??'-',A.queued??'-',n(A.time),n(A.modeTime),b(A.close),A.clinchRange,b(A.extending),JSON.stringify(A.last).replace(/ /g,'_'),A.count,n(A.duration),n(A.envelope),n(A.highKickTurnWeight)].join(' '));}}
  writeFileSync(new URL('actions.txt',OUT),L.join('\n')+'\n');}
+// Paired ground positions (grapple-poses.ts, Cannon rig)
+{const L:string[]=[];const NAMES=['pelvis','abdomen','chest','neck','head','leftUpperArm','leftForearm','leftGlove','rightUpperArm','rightForearm','rightGlove','leftThigh','leftShin','leftFoot','rightThigh','rightShin','rightFoot'];
+ const rq=()=>new T.Quaternion(rnd()*2-1,rnd()*2-1,rnd()*2-1,rnd()*2-1).normalize();
+ const pose=()=>Object.fromEntries(NAMES.map(n=>[n,{p:rv(1.5,true),q:rq()}])) as any;
+ const fmtPose=(P:any)=>NAMES.map(k=>[P[k].p.x,P[k].p.y,P[k].p.z,P[k].q.x,P[k].q.y,P[k].q.z,P[k].q.w].map(n).join(' ')).join(' ');
+ for(let c=0;c<250;c++){const base=pose(),anchor=rv(2),fw=rv(1),stage=Math.floor(rnd()*6),top=rnd()<.5,strike=rnd()<.4?0:rnd(),hand=rnd()<.5?0:1,tg=rnd()<.6?pose():undefined,crawl=rnd()<.6?0:rnd()*6,adv=rnd()<.5?'mount':'knee-on-belly',side=rnd()<.5?1:-1,elbow=rnd()<.3;
+  const out=grapplePose(base,anchor,fw,stage,top,'cannon',strike,hand,tg,crawl,adv as any,side as 1|-1,elbow);
+  L.push(['G',fmtPose(base),vec(anchor),vec(fw),stage,b(top),n(strike),hand,tg?'1 '+fmtPose(tg):'0',n(crawl),b(adv==='knee-on-belly'),side,b(elbow),'=',fmtPose(out)].join(' '));
+  const t=rnd()*1.4-.2,bl=blendPose(base,out,t);L.push(['B',n(t),'=',fmtPose(bl)].join(' '));}
+ writeFileSync(new URL('grapple-poses.txt',OUT),L.join('\n')+'\n');}
 console.log('golden traces written');

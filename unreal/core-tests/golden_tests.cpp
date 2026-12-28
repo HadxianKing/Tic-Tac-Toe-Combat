@@ -22,7 +22,7 @@ struct Reader {
 	[[noreturn]] void fail(const std::string& what) { throw TestFailure{what + " at golden line " + std::to_string(lineNo) + ": " + line.substr(0, 160)}; }
 	void near(double got, double want, const char* what) {
 		double tol = 1e-9 + 1e-9 * std::abs(want);
-		if (!(std::abs(got - want) <= tol) && !(std::isnan(got) && std::isnan(want))) fail(std::string(what) + " got " + std::to_string(got) + " want " + std::to_string(want));
+		if (!(std::abs(got - want) <= tol) && !(std::isnan(got) && std::isnan(want))) fail(std::string(what) + " got " + std::to_string(got) + " want " + std::to_string(want) + " diff " + std::to_string((got - want) * 1e9) + "e-9");
 	}
 	void nearV(const Vec3& g, const Vec3& w, const char* what) { near(g.x, w.x, what); near(g.y, w.y, what); near(g.z, w.z, what); }
 	template <class A, class B> void same(const A& got, const B& want, const char* what) { if (!(got == want)) fail(what); }
@@ -170,4 +170,33 @@ TEST("golden: buttons, stick, gestures and clinch entry match the web game") {
 		n++;
 	}
 	CHECK(n > 10000);
+}
+
+#include "TTTCGrapplePoses.h"
+TEST("golden: paired ground positions and pose blending match the web game (grapple-poses.ts)") {
+	static const char* const NAMES[17] = {"pelvis", "abdomen", "chest", "neck", "head", "leftUpperArm", "leftForearm", "leftGlove", "rightUpperArm", "rightForearm", "rightGlove",
+		"leftThigh", "leftShin", "leftFoot", "rightThigh", "rightShin", "rightFoot"};
+	Reader r("grapple-poses.txt"); int n = 0; BodyPose lastBase, lastOut;
+	auto readPose = [&]() { BodyPose P; for (const char* k : NAMES) { JointPose J; J.p = r.v(); J.q = {r.d(), r.d(), r.d(), r.d()}; P[k] = J; } return P; };
+	auto checkPose = [&](const BodyPose& got) {
+		for (const char* k : NAMES) {
+			const JointPose& g = got.at(k); r.nearV(g.p, r.v(), k);
+			Quat w{r.d(), r.d(), r.d(), r.d()};
+			// q and -q are the same rotation
+			double dot = g.q.x * w.x + g.q.y * w.y + g.q.z * w.z + g.q.w * w.w; if (dot < 0) w = {-w.x, -w.y, -w.z, -w.w};
+			r.near(g.q.x, w.x, k); r.near(g.q.y, w.y, k); r.near(g.q.z, w.z, k); r.near(g.q.w, w.w, k);
+		}
+	};
+	while (r.next()) {
+		std::string op = r.s();
+		if (op == "G") {
+			BodyPose base = readPose(); Vec3 anchor = r.v(), fw = r.v(); int stage = r.i(); bool top = r.b(); double strike = r.d(); int hand = r.i();
+			std::optional<BodyPose> tg; if (r.b()) tg = readPose();
+			double crawl = r.d(); bool knee = r.b(); int side = r.i(); bool elbow = r.b(); r.eq();
+			lastOut = grapplePose(base, anchor, fw, stage, top, strike, hand, tg ? &*tg : nullptr, crawl, knee, side, elbow);
+			lastBase = base; checkPose(lastOut);
+		} else { double t = r.d(); r.eq(); checkPose(blendPose(lastBase, lastOut, t)); }
+		n++;
+	}
+	CHECK(n == 500);
 }
