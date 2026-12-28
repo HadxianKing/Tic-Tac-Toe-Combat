@@ -1424,6 +1424,15 @@ test('CLN-004 a mostly sideways stick in a clinch pulls straight away instead of
 
 // GRP-021/022/023 (owner review 2026-12-28): mount punches and elbows land, and the bottom fighter's
 // hands are up in front, as a shield in mount and framing in knee on belly.
+test('REF-003 the referee fades when he fills the view, as in Fighter POV from under mount, and stays solid off to the side',()=>{
+ const l:any=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle',{referee:true});try{for(let i=0;i<30;i++)l.step();l.debugGround(4,'mount',1,false);for(let i=0;i<60;i++)l.step();l.sync?.();
+  const eye=l.fighterEye().position as T.Vector3,ref=(l.officialPosition() as T.Vector3).setY(1.2);
+  assert.equal(l.fadeOfficial(eye,ref.clone().sub(eye)),true,'looking at him from under mount fades him');
+  assert.equal(l.fadeOfficial(eye,eye.clone().sub(ref).setY(0)),false,'looking away leaves him solid');
+  const off=ref.clone().setY(0).sub(eye.clone().setY(0)).normalize(),side=new T.Vector3(-off.z,0,off.x),cam=eye.clone().setY(2).addScaledVector(side,5);
+  assert.equal(l.fadeOfficial(cam,eye.clone().sub(cam)),false,'a wide camera with him off to the side leaves him solid');
+ }finally{l.dispose();}
+});
 test('GRP-021 mount punches and elbows land, and the bottom fighter keeps his hands up in front',async()=>{
  for(const a of ['jab','cross','leadHook','rearHook'] as const){const l:any=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{for(let i=0;i<30;i++)l.step();l.debugGround(4,'mount',1,true);for(let i=0;i<60;i++)l.step();
   const h=l.metrics().practice.health[1];l.action(a,'neutral');for(let i=0;i<45;i++)l.step();assert.ok(l.metrics().practice.health[1]<h,'mount '+a+' landed');}finally{l.dispose();}}

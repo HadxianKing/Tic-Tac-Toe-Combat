@@ -83,6 +83,7 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-61 | Clinch | In a clinch, left and right on the stick follow the screen as it is now; a mostly sideways push pulls straight away | lab:CLN-004 clinch stick side follows the live camera; lab:CLN-004 a mostly sideways stick in a clinch pulls straight away |
 | PF-62 | Grappling | From mount the top row punches and the bottom row throws elbows, and all four land | lab:GRP-021 mount punches and elbows land |
 | PF-63 | Grappling | The bottom fighter's hands stay up in front: a shield in mount, framing in knee on belly | lab:GRP-021 mount punches and elbows land, and the bottom fighter keeps his hands up in front |
+| PF-64 | Cameras | The referee fades to a ghost when he stands in the middle of the view, Fighter POV included | lab:REF-003 the referee fades when he fills the view, as in Fighter POV from under mount, and stays solid off to the side |
 
 ## Retired on purpose
 
