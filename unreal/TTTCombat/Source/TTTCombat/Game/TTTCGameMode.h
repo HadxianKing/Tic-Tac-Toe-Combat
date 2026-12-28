@@ -7,6 +7,7 @@
 #include "TTTCCore/TTTCGrapple.h"
 #include "TTTCCore/TTTCArena.h"
 #include "TTTCCore/TTTCImpact.h"
+#include "TTTCCore/TTTCGrapplePoses.h"
 #include <memory>
 #include "TTTCGameMode.generated.h"
 
@@ -34,6 +35,7 @@ private:
 	void BuildMatch();
 	void ClearMatch();
 	void StepRules(double Dt, ATTTCPlayerController* PC);
+	void StepGroundPoses();
 	void OpponentIntent(double Dt, FVector2D& OutStick, FString& OutPress, bool& bOutDown, bool& bOutUp);
 	FString StatusLine() const;
 
@@ -51,4 +53,9 @@ private:
 	double Radius = 3.5, Accumulator = 0, AiClock = 0, AiNextAttack = 1.2;
 	bool bPaused = false, bSnapCamera = true, bDamageThisStep = false;
 	uint32 AiSeed = 0x9e3779b9;
+	// Ground pairing (core.ts groundBase / groundStart / groundAnchor / groundForward).
+	tttc::BodyPose GroundBase[2], GroundStart[2];
+	tttc::Vec3 GroundAnchor, GroundForward{1, 0, 0};
+	int32 LastTop = -1, LastStage = -1;
+	bool bWasGround = false;
 };

@@ -9,12 +9,12 @@ Unreal project. Status: **ported** = in C++ and checked by `core-tests`,
 
 | Web source | What | Unreal home | Status |
 |---|---|---|---|
-| grapple-poses.ts (HGP, KBP, MBP, OKP, RBL, turtle, back) | Tuned paired ground positions, feet, hands, knees | Content/Data/grapple-poses.json | to do (export script) |
-| skeleton/humanoid.ts, model-a-rest.json, model-a-seams.json | ~105 driven joints, joint limits, rest pose, shorts seam fix | Content/Data/skeleton.json | to do |
+| grapple-poses.ts (HGP, KBP, MBP, OKP) | Tuned paired ground positions, feet, hands, knees | Content/Data/grapple-poses.json and TTTCCore/TTTCGrapplePoses.h | exported and ported |
+| skeleton/humanoid.ts, model-a-rest.json, model-a-seams.json | ~105 driven joints, joint limits, rest pose, shorts seam fix | Content/Data/skeleton.json, model-a-rest.json, model-a-seams.json | exported; drive code to do |
 | grapple-policy.ts, grapple.ts timings | Shot 1 s, escape .85 s, sweep 2 s, regress .6 s, idle reset 10 s | TTTCCore/TTTCGrapplePolicy.h | ported |
 | arena-rules.ts | Arena radii 2.65 / 3.5 / 5.15 m, lives, teams | TTTCCore/TTTCArena.h | ported |
-| profiles.ts | 10 opponent behaviours | Content/Data/profiles.json | to do |
-| actions.ts, combinations.ts, grips.ts, loadouts.ts | Buttons, combos, grips, presets | TTTCCore + Content/Data | to do |
+| profiles.ts | 10 opponent behaviours | Content/Data/profiles.json | exported; AI to do |
+| actions.ts, combinations.ts, grips.ts, loadouts.ts | Buttons, combos, grips, presets | TTTCCore + Content/Data | buttons ported; combos and grips exported |
 | roster.ts, skins.ts, celebrations.ts | Fighters, looks, celebrations | Content/Data | to do |
 | public/models/*.glb, likeness-colors.bin, likeness-shorts.png | Fighter bodies, your likeness paint | imported with Content/Python/import_fighters.py | to do |
 | public/motions/*.vrma | Walk, run, idle, punch clips | retargeted in Unreal (IK Retargeter) | to do |
@@ -39,7 +39,8 @@ the web tests. Unreal compiles the same files into the game.
 | main.ts fitCamera (six camera views) | 3 KB | ported (TTTCCameraRig), framing test passes |
 | defense.ts guard, official*.ts, melee-contact.ts | ~10 KB | to do |
 | skeleton/ (rig, drive, clip, moves, hit volumes) | 72 KB | to do |
-| grapple-poses.ts, recovery.ts, gait.ts, body-volumes.ts | ~35 KB | to do |
+| grapple-poses.ts with blendPose, two-bone IK, limb frames | 13 KB | ported, golden checks pass; the Unreal duel uses it for every ground position |
+| recovery.ts get-up, gait.ts, body-volumes.ts overlap resolver | ~25 KB | to do |
 | vendor LimbKinematics.js (two-bone IK), FighterAI.js | 21 KB, MIT | to do |
 | combat-shared.ts, clinch-motion.ts | 33 KB | to do |
 | core.ts (duel), crowd.ts (arena of up to 21) | 123 KB | to do: split into Core logic + Unreal actors |

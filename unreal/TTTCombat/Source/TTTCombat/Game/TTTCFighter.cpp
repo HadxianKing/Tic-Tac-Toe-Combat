@@ -137,7 +137,8 @@ FName ATTTCFighter::StrikingPart() const
 	const std::string& S = Actions.punch;
 	if (S.empty()) return NAME_None;
 	// Orthodox stance: lead is the left side, as in the web fighters.
-	const bool bLead = S == "jab" || S.rfind("lead", 0) == 0;
+	// strikeSideIndex: lead (index 0, the left side) for jab, hook, shortPunch and lead*.
+	const bool bLead = S == "jab" || S == "hook" || S == "shortPunch" || S.rfind("lead", 0) == 0;
 	const TCHAR* Side = bLead ? TEXT("left") : TEXT("right");
 	if (S.find("Kick") != std::string::npos) return FName(*FString::Printf(TEXT("%sFoot"), Side));
 	if (S.find("Knee") != std::string::npos) return FName(*FString::Printf(TEXT("%sShin"), Side));
@@ -175,7 +176,7 @@ void ATTTCFighter::Drive(float Dt, const FTTTCDriveInput& In)
 {
 	UStaticMeshComponent* Pelvis = Part(TEXT("pelvis"));
 	if (!Pelvis || Dt <= 0) return;
-	if (bKnockedDown) return;  // limp: the joints' motors alone, like a knockdown in the web game
+	if (bKnockedDown || bPosed) return;  // limp, or following a ground position: the joints' motors alone, like a knockdown in the web game
 
 	const Vec3 P = PelvisWeb();
 	const Vec3 ToOpp = (In.OpponentPelvis - P).flat();
@@ -230,4 +231,32 @@ void ATTTCFighter::OnPartHit(UPrimitiveComponent* HitComp, AActor* OtherActor, U
 	if (!HitComp || !OtherComp || OtherActor == this || !OtherActor || !OtherActor->IsA<ATTTCFighter>()) return;
 	if (HitComp->GetFName() != StrikingPart() || Actions.envelope() < .25) return;
 	PendingContacts.Add({HitComp->GetFName(), OtherComp->GetFName()});
+}
+
+BodyPose ATTTCFighter::CapturePoseWeb() const
+{
+	BodyPose P;
+	for (const auto& It : Parts)
+		if (It.Value) P[TCHAR_TO_UTF8(*It.Key.ToString())] = {TTTCConvert::FromUE(It.Value->GetComponentLocation()), TTTCConvert::FromUE(It.Value->GetComponentQuat())};
+	return P;
+}
+
+void ATTTCFighter::FollowPose(const BodyPose& Pose)
+{
+	for (const auto& It : Parts)
+	{
+		UStaticMeshComponent* C = It.Value;
+		auto Found = Pose.find(TCHAR_TO_UTF8(*It.Key.ToString()));
+		if (!C || Found == Pose.end()) continue;
+		if (C->IsSimulatingPhysics()) C->SetSimulatePhysics(false);
+		C->SetWorldLocationAndRotation(TTTCConvert::ToUE(Found->second.p), TTTCConvert::ToUE(Found->second.q));
+	}
+	bPosed = true;
+}
+
+void ATTTCFighter::ReleasePose()
+{
+	if (!bPosed) return;
+	for (const auto& It : Parts) if (It.Value) { It.Value->SetSimulatePhysics(true); It.Value->SetPhysicsLinearVelocity(FVector::ZeroVector); It.Value->SetPhysicsAngularVelocityInRadians(FVector::ZeroVector); }
+	bPosed = false;
 }

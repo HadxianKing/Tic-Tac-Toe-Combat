@@ -10,6 +10,7 @@
 #include "GameFramework/Actor.h"
 #include "TTTCGameData.h"
 #include "TTTCCore/TTTCActions.h"
+#include "TTTCCore/TTTCGrapplePoses.h"
 #include "TTTCFighter.generated.h"
 
 class UStaticMeshComponent;
@@ -38,6 +39,14 @@ public:
 	void Drive(float Dt, const FTTTCDriveInput& In);
 	void SetKnockedDown(bool bDown);
 
+	// Ground positions (grapple-poses.ts): while paired on the mat the blocks follow the
+	// ported pose exactly, as the web fighters follow currentPoseTarget.
+	tttc::BodyPose CapturePoseWeb() const;
+	void FollowPose(const tttc::BodyPose& Pose);
+	void ReleasePose();
+	bool bPosed = false;
+	FName StrikingPart() const;
+
 	tttc::Vec3 PartWeb(FName Part) const;
 	tttc::Quat PartRotationWeb(FName Part) const;
 	tttc::Vec3 PelvisWeb() const { return PartWeb(TEXT("pelvis")); }
@@ -64,7 +73,6 @@ private:
 	TMap<FName, tttc::Vec3> RestOffsetWeb;  // each part's spawn offset from the pelvis, fighter frame
 	double FacingYaw = 0;
 	UStaticMeshComponent* Part(FName N) const;
-	FName StrikingPart() const;
 	tttc::Vec3 StrikeTarget(const FTTTCDriveInput& In) const;
 	void HoldUpright(UStaticMeshComponent* C, double Kp, double Kd, double YawGoal, bool bFace);
 };

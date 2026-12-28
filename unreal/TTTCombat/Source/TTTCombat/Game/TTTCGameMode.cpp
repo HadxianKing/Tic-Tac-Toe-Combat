@@ -182,8 +182,9 @@ void ATTTCGameMode::StepRules(double Dt, ATTTCPlayerController* PC)
 		T.bLoadRing = Grapple.bottom() == 0 && In[0].up; T.LoadRing = (float)FMath::Min(1.0, Grapple.progress / ESCAPE_SECONDS);
 	}
 	bDamageThisStep = false;
+	StepGroundPoses();
 
-	// Drive both fighters.
+	// Drive both fighters (a fighter in a ground position follows its pose instead).
 	for (int32 I = 0; I < 2; I++)
 	{
 		ATTTCFighter& F = *Fighters[I];
@@ -228,6 +229,56 @@ void ATTTCGameMode::StepRules(double Dt, ATTTCPlayerController* PC)
 		Referee.view = TTTCConvert::FromUE(CameraActor->GetActorLocation()).flat();
 		Referee.update(Dt, {P0, P1}, {Health.grounded[0], Health.grounded[1]}, Radius);
 		RefereeActor->SetActorLocation(TTTCConvert::ToUE(Referee.position) + FVector(0, 0, 90));
+	}
+}
+
+void ATTTCGameMode::StepGroundPoses()
+{
+	const bool bGround = Grapple.active();
+	if (!bGround)
+	{
+		if (bWasGround) for (ATTTCFighter* F : Fighters) F->ReleasePose();
+		bWasGround = false;
+		return;
+	}
+	if (!bWasGround)
+	{
+		for (int32 I = 0; I < 2; I++) { GroundBase[I] = Fighters[I]->CapturePoseWeb(); GroundStart[I] = GroundBase[I]; }
+		GroundAnchor = (Fighters[0]->PelvisWeb() + Fighters[1]->PelvisWeb()) * .5;
+		GroundForward = (Fighters[Grapple.bottom()]->PelvisWeb() - Fighters[Grapple.top]->PelvisWeb()).flat();
+		GroundForward = GroundForward.lengthSq() > 1e-8 ? GroundForward.normalized() : Vec3(1, 0, 0);
+	}
+	else if (Grapple.top != LastTop) { GroundForward = -GroundForward; for (int32 I = 0; I < 2; I++) GroundStart[I] = Fighters[I]->CapturePoseWeb(); }
+	else if (Grapple.stage != LastStage) for (int32 I = 0; I < 2; I++) GroundStart[I] = Fighters[I]->CapturePoseWeb();
+	bWasGround = true; LastTop = Grapple.top; LastStage = Grapple.stage;
+
+	const bool bKnee = Grapple.advanced == AdvancedGround::KneeOnBelly;
+	BodyPose Goals[2];
+	for (int32 I = 0; I < 2; I++) Goals[I] = grapplePose(GroundBase[I], GroundAnchor, GroundForward, Grapple.stage, I == Grapple.top, 0, 0, nullptr, 0, bKnee, Grapple.side);
+	for (int32 I = 0; I < 2; I++)
+	{
+		ATTTCFighter& F = *Fighters[I];
+		const tttc::Actions& A = F.Actions;
+		const double Strike = !A.punch.empty() && Grapple.canStrike(I) ? A.envelope() : 0;
+		const bool bLead = A.punch == "jab" || A.punch == "hook" || A.punch == "shortPunch" || A.punch.rfind("lead", 0) == 0;
+		const bool bElbow = A.punch.find("Elbow") != std::string::npos && Grapple.stage == 4 && !bKnee;
+		const FName Striker = F.StrikingPart();
+		const Vec3 Before = F.PartWeb(Striker);
+		const BodyPose Pose = grapplePose(GroundBase[I], GroundAnchor, GroundForward, Grapple.stage, I == Grapple.top, Strike, bLead ? 0 : 1, &Goals[1 - I], 0, bKnee, Grapple.side, bElbow);
+		F.FollowPose(blendPose(GroundStart[I], Pose, Grapple.transition));
+		// Ground strikes land by swept contact on the other fighter's head and chest (core.ts impact()).
+		const double Phase = A.punch.empty() ? 0 : A.time / A.duration();
+		if (Strike > 0 && Striker != NAME_None && Phase > .25 && Phase < .78)
+		{
+			const ATTTCFighter& O = *Fighters[1 - I];
+			const std::vector<ContactTarget> T{{"head", O.PartWeb(TEXT("head")), .13}, {"body", O.PartWeb(TEXT("chest")), .17}};
+			const Contact C = sweptContact({Before, T}, {F.PartWeb(Striker), T}, .06);
+			if (C.hit && Health.land(I, A.count, C.zone, baseStrikeDamage(A.punch) * Grapple.damageScale(I)))
+			{
+				bDamageThisStep = true;
+				if (I == Grapple.top) Grapple.noteBottomHit();
+			}
+		}
 	}
 }
 

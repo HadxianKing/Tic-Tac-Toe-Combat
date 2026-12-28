@@ -36,12 +36,12 @@ still needs its Unreal side before a player can use it on the phone.
 | PF-28 | Rear body lock entry from behind | to do |
 | PF-29 | Long-range tie leans in so the elbows bend | to do |
 | PF-30 | Takedown from the clinch by holding down, contested by the opponent | takedown rules ported |
-| PF-31 | Takedowns land on either side at random; half guard locks the same-side leg with a figure four | random side ported; leg positions to do |
+| PF-31 | Takedowns land on either side at random; half guard locks the same-side leg with a figure four | random side and half guard figure four ported (positions match the web game) |
 | PF-32 | Holding down moves forward a position (half guard to knee on belly or mount, turtle to back control) | rules ported |
 | PF-33 | Holding up steps back a position in every sequence; from half guard you stand up and leave the opponent down | rules ported |
 | PF-34 | Pick mount or knee on belly as your favourite (ground menu, or the knob's label) | to do |
-| PF-35 | Knee on belly: shin across the belly, near hand on the torso, other leg posted out in a T, mirrored | to do |
-| PF-36 | Ground strikes from the top, mount elbows on the second button row, strikes land on the body's surface | to do |
+| PF-35 | Knee on belly: shin across the belly, near hand on the torso, other leg posted out in a T, mirrored | knee on belly position ported |
+| PF-36 | Ground strikes from the top, mount elbows on the second button row, strikes land on the body's surface | ground strikes and mount elbows ported (pose, swept contact, damage scale) |
 | PF-37 | Bottom fighter escapes, stands up, reverses, covers or holds | rules ported |
 | PF-38 | No body part goes inside the other fighter, and the pair never goes through the cage | to do |
 | PF-39 | Wall assist on escapes and the referee's stand-up after inactivity | rules ported (wall assist, inactivity) |
@@ -67,5 +67,5 @@ still needs its Unreal side before a player can use it on the phone.
 | PF-59 | On the ground no skin sinks into the mat, with you on top or underneath | to do |
 | PF-60 | A third fighter steps back out of a pair on the ground instead of standing in them | to do |
 | PF-61 | In a clinch, left and right on the stick follow the screen as it is now; a mostly sideways push pulls straight away | ported |
-| PF-62 | From mount the top row punches and the bottom row throws elbows, and all four land | to do |
-| PF-63 | The bottom fighter's hands stay up in front: a shield in mount, framing in knee on belly | to do |
+| PF-62 | From mount the top row punches and the bottom row throws elbows, and all four land | mount strikes ported (elbows on the second row to do) |
+| PF-63 | The bottom fighter's hands stay up in front: a shield in mount, framing in knee on belly | bottom hands shield and frame ported |
