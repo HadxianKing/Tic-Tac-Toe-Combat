@@ -8,6 +8,9 @@ import {ArenaMatch,RefereePolicy,clearanceDirection,selectRoamTarget} from '../.
 import * as C from '../../simulator/camera';
 import {grapplePose,blendPose} from '../../simulator/grapple-poses';
 import {recoveryFrames,recoveryPose,recoveryStage} from '../../simulator/recovery';
+import {overlaps,matDepth,selfOverlaps,settlePair,keepInsideCage} from '../../simulator/body-volumes';
+import * as CANNON from 'cannon-es';
+import {RagdollFighter} from '../../simulator/vendor/rfc/src/fighter/RagdollFighter.js';
 import {Actions,stickVector,stickGesture,attackGesture,contextualStrike} from '../../simulator/actions';
 
 const OUT=new URL('../core-tests/golden/',import.meta.url);
@@ -107,4 +110,18 @@ const rv=(r=3,y=false)=>new T.Vector3((rnd()*2-1)*r,y?rnd()*2:0,(rnd()*2-1)*r);
  for(let c=0;c<120;c++){const st=pose(),start=pose(),fw=rv(1);const fr=recoveryFrames(st,fw,'cannon');L.push(['F',fmtPose(st),fmtPose(start),vec(fw),'=',fr.map(fmtPose).join(' ')].join(' '));
   for(let k=0;k<3;k++){const e=rnd()*3.4-.2;L.push(['P',n(e),'=',JSON.stringify(recoveryStage(e)).replace(/ /g,'_'),fmtPose(recoveryPose(start,fr,e))].join(' '));}}
  writeFileSync(new URL('recovery.txt',OUT),L.join('\n')+'\n');}
+// Body volumes on real ground pairs (body-volumes.ts)
+{const L:string[]=[];const NAMES=['pelvis','abdomen','chest','neck','head','leftUpperArm','leftForearm','leftGlove','rightUpperArm','rightForearm','rightGlove','leftThigh','leftShin','leftFoot','rightThigh','rightShin','rightFoot'];
+ const fmtPose=(P:any)=>NAMES.map(k=>[P[k].p.x,P[k].p.y,P[k].p.z,P[k].q.x,P[k].q.y,P[k].q.z,P[k].q.w].map(n).join(' ')).join(' ');
+ const world=new CANNON.World();const mk=(x:number,player:boolean)=>{const f:any=new (RagdollFighter as any)(new T.Group(),world,{name:'F',isPlayer:player,startX:x,startZ:0});return Object.fromEntries(f.bodies.map((b:any)=>[b.partName,{p:new T.Vector3(b.position.x,b.position.y,b.position.z),q:new T.Quaternion(b.quaternion.x,b.quaternion.y,b.quaternion.z,b.quaternion.w)}]));};
+ const stand=[mk(-.45,true),mk(.45,false)];
+ const cl=(P:any)=>Object.fromEntries(Object.entries(P).map(([k,v]:any)=>[k,{p:v.p.clone(),q:v.q.clone()}]));
+ const fmtO=(o:any[])=>o.length+' '+o.map(x=>x.part+' '+x.into+' '+n(x.depth)).join(' ');
+ for(let c=0;c<160;c++){const anchor=rv(3.2),fw=rv(1).normalize(),stage=Math.floor(rnd()*6),top=rnd()<.5?0:1,adv=rnd()<.5?'mount':'knee-on-belly',side=rnd()<.5?1:-1,strike=rnd()<.5?0:rnd();
+  const g=[0,1].map(i=>grapplePose(stand[i],anchor,fw,stage,i===top,'cannon',0,0,undefined,0,adv as any,side as 1|-1));
+  const P=[0,1].map(i=>grapplePose(stand[i],anchor,fw,stage,i===top,'cannon',strike,i,g[1-i],0,adv as any,side as 1|-1));
+  const A=cl(P[0]),B=cl(P[1]);L.push(['V',fmtPose(A),fmtPose(B),vec(fw),'=',fmtO(overlaps(A,B)),fmtO(overlaps(B,A)),n(matDepth(A).depth),matDepth(A).part||'-',fmtO(selfOverlaps(B))].join(' '));
+  const cnt=settlePair(A,B,fw);const an=anchor.clone(),cap=pick([2.3,2.8,3.4]);const moved=keepInsideCage([A,B],an,cap);
+  L.push(['=',cnt,vec(anchor),n(cap),n(moved),vec(an),fmtPose(A),fmtPose(B)].join(' '));}
+ writeFileSync(new URL('body-volumes.txt',OUT),L.join('\n')+'\n');}
 console.log('golden traces written');

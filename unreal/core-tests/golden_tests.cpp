@@ -221,3 +221,34 @@ TEST("golden: get-up key poses and timing match the web game (recovery.ts)") {
 	}
 	CHECK(n == 480);
 }
+
+#include "TTTCBodyVolumes.h"
+TEST("golden: overlap alarm, mat depth and the ground pair resolvers match the web game (body-volumes.ts)") {
+	static const char* const NAMES[17] = {"pelvis", "abdomen", "chest", "neck", "head", "leftUpperArm", "leftForearm", "leftGlove", "rightUpperArm", "rightForearm", "rightGlove",
+		"leftThigh", "leftShin", "leftFoot", "rightThigh", "rightShin", "rightFoot"};
+	Reader r("body-volumes.txt"); int n = 0, fixes = 0;
+	auto readPose = [&]() { BodyPose P; for (const char* k : NAMES) { JointPose J; J.p = r.v(); J.q = {r.d(), r.d(), r.d(), r.d()}; P[k] = J; } return P; };
+	auto checkPose = [&](const BodyPose& got) {
+		for (const char* k : NAMES) {
+			const JointPose& g = got.at(k); r.nearV(g.p, r.v(), k); Quat w{r.d(), r.d(), r.d(), r.d()};
+			if (g.q.x * w.x + g.q.y * w.y + g.q.z * w.z + g.q.w * w.w < 0) w = {-w.x, -w.y, -w.z, -w.w};
+			r.near(g.q.x, w.x, k); r.near(g.q.y, w.y, k); r.near(g.q.z, w.z, k); r.near(g.q.w, w.w, k);
+		}
+	};
+	auto checkO = [&](const std::vector<Overlap>& got) {
+		r.same((int)got.size(), r.i(), "overlap count");
+		for (const Overlap& o : got) { r.same(o.part, r.s(), "overlap part"); r.same(o.into, r.s(), "overlap into"); r.near(o.depth, r.d(), "overlap depth"); }
+	};
+	while (r.next()) {
+		r.s(); BodyPose A = readPose(), B = readPose(); Vec3 fw = r.v(); r.eq();
+		checkO(overlaps(A, B)); checkO(overlaps(B, A)); MatDepth m = matDepth(A); r.near(m.depth, r.d(), "mat"); r.same(m.part.empty() ? std::string("-") : m.part, r.s(), "mat part");
+		checkO(selfOverlaps(B));
+		r.next(); r.eq();
+		int cnt = settlePair(A, B, fw); r.same(cnt, r.i(), "settle count"); fixes += cnt;
+		Vec3 an = r.v(); double cap = r.d(); std::vector<BodyPose*> poses{&A, &B};
+		r.near(keepInsideCage(poses, an, cap), r.d(), "cage slide"); r.nearV(an, r.v(), "cage anchor");
+		checkPose(A); checkPose(B);
+		n++;
+	}
+	CHECK(n == 160); CHECK(fixes > 100);
+}

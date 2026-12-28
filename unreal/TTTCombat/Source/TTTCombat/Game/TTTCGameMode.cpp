@@ -7,6 +7,7 @@
 #include "TTTCConvert.h"
 #include "TTTCCore/TTTCActions.h"
 #include "TTTCCore/TTTCCamera.h"
+#include "TTTCCore/TTTCBodyVolumes.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
@@ -302,24 +303,35 @@ void ATTTCGameMode::StepGroundPoses()
 	const bool bKnee = Grapple.advanced == AdvancedGround::KneeOnBelly;
 	BodyPose Goals[2];
 	for (int32 I = 0; I < 2; I++) Goals[I] = grapplePose(GroundBase[I], GroundAnchor, GroundForward, Grapple.stage, I == Grapple.top, 0, 0, nullptr, 0, bKnee, Grapple.side);
+	BodyPose Poses[2]; Vec3 Before[2]; FName Striker[2]; double Strike[2];
 	for (int32 I = 0; I < 2; I++)
 	{
 		ATTTCFighter& F = *Fighters[I];
 		const tttc::Actions& A = F.Actions;
-		const double Strike = !A.punch.empty() && Grapple.canStrike(I) ? A.envelope() : 0;
+		Strike[I] = !A.punch.empty() && Grapple.canStrike(I) ? A.envelope() : 0;
 		const bool bLead = A.punch == "jab" || A.punch == "hook" || A.punch == "shortPunch" || A.punch.rfind("lead", 0) == 0;
 		const bool bElbow = A.punch.find("Elbow") != std::string::npos && Grapple.stage == 4 && !bKnee;
-		const FName Striker = F.StrikingPart();
-		const Vec3 Before = F.PartWeb(Striker);
-		const BodyPose Pose = grapplePose(GroundBase[I], GroundAnchor, GroundForward, Grapple.stage, I == Grapple.top, Strike, bLead ? 0 : 1, &Goals[1 - I], 0, bKnee, Grapple.side, bElbow);
-		F.FollowPose(blendPose(GroundStart[I], Pose, Grapple.transition));
+		Striker[I] = F.StrikingPart();
+		Before[I] = F.PartWeb(Striker[I]);
+		const BodyPose Pose = grapplePose(GroundBase[I], GroundAnchor, GroundForward, Grapple.stage, I == Grapple.top, Strike[I], bLead ? 0 : 1, &Goals[1 - I], 0, bKnee, Grapple.side, bElbow);
+		Poses[I] = blendPose(GroundStart[I], Pose, Grapple.transition);
+	}
+	// VOL-002 / CAGE-001: the pair stays inside the cage and no limb goes into the other body.
+	std::vector<BodyPose*> Pair{&Poses[0], &Poses[1]};
+	keepInsideCage(Pair, GroundAnchor, Radius - .02);
+	settlePair(Poses[0], Poses[1], GroundForward);
+	for (int32 I = 0; I < 2; I++) Fighters[I]->FollowPose(Poses[I]);
+	for (int32 I = 0; I < 2; I++)
+	{
 		// Ground strikes land by swept contact on the other fighter's head and chest (core.ts impact()).
+		const ATTTCFighter& F = *Fighters[I];
+		const tttc::Actions& A = F.Actions;
 		const double Phase = A.punch.empty() ? 0 : A.time / A.duration();
-		if (Strike > 0 && Striker != NAME_None && Phase > .25 && Phase < .78)
+		if (Strike[I] > 0 && Striker[I] != NAME_None && Phase > .25 && Phase < .78)
 		{
 			const ATTTCFighter& O = *Fighters[1 - I];
 			const std::vector<ContactTarget> T{{"head", O.PartWeb(TEXT("head")), .13}, {"body", O.PartWeb(TEXT("chest")), .17}};
-			const Contact C = sweptContact({Before, T}, {F.PartWeb(Striker), T}, .06);
+			const Contact C = sweptContact({Before[I], T}, {F.PartWeb(Striker[I]), T}, .06);
 			if (C.hit && Health.land(I, A.count, C.zone, baseStrikeDamage(A.punch) * Grapple.damageScale(I)))
 			{
 				bDamageThisStep = true;

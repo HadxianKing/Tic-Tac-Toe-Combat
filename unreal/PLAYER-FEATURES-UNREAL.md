@@ -43,9 +43,9 @@ still needs its Unreal side before a player can use it on the phone.
 | PF-35 | Knee on belly: shin across the belly, near hand on the torso, other leg posted out in a T, mirrored | knee on belly position ported |
 | PF-36 | Ground strikes from the top, mount elbows on the second button row, strikes land on the body's surface | ground strikes and mount elbows ported (pose, swept contact, damage scale) |
 | PF-37 | Bottom fighter escapes, stands up, reverses, covers or holds | rules ported |
-| PF-38 | No body part goes inside the other fighter, and the pair never goes through the cage | to do |
+| PF-38 | No body part goes inside the other fighter, and the pair never goes through the cage | ported: pair resolver and cage keep-in run on every ground step |
 | PF-39 | Wall assist on escapes and the referee's stand-up after inactivity | rules ported (wall assist, inactivity) |
-| PF-40 | Knockdowns, getting back up, and recovery while the other fighter keeps moving | knockdown and recovery rules ported; limp knockdown scaffolded |
+| PF-40 | Knockdowns, getting back up, and recovery while the other fighter keeps moving | knockdown, four-stage get-up and recovery ported |
 | PF-41 | Referee breaks stalemates, separates fighters and calls the next downed fighter | referee rules ported |
 | PF-42 | Arcade referee with health, blast and five-second down | arcade official ported |
 | PF-43 | Crowd of up to 20 fighters picking their own targets | target picking ported; crowd to do |
@@ -64,7 +64,7 @@ still needs its Unreal side before a player can use it on the phone.
 | PF-56 | Motion preview and full-body rig retarget | to do |
 | PF-57 | Physics panel: speed, single step, push test and release | to do |
 | PF-58 | Stock fighters have painted faces (brows, lids, lips, irises) | to do |
-| PF-59 | On the ground no skin sinks into the mat, with you on top or underneath | to do |
+| PF-59 | On the ground no skin sinks into the mat, with you on top or underneath | mat-depth check ported; skin check comes with the likeness body |
 | PF-60 | A third fighter steps back out of a pair on the ground instead of standing in them | to do |
 | PF-61 | In a clinch, left and right on the stick follow the screen as it is now; a mostly sideways push pulls straight away | ported |
 | PF-62 | From mount the top row punches and the bottom row throws elbows, and all four land | mount strikes ported (elbows on the second row to do) |
