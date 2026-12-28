@@ -1262,7 +1262,9 @@ test('GRP-011/013 half guard on either side: both bottom legs lock round one top
    for(const s of ['left','right'])assert.ok(top[s+'Shin'].p.y<.22,why+s+' top shin low by the mat');
    const shin=top[tr+'Shin'].p;
    for(const s of ['left','right'])assert.ok(bot[s+'Foot'].p.distanceTo(shin)<.32,why+s+' bottom foot locks round the trapped leg: '+bot[s+'Foot'].p.distanceTo(shin).toFixed(3));
-   assert.ok((side(bot.leftFoot.p)-side(shin))*(side(bot.rightFoot.p)-side(shin))<0,why+'a foot each side of the trapped leg, so it is pinched');
+   // Owner review 2026-12-28: the other bottom leg drapes OVER the trapped leg (figure four), both feet locking on its outside.
+   assert.ok(bot[fr+'Foot'].p.y>shin.y+.06,why+'the other bottom leg crosses over the top of the trapped leg');
+   assert.ok(side(bot[fr+'Foot'].p)<side(shin),why+'and locks on its outside');
    assert.ok(side(bot[tr+'Foot'].p)<side(shin),why+'the bottom '+tr+' leg hooks the top '+tr+' leg from the inside out');
    for(const s of ['left','right'])assert.ok(bot[s+'Foot'].p.distanceTo(top[fr+'Shin'].p)>.22,why+'the other top leg stays free');
    const knee=top[fr+'Thigh'].p.clone().add(new T.Vector3(0,-.21,0).applyQuaternion(top[fr+'Thigh'].q));
@@ -1385,7 +1387,7 @@ test('MAT-001/VOL-004 grappling skin stays above the mat and a third fighter sta
  const {LIMB_PARTS,TORSO_PARTS,capsule}=await import('./body-volumes');
  const inside=(p:any,v:T.Vector3)=>{let d=0;for(const t of TORSO_PARTS)d=Math.max(d,ellipsoidDepth(p,t,v,0).depth);for(const n of LIMB_PARTS){const c=capsule(p,n),ab=c.b.clone().sub(c.a),t=ab.lengthSq()<1e-9?0:T.MathUtils.clamp(v.clone().sub(c.a).dot(ab)/ab.lengthSq(),0,1);d=Math.max(d,c.r-v.distanceTo(c.a.clone().addScaledVector(ab,t)));}return d;};
  const me=await load('Model A · Hadxian'),opp=await load('Model A');const bad:string[]=[];
- for(const n of [1,2])for(const [st,adv,sd,onTop] of [[4,'knee-on-belly',1,false],[4,'knee-on-belly',-1,false],[4,'mount',1,false],[0,undefined,1,false],[4,'knee-on-belly',1,true]] as [number,string|undefined,number,boolean][]){
+ for(const n of [1,2])for(const [st,adv,sd,onTop] of [[4,'knee-on-belly',1,false],[4,'knee-on-belly',-1,false],[4,'mount',1,false],[0,undefined,1,false],[0,undefined,-1,true],[4,'knee-on-belly',1,true],[1,undefined,1,false],[5,undefined,1,false]] as [number,string|undefined,number,boolean][]){
   const l:any=createCrowd(new T.Scene(),n,'classic','classic',['classic'],'profile');try{const F=l.avatarFighters();
    const ents=F.map((f:any,i:number)=>f?.meshGroup?attachAvatar(f,i===0?me:opp,i===0?'likeness':'skeleton'):null);
    for(let i=0;i<30;i++)l.step();l.debugGround(st,adv,sd,onTop);let mat=0,third=0,samples=0;
@@ -1395,9 +1397,37 @@ test('MAT-001/VOL-004 grappling skin stays above the mat and a third fighter sta
      for(let j=0;j<c;j+=13){o.getVertexPosition(j,q);q.applyMatrix4(o.matrixWorld);if(i===0||i===other)mat=Math.max(mat,-q.y);else for(const g of [0,other])third=Math.max(third,inside(poses[g],q));}});}
    }
    const name=`${n===1?'1v1':'1v2'} stage ${st} ${adv??''} side ${sd} ${onTop?'player on top':'player underneath'}`;
+   // MAT-003: on the ground the skin's knees and elbows follow the checked block pose.
+   for(const i of [0,1]){const f=F[i],rig=f.tttcSkeleton,p=f.currentPoseTarget;if(!rig||!p||!f.tttcGrounded)continue;const e=(seg:string,y:number)=>new T.Vector3(0,y,0).applyQuaternion(p[seg].q).add(p[seg].p);for(const sd2 of ['left','right']){const k=rig.position[rig.get(sd2+'LowerLeg')].distanceTo(e(sd2+'Thigh',-.21));if(k>.2)bad.push(name+' fighter '+i+' '+sd2+' skin knee '+(k*100).toFixed(0)+'cm from the block knee');}}
    if(!samples)bad.push(name+' never reached the ground position');
    if(mat>.06)bad.push(name+' skin '+(mat*100).toFixed(1)+'cm under the mat');if(third>.08)bad.push(name+' third fighter '+(third*100).toFixed(1)+'cm inside the pair');
   }finally{l.dispose();}
  }
  assert.deepEqual(bad,[]);
+});
+
+// CLN-004 (owner review 2026-12-27): clinch left and right follow the screen as it is now.
+import {clinchSideForView} from './camera';
+test('CLN-004 clinch stick side follows the live camera with a small dead band',()=>{
+ // opponent on the screen right of the player -> side 1 (right pushes toward him)
+ assert.equal(clinchSideForView(0,0,null),1);assert.equal(clinchSideForView(Math.PI,0,null),-1);
+ // a pair circling half a turn under a fixed old view flips the side (the old bug); the live view keeps it
+ for(let a=0;a<Math.PI*2;a+=.3){assert.equal(clinchSideForView(a,a,1),1);assert.equal(clinchSideForView(a+Math.PI,a,-1),-1);}
+ // end-on to the camera the previous side holds instead of flickering
+ assert.equal(clinchSideForView(Math.PI/2+.1,0,1),1);assert.equal(clinchSideForView(Math.PI/2-.1,0,-1),-1);
+});
+test('CLN-004 a mostly sideways stick in a clinch pulls straight away instead of circling',()=>{
+ const p=new T.Vector3(),q=new T.Vector3(1,0,0);
+ for(const z of [0,.4,.7]){const v=clinchScreenMovement({x:-1,z},p,q,1);assert.ok(Math.abs(v.z)<1e-9&&v.x<-.99,'away from the opponent with z '+z);}
+ const d=clinchScreenMovement({x:0,z:1},p,q,1);assert.ok(Math.abs(d.x)<1e-9,'down stays a circle');
+});
+
+// GRP-021/022/023 (owner review 2026-12-28): mount punches and elbows land, and the bottom fighter's
+// hands are up in front, as a shield in mount and framing in knee on belly.
+test('GRP-021 mount punches and elbows land, and the bottom fighter keeps his hands up in front',async()=>{
+ for(const a of ['jab','cross','leadHook','rearHook'] as const){const l:any=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{for(let i=0;i<30;i++)l.step();l.debugGround(4,'mount',1,true);for(let i=0;i<60;i++)l.step();
+  const h=l.metrics().practice.health[1];l.action(a,'neutral');for(let i=0;i<45;i++)l.step();assert.ok(l.metrics().practice.health[1]<h,'mount '+a+' landed');}finally{l.dispose();}}
+ for(const [adv,sd] of [['mount',1],['knee-on-belly',1],['knee-on-belly',-1]] as const)for(const onTop of [true,false]){const l:any=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{for(let i=0;i<30;i++)l.step();l.debugGround(4,adv,sd,onTop);for(let i=0;i<80;i++)l.step();
+  const F=l.avatarFighters(),g=l.metrics().grapple,b=F[g.top===0?1:0].currentPoseTarget,head=b.head.p,toward=b.chest.p.clone().sub(b.pelvis.p).setY(0).normalize();
+  for(const s of ['left','right']){const p=b[s+'Glove'].p;assert.ok(p.y>head.y+.05,adv+' side '+sd+' '+s+' hand above the face line');assert.ok(p.clone().sub(b.pelvis.p).setY(0).dot(toward)>.15,adv+' '+s+' hand in front of the body, not behind it');}}finally{l.dispose();}}
 });

@@ -80,6 +80,9 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-58 | Look | Stock fighters have painted faces (brows, lids, lips, irises) | manual: faces read in the review stills |
 | PF-59 | Grappling | On the ground no skin sinks into the mat, with you on top or underneath | lab:MAT-001/VOL-004 grappling skin stays above the mat |
 | PF-60 | Grappling | A third fighter steps back out of a pair on the ground instead of standing in them | lab:MAT-001/VOL-004 grappling skin stays above the mat and a third fighter stays out of the pair |
+| PF-61 | Clinch | In a clinch, left and right on the stick follow the screen as it is now; a mostly sideways push pulls straight away | lab:CLN-004 clinch stick side follows the live camera; lab:CLN-004 a mostly sideways stick in a clinch pulls straight away |
+| PF-62 | Grappling | From mount the top row punches and the bottom row throws elbows, and all four land | lab:GRP-021 mount punches and elbows land |
+| PF-63 | Grappling | The bottom fighter's hands stay up in front: a shield in mount, framing in knee on belly | lab:GRP-021 mount punches and elbows land, and the bottom fighter keeps his hands up in front |
 
 ## Retired on purpose
 
