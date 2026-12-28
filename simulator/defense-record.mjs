@@ -16,7 +16,7 @@ try{
   try{
    await page.goto('http://127.0.0.1:4173/?diagnostics=1');
    await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready&&Number(document.querySelector('#avatarLiveStatus')?.dataset.rosterVisible)>0,{},{timeout:90000});
-   if(await page.locator('#matchTeams').isChecked().catch(()=>false))await page.locator('#matchTeams').uncheck({force:true});
+   if(await page.locator('#matchTeams').isChecked().catch(()=>false))await page.locator('#matchTeams').evaluate(e=>{e.checked=false;e.dispatchEvent(new Event('change'))});
    await page.selectOption('#crowdCount','1',{force:true});
    await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready&&window.__TTTC_STATE__().metrics.count===2,{},{timeout:60000});
    if(await page.locator('#referee').isChecked().catch(()=>false))await page.locator('#referee').uncheck({force:true});

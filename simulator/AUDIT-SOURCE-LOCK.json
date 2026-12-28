@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "3d877c44aabacf732d91e0510acd10e631554234",
+  "registerBlob": "cc20e16ff1c009bd4b44be3c7dfe967c0bf2036a",
   "files": [
     {
       "path": "academy.ts",
@@ -114,7 +114,7 @@
     },
     {
       "path": "avatar-record-test.mjs",
-      "blob": "d0575045e33ecde08c1266dd01c9787c4b8497d1",
+      "blob": "88a615949886aa6c4221057fa366c8d3716ba49e",
       "features": [
         "Q04"
       ]
@@ -128,7 +128,7 @@
     },
     {
       "path": "browser-test.mjs",
-      "blob": "98ee0e83eeb053880d97ec9d710dcf6dc004d5fa",
+      "blob": "1b8a84abfbea4d331ad74a17213c90aacbb7c770",
       "features": [
         "Q01",
         "Q06",
@@ -400,7 +400,7 @@
     },
     {
       "path": "defense-record.mjs",
-      "blob": "704a6dc6ba81a9fbbe48a93ccae78bf9cb9a7dd9",
+      "blob": "1ec298d0ecea5bc22e00ae57cd5f9e08a25a5c14",
       "features": [
         "S14"
       ]
@@ -509,7 +509,7 @@
     },
     {
       "path": "index.html",
-      "blob": "ad01124e80247a5f0d0c53ca26107d63462493d1",
+      "blob": "b2734c3dc62b0722511d0c30a53440f5cba9fdb2",
       "features": [
         "C03",
         "C08",
@@ -527,7 +527,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "1a7b18e5f963c313582d8de3e4d4672a4796dea9",
+      "blob": "1d1752c5aee123ae1d95e24aa962050e2fa2fe5c",
       "features": [
         "Q01",
         "Q03",
@@ -564,7 +564,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "b297aedf47fc0692dd458c9aaa552053631a2b0e",
+      "blob": "08949b768cd8d2a7ec10ea3aefaefaa2684fc597",
       "features": [
         "A03",
         "A05",
@@ -776,7 +776,7 @@
     },
     {
       "path": "skeleton-record.mjs",
-      "blob": "836cd37b94a170b113de40fae7862550b42ec6a0",
+      "blob": "708b1e836d7d6d36c67fab0a0d663dc2f1b7972c",
       "features": [
         "V15"
       ]
@@ -865,7 +865,7 @@
     },
     {
       "path": "unified-runtime-test.mjs",
-      "blob": "c914b2caa25f3082b78f6810943b36530ee90a1c",
+      "blob": "14a37b542e5fcdb8f06f9a1480ec106c51a32154",
       "features": [
         "Q06",
         "U02",

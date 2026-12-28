@@ -18,7 +18,7 @@ try{
    await page.waitForFunction(()=>document.querySelector('#avatarLiveStatus')?.dataset.avatarIdentity==='Model A · Hadxian');
    assert.equal(await page.locator('#avatarLiveStatus').getAttribute('data-model-hash'),'cbf638c189544ca9ad05bc383521606e1c5562bd70830336bd777f40e744f59d');
    if(label!=='default-1v2'){
-    await page.locator('#matchTeams').uncheck();
+    await page.locator('#matchTeams').evaluate(e=>{e.checked=false;e.dispatchEvent(new Event('change'))});
     await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready&&!window.__TTTC_STATE__().metrics.match.teams);
     await page.selectOption('#crowdCount',count);
     await page.waitForFunction(c=>window.__TTTC_STATE__?.().ready&&window.__TTTC_STATE__().metrics.runtime==='unified-cannon'&&window.__TTTC_STATE__().metrics.count===Number(c)+1,count,{timeout:30000});
