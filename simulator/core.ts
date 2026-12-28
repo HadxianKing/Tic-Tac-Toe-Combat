@@ -32,7 +32,7 @@ const YUKA = (Y as any).Vehicle ? Y : (Y as any).default;
 export const DT=1/120;
 export const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
 export type Input={x:number,z:number};
-export type Opponent='idle'|'seek'|'vendor'|'active'|'retreat'|'pressure'|'profile'|'defensive'|TrainingMode;
+export type Opponent='idle'|'seek'|'vendor'|'active'|'pressure'|'profile'|'defensive'|TrainingMode;
 export function boundedInput(x:number,z:number):Input{
   if(!Number.isFinite(x)||!Number.isFinite(z))return {x:0,z:0};
   const d=Math.max(1,Math.hypot(x,z));return {x:x/d,z:z/d};
@@ -311,14 +311,14 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
     if(!bothStanding&&actions.mode!=='free'){actions.mode='free';actions.extending=false;}actions.update(fixed,actions.mode==='free'?physicalGap:gap,standing,!pinned,pressure);
     const guardIntent=gesture==='guard'&&standing&&actions.mode==='free';guarding=guardIntent;guardHands=sides.map((_,j)=>guardIntent&&(!actions.punch||legStrike(actions.punch)||sideIndex(0,actions.punch)!==j));level=T.MathUtils.lerp(level,standing&&actions.mode==='free'&&/Body(Punch|Hook)/.test(actions.punch??'')?.22:0,Math.min(1,fixed*14));blueGuard=(defensive||profileOn&&choice(beat,11)<profile.guard)&&actions.mode==='free';
     checkLeg[0]=engine==='cannon'&&guarding&&/LowKick/.test(blueClinch.punch??'')&&!actions.punch&&gap<1.95?sideIndex(1,blueClinch.punch!): -1;checkLeg[1]=engine==='cannon'&&blueGuard&&/LowKick/.test(actions.punch??'')&&!blueClinch.punch&&gap<1.95?sideIndex(0,actions.punch!):-1;
-    const retreating=input.x*delta.x+input.z*delta.z<-.25,blueRetreat=blueInput?blueInput.x*delta.x+blueInput.z*delta.z>.25:opponent==='retreat';
+    const retreating=input.x*delta.x+input.z*delta.z<-.25,blueRetreat=blueInput?blueInput.x*delta.x+blueInput.z*delta.z>.25:false;
     const redIntent={down:gesture==='down',up:gesture==='up',striking:!!actions.punch,away:retreating},blueIntent={down:blueGesture?blueGesture==='down':wantShot,up:blueGesture?blueGesture==='up':defensive&&!wantShot||profileOn&&!wantShot&&profile.shot>.45,striking:!!blueClinch.punch,away:blueRetreat};
     const tied=bothStanding&&actions.mode==='clinch',closeTie=tied&&actions.clinchRange==='close'&&!actions.extending;const reclose=[downIntent[0].step(fixed,tied&&!actions.extending,closeTie,redIntent),downIntent[1].step(fixed,tied&&!actions.extending,closeTie,blueIntent)];
     if(returnWindow>0&&closeTie&&retreating){actions.extending=true;actions.modeTime=0;grapple.resetShots();}
     if(grapple.updateStanding(fixed,closeTie&&!actions.extending,[redIntent,blueIntent],tied,[gripBook.retreat(1,0),gripBook.retreat(0,1)])){grappleFeedback=emptyFeedback();beginGround();ticks++;return;}
     grappleFeedback=standingFeedback(grapple.shot[0],tied,closeTie,redIntent,blueIntent);
     const special=actions.mode!=='free';const tieGap=Math.hypot(rootPoint(1).x-rootPoint(0).x,rootPoint(1).z-rootPoint(0).z);
-    if((actions.mode==='clinch'||actions.mode==='exiting')&&opponent!=='idle'&&opponent!=='retreat'&&opponent!=='pressure'&&training.standingStrike&&!recovering.some(Boolean)){
+    if((actions.mode==='clinch'||actions.mode==='exiting')&&opponent!=='idle'&&opponent!=='pressure'&&training.standingStrike&&!recovering.some(Boolean)){
       blueClinch.mode='clinch';blueClinch.update(fixed,gap,true);blueWait-=fixed;
       if(!blueClinch.punch&&blueWait<=0&&(!defensive||practice.health[0]>=practice.maxHP[0]*.5&&!wantShot&&choice(beat,31)<.12)&&(!profileOn||!wantShot&&choice(beat,13)<profile.strike)){const sequence:Strike[]=['leadElbow','rearElbow','leadKnee','rearKnee','shortPunch'];const selected=profileOn&&profile.body>.60?'leadBodyHook':sequence[blueIndex++%sequence.length];blueClinch.start(maintainedGripStrikeAllowed(activeGrip,gripOwner===1,selected)?selected:'leadKnee');blueWait=1.15;}
     }else if((profileOn||defensive)&&bothStanding&&actions.mode==='free'){blueClinch.mode='free';blueClinch.update(fixed,gap,true);blueWait-=fixed;if(!blueClinch.punch&&blueWait<=0&&gap<1.48&&(!defensive||practice.health[0]>=practice.maxHP[0]*.5)&&choice(beat,19)<(defensive?.12:profile.strike)){const seq:Strike[]=profile.body>.60?['jab','cross','leadHook','rearBodyHook']:['muay-thai','kickboxer'].includes(skinIds[1])?['jab','leadLowKick','rearKick','rearHighKick','cross']:['jab','cross','leadKick','rearHook'];blueClinch.start(defensive?'jab':seq[blueIndex++%seq.length]);blueWait=defensive?2:.7+(1-profile.strike)*.8;}}else{blueClinch.punch=null;blueClinch.queued=null;blueClinch.mode='free';blueWait=.65;}
@@ -334,7 +334,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
       // tie limits maximum separation, while circling stays unrestricted.
       command={x:command.x*.72,z:command.z*.72};
       if(pressure)blueCommand={x:-delta.x*.64,z:-delta.z*.64};
-      else if(opponent==='retreat')blueCommand={x:delta.x*.65,z:delta.z*.65};
+
       if(profileOn&&!wantShot&&!blueClinch.punch&&choice(beat,23)<profile.exit){blueCommand={x:delta.x*.65,z:delta.z*.65};if(gap>1.12&&!actions.extending&&actions.mode==='clinch'){actions.mode='exiting';actions.modeTime=0;}}
       if(profileOn&&!wantShot&&profile.exit>.6&&practice.health[1]<practice.maxHP[1]*.35&&actions.clinchRange==='close'&&!blueClinch.punch){blueCommand={x:-delta.z*.85,z:delta.x*.85};}
       if(defensive){const tangent=new T.Vector3(-delta.z,0,delta.x);const sign=roots[1].clone().add(tangent).length()<roots[1].clone().sub(tangent).length()?1:-1;blueCommand=actions.clinchRange==='extended'&&defenseTie<1.25&&practice.health[0]>=practice.maxHP[0]*.5?{x:-delta.x*.8,z:-delta.z*.8}:wantShot?{x:0,z:0}:{x:tangent.x*sign*.85,z:tangent.z*sign*.85};if((defenseTie>2.1&&!wantShot||practice.health[0]<practice.maxHP[0]*.5)&&!actions.extending){if(actions.clinchRange==='close'){actions.extending=true;actions.modeTime=0;}else{actions.mode='exiting';actions.modeTime=0;}}profileIntent=wantShot?'Control takedown':'Turn and disengage';}
@@ -349,7 +349,7 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
     }else{
       pushIssued=false;
       if(opponent==='seek'||opponent==='pressure'||training.seekClinch)blueCommand={x:-delta.x,z:-delta.z};
-      if(defensive){blueCommand=defensiveMove(roots[1],roots[0],limit,clock);profileIntent='Guard and angle out';}if(opponent==='retreat')blueCommand={x:delta.x,z:delta.z};if(profileOn){const range=profile.range,feint=profile.shot>.6&&beat%4===1;const speed=wantClinch&&!feint?1:gap>range+.12?.65:gap<range-.18||feint?-.65:0;blueCommand={x:-delta.x*speed,z:-delta.z*speed};profileIntent=wantClinch?'Seeking clinch':feint?'Distance feint':blueClinch.punch?'Striking':'Managing range';}
+      if(defensive){blueCommand=defensiveMove(roots[1],roots[0],limit,clock);profileIntent='Guard and angle out';}if(profileOn){const range=profile.range,feint=profile.shot>.6&&beat%4===1;const speed=wantClinch&&!feint?1:gap>range+.12?.65:gap<range-.18||feint?-.65:0;blueCommand={x:-delta.x*speed,z:-delta.z*speed};profileIntent=wantClinch?'Seeking clinch':feint?'Distance feint':blueClinch.punch?'Striking':'Managing range';}
     }
     if(blueInput){blueCommand=boundedInput(blueInput.x,blueInput.z);if(actions.mode==='clinch'&&!actions.extending){blueCommand.x*=.72;blueCommand.z*=.72;}}
     if(tied&&wrestlingConsumesMovement(blueIntent,closeTie,grapple.shot[1]))blueCommand={x:0,z:0};if(reclose[0])command={x:delta.x,z:delta.z};if(reclose[1])blueCommand={x:-delta.x,z:-delta.z};if(tied&&(grapple.shot[0]>0||grapple.shot[1]>0)&&!actions.extending)contest.reset();

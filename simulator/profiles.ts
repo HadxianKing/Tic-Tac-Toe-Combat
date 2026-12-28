@@ -14,6 +14,11 @@ export const PROFILES:Record<string,Profile>={
  mustache:{label:'Mixed counter grappler',clinch:.50,shot:.48,strike:.58,range:1.3,body:.45,guard:.50,groundStrike:.40,exit:.40},
 };
 import {baseStyle} from './looks';
+// MODE-003: the one style every computer fighter uses in a chosen mode other than Fight nearest / MMA.
+export const MODE_STYLES:Record<string,Profile>={
+ hunt:{label:'Approach + strike',clinch:0,shot:0,strike:.85,range:1.12,body:.40,guard:.40,groundStrike:.50,exit:.30},
+ clinch:{label:'Approach + clinch',clinch:1,shot:.35,strike:.55,range:1.05,body:.35,guard:.40,groundStrike:.40,exit:.10},
+};
 export const profileFor=(id:string)=>PROFILES[baseStyle(id)]??PROFILES.classic;
 // Deterministic variation allows reproducible practice and regression tests.
 export function choice(t:number,salt=0){const x=Math.sin(t*127.1+salt*311.7)*43758.5453;return x-Math.floor(x);}
