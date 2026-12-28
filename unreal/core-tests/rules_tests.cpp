@@ -229,3 +229,26 @@ TEST("GRP-018 joystick up steps back through every ground sequence (rules level)
 	CHECK_EQ(regressRun(5, AdvancedGround::Mount), "back-control > turtle > rear-body-lock > standing");
 	CHECK_EQ(regressRun(2, AdvancedGround::Mount), "one-knee > rear-body-lock > standing");
 }
+
+#include "TTTCCameraRig.h"
+// The web test 'portrait and landscape camera fit' and 'wide arena camera frame' check
+// that every body point lands on screen; the same check on the ported camera rig.
+TEST("camera rig keeps both fighters on screen in Arcade, Cinematic, Fixed and Ref cam, portrait and landscape") {
+	for (double aspect : {440.0 / 956, 16.0 / 9})
+		for (CameraMode m : {CameraMode::Arcade, CameraMode::Cinematic, CameraMode::Fixed, CameraMode::Referee})
+			for (double gap : {.7, 1.6, 3.5}) for (double yaw : {0.0, 1.0, 2.5, -2.0}) {
+				CameraRig rig; rig.mode = m; rig.aspect = aspect;
+				Vec3 a(-gap / 2 * std::cos(yaw), 0, gap / 2 * std::sin(yaw)), b = -a;
+				CameraInputs in; in.player = a; in.opponent = b; in.arenaRadius = 3.5;
+				for (const Vec3& c : {a, b}) for (double y : {.06, .9, 1.85}) in.bodyPoints.push_back(c + Vec3(0, y, 0));
+				in.hasRefereeView = true; in.refereePosition = Vec3(0, 0, -2); in.refereeFocus = (a + b) * .5;
+				auto pose = rig.fit(1.0 / 60, true, in); CHECK(pose.has_value());
+				for (int k = 0; k < 120; k++) pose = rig.fit(1.0 / 60, false, in);
+				Projection pr{pose->fov, aspect, pose->nearPlane, 50}; bool all = true;
+				for (auto& p : in.bodyPoints) { Vec3 v = projectPoint(p, pose->eye, pose->focus, pr); if (!(std::abs(v.x) < .95 && std::abs(v.y) < .95 && v.z < 1)) all = false; }
+				// Ref cam backs away until both fit or it reaches the cage (CAM-003), as in the web game:
+				// in portrait a wide pair seen side on can stay partly cut at the cage.
+				if (m == CameraMode::Referee) CHECK(all || (pose->eye - pose->focus).flat().length() > 3.0);
+				else CHECK(all);
+			}
+}

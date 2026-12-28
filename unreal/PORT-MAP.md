@@ -11,19 +11,19 @@ Unreal project. Status: **ported** = in C++ and checked by `core-tests`,
 |---|---|---|---|
 | grapple-poses.ts (HGP, KBP, MBP, OKP, RBL, turtle, back) | Tuned paired ground positions, feet, hands, knees | Content/Data/grapple-poses.json | to do (export script) |
 | skeleton/humanoid.ts, model-a-rest.json, model-a-seams.json | ~105 driven joints, joint limits, rest pose, shorts seam fix | Content/Data/skeleton.json | to do |
-| grapple-policy.ts, grapple.ts timings | Shot 1 s, escape .85 s, sweep 2 s, regress .6 s, idle reset 10 s | Core/TTTCGrapplePolicy.h | ported |
-| arena-rules.ts | Arena radii 2.65 / 3.5 / 5.15 m, lives, teams | Core/TTTCArena.h | ported |
+| grapple-policy.ts, grapple.ts timings | Shot 1 s, escape .85 s, sweep 2 s, regress .6 s, idle reset 10 s | TTTCCore/TTTCGrapplePolicy.h | ported |
+| arena-rules.ts | Arena radii 2.65 / 3.5 / 5.15 m, lives, teams | TTTCCore/TTTCArena.h | ported |
 | profiles.ts | 10 opponent behaviours | Content/Data/profiles.json | to do |
-| actions.ts, combinations.ts, grips.ts, loadouts.ts | Buttons, combos, grips, presets | Core + Content/Data | to do |
+| actions.ts, combinations.ts, grips.ts, loadouts.ts | Buttons, combos, grips, presets | TTTCCore + Content/Data | to do |
 | roster.ts, skins.ts, celebrations.ts | Fighters, looks, celebrations | Content/Data | to do |
 | public/models/*.glb, likeness-colors.bin, likeness-shorts.png | Fighter bodies, your likeness paint | imported with Content/Python/import_fighters.py | to do |
 | public/motions/*.vrma | Walk, run, idle, punch clips | retargeted in Unreal (IK Retargeter) | to do |
 | FEATURE-REGISTER.json, PLAYER-FEATURES.md | Feature list (63 rows) | unreal/PLAYER-FEATURES-UNREAL.md | started (below) |
 | lab.test.ts (189 tests) | The behaviour spec | core-tests (same test names) | 26 ported |
 
-## 2. Ported line by line to engine-free C++ (Core/)
+## 2. Ported line by line to engine-free C++ (TTTCCore/)
 
-Core/ uses only the C++ standard library and the web game's own coordinates
+TTTCCore/ uses only the C++ standard library and the web game's own coordinates
 (metres, +Y up), so `core-tests` builds it on any computer and checks it against
 the web tests. Unreal compiles the same files into the game.
 
@@ -59,4 +59,4 @@ the web tests. Unreal compiles the same files into the game.
 
 Web: metres, +Y up, right-handed. Unreal: centimetres, +Z up, left-handed.
 Unreal = (web.x, web.z, web.y) × 100. A rotation (x, y, z, w) becomes
-(−x, −z, −y, w). Core/ stays in web units so the numbers match the tests.
+(−x, −z, −y, w). TTTCCore/ stays in web units so the numbers match the tests.

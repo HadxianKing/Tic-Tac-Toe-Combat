@@ -1,7 +1,7 @@
 # Player features in the Unreal build
 
 The same 63 features as simulator/PLAYER-FEATURES.md, with where each stands in the
-Unreal build. "Rules ported" means the C++ in Core/ passes the web tests; the feature
+Unreal build. "Rules ported" means the C++ in TTTCCore/ passes the web tests; the feature
 still needs its Unreal side before a player can use it on the phone.
 
 | ID | Feature | Unreal status |

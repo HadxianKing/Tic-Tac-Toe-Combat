@@ -4,11 +4,11 @@ This is the native iPhone rebuild of the web game in `simulator/`. The web game 
 unchanged and stays the reference until the Unreal build matches it.
 
 - `TTTCombat/` — the Unreal project (`TTTCombat.uproject`), set up for iPhone.
-  - `Source/TTTCombat/Core/` — the game rules in plain C++ (no Unreal headers),
+  - `Source/TTTCombat/TTTCCore/` — the game rules in plain C++ (no Unreal headers),
     ported line by line from the web game.
   - `Source/TTTCombat/Game/` — the Unreal side: arena, fighters, cameras, touch controls (in progress).
   - `Content/Data/` — tuned numbers exported from the web game as JSON.
-- `core-tests/` — builds `Core/` on any computer and runs the web game's tests on it.
+- `core-tests/` — builds `TTTCCore/` on any computer and runs the web game's tests on it.
 - `PORT-MAP.md` — what carries over from the web game and where it lives now.
 - `PLAYER-FEATURES-UNREAL.md` — the 63 player features and their Unreal status.
 
