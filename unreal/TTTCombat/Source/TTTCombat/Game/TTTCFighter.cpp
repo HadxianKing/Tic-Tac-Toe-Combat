@@ -34,6 +34,7 @@ void ATTTCFighter::Build(const FTTTCRagdollData& Data, int32 InIndex, const Vec3
 	const Quat Facing = Quat::fromAxisAngle({0, 1, 0}, Yaw);
 	const FTTTCBody* Pelvis = Data.Find(TEXT("pelvis"));
 	const Vec3 PelvisAt = Pelvis ? Pelvis->Position : Vec3();
+	RestPelvisHeight = PelvisAt.y;
 	// Red and blue collision groups as in RagdollFighter: a fighter's blocks never touch
 	// each other, only the octagon and the other fighter.
 	const ECollisionChannel Own = InIndex == 0 ? ECC_GameTraceChannel1 : ECC_GameTraceChannel2;
@@ -69,6 +70,7 @@ void ATTTCFighter::Build(const FTTTCRagdollData& Data, int32 InIndex, const Vec3
 		C->SetUseCCD(true);
 		Parts.Add(B.Name, C);
 		RestOffsetWeb.Add(B.Name, Local);
+		RestRotationWeb.Add(B.Name, B.Rotation);
 		TotalMassKg += B.Mass;
 	}
 
@@ -259,4 +261,16 @@ void ATTTCFighter::ReleasePose()
 	if (!bPosed) return;
 	for (const auto& It : Parts) if (It.Value) { It.Value->SetSimulatePhysics(true); It.Value->SetPhysicsLinearVelocity(FVector::ZeroVector); It.Value->SetPhysicsAngularVelocityInRadians(FVector::ZeroVector); }
 	bPosed = false;
+}
+
+BodyPose ATTTCFighter::StandingPoseWeb(const Vec3& Anchor, double Yaw) const
+{
+	const Quat Facing = Quat::fromAxisAngle({0, 1, 0}, Yaw);
+	BodyPose P;
+	for (const auto& It : RestOffsetWeb)
+	{
+		const Quat* R = RestRotationWeb.Find(It.Key);
+		P[TCHAR_TO_UTF8(*It.Key.ToString())] = {Anchor.flat() + Vec3(0, RestPelvisHeight, 0) + It.Value.applyQuaternion(Facing), Facing * (R ? *R : Quat())};
+	}
+	return P;
 }

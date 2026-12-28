@@ -77,6 +77,7 @@ void ATTTCGameMode::BuildMatch()
 	Health = PracticeHealth();
 	bSnapCamera = true;
 	Accumulator = 0;
+	Rise[0] = FRise(); Rise[1] = FRise(); bWasGround = false;
 }
 
 void ATTTCGameMode::OpponentIntent(double Dt, FVector2D& Stick, FString& Press, bool& bDown, bool& bUp)
@@ -215,12 +216,19 @@ void ATTTCGameMode::StepRules(double Dt, ATTTCPlayerController* PC)
 		}
 		F.PendingContacts.Reset();
 	}
+	StepRises(Dt);
 	Health.tick(Dt);
 	for (int32 I = 0; I < 2; I++)
 	{
 		ATTTCFighter& F = *Fighters[I];
 		if (Health.grounded[I] && !F.bKnockedDown) { F.SetKnockedDown(true); Match->down(I, 1 - I); Grapple.reset(); }
-		else if (F.bKnockedDown && Health.canRise(I) && Health.health[I] >= Health.maxHP[I] * .3) { Health.ready(I); F.SetKnockedDown(false); }
+		else if (F.bKnockedDown && !Rise[I].bActive && Health.canRise(I))
+		{
+			// core.ts: rise toward the opponent from where the body lies.
+			const Vec3 Dir = (Fighters[1 - I]->PelvisWeb() - F.PelvisWeb()).flat();
+			StartRise(I, F.PelvisWeb(), Dir.lengthSq() > 1e-6 ? Dir.normalized() : Vec3(1, 0, 0));
+			Rise[I].bFromKnockdown = true;
+		}
 	}
 
 	// Referee (arena-rules.ts), kept out of the camera's line (REF-001).
@@ -232,12 +240,51 @@ void ATTTCGameMode::StepRules(double Dt, ATTTCPlayerController* PC)
 	}
 }
 
+void ATTTCGameMode::StartRise(int32 I, const Vec3& StandAt, const Vec3& FacingDir)
+{
+	ATTTCFighter& F = *Fighters[I];
+	FRise& R = Rise[I];
+	R = FRise();
+	R.bActive = true;
+	R.Start = F.CapturePoseWeb();
+	const double Yaw = std::atan2(-FacingDir.z, FacingDir.x);
+	R.Frames = recoveryFrames(F.StandingPoseWeb(StandAt, Yaw), FacingDir);
+	F.FollowPose(R.Start);
+}
+
+void ATTTCGameMode::StepRises(double Dt)
+{
+	for (int32 I = 0; I < 2; I++)
+	{
+		FRise& R = Rise[I];
+		if (!R.bActive) continue;
+		ATTTCFighter& F = *Fighters[I];
+		R.Elapsed = FMath::Min(GET_UP_DURATION, R.Elapsed + Dt);
+		F.FollowPose(recoveryPose(R.Start, R.Frames, R.Elapsed));
+		if (R.Elapsed < GET_UP_DURATION - 1e-8) continue;
+		R.bActive = false;
+		F.ReleasePose();
+		if (R.bFromKnockdown) { Health.ready(I); F.SetKnockedDown(false); }
+	}
+}
+
 void ATTTCGameMode::StepGroundPoses()
 {
 	const bool bGround = Grapple.active();
 	if (!bGround)
 	{
-		if (bWasGround) for (ATTTCFighter* F : Fighters) F->ReleasePose();
+		if (bWasGround)
+		{
+			if (Grapple.last == "Turn into close clinch" || Health.grounded[0] || Health.grounded[1])
+				for (ATTTCFighter* F : Fighters) F->ReleasePose();
+			else
+				// core.ts startRefBreak: both stand up, the top fighter behind the anchor, the bottom in front.
+				for (int32 I = 0; I < 2; I++)
+				{
+					const bool bTop = I == LastTop;
+					StartRise(I, GroundAnchor + GroundForward * (bTop ? -.45 : .45), bTop ? GroundForward : -GroundForward);
+				}
+		}
 		bWasGround = false;
 		return;
 	}
@@ -322,6 +369,7 @@ void ATTTCGameMode::Tick(float DeltaSeconds)
 	T.Health[1] = Health.health[1] / Health.maxHP[1];
 	T.Status = StatusLine();
 	T.Message = UTF8_TO_TCHAR(Health.last.c_str());
+	for (int32 I = 0; I < 2; I++) if (Rise[I].bActive) T.Message = FString(I == 0 ? TEXT("You: ") : TEXT("Opponent: ")) + UTF8_TO_TCHAR(recoveryStage(Rise[I].Elapsed));
 	T.CameraName = CameraActor->ModeName();
 	const double Gap = (In.opponent - In.player).flat().length();
 	T.bKnobGreen = !Grapple.active() && Fighters[0]->Actions.mode == "free" && Gap <= 1.22;

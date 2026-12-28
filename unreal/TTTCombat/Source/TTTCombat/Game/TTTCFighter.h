@@ -44,6 +44,8 @@ public:
 	tttc::BodyPose CapturePoseWeb() const;
 	void FollowPose(const tttc::BodyPose& Pose);
 	void ReleasePose();
+	// The web guard pose standing at AnchorWeb (pelvis over it) facing along the web azimuth Yaw.
+	tttc::BodyPose StandingPoseWeb(const tttc::Vec3& AnchorWeb, double Yaw) const;
 	bool bPosed = false;
 	FName StrikingPart() const;
 
@@ -71,6 +73,8 @@ public:
 private:
 	double TotalMassKg = 0;
 	TMap<FName, tttc::Vec3> RestOffsetWeb;  // each part's spawn offset from the pelvis, fighter frame
+	TMap<FName, tttc::Quat> RestRotationWeb;
+	double RestPelvisHeight = .845;
 	double FacingYaw = 0;
 	UStaticMeshComponent* Part(FName N) const;
 	tttc::Vec3 StrikeTarget(const FTTTCDriveInput& In) const;

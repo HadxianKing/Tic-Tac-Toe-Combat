@@ -200,3 +200,24 @@ TEST("golden: paired ground positions and pose blending match the web game (grap
 	}
 	CHECK(n == 500);
 }
+
+#include "TTTCRecovery.h"
+TEST("golden: get-up key poses and timing match the web game (recovery.ts)") {
+	static const char* const NAMES[17] = {"pelvis", "abdomen", "chest", "neck", "head", "leftUpperArm", "leftForearm", "leftGlove", "rightUpperArm", "rightForearm", "rightGlove",
+		"leftThigh", "leftShin", "leftFoot", "rightThigh", "rightShin", "rightFoot"};
+	Reader r("recovery.txt"); int n = 0; BodyPose start; std::vector<BodyPose> frames;
+	auto readPose = [&]() { BodyPose P; for (const char* k : NAMES) { JointPose J; J.p = r.v(); J.q = {r.d(), r.d(), r.d(), r.d()}; P[k] = J; } return P; };
+	auto checkPose = [&](const BodyPose& got) {
+		for (const char* k : NAMES) {
+			const JointPose& g = got.at(k); r.nearV(g.p, r.v(), k); Quat w{r.d(), r.d(), r.d(), r.d()};
+			if (g.q.x * w.x + g.q.y * w.y + g.q.z * w.z + g.q.w * w.w < 0) w = {-w.x, -w.y, -w.z, -w.w};
+			r.near(g.q.x, w.x, k); r.near(g.q.y, w.y, k); r.near(g.q.z, w.z, k); r.near(g.q.w, w.w, k);
+		}
+	};
+	while (r.next()) {
+		if (r.s() == "F") { BodyPose st = readPose(); start = readPose(); Vec3 fw = r.v(); r.eq(); frames = recoveryFrames(st, fw); for (auto& f : frames) checkPose(f); }
+		else { double e = r.d(); r.eq(); std::string stg = recoveryStage(e); for (auto& c : stg) if (c == ' ') c = '_'; r.same("\"" + stg + "\"", r.s(), "stage"); checkPose(recoveryPose(start, frames, e)); }
+		n++;
+	}
+	CHECK(n == 480);
+}

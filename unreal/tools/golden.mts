@@ -7,6 +7,7 @@ import {wrestlingStep} from '../../simulator/wrestling-intent';
 import {ArenaMatch,RefereePolicy,clearanceDirection,selectRoamTarget} from '../../simulator/arena-rules';
 import * as C from '../../simulator/camera';
 import {grapplePose,blendPose} from '../../simulator/grapple-poses';
+import {recoveryFrames,recoveryPose,recoveryStage} from '../../simulator/recovery';
 import {Actions,stickVector,stickGesture,attackGesture,contextualStrike} from '../../simulator/actions';
 
 const OUT=new URL('../core-tests/golden/',import.meta.url);
@@ -98,4 +99,12 @@ const rv=(r=3,y=false)=>new T.Vector3((rnd()*2-1)*r,y?rnd()*2:0,(rnd()*2-1)*r);
   L.push(['G',fmtPose(base),vec(anchor),vec(fw),stage,b(top),n(strike),hand,tg?'1 '+fmtPose(tg):'0',n(crawl),b(adv==='knee-on-belly'),side,b(elbow),'=',fmtPose(out)].join(' '));
   const t=rnd()*1.4-.2,bl=blendPose(base,out,t);L.push(['B',n(t),'=',fmtPose(bl)].join(' '));}
  writeFileSync(new URL('grapple-poses.txt',OUT),L.join('\n')+'\n');}
+// Get-up (recovery.ts, Cannon)
+{const L:string[]=[];const NAMES=['pelvis','abdomen','chest','neck','head','leftUpperArm','leftForearm','leftGlove','rightUpperArm','rightForearm','rightGlove','leftThigh','leftShin','leftFoot','rightThigh','rightShin','rightFoot'];
+ const rq=()=>new T.Quaternion(rnd()*2-1,rnd()*2-1,rnd()*2-1,rnd()*2-1).normalize();
+ const pose=()=>Object.fromEntries(NAMES.map(n=>[n,{p:rv(1.5,true),q:rq()}])) as any;
+ const fmtPose=(P:any)=>NAMES.map(k=>[P[k].p.x,P[k].p.y,P[k].p.z,P[k].q.x,P[k].q.y,P[k].q.z,P[k].q.w].map(n).join(' ')).join(' ');
+ for(let c=0;c<120;c++){const st=pose(),start=pose(),fw=rv(1);const fr=recoveryFrames(st,fw,'cannon');L.push(['F',fmtPose(st),fmtPose(start),vec(fw),'=',fr.map(fmtPose).join(' ')].join(' '));
+  for(let k=0;k<3;k++){const e=rnd()*3.4-.2;L.push(['P',n(e),'=',JSON.stringify(recoveryStage(e)).replace(/ /g,'_'),fmtPose(recoveryPose(start,fr,e))].join(' '));}}
+ writeFileSync(new URL('recovery.txt',OUT),L.join('\n')+'\n');}
 console.log('golden traces written');

@@ -8,6 +8,7 @@
 #include "TTTCCore/TTTCArena.h"
 #include "TTTCCore/TTTCImpact.h"
 #include "TTTCCore/TTTCGrapplePoses.h"
+#include "TTTCCore/TTTCRecovery.h"
 #include <memory>
 #include "TTTCGameMode.generated.h"
 
@@ -36,6 +37,8 @@ private:
 	void ClearMatch();
 	void StepRules(double Dt, ATTTCPlayerController* PC);
 	void StepGroundPoses();
+	void StartRise(int32 I, const tttc::Vec3& StandAt, const tttc::Vec3& FacingDir);
+	void StepRises(double Dt);
 	void OpponentIntent(double Dt, FVector2D& OutStick, FString& OutPress, bool& bOutDown, bool& bOutUp);
 	FString StatusLine() const;
 
@@ -58,4 +61,7 @@ private:
 	tttc::Vec3 GroundAnchor, GroundForward{1, 0, 0};
 	int32 LastTop = -1, LastStage = -1;
 	bool bWasGround = false;
+	// Getting up (recovery.ts): after a knockdown, or both fighters after a referee stand-up.
+	struct FRise { bool bActive = false; tttc::BodyPose Start; std::vector<tttc::BodyPose> Frames; double Elapsed = 0; bool bFromKnockdown = false; };
+	FRise Rise[2];
 };
