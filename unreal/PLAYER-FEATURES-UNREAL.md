@@ -11,7 +11,7 @@ still needs its Unreal side before a player can use it on the phone.
 | PF-03 | Customize roster: pick, preview (front, side, back, zoom), mix and apply opponents | to do |
 | PF-04 | Arena size, lives, teams, referee and referee chaos switches | rules ported (lives, teams); setup screen to do |
 | PF-05 | Reset and Play / Pause buttons | Reset and Pause buttons scaffolded |
-| PF-06 | Opponent behaviour picker (passive, pressure, grappler and the rest) | to do |
+| PF-06 | Opponent behaviour picker (passive, pressure, grappler and the rest) | ten opponent styles ported (OpponentStyle setting); picker screen to do |
 | PF-07 | Health bars for you and your target, practice status and hit messages | health bars and hit message scaffolded |
 | PF-08 | Status line names the ground position and whether you are on top, and which leg is trapped in half guard | status line scaffolded (position, top or bottom, trapped leg) |
 | PF-09 | Target referee button, referee health and drain, referee messages | to do |

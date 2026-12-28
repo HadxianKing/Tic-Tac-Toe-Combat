@@ -9,6 +9,7 @@
 #include "TTTCCore/TTTCImpact.h"
 #include "TTTCCore/TTTCGrapplePoses.h"
 #include "TTTCCore/TTTCRecovery.h"
+#include "TTTCCore/TTTCProfiles.h"
 #include <memory>
 #include "TTTCGameMode.generated.h"
 
@@ -31,6 +32,8 @@ public:
 	UPROPERTY(EditAnywhere, Config, Category = "TTTC") FString ArenaSize = TEXT("medium");
 	UPROPERTY(EditAnywhere, Config, Category = "TTTC") int32 Lives = 0;
 	UPROPERTY(EditAnywhere, Config, Category = "TTTC") bool bReferee = true;
+	// Opponent style (profiles.ts): classic, boxer, muay-thai, kickboxer, bjj, wrestler, topknot, undercut, chinstrap, mustache.
+	UPROPERTY(EditAnywhere, Config, Category = "TTTC") FString OpponentStyle = TEXT("classic");
 
 private:
 	void BuildMatch();
@@ -39,7 +42,6 @@ private:
 	void StepGroundPoses();
 	void StartRise(int32 I, const tttc::Vec3& StandAt, const tttc::Vec3& FacingDir);
 	void StepRises(double Dt);
-	void OpponentIntent(double Dt, FVector2D& OutStick, FString& OutPress, bool& bOutDown, bool& bOutUp);
 	FString StatusLine() const;
 
 	FTTTCRagdollData Ragdoll;
@@ -53,9 +55,11 @@ private:
 	std::unique_ptr<tttc::ArenaMatch> Match;
 	tttc::RefereePolicy Referee;
 	tttc::PracticeHealth Health;
-	double Radius = 3.5, Accumulator = 0, AiClock = 0, AiNextAttack = 1.2;
+	double Radius = 3.5, Accumulator = 0, Clock = 0, AutoClinchCooldown = 0;
+	int32 Ticks = 0;
+	tttc::ProfileOpponent Opponent;
+	FString OpponentLabel;
 	bool bPaused = false, bSnapCamera = true, bDamageThisStep = false;
-	uint32 AiSeed = 0x9e3779b9;
 	// Ground pairing (core.ts groundBase / groundStart / groundAnchor / groundForward).
 	tttc::BodyPose GroundBase[2], GroundStart[2];
 	tttc::Vec3 GroundAnchor, GroundForward{1, 0, 0};

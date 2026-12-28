@@ -269,3 +269,25 @@ TEST("strike damage table (defense.ts baseStrikeDamage)") {
 	CHECK_EQ(baseStrikeDamage("jab"), 14.0); CHECK_EQ(baseStrikeDamage("cross"), 18.0); CHECK_EQ(baseStrikeDamage("rearExtended"), 25.0);
 	CHECK_EQ(baseStrikeDamage("leadHighKick"), 40.0); CHECK_EQ(baseStrikeDamage("leadHook"), 20.0);
 }
+
+#include "TTTCProfiles.h"
+TEST("profiles distinguish tactics without modifying damage stats") {
+	CHECK_EQ(profileIds().size(), (size_t)10);
+	CHECK(profileFor("wrestler").shot > profileFor("boxer").shot);
+	CHECK(profileFor("boxer").strike > profileFor("wrestler").strike);
+	CHECK_EQ(profileFor("nobody").label, profileFor("classic").label);
+}
+TEST("profile opponent: a wrestler seeks the clinch and shoots, a boxer strikes from range") {
+	auto run = [](const char* skin) {
+		ProfileOpponent ai(skin); Actions shared, own; int strikes = 0, clinchWants = 0, shots = 0;
+		for (int k = 0; k < 120 * 30; k++) {
+			OpponentView v; v.clock = k / 120.0; v.gap = 1.3; v.delta = {1, 0, 0};
+			OpponentDecision d = ai.standing(1.0 / 120, v, shared, own);
+			if (!own.punch.empty() && own.time == 0) strikes++;
+			clinchWants += d.wantClinch; shots += d.wantShot;
+		}
+		return std::array<int, 3>{strikes, clinchWants, shots};
+	};
+	auto w = run("wrestler"), bx = run("boxer");
+	CHECK(w[1] > bx[1]); CHECK(w[2] > bx[2]); CHECK(bx[0] > w[0]);
+}

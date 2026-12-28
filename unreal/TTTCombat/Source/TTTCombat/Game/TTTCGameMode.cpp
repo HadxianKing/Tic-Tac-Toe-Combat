@@ -79,28 +79,7 @@ void ATTTCGameMode::BuildMatch()
 	bSnapCamera = true;
 	Accumulator = 0;
 	Rise[0] = FRise(); Rise[1] = FRise(); bWasGround = false;
-}
-
-void ATTTCGameMode::OpponentIntent(double Dt, FVector2D& Stick, FString& Press, bool& bDown, bool& bUp)
-{
-	// Stand-in opponent until FighterAI.js and profiles.ts are ported: close to striking
-	// range and throw a strike every second or so.
-	auto Roll = [this]() { AiSeed = AiSeed * 1664525u + 1013904223u; return (AiSeed >> 8) / 16777216.0; };
-	const Vec3 A = Fighters[1]->PelvisWeb(), B = Fighters[0]->PelvisWeb();
-	const Vec3 D = (B - A).flat();
-	const double Gap = D.length();
-	Stick = FVector2D::ZeroVector;
-	if (Gap > 1.05) { const Vec3 N = D.normalized(); Stick = FVector2D(N.x, N.z); }
-	AiClock += Dt;
-	if (AiClock >= AiNextAttack && Gap < 1.6)
-	{
-		static const TCHAR* const Moves[] = {TEXT("jab"), TEXT("cross"), TEXT("jab"), TEXT("leadHook"), TEXT("rearKick"), TEXT("leadKick")};
-		Press = Moves[FMath::Min(5, (int32)(Roll() * 6))];
-		AiClock = 0;
-		AiNextAttack = .9 + Roll() * .9;
-	}
-	bDown = false;
-	bUp = Grapple.active() && Grapple.bottom() == 1 && Roll() < .02;
+	Opponent = ProfileOpponent(TCHAR_TO_UTF8(*OpponentStyle)); Ticks = 0; Clock = 0; AutoClinchCooldown = 0;
 }
 
 FString ATTTCGameMode::StatusLine() const
@@ -144,7 +123,7 @@ void ATTTCGameMode::StepRules(double Dt, ATTTCPlayerController* PC)
 	for (const FTTTCTouchState::FPress& Pr : T.Presses)
 		Me.Actions.press(TCHAR_TO_UTF8(*Pr.Action), attackGesture(S.x, S.z, Toward), Pr.bHeld);
 	T.Presses.Reset();
-	const bool bClinchReady = !bGround && Me.Actions.mode == "free" && Gap <= 1.22;
+	const bool bClinchReady = !bGround && Me.Actions.mode == "free" && Gap <= CLINCH_ENTRY_RANGE;
 	if (T.KnobTaps)
 	{
 		// PF-16: one tap clinches when the knob is green; two taps let go; three open the
@@ -155,18 +134,35 @@ void ATTTCGameMode::StepRules(double Dt, ATTTCPlayerController* PC)
 		T.KnobTaps = 0;
 	}
 
-	// Opponent.
-	FVector2D AiStick; FString AiPress; bool bAiDown = false, bAiUp = false;
-	OpponentIntent(Dt, AiStick, AiPress, bAiDown, bAiUp);
-	if (!AiPress.IsEmpty()) Opp.Actions.press(TCHAR_TO_UTF8(*AiPress));
-
-	Me.Actions.update(Dt, Gap, !bGround);
-	Opp.Actions.update(Dt, Gap, !bGround);
-
-	// Grappling (grapple.ts): standing takedowns from the clinch, then the ground ladder.
+	// Opponent: the web duel's profile behaviour (profiles.ts / core.ts), and the ground rules.
+	Clock = Ticks * Dt; Ticks++;
+	AutoClinchCooldown = FMath::Max(0.0, AutoClinchCooldown - Dt);
 	std::array<IntentFlags, 2> In;
 	In[0].down = Gesture == "down"; In[0].up = Gesture == "up"; In[0].striking = !Me.Actions.punch.empty();
-	In[1].down = bAiDown; In[1].up = bAiUp; In[1].striking = !Opp.Actions.punch.empty();
+	Vec3 AiMove;
+	if (!bGround)
+	{
+		OpponentView V;
+		V.clock = Clock; V.gap = Gap; V.delta = (P1 - P0).flat().normalized();
+		V.health[0] = Health.health[0]; V.health[1] = Health.health[1]; V.maxHP[0] = Health.maxHP[0]; V.maxHP[1] = Health.maxHP[1];
+		V.bothStanding = !Health.grounded[0] && !Health.grounded[1] && !Rise[0].bActive && !Rise[1].bActive;
+		V.autoClinchCooldown = AutoClinchCooldown;
+		const OpponentDecision D = Opponent.standing(Dt, V, Me.Actions, Opp.Actions);
+		if (D.enterClinch) { Me.Actions.press("clinch"); Me.Actions.last = "Blue initiates collar tie"; }
+		if (D.startExit) { Me.Actions.mode = "exiting"; Me.Actions.modeTime = 0; }
+		In[1] = D.intent;
+		AiMove = D.move;
+		OpponentLabel = UTF8_TO_TCHAR(D.label.c_str());
+		Me.Actions.update(Dt, Gap, V.bothStanding, true, D.pressure);
+	}
+	else
+	{
+		// core.ts groundStep: both keep their strikes; the clinch state waits at range 1.5.
+		Me.Actions.update(Dt, 1.5, true);
+		In[1] = Opponent.ground(Dt, Ticks, Grapple.top == 1, Opp.Actions);
+		In[0].striking = !Me.Actions.punch.empty();
+		OpponentLabel = Grapple.top == 1 ? TEXT("Working from the top") : TEXT("Trying to escape");
+	}
 	if (bGround && Grapple.bottom() == 0 && Gesture == "guard")
 	{
 		const GroundMotion GM = groundMotionIntent(S.x, S.z, P1.x - P0.x, P1.z - P0.z, false, Gesture, In[0].striking, Grapple.position());
@@ -174,13 +170,14 @@ void ATTTCGameMode::StepRules(double Dt, ATTTCPlayerController* PC)
 	}
 	if (!bGround)
 	{
-		const bool bTie = bTied || Opp.Actions.mode == "clinch";
-		if (Grapple.updateStanding(Dt, Me.Actions.close, In, bTie)) { Me.Actions = tttc::Actions(); Opp.Actions = tttc::Actions(); }
+		const bool bTie = bTied;
+		const bool bCloseTie = bTie && Me.Actions.clinchRange == "close" && !Me.Actions.extending;
+		if (Grapple.updateStanding(Dt, bCloseTie, In, bTie)) { Me.Actions = tttc::Actions(); Opp.Actions = tttc::Actions(); }
 		T.bLoadRing = bTie && In[0].down; T.LoadRing = (float)FMath::Min(1.0, Grapple.shot[0] / TAKEDOWN_SECONDS);
 	}
 	else
 	{
-		if (Grapple.updateGround(Dt, In, bDamageThisStep)) { Me.Actions = tttc::Actions(); Opp.Actions = tttc::Actions(); }
+		if (Grapple.updateGround(Dt, In, bDamageThisStep)) { Me.Actions = tttc::Actions(); Opp.Actions = tttc::Actions(); AutoClinchCooldown = 2; }
 		T.bLoadRing = Grapple.bottom() == 0 && In[0].up; T.LoadRing = (float)FMath::Min(1.0, Grapple.progress / ESCAPE_SECONDS);
 	}
 	bDamageThisStep = false;
@@ -195,7 +192,7 @@ void ATTTCGameMode::StepRules(double Dt, ATTTCPlayerController* PC)
 		D.OpponentPelvis = O.PelvisWeb();
 		D.OpponentHead = O.PartWeb(TEXT("head"));
 		D.bGrounded = Grapple.active();
-		D.Move = I == 0 ? Vec3(Move.x, 0, Move.z) : Vec3(AiStick.X, 0, AiStick.Y);
+		D.Move = I == 0 ? Vec3(Move.x, 0, Move.z) : AiMove;
 		if (D.bGrounded) D.Move = Vec3();
 		F.Drive((float)Dt, D);
 	}
@@ -379,12 +376,12 @@ void ATTTCGameMode::Tick(float DeltaSeconds)
 	// HUD.
 	T.Health[0] = Health.health[0] / Health.maxHP[0];
 	T.Health[1] = Health.health[1] / Health.maxHP[1];
-	T.Status = StatusLine();
+	T.Status = StatusLine() + TEXT(" \u00B7 Opponent: ") + OpponentLabel;
 	T.Message = UTF8_TO_TCHAR(Health.last.c_str());
 	for (int32 I = 0; I < 2; I++) if (Rise[I].bActive) T.Message = FString(I == 0 ? TEXT("You: ") : TEXT("Opponent: ")) + UTF8_TO_TCHAR(recoveryStage(Rise[I].Elapsed));
 	T.CameraName = CameraActor->ModeName();
 	const double Gap = (In.opponent - In.player).flat().length();
-	T.bKnobGreen = !Grapple.active() && Fighters[0]->Actions.mode == "free" && Gap <= 1.22;
+	T.bKnobGreen = !Grapple.active() && Fighters[0]->Actions.mode == "free" && Gap <= CLINCH_ENTRY_RANGE;
 	T.KnobHint = Grapple.active() ? (Grapple.top == 0 ? TEXT("Hold down to advance, up to step back") : TEXT("Hold up to escape"))
 		: Fighters[0]->Actions.mode == "clinch" ? TEXT("Hold down: takedown \u00B7 two taps: let go")
 		: T.bKnobGreen ? TEXT("Tap: clinch") : TEXT("Get close to clinch");

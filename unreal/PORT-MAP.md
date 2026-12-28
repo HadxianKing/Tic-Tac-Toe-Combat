@@ -43,7 +43,9 @@ the web tests. Unreal compiles the same files into the game.
 | recovery.ts (get-up) | 4 KB | ported, golden checks pass; used after knockdowns and referee stand-ups |
 | body-volumes.ts (skin volumes, overlap alarm, pair and cage resolvers) | 10 KB | ported, golden checks pass; used on every ground step |
 | gait.ts (feet and stepping) | 9 KB | to do |
-| vendor LimbKinematics.js (two-bone IK), FighterAI.js | 21 KB, MIT | to do |
+| vendor LimbKinematics.js (two-bone IK) | 5 KB, MIT | ported with grapple-poses |
+| profiles.ts and the duel's profile opponent (core.ts) | ~6 KB | ported (TTTCProfiles), tactics tests pass; runs the Unreal opponent |
+| vendor FighterAI.js (crowd and older modes) | 16 KB, MIT | to do |
 | combat-shared.ts, clinch-motion.ts | 33 KB | to do |
 | core.ts (duel), crowd.ts (arena of up to 21) | 123 KB | to do: split into Core logic + Unreal actors |
 
