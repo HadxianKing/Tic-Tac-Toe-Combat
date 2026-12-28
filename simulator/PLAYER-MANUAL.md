@@ -109,3 +109,6 @@ defense can meet any strike. Pull back just as a strike starts to read it: slips
 parries come more often and work more often. Holding the guard for seconds is a shell that
 mostly blocks. Defense can fail: combinations tire it out, a failed slip or roll is hit clean,
 and a parried strike does no damage. The status line names what happened. See DEFENSE.md.
+AI fighters use the same defense in every mode except Passive. Each strike at them gets a random
+roll against their style's guard number, so some styles defend more than others, and their
+defenses can fail like yours.

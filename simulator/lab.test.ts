@@ -1453,7 +1453,7 @@ test('GRP-021 mount punches and elbows land, and the bottom fighter keeps his ha
 });
 
 // DEF-001..005: joystick defense (blocks, slips, rolls, parries and combined sequences).
-import {DefenseBrain,defenseRandom,DEFENSE_WEIGHTS,DEFENSE_KINDS,strikeFamily} from './defense-brain';
+import {DefenseBrain,defenseRandom,DEFENSE_WEIGHTS,DEFENSE_KINDS,strikeFamily,aiGuardChance} from './defense-brain';
 import {leanHead} from './defense-pose';
 const defenseTrial=(strike:string,duration:number,guardLead:number,firstGap=0,N=1500)=>{const kinds:Record<string,number>={};let ok=0;
  for(let s=0;s<N;s++){const b=new DefenseBrain(),t0=10;b.update(0,t0-guardLead-.01,false);b.update(.01,t0-guardLead,true);
@@ -1542,4 +1542,21 @@ test('LOOK-002 a random lineup each match keeps you as player 1 and any fighter 
  assert.deepEqual(shuffledStyles(3,['wrestler'],r),['wrestler','wrestler','wrestler']);
  const l=createCrowd(new T.Scene(),4,'classic','hadxian',SKINS.map(s=>s.id),'idle',{roster:lineup.slice(0,5).map(skin=>({skin,toughness:1}))});
  try{const m=l.metrics();assert.deepEqual(m.skins,lineup.slice(0,5));assert.deepEqual(m.profiles.slice(1),lineup.slice(1,5).map(id=>profileFor(id).label));}finally{l.dispose();}
+});
+test('DEF-006 AI fighters defend in every mode, as often as their style guard says, and the defense can still fail',()=>{
+ const run=()=>{const l=createCrowd(new T.Scene(),5,'all','classic',SKINS.map(s=>s.id),'nearest',{roster:['classic','classic','boxer','muay-thai','kickboxer','topknot'].map(skin=>({skin,toughness:50}))} as any);try{for(let n=0;n<60*30;n++)l.step({x:0,z:0},'nearest',.6,'neutral');return l.metrics().defense.fighters;}finally{l.dispose();}};
+ const f=run(),again=run();let strikes=0,defended=0,ok=0,failed=0;
+ for(const [i,x] of f.entries()){if(i===0)continue;strikes+=x.reactive.strikes;defended+=x.reactive.defended;for(const [k,v] of Object.entries(x.outcomes))if(/-fail:landed/.test(k))failed+=v as number;else if(/:(avoided|parried|blocked)$/.test(k))ok+=v as number;}
+ assert.ok(strikes>20,'AIs are attacked '+strikes);const mean=f.slice(1).reduce((a,x)=>a+x.guard,0)/(f.length-1);
+ assert.ok(Math.abs(defended/strikes-mean)<.2,JSON.stringify({rate:defended/strikes,mean}));
+ assert.ok(ok>0&&failed>0,'some AI defenses work and some fail '+JSON.stringify({ok,failed}));
+ // Melee knockdowns use the ragdoll's own unseeded flinch, so whole fights can drift; the defense roll itself is seeded.
+ assert.equal(defenseRandom(1,2,3,4)(),defenseRandom(1,2,3,4)());assert.ok(again.slice(1).some(x=>x.reactive.defended>0));
+ assert.equal(f[0].reactive.strikes,0,'the player only defends by pulling back');
+});
+test('DEF-007 opponent modes that override the style set their own guard level; style modes keep each fighter\'s guard',()=>{
+ assert.equal(aiGuardChance('idle',.6),0);assert.equal(aiGuardChance('defensive',.2),1);assert.equal(aiGuardChance('nearest',.52),.52);assert.equal(aiGuardChance('hunt',.65),.65);
+ assert.ok(aiGuardChance('retreat',0)>aiGuardChance('pressure',1),'backing off defends more than walking through');
+ for(const m of ['clinch','grappler','clinch-attacker','ground-pound','pressure','retreat'])assert.ok(aiGuardChance(m,0)>0&&aiGuardChance(m,0)<1,m);
+ const l=createCrowd(new T.Scene(),3,'all','classic',SKINS.map(s=>s.id),'pressure');try{const f=l.metrics().defense.fighters;assert.ok(f.slice(1).every(x=>x.guard===aiGuardChance('pressure',0)),JSON.stringify(f));l.setMode('nearest');assert.ok(l.metrics().defense.fighters.slice(1).every(x=>x.guard===x.styleGuard));}finally{l.dispose();}
 });

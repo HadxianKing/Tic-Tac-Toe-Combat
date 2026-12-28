@@ -4077,8 +4077,8 @@
     "defense-pose.ts",
     "defense-record.mjs"
    ],
-   "acceptance": "Guard gesture (pulling back) picks a defense per incoming strike, weighted by strike family (straights slip/parry, hooks roll, body shots and kicks block); every defense possible against every strike. Read (guard started up to 0.4 s before the strike) raises active-defense odds; a shell (guard held 1.2 s or more) mostly blocks. Defense load from strikes in quick succession lowers success; back-to-back defenses chain (slip then roll, block then roll, roll then slip, parry then slip). Slips and rolls move the real pose target with feet planted; attackers aim where the head was. Failed slip/roll = clean hit with guard off the line; failed parry = one hand left; successful parry = no damage. Seeded so a fight replays the same.",
-   "verification": "lab DEF-001..005; visual review from all cameras and phone size pending owner review",
+   "acceptance": "Guard gesture (pulling back) picks a defense per incoming strike, weighted by strike family (straights slip/parry, hooks roll, body shots and kicks block); every defense possible against every strike. Read (guard started up to 0.4 s before the strike) raises active-defense odds; a shell (guard held 1.2 s or more) mostly blocks. Defense load from strikes in quick succession lowers success; back-to-back defenses chain (slip then roll, block then roll, roll then slip, parry then slip). Slips and rolls move the real pose target with feet planted; attackers aim where the head was. Failed slip/roll = clean hit with guard off the line; failed parry = one hand left; successful parry = no damage. Seeded so a fight replays the same. DEF-006 (owner request 2026-12-28): AI fighters in every mode except Passive roll each new strike at them once against their style profile guard value; a yes raises the guard for that strike and runs the same defense. Defensive mode keeps the guard up for every strike. DEF-007 (owner request 2026-12-28): opponent modes that override the style use MODE_GUARD levels (idle 0, defensive 1, retreat .60, grappler .45, clinch .40, clinch-attacker .35, pressure .30, ground-pound .30); nearest and hunt keep the style guard.",
+   "verification": "lab DEF-001..007; browser recording from all cameras at desktop and phone size (defense-record.mjs)",
    "evidence": "King 2026-12-28 (defense request thread); defense-brain.ts header",
    "modeEvidence": {
     "duel-1v1": "not certified",
@@ -4086,7 +4086,7 @@
     "crowd-1v2": "not certified",
     "teams-3v3": "not certified",
     "teams-10v10": "not certified",
-    "crowd-1v20": "not certified",
+    "crowd-1v20": "lab DEF-006 (1v5 free-for-all, AI defense rate tracks style guard)",
     "watch": "not certified",
     "lives/chaos": "not certified",
     "training": "not certified",
@@ -4788,7 +4788,9 @@
    "DEF-004 a slip or roll moves the head off the line while the feet stay planted; misses beat the guard, a failed parry leaves one hand",
    "DEF-005 crowd: pulling back defends with real geometry, strikes still land, parries take no damage, and a fight replays the same",
    "LOOK-001 each opponent is dressed for his style with his own skin, hair, beard, eyes and face",
-   "LOOK-002 a random lineup each match keeps you as player 1 and any fighter picked by hand"
+   "LOOK-002 a random lineup each match keeps you as player 1 and any fighter picked by hand",
+   "DEF-006 AI fighters defend in every mode, as often as their style guard says, and the defense can still fail",
+   "DEF-007 opponent modes that override the style set their own guard level; style modes keep each fighter\\"
   ],
   "assetTestNames": [
    "all 17 registered CC0 clips match source manifest and contain humanoid animation"

@@ -36,10 +36,11 @@ try{
      const d=await page.evaluate(()=>{const m=window.__TTTC_STATE__().metrics,a=m.defense?.player?.active??[],h=m.defense?.headShift?.[0];return {a,h:h?Math.hypot(...h):0,last:m.practice?.last??'',counts:m.defense?.player?.counts,outcomes:m.defense?.player?.outcomes};});
      const live=d.a.find(p=>p.success&&(p.kind==='slip'||p.kind==='roll'))&&d.h>.18?d.a.find(p=>p.success):d.a.find(p=>p.success&&(p.kind==='parry'||p.kind==='block'));
      if(live&&!shots[live.kind]){shots[live.kind]=true;const name=`${size}-${cam}-${live.kind}`;await page.screenshot({path:`${out}/${name}.png`});note(`${name}: ${live.combo??live.kind} vs ${live.strike} (read ${live.read}, head moved ${d.h.toFixed(2)} m) | ${d.last}`);}
+     if(Math.random()<.04)await page.evaluate(()=>{const b=document.getElementById('jab');if(b&&!b.disabled){const o={button:0,pointerId:2,pointerType:'mouse',bubbles:true,cancelable:true};b.dispatchEvent(new PointerEvent('pointerdown',o));setTimeout(()=>b.dispatchEvent(new PointerEvent('pointerup',o)),80);}});
      await page.waitForTimeout(40);
     }
     await page.screenshot({path:`${out}/${size}-${cam}-after.png`});
-    const m=await page.evaluate(()=>window.__TTTC_STATE__().metrics.defense?.player);note(`${size} ${cam} totals: ${JSON.stringify(m?.counts)} ${JSON.stringify(m?.outcomes)}`);
+    const m=await page.evaluate(()=>window.__TTTC_STATE__().metrics.defense);note(`${size} ${cam} totals: ${JSON.stringify(m?.player?.counts)} ${JSON.stringify(m?.player?.outcomes)} | opponent: ${JSON.stringify(m?.fighters?.[1]?.reactive)} ${JSON.stringify(m?.fighters?.[1]?.outcomes)}`);
    }
    await page.keyboard.up('a');await page.keyboard.up('s');
    note(size+' errors: '+(errors.join(' | ')||'none'));

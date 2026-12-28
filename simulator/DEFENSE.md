@@ -47,6 +47,31 @@ is automatic: "it should not feel like the Matrix".
 - A failed parry leaves only the other hand guarding. A failed block leaves the plain guard (no
   cover on the hook side), so hooks can wrap around it.
 
+## AI fighters (DEF-006)
+
+Owner request 2026-12-28: AI fighters use the same defense in every mode except Passive. Each new
+strike aimed at an AI fighter gets one seeded roll against its style's `guard` number in
+profiles.ts (for example classic .35, kickboxer .42, boxer .52, wrestler and counter striker .65).
+A yes raises its guard for that strike and calls the defense brain (AI read chance .30); a no means
+it takes the strike with no defense. Defensive mode keeps the guard up for every strike, as before.
+The player still defends only by pulling back.
+
+DEF-007 (owner request 2026-12-28): when the opponent menu picks a mode that overrides the
+fighters' own styles, the mode sets the guard level instead (`MODE_GUARD` in defense-brain.ts):
+
+| Opponent menu | Crowd mode | Guard chance per strike |
+|---|---|---|
+| Passive | idle | 0 (never defends) |
+| Defensive / evasive | defensive | 1 (guard up for every strike) |
+| Retreat / spacing test | retreat | .60 |
+| Grappler | grappler | .45 |
+| Approach + clinch, Active clinch | clinch | .40 |
+| Clinch attacker | clinch-attacker | .35 |
+| Pressure test | pressure | .30 |
+| Ground & pound | ground-pound | .30 |
+| MMA, Fight nearest, Get the referee | nearest | each style's own guard |
+| Approach + strike, RFC AI + clinch | hunt | each style's own guard |
+
 ## For the Unreal port (unreal/ios-port)
 
 - `defense-brain.ts` is engine-free and can be copied line for line into TTTCCore
@@ -59,12 +84,13 @@ is automatic: "it should not feel like the Matrix".
   covers/parry). Keep the per-part shift so attackers posed later aim at the unshifted target.
 - Contact: filter guard proxies by `guardCovers`; a parried contact does no damage; a clean hit
   multiplies by `cleanHitScale`; set the plan outcome (landed, blocked, parried; avoided at expiry).
+- AI: `reactGuardUntil[j]` and a once-per-strike decision (`defenseDecided`), rolled with
+  `defenseRandom(seed ^ 0x9a, defender, attacker, serial)` against the profile guard; the guard
+  gate everywhere is `defending(j)` = player guard gesture, defensive mode, or reactGuardUntil > now.
 - New metrics: `defense.player` (last, load, counts, outcomes, active) and `defense.events`.
 
 ## Open
 
 - The guard gesture is still the two lower diagonals; pulling straight away only backs off.
-- Style AIs outside defensive mode still do not defend; this only covers the player and AIs in
-  defensive mode.
 - No counter window after a parry yet. Duel engine (core.ts) is not wired, since matches run on
   the crowd engine.
