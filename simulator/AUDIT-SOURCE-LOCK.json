@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "2e2219096b2a0546c524bca6a6f5883e7b2f72c4",
+  "registerBlob": "3d877c44aabacf732d91e0510acd10e631554234",
   "files": [
     {
       "path": "academy.ts",
@@ -15,7 +15,7 @@
     },
     {
       "path": "actions.ts",
-      "blob": "a9512ead2d89968f05286919ea019dcdb515439e",
+      "blob": "6ef4899e8db5ed619d10726954aaf3dc0da45d7d",
       "features": [
         "C01",
         "C02",
@@ -28,7 +28,8 @@
         "S03",
         "S04",
         "S05",
-        "S06"
+        "S06",
+        "S14"
       ]
     },
     {
@@ -526,7 +527,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "0d3f421bf0b65f91b9c78943dead592b82c9e8cb",
+      "blob": "1a7b18e5f963c313582d8de3e4d4672a4796dea9",
       "features": [
         "Q01",
         "Q03",
@@ -563,7 +564,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "54f4191585953c79338debc6c2e9b194043aa00e",
+      "blob": "b297aedf47fc0692dd458c9aaa552053631a2b0e",
       "features": [
         "A03",
         "A05",
@@ -594,6 +595,7 @@
         "M05",
         "M09",
         "Q04",
+        "S14",
         "U01",
         "U02",
         "U03",

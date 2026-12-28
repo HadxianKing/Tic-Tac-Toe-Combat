@@ -1560,3 +1560,13 @@ test('DEF-007 opponent modes that override the style set their own guard level; 
  for(const m of ['clinch','grappler','clinch-attacker','ground-pound','pressure','retreat'])assert.ok(aiGuardChance(m,0)>0&&aiGuardChance(m,0)<1,m);
  const l=createCrowd(new T.Scene(),3,'all','classic',SKINS.map(s=>s.id),'pressure');try{const f=l.metrics().defense.fighters;assert.ok(f.slice(1).every(x=>x.guard===aiGuardChance('pressure',0)),JSON.stringify(f));l.setMode('nearest');assert.ok(l.metrics().defense.fighters.slice(1).every(x=>x.guard===x.styleGuard));}finally{l.dispose();}
 });
+test('DEF-008 the upper diagonal away from the opponent defends while standing; straight up and the upper diagonal toward keep their jobs',async()=>{
+ const {standingGesture,stickGesture,attackGesture}=await import('./actions');
+ for(const toward of [1,-1]){
+  assert.equal(standingGesture(-toward*.7,-.7,toward),'guard','up-back 45 degrees guards');
+  assert.equal(standingGesture(toward*.7,-.7,toward),'neutral','up-forward stays movement');assert.equal(attackGesture(toward*.7,-.7,toward),'upForward','up-forward still picks upward attacks');
+  assert.equal(standingGesture(0,-.9,toward),'up','straight up still circles');assert.equal(standingGesture(-toward*.4,-.8,toward),'up','near straight up stays up');
+  assert.equal(standingGesture(-toward*.6,.6,toward),'guard','lower diagonals still guard');assert.equal(standingGesture(-toward*.9,0,toward),'neutral','straight back still walks away');}
+ assert.equal(stickGesture(-.7,-.7),'neutral','clinch and ground keep the old stick');
+ const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{l.step({x:-.7,z:-.7},'idle',.6,standingGesture(-.7,-.7,1));assert.ok(l.metrics().guarding);}finally{l.dispose();}
+});

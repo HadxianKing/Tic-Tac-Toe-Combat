@@ -91,6 +91,8 @@ fighters' own styles, the mode sets the guard level instead (`MODE_GUARD` in def
 
 ## Open
 
-- The guard gesture is still the two lower diagonals; pulling straight away only backs off.
+- Guard gesture (DEF-008, 2026-12-28): the two lower diagonals and, while standing free, the upper
+  diagonal away from the opponent (`standingGesture` in actions.ts, stick ratio .7 to 1.9 so near
+  straight up stays 'up'). Pulling straight away only backs off. Unreal: same rule in the input map.
 - No counter window after a parry yet. Duel engine (core.ts) is not wired, since matches run on
   the crowd engine.
