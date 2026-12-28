@@ -5,6 +5,7 @@
 #include "TTTCCameraActor.h"
 #include "TTTCPlayerController.h"
 #include "TTTCConvert.h"
+#include "TTTCArenaSound.h"
 #include "TTTCCore/TTTCActions.h"
 #include "TTTCCore/TTTCCamera.h"
 #include "Components/StaticMeshComponent.h"
@@ -91,6 +92,14 @@ void ATTTCGameMode::BuildMatch()
 		RefereeMesh->RegisterComponent();
 	}
 	if (!CameraActor) CameraActor = W->SpawnActor<ATTTCCameraActor>();
+	if (!CrowdSound)
+	{
+		// The crowd's stadium wash (arena-audio.ts), on the camera so it is always heard.
+		CrowdSound = NewObject<UTTTCArenaSound>(CameraActor, TEXT("CrowdSound"));
+		CrowdSound->RegisterComponent();
+		CrowdSound->Start();
+	}
+	Audience.reset();
 	if (APlayerController* PC = W->GetFirstPlayerController()) PC->SetViewTarget(CameraActor);
 	bSnapCamera = true; Accumulator = 0; ClinchSide = 0;
 	Gestures.clear(); ComboQueue.clear(); NowMs = 0;
@@ -249,6 +258,14 @@ void ATTTCGameMode::Tick(float DeltaSeconds)
 	if (C.isGround(0)) { const int Other = C.groundPartner(0); In.eye.fallback = (C.fighterPosition(Other) - C.position(0)).flat(); In.eye.hasTarget = true; In.eye.target = C.pose(Other).at("chest").p; }
 	CameraActor->Apply(DeltaSeconds, bSnapCamera, In);
 	bSnapCamera = false;
+
+	// Crowd reaction and sound (main.ts report: audienceReaction, arenaAudio).
+	if (CrowdSound)
+	{
+		AudienceSample Sm; Sm.takedowns = C.arenaTakedowns; for (int K : C.koCount) Sm.knockdowns += K; Sm.health = C.health; Sm.maxHP = C.maxHP;
+		const AudienceLevel L = Audience.step(Sm, FMath::Min(.25, double(bPaused ? 0 : DeltaSeconds)));
+		CrowdSound->SetCrowd(float(L.energy), !bPaused && !C.match.done);
+	}
 
 	// HUD.
 	const int J = C.playerTarget;

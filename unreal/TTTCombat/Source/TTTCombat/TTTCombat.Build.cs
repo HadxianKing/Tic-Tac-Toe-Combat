@@ -11,7 +11,7 @@ public class TTTCombat : ModuleRules
 		PublicDependencyModuleNames.AddRange(new string[] {
 			"Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput",
 			"PhysicsCore", "UMG", "Slate", "SlateCore", "Json", "JsonUtilities",
-			"ProceduralMeshComponent", "ImageCore", "ImageWrapper"
+			"ProceduralMeshComponent", "ImageCore", "ImageWrapper", "AudioMixer"
 		});
 		bEnableExceptions = false;
 		// Game/ files use the rules namespace; keep each file on its own.

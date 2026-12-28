@@ -60,7 +60,7 @@ match now runs: twelve recorded web matches replay on it tick for tick.
 | PF-50 | Record, confirm, save, enable, watch and test gesture combos | combo matching ported; default Jab Cross Hook runs; record and save screens to do |
 | PF-51 | Technique library with favourites | to do |
 | PF-52 | Academy lessons and the read-aloud controls guide | to do |
-| PF-53 | Spectator stands, crowd sound and volume; the crowd reacts to takedowns and knockouts | to do |
+| PF-53 | Spectator stands, crowd sound and volume; the crowd reacts to takedowns and knockouts | crowd reaction ported (matches the web game) and the synthesized crowd sound plays (TTTCArenaSound); stands and the volume control to do |
 | PF-54 | Octagon cage with fence collision | octagon fence collision scaffolded |
 | PF-55 | Record the game to a video | to do |
 | PF-56 | Motion preview and full-body rig retarget | to do |

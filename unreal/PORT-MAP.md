@@ -51,6 +51,7 @@ the web tests. Unreal compiles the same files into the game.
 | combat-shared.ts, clinch-motion.ts | 33 KB | ported (TTTCCombatShared, TTTCClinchMotion), golden checks pass |
 | crowd.ts (the fight engine the live game runs for every match, one on one included) | 61 KB | ported (TTTCCrowd); 12 recorded web matches (duels, clinch, takedowns, ground game, crowds, referee, arcade blast, teams) replay tick for tick, bit for bit, celebrations included |
 | core.ts (the older duel, only with ?legacyDuel=1) | 62 KB | not ported: the live game never runs it |
+| arena-audio.ts (crowd reaction and the synthesized crowd sound) | 3 KB | ported (TTTCArenaAudio, Game/TTTCArenaSound); the reaction replays the web game's on 6,000 steps |
 | V8's Math.sin, cos, tan, atan, atan2, asin, acos | fdlibm | ported (TTTCJsMath) so every last bit matches the browser; checked on 21,000 values |
 
 ## 3. Rebuilt with Unreal's own tools

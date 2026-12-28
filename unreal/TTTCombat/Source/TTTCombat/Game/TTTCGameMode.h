@@ -9,6 +9,7 @@
 #include "TTTCGameData.h"
 #include "TTTCCore/TTTCCrowd.h"
 #include "TTTCCore/TTTCCombos.h"
+#include "TTTCCore/TTTCArenaAudio.h"
 #include <memory>
 #include "TTTCGameMode.generated.h"
 
@@ -59,6 +60,8 @@ private:
 	UPROPERTY() TObjectPtr<AActor> RefereeActor;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> RefereeMesh;
 	UPROPERTY() TObjectPtr<class UStaticMesh> CylinderMesh;
+	UPROPERTY() TObjectPtr<class UTTTCArenaSound> CrowdSound;
+	tttc::AudienceReaction Audience;
 
 	std::unique_ptr<tttc::Crowd> Match;
 	double Accumulator = 0;
