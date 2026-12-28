@@ -37,6 +37,11 @@ export function fighterEyeView(head:FighterEye){
 }
 export function angleDelta(from:number,to:number){return Math.atan2(Math.sin(to-from),Math.cos(to-from));}
 export function sideForView(pairYaw:number,viewYaw:number):1|-1{return Math.cos(pairYaw-viewYaw)>=0?1:-1;}
+// CLN-004 (owner review 2026-12-27): in a clinch, left and right on the stick follow the
+// screen as it is now, not as it was when the thumb went down: a circling pair turns the
+// camera, and a side taken from the old view inverted the controls. A small dead band keeps
+// the side from flickering while the pair is end-on to the camera.
+export function clinchSideForView(pairYaw:number,viewYaw:number,previous?:1|-1|null):1|-1{const c=Math.cos(pairYaw-viewYaw);if(previous&&Math.abs(c)<.25)return previous;return c>=0?1:-1;}
 export function followGoal(pairYaw:number,mode:'arcade'|'cinematic',locked:boolean,side:1|-1,anchor:number){
  // Unlocked mode stays within a stable arena hemisphere, so fighters can exchange screen sides.
  // The smooth periodic function avoids a 180-degree discontinuity at the side exchange.
@@ -65,7 +70,8 @@ export function combatFrame(points:T.Vector3[],aspect:number,fov:number,directio
 
 // In a maintained tie, screen up/down means continuous relative turning, not a
 // fixed world-space direction that becomes radial after a quarter turn.
-export function clinchScreenMovement(input:{x:number,z:number},player:T.Vector3,opponent:T.Vector3,side:1|-1){return screenMovement(input,combatAzimuth(player,opponent)+(side===-1?Math.PI:0));}
+// CLN-004: a stick held mostly sideways in a clinch is a pull or a push along the pair, not a circle.
+export function clinchScreenMovement(input:{x:number,z:number},player:T.Vector3,opponent:T.Vector3,side:1|-1){const v=Math.abs(input.x)>=Math.abs(input.z)*.85?{x:input.x,z:0}:input;return screenMovement(v,combatAzimuth(player,opponent)+(side===-1?Math.PI:0));}
 
 // Maintained clinches rotate relative to the opponent in every combat mode.
 export function combatMovement(input:{x:number,z:number},player:T.Vector3,opponent:T.Vector3,tied:boolean,viewYaw:number,lockedSide?:1|-1){const side=lockedSide??sideForView(combatAzimuth(player,opponent),viewYaw);return tied?clinchScreenMovement(input,player,opponent,side):screenMovement(input,viewYaw);}

@@ -21,6 +21,8 @@ export type DriveOptions={hands?:HandShape|{left:HandShape,right:HandShape},floo
  // Turn planted feet into a fighting stance (lead toes near the line,
  // rear toes about 45 degrees out); default on.
  stance?:boolean,
+ // MAT-003: on the ground the overlap-checked block pose wins over the standing joint limits.
+ followBlocks?:boolean,
  // Fighter facing (toward the opponent), flattened; torso facing if absent.
  facing?:T.Vector3|null,
  // Seconds on a running clock: adds the living layer (breathing, sway, head
@@ -99,7 +101,7 @@ function twoBone(root:T.Vector3,target:T.Vector3,l1:number,l2:number,pole:T.Vect
 // Twist about an axis in a joint's local space.
 function twistOf(q:T.Quaternion,axis:T.Vector3){return swingTwist(q,axis).twistAngle;}
 
-function solveLimb(rig:HumanoidRig,upper:number,twistBone:number,lower:number,lowerTwist:number,endJoint:number,target:T.Vector3,poleHint:T.Vector3){
+function solveLimb(rig:HumanoidRig,upper:number,twistBone:number,lower:number,lowerTwist:number,endJoint:number,target:T.Vector3,poleHint:T.Vector3,clampJoints=true){
  const parent=rig.joints[upper].parent,pw=rig.world[parent];
  const shoulder=rig.position[upper].clone();
  const l1=rig.restVector(upper,lower).length(),l2=rig.restVector(lower,endJoint).length();
@@ -113,17 +115,17 @@ function solveLimb(rig:HumanoidRig,upper:number,twistBone:number,lower:number,lo
  const {mid,u,p}=twoBone(shoulder,target,l1,l2,pole);
  const hinge=new T.Vector3().crossVectors(p,u).normalize();
  const upperWorld=alignFrames(restUpper,restHinge,mid.clone().sub(shoulder),hinge).multiply(pw);
- rig.setWorld(upper,upperWorld);
+ rig.setWorld(upper,upperWorld,clampJoints);
  // Share the bone's twist with its twist helper (deltoid and thigh skin).
  const tw=twistOf(rig.local[upper],rig.frame(upper).twist);
- rig.local[upper].multiply(tmpQ.setFromAxisAngle(rig.frame(upper).twist,-tw*.5));rig.clamp(upper);
+ rig.local[upper].multiply(tmpQ.setFromAxisAngle(rig.frame(upper).twist,-tw*.5));if(clampJoints)rig.clamp(upper);
  rig.forward(upper);
- rig.setWorld(twistBone,rig.world[upper].clone().multiply(new T.Quaternion().setFromAxisAngle(rig.frame(twistBone).twist,tw*.5)));
+ rig.setWorld(twistBone,rig.world[upper].clone().multiply(new T.Quaternion().setFromAxisAngle(rig.frame(twistBone).twist,tw*.5)),clampJoints);
  rig.forward(twistBone);
  // Lower bone: rest direction and hinge axis, as seen from the twist bone.
  const tw2=rig.world[twistBone],elbow=rig.position[lower].clone();
  const restLower=rig.restVector(lower,endJoint).applyQuaternion(tw2),restHinge2=rig.frame(lower).flex.clone().applyQuaternion(tw2);
- rig.setWorld(lower,alignFrames(restLower,restHinge2,target.clone().sub(elbow),hinge).multiply(tw2));
+ rig.setWorld(lower,alignFrames(restLower,restHinge2,target.clone().sub(elbow),hinge).multiply(tw2),clampJoints);
  rig.forward(lower);
  return {error:rig.position[endJoint].distanceTo(target)};
 }
@@ -225,10 +227,16 @@ function footClear(rig:HumanoidRig,side:'left'|'right',floorY:number,b:Binding){
  const ankle=rig.position[foot].clone(),toward=tips.reduce((v,t)=>v.add(rig.position[t.joint]),new T.Vector3()).divideScalar(tips.length).sub(ankle);
  const start=rig.world[foot].clone();let best=start,bestY=low();
  // Try turning the toes up, then down (a pointed foot), and keep the smallest turn that clears.
- for(const sign of [1,-1]){const axis=new T.Vector3().crossVectors(toward,new T.Vector3(0,1,0)).multiplyScalar(sign);if(axis.lengthSq()<1e-8)continue;axis.normalize();
-  const at=(a:number)=>{rig.setWorld(foot,new T.Quaternion().setFromAxisAngle(axis,a).multiply(start));return low();};
+ // A foot that points straight down has no up-turn axis of its own: use the knee's hinge then.
+ let lateral=new T.Vector3().crossVectors(toward,new T.Vector3(0,1,0));
+ if(lateral.lengthSq()<.05*toward.lengthSq()){const shin=ankle.clone().sub(rig.position[rig.joints[foot].parent]);lateral=new T.Vector3().crossVectors(toward,shin);if(lateral.lengthSq()<1e-8)lateral.set(1,0,0);}
+ lateral.normalize();
+ for(const sign of [1,-1]){const axis=lateral.clone().multiplyScalar(sign);
+  // The ankle's own range can't always lay a foot flat that the block pose pointed into the mat:
+  // the mat wins, so this turn may go past the joint limit.
+  const at=(a:number)=>{rig.setWorld(foot,new T.Quaternion().setFromAxisAngle(axis,a).multiply(start),false);return low();};
   for(let a=.1;a<=1.6;a+=.1){const y=at(a);if(y>=floor){let lo=a-.1,hi=a;for(let k=0;k<8;k++){const m=(lo+hi)/2;if(at(m)<floor)lo=m;else hi=m;}const q=new T.Quaternion().setFromAxisAngle(axis,hi).multiply(start);if(bestY<floor||best.angleTo(start)>q.angleTo(start)){best=q;bestY=floor;}break;}if(y>bestY){bestY=y;best=rig.world[foot].clone();}}}
- rig.setWorld(foot,best);rig.forward(foot);
+ rig.setWorld(foot,best,false);rig.forward(foot);
 }
 function toeContact(rig:HumanoidRig,floorY:number,b:Binding){
  for(const t of b.toeTips){
@@ -280,7 +288,7 @@ export function driveFromSegments(rig:HumanoidRig,pose:SegmentPose,options:Drive
   const v0=rig.position[arm].clone().sub(rig.position[clav]),v1=desired.sub(rig.position[clav]);
   rig.setWorld(clav,new T.Quaternion().setFromUnitVectors(v0.normalize(),v1.normalize()).multiply(rig.world[clav]));rig.forward(clav);
   // Arm.
-  const wrist=end(fore,-HALF.forearm),elbow=elbowPole(rig.position[arm],wrist,end(upper,-HALF.upperArm),chest.q,side);
+  const wrist=end(fore,-HALF.forearm),elbow=options.followBlocks?end(upper,-HALF.upperArm):elbowPole(rig.position[arm],wrist,end(upper,-HALF.upperArm),chest.q,side);
   report.wristError[k]=solveLimb(rig,arm,P('UpperArmTwist'),P('LowerArm'),P('LowerArmTwist'),P('Hand'),wrist,elbow).error;
   const gloveWorld=glove.q.clone().multiply(b.gloveRest[side].clone().invert());
   shareTwist(rig,P('LowerArm'),P('LowerArmTwist'),gloveWorld,.45);
@@ -311,17 +319,25 @@ export function driveFromSegments(rig:HumanoidRig,pose:SegmentPose,options:Drive
   const thigh=pose[side+'Thigh'],shin=pose[side+'Shin'],foot=stance?stance[side]:pose[side+'Foot'];
   const ankle=end(shin,-HALF.shin);if(stance)ankle.y+=stance[side].lift;
   // MAT-001: the ankle never goes below its own height over the mat.
-  if(options.toeContact!==false)ankle.y=Math.max(ankle.y,(options.floorY??0)+rig.nativeRestPos[P('Foot')].y*1.2);const knee=kneePole(rig.position[P('UpperLeg')],ankle,end(thigh,-HALF.thigh),foot);
-  report.ankleError[k]=solveLimb(rig,P('UpperLeg'),P('UpperLegTwist'),P('LowerLeg'),P('LowerLegTwist'),P('Foot'),ankle,knee).error;
+  if(options.toeContact!==false)ankle.y=Math.max(ankle.y,(options.floorY??0)+rig.nativeRestPos[P('Foot')].y*(options.followBlocks?.75:1.2));const knee=options.followBlocks?end(thigh,-HALF.thigh):kneePole(rig.position[P('UpperLeg')],ankle,end(thigh,-HALF.thigh),foot);
+  const free=!!options.followBlocks;
+  report.ankleError[k]=solveLimb(rig,P('UpperLeg'),P('UpperLegTwist'),P('LowerLeg'),P('LowerLegTwist'),P('Foot'),ankle,knee,!free).error;
+  // MAT-002: when the hip's twist limit keeps the leg off its block ankle (a figure four,
+  // a hook, a trapped leg), turn the knee about the hip-to-ankle line to the bend the hip
+  // can make, so the skin leg ends where the block leg does instead of cutting through.
+  if(!free&&report.ankleError[k]>.04){const hp=rig.position[P('UpperLeg')].clone(),ax=ankle.clone().sub(hp);if(ax.lengthSq()>1e-6){ax.normalize();const mid=hp.clone().addScaledVector(ax,knee.clone().sub(hp).dot(ax)),arm=knee.clone().sub(mid);if(arm.lengthSq()<1e-6)arm.set(0,1,0).addScaledVector(ax,-ax.y);
+   let best={err:report.ankleError[k],pole:knee.clone()};const fl=(options.floorY??0)+.07;
+   for(const deg of [30,-30,60,-60,90,-90,120,-120,150,-150,180]){const c=mid.clone().add(arm.clone().applyAxisAngle(ax,deg*Math.PI/180));const e=solveLimb(rig,P('UpperLeg'),P('UpperLegTwist'),P('LowerLeg'),P('LowerLegTwist'),P('Foot'),ankle,c).error;const kp=rig.position[P('LowerLeg')].y;if(e<best.err-.005&&(options.toeContact===false||kp>=fl||e<.02)){best={err:e,pole:c};if(e<.01)break;}}
+   report.ankleError[k]=solveLimb(rig,P('UpperLeg'),P('UpperLegTwist'),P('LowerLeg'),P('LowerLegTwist'),P('Foot'),ankle,best.pole).error;}}
   // GRP-010: a knee never sinks into the mat. If the solve put it below the
   // floor, turn the bend about the hip-to-ankle line until the knee clears it.
-  {const fl=(options.floorY??0)+.07,kp=rig.position[P('LowerLeg')];if(options.toeContact!==false&&kp.y<fl){const hp=rig.position[P('UpperLeg')].clone(),ax=ankle.clone().sub(hp);if(ax.lengthSq()>1e-6){ax.normalize();const mid=hp.clone().addScaledVector(ax,kp.clone().sub(hp).dot(ax)),arm=kp.clone().sub(mid);let best:T.Vector3|null=null;
+  {const fl=(options.floorY??0)+.07,kp=rig.position[P('LowerLeg')];if(options.toeContact!==false&&!options.followBlocks&&kp.y<fl){const hp=rig.position[P('UpperLeg')].clone(),ax=ankle.clone().sub(hp);if(ax.lengthSq()>1e-6){ax.normalize();const mid=hp.clone().addScaledVector(ax,kp.clone().sub(hp).dot(ax)),arm=kp.clone().sub(mid);let best:T.Vector3|null=null;
    for(const deg of [20,-20,40,-40,60,-60,80,-80,100,-100]){const c=mid.clone().add(arm.clone().applyAxisAngle(ax,deg*Math.PI/180));if(c.y>=fl){best=c;break;}}
    if(best)report.ankleError[k]=solveLimb(rig,P('UpperLeg'),P('UpperLegTwist'),P('LowerLeg'),P('LowerLegTwist'),P('Foot'),ankle,best).error;}}}
   // MAT-001: when the leg can't reach its block ankle (joint limits, a shorter
   // leg), the solve can leave the foot under the mat. Swing the whole leg up
   // about the hip until the ankle is back at its height over the floor.
-  if(options.toeContact!==false){rig.forward(P('UpperLeg'));const fa=(options.floorY??0)+rig.nativeRestPos[P('Foot')].y*1.2,hp=rig.position[P('UpperLeg')],ap=rig.position[P('Foot')];
+  if(options.toeContact!==false){rig.forward(P('UpperLeg'));const fa=(options.floorY??0)+rig.nativeRestPos[P('Foot')].y*(options.followBlocks?.75:1.2),hp=rig.position[P('UpperLeg')],ap=rig.position[P('Foot')];
    if(ap.y<fa-.005&&hp.y>fa){const v=ap.clone().sub(hp),len=v.length(),h=new T.Vector3(v.x,0,v.z),dy=fa-hp.y;const hl=Math.sqrt(Math.max(0,len*len-dy*dy));if(h.lengthSq()>1e-8){const w=h.normalize().multiplyScalar(hl).setY(dy);rig.setWorld(P('UpperLeg'),new T.Quaternion().setFromUnitVectors(v.normalize(),w.normalize()).multiply(rig.world[P('UpperLeg')]),false);rig.forward(P('UpperLeg'));}}}
   shareTwist(rig,P('LowerLeg'),P('LowerLegTwist'),foot.q,.35);
   rig.setWorld(P('Foot'),foot.q);rig.forward(P('Foot'));

@@ -59,6 +59,12 @@ try{
      // Strikes from the top too: hands must land on the body, never inside it.
      const hit=label==='mount'?'leadHook':label.startsWith('knee on belly')||label.startsWith('half guard')?'jab':null;
      if(hit&&await press(page,hit)){await page.waitForTimeout(230);await shoot(page,scn,label+(hit==='leadHook'?' · lead elbow':' · lead ground strike'));}
+     if(label==='mount'&&await press(page,'jab')){await page.waitForTimeout(230);await shoot(page,scn,'mount · lead punch');}
+    }
+    // Owner review 2026-12-28: the same positions with the player underneath.
+    if(down)for(const [stage,adv,side,label] of [[0,null,1,'you under · half guard, left leg trapped'],[0,null,-1,'you under · half guard, right leg trapped'],[4,'mount',null,'you under · mount'],[4,'knee-on-belly',1,'you under · knee on belly, left knee'],[4,'knee-on-belly',-1,'you under · knee on belly, right knee']]){
+     const ok=await page.evaluate(([a,b,c])=>window.__TTTC_GROUND__?.(a,b??undefined,c??undefined,false),[stage,adv,side]);if(!ok){note(scn+' could not set '+label);continue;}
+     await page.waitForTimeout(1100);await shoot(page,scn,label);
     }
    }else{
     let last=keyOf(await state(page)),lastShot=Date.now(),holding=false;const end=Date.now()+Number(process.env.TTTC_REVIEW_SECONDS||110)*1000;await shoot(page,scn,'start');
