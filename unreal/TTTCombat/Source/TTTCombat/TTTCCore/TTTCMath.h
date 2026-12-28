@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <vector>
 #include <limits>
+#include <initializer_list>
 
 namespace tttc {
 
@@ -20,6 +21,15 @@ inline double smoothstep(double x, double mn, double mx) {
 	x = (x - mn) / (mx - mn);
 	return x * x * (3 - 2 * x);
 }
+// JavaScript Math.hypot (V8): scale by the largest, compensated sum.
+inline double jsHypot(std::initializer_list<double> vs) {
+	double mx = 0; for (double v : vs) { double a = std::abs(v); if (std::isnan(a)) return a; mx = std::max(mx, a); }
+	if (mx == 0) return 0;
+	double sum = 0, comp = 0;
+	for (double v : vs) { double k = std::abs(v) / mx, summand = k * k - comp, pre = sum + summand; comp = (pre - sum) - summand; sum = pre; }
+	return std::sqrt(sum) * mx;
+}
+inline double jsSign(double v) { return v > 0 ? 1 : v < 0 ? -1 : v; }
 inline double degToRad(double d) { return d * kPi / 180.0; }
 inline double angleDelta(double from, double to) { return std::atan2(std::sin(to - from), std::cos(to - from)); }
 
@@ -40,7 +50,8 @@ struct Vec3 {
 	double lengthSq() const { return x * x + y * y + z * z; }
 	double length() const { return std::sqrt(lengthSq()); }
 	// three.js: divide by length, or by 1 when the length is 0.
-	Vec3 normalized() const { double l = length(); if (l == 0) l = 1; return {x / l, y / l, z / l}; }
+	// three.js normalize: divideScalar(length || 1), which multiplies by the reciprocal.
+	Vec3 normalized() const { double l = length(); if (l == 0) l = 1; l = 1 / l; return {x * l, y * l, z * l}; }
 	Vec3 withLength(double len) const { return normalized() * len; }
 	Vec3 flat() const { return {x, 0, z}; }  // setY(0)
 	double distanceTo(const Vec3& o) const { return (*this - o).length(); }
@@ -67,7 +78,13 @@ struct Quat {
 	}
 	Quat conjugate() const { return {-x, -y, -z, w}; }
 	double length() const { return std::sqrt(x * x + y * y + z * z + w * w); }
-	Quat normalized() const { double l = length(); if (l == 0) return {0, 0, 0, 1}; return {x / l, y / l, z / l, w / l}; }
+	// three.js normalize: multiply by the reciprocal of the length.
+	Quat normalized() const { double l = length(); if (l == 0) return {0, 0, 0, 1}; l = 1 / l; return {x * l, y * l, z * l, w * l}; }
+	Quat negated() const { return {-x, -y, -z, -w}; }
+	double dot(const Quat& o) const { return x * o.x + y * o.y + z * o.z + w * o.w; }
+	double lengthSq() const { return x * x + y * y + z * z + w * w; }
+	// three.js angleTo
+	double angleTo(const Quat& o) const { return 2 * std::acos(std::abs(clampd(dot(o), -1, 1))); }
 	// three.js setFromUnitVectors
 	static Quat fromUnitVectors(const Vec3& from, const Vec3& to);
 	Quat slerp(const Quat& b, double t) const;
