@@ -14,6 +14,8 @@ namespace tttc {
 constexpr double kPi = 3.14159265358979323846;
 inline double clampd(double v, double lo, double hi) { return std::max(lo, std::min(hi, v)); }
 inline double lerpd(double a, double b, double t) { return a + (b - a) * t; }
+// three.js MathUtils.lerp
+inline double threeLerp(double x, double y, double t) { return (1 - t) * x + t * y; }
 // three.js MathUtils.smoothstep
 inline double smoothstep(double x, double mn, double mx) {
 	if (x <= mn) return 0;
