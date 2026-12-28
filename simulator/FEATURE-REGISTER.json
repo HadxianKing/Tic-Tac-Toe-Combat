@@ -4063,6 +4063,37 @@
     "2026-12-28 REF-003: the referee also fades when any of his body points sits on the line of sight (0.6 m band, widening to a 24 degree cone for cameras at the fight such as Fighter POV), no further than the fight plus 1.8 m; owner reported him blocking Fighter POV from under mount.",
     "2026-12-28 KO-002: knockdown falls pivot at the feet, so a fighter with his back to the fence lay up to 105 cm through it (owner saw it in 1v2). The fallen pose, the get-up frames and his root now slide back inside the cage together; test knocks fighters down at 8 fence spots, 3 facings, 1v1 to 1v3."
    ]
+  },
+  {
+   "id": "S14",
+   "domain": "Strikes",
+   "title": "Joystick defense: block, parry, slip, roll and combined sequences",
+   "duel": "N",
+   "crowd": "I",
+   "priority": "P0",
+   "files": [
+    "crowd.ts",
+    "defense-brain.ts",
+    "defense-pose.ts",
+    "defense-record.mjs"
+   ],
+   "acceptance": "Guard gesture (pulling back) picks a defense per incoming strike, weighted by strike family (straights slip/parry, hooks roll, body shots and kicks block); every defense possible against every strike. Read (guard started up to 0.4 s before the strike) raises active-defense odds; a shell (guard held 1.2 s or more) mostly blocks. Defense load from strikes in quick succession lowers success; back-to-back defenses chain (slip then roll, block then roll, roll then slip, parry then slip). Slips and rolls move the real pose target with feet planted; attackers aim where the head was. Failed slip/roll = clean hit with guard off the line; failed parry = one hand left; successful parry = no damage. Seeded so a fight replays the same.",
+   "verification": "lab DEF-001..005; visual review from all cameras and phone size pending owner review",
+   "evidence": "King 2026-12-28 (defense request thread); defense-brain.ts header",
+   "modeEvidence": {
+    "duel-1v1": "not certified",
+    "crowd-1v1": "lab DEF-005 (75 s scripted fight against a boxer AI, guard held vs not)",
+    "crowd-1v2": "not certified",
+    "teams-3v3": "not certified",
+    "teams-10v10": "not certified",
+    "crowd-1v20": "not certified",
+    "watch": "not certified",
+    "lives/chaos": "not certified",
+    "training": "not certified",
+    "avatar001": "not certified",
+    "rapier-diagnostic": "not certified",
+    "physical-mobile": "not certified"
+   }
   }
  ],
  "sourceCatalog": {
@@ -4424,6 +4455,8 @@
   "crowdOnlyImports": [
    "./celebrations",
    "./core",
+   "./defense-brain",
+   "./defense-pose",
    "./referee-blast",
    "./roster",
    "./skeleton/humanoid"
@@ -4485,6 +4518,7 @@
    "nearestTarget",
    "bound",
    "createCrowd",
+   "finishDefense",
    "knockDown",
    "unlink",
    "link",
@@ -4711,7 +4745,12 @@
    "CLN-004 a mostly sideways stick in a clinch pulls straight away instead of circling",
    "KO-002 a knockdown at the fence lands, lies and gets up inside the cage, at every fighter count, with no jump when he stands",
    "REF-003 the referee fades when he fills the view, as in Fighter POV from under mount, and stays solid off to the side",
-   "GRP-021 mount punches and elbows land, and the bottom fighter keeps his hands up in front"
+   "GRP-021 mount punches and elbows land, and the bottom fighter keeps his hands up in front",
+   "DEF-001 every defense can meet every strike, weighted by the strike: straights slip and parry, hooks roll, body shots block",
+   "DEF-002 pulling back just before the strike is a read; a guard held for seconds is a shell that blocks and rarely slips",
+   "DEF-003 strikes in quick succession tire the defense and chain combined sequences",
+   "DEF-004 a slip or roll moves the head off the line while the feet stay planted; misses beat the guard, a failed parry leaves one hand",
+   "DEF-005 crowd: pulling back defends with real geometry, strikes still land, parries take no damage, and a fight replays the same"
   ],
   "assetTestNames": [
    "all 17 registered CC0 clips match source manifest and contain humanoid animation"
