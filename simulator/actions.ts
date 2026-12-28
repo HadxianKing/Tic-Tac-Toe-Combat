@@ -6,6 +6,11 @@ export function stickVector(x:number,y:number,dead=.10){
 }
 export const strikeLabels:Record<Strike,string>={jab:'Jab',cross:'Cross',leadElbow:'Lead elbow',rearElbow:'Rear elbow',hook:'Hook',uppercut:'Uppercut',shortPunch:'Short punch',knee:'Knee',leadKnee:'Lead knee',rearKnee:'Rear knee',leadKick:'Lead kick',rearKick:'Rear kick',leadUppercut:'Lead uppercut',rearUppercut:'Rear uppercut',leadBodyPunch:'Lead body punch',rearBodyPunch:'Rear body punch',leadHighKick:'Lead high kick',rearHighKick:'Rear high kick',leadBodyKick:'Lead body kick',rearBodyKick:'Rear body kick',leadLowKick:'Lead low kick',rearLowKick:'Rear low kick',leadHook:'Lead hook',rearHook:'Rear hook',leadBodyHook:'Lead body hook',rearBodyHook:'Rear body hook',leadExtended:'Stiff jab',rearExtended:'Stiff cross',leadLeap:'Leaping jab',rearLeap:'Leaping cross',leadGazelleHook:'Gazelle hook',rearOverhand:'Rear overhand'};
 export type Gesture='neutral'|'up'|'down'|'guard'|'upForward';
+// DEF-008 (owner request 2026-12-28): the upper diagonal away from the opponent also defends while
+// standing free, like the two lower diagonals. Only the band that was plain movement changes: near
+// straight up stays 'up' (circle, upward attacks), and the upper diagonal toward the opponent stays
+// free for upward attacks.
+export function standingGesture(x:number,z:number,towardSign:number):Gesture{const g=stickGesture(x,z);if(g==='neutral'&&z<-.38&&x*towardSign<-.28&&Math.abs(x/z)>=.7&&Math.abs(x/z)<1.9)return 'guard';return g;}
 export function stickGesture(x:number,z:number):Gesture{if(z>.38&&Math.abs(x)>.28&&Math.abs(x)/z>.48&&Math.abs(x)/z<1.9)return 'guard';if(z<-.38&&Math.abs(x)<-z*.7)return 'up';if(z>.38&&Math.abs(x)<z*.7)return 'down';return 'neutral';}
 export function contextualStrike(a:Exclude<Action,'clinch'>,close:boolean,clinch:boolean,gesture:Gesture='neutral',held=false):Strike{
  if(clinch){

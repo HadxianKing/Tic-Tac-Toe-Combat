@@ -112,3 +112,6 @@ and a parried strike does no damage. The status line names what happened. See DE
 AI fighters use the same defense in every mode except Passive. Each strike at them gets a random
 roll against their style's guard number, so some styles defend more than others, and their
 defenses can fail like yours.
+The upper diagonal away from the opponent (up and back at 45 degrees) now defends too while
+standing free. Straight up still circles, and up toward the opponent still picks upward attacks.
+In a clinch or on the ground the stick works as before.
