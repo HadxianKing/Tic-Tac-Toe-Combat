@@ -3,7 +3,7 @@ import {teamAssignments,type Slot} from './roster';
 export type ArenaSize='small'|'medium'|'large';
 export const arenaRadius=(size:ArenaSize)=>size==='small'?2.65:size==='large'?5.15:3.5;
 export type MatchFormat='solo'|'melee'|'teams';
-export type ArenaOptions={size?:ArenaSize,lives?:number,teams?:boolean,referee?:boolean,arcadeReferee?:boolean,watch?:boolean,roster?:Slot[],toughness?:number[],refHunt?:boolean,duration?:number};
+export type ArenaOptions={size?:ArenaSize,lives?:number,teams?:boolean,referee?:boolean,arcadeReferee?:boolean,watch?:boolean,roster?:Slot[],toughness?:number[],refHunt?:boolean,duration?:number,/* GAI-001 */groundSeed?:number,groundAI?:'fixed'|'varied'};
 export function eligibleEnemy(i:number,j:number,live:boolean[],teams?:number[]){return i!==j&&!!live[j]&&(!teams||teams[i]!==teams[j]);}
 export class ArenaMatch {
  readonly knockdowns:number[];readonly scored:number[];readonly eliminated:boolean[];readonly teams?:number[];readonly lives:number;done=false;winner:number|null=null;

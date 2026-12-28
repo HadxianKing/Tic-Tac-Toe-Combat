@@ -153,13 +153,13 @@ export class DefenseBrain{
 export function defenseRandom(seed:number,defender:number,attacker:number,serial:number){let h=(seed^Math.imul(defender+1,0x9e3779b1)^Math.imul(attacker+7,0x85ebca6b)^Math.imul(serial+13,0xc2b2ae35))>>>0;
  return ()=>{h=(h+0x6d2b79f5)>>>0;let t=h;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
 
-// DEF-007: how often AI fighters defend a strike in each opponent mode. Fight nearest and
-// Approach + strike (and the menu choices that map to them) play each fighter's own style, so they
-// use the style profile's guard number; the modes that override the style use these levels instead.
+// DEF-007: how often AI fighters defend a strike in each opponent mode. Fight nearest (and MMA,
+// which maps to it) plays each fighter's own style, so it uses the style profile's guard number;
+// every other mode gives all fighters one style (MODE-003, owner 2026-12-28) and uses these levels.
 export const MODE_GUARD:Record<string,number>={
  idle:0,// Passive: a practice dummy that never defends
  defensive:1,// Defensive / evasive: guard up for every strike
- retreat:.60,// Retreat / spacing: backs off with the hands up
+ hunt:.40,// Approach + strike: one striking style for every opponent (MODE_STYLES.hunt)
  clinch:.40,// Approach + clinch and Active clinch: covers up on the way in
  grappler:.45,// Grappler: covers up to set up the shot
  'clinch-attacker':.35,

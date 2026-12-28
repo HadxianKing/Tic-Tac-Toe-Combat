@@ -4132,6 +4132,46 @@
     "rapier-diagnostic": "not certified",
     "physical-mobile": "not certified"
    }
+  },
+  {
+   "id": "A09",
+   "domain": "AI",
+   "title": "Varied ground decisions and every opponent mode at every fighter count",
+   "duel": "N",
+   "crowd": "P",
+   "priority": "P0",
+   "files": [
+    "ground-ai.ts",
+    "opponent-guide.ts",
+    "crowd.ts",
+    "main.ts",
+    "index.html",
+    "match-config.ts",
+    "core.ts",
+    "arena-rules.ts",
+    "lab.test.ts",
+    "camera.ts",
+    "profiles.ts",
+    "defense-brain.ts"
+   ],
+   "acceptance": "Owner direction 2026-12-28. GAI-001: computer fighters on top and underneath pick seeded plans of one to three tactics (rise, sweep, stall, cover, hold, strike, pin, ride, stand up), weighted by style and position, so crowd and 1 v 1 fights reach half guard, turtle, one knee, rear body lock, mount, knee on belly and back control, with sweeps. Cause found: the AI always pinned on top and always rose underneath, so mount, back control and sweeps could never trigger. CLN-005: a fighter asking for the takedown pulls an extended tie to close range (the both-lean-in stalemate held 1.04 m forever, so 1 v 1 computer fights never reached a takedown). MAT-004/VOL-005: blends between ground positions lift bodies above the mat and standing fighters step back off a ground pair. Retreat / spacing opponent removed (owner). EVA-001: defensive opponent mixes pulling away and takedown defence in the clinch. MODE-001/002/003: clinch modes retarget a free opponent when theirs is busy; computer grapplers mix shoot / defend / neither against each other; only Fight nearest (and MMA) use each skin's style profile, every other mode applies the same way to all. TEAM-001/002/003: Teams starts unticked; team numbers in the foot rings and red / green bars per team. GUIDE-001: arrow beside Opponent opens a description of every choice. CAM-005: on the ground Fighter POV keeps the eye out of the opponent's hips, belly, chest, head and thighs. CAM-006: the eye moves in front of the fighter's own head along the view, so his own hair never fills the picture. MODE_STYLES: Approach + strike gives every opponent one striking style (no clinch or shots), the clinch modes one clinching style; DEF-005 now uses Fight nearest for its boxer. GUIDE-002 (owner): the Opponent menu starts Passive, Defensive / evasive, Grappler, Ground and pound. DEF-007 hunt guard .40 to match MODE-003; retreat guard level removed.",
+   "verification": "Local lab tests GAI-001, GAI-001/CLN-005, MODE-001/002, EVA-001, TEAM-001/002, GUIDE-001 plus the existing MAT-001/VOL-004 and VOL-002 skin and overlap tests; headless tallies of 20-fighter and 1 v 1 crowd fights.",
+   "evidence": "ground-ai.ts; opponent-guide.ts; lab.test.ts GAI-001 MODE-001 EVA-001 TEAM-001 GUIDE-001; owner messages 2026-12-28",
+   "modeEvidence": {
+    "duel-1v1": "not certified",
+    "crowd-1v1": "Local only 2026-12-28: computer 1 v 1 reaches takedowns and ground positions headless.",
+    "crowd-1v2": "Local only: mode check 1 v 1 to 1 v 10, Teams on and off.",
+    "teams-3v3": "not certified",
+    "teams-10v10": "not certified",
+    "crowd-1v20": "Local only: 20-fighter tally reaches every ground position.",
+    "watch": "not certified",
+    "lives/chaos": "not certified",
+    "training": "not certified",
+    "avatar001": "not certified",
+    "rapier-diagnostic": "not certified",
+    "physical-mobile": "not certified"
+   },
+   "reviewNotes": []
   }
  ],
  "sourceCatalog": {
@@ -4299,12 +4339,11 @@
     "id": "ai",
     "staticOptions": [
      "idle",
-     "profile",
      "defensive",
      "grappler",
-     "clinch-attacker",
      "ground-pound",
-     "retreat",
+     "profile",
+     "clinch-attacker",
      "pressure",
      "hunt",
      "nearest",
@@ -4495,6 +4534,7 @@
    "./core",
    "./defense-brain",
    "./defense-pose",
+   "./ground-ai",
    "./referee-blast",
    "./roster",
    "./skeleton/humanoid"
@@ -4793,7 +4833,16 @@
    "LOOK-002 a random lineup each match keeps you as player 1 and any fighter picked by hand",
    "DEF-006 AI fighters defend in every mode, as often as their style guard says, and the defense can still fail",
    "DEF-007 opponent modes that override the style set their own guard level; style modes keep each fighter\\",
-   "DEF-008 the upper diagonal away from the opponent defends while standing; straight up and the upper diagonal toward keep their jobs"
+   "DEF-008 the upper diagonal away from the opponent defends while standing; straight up and the upper diagonal toward keep their jobs",
+   "GAI-001 ground brain: seeded, both roles get a real mix of tactics",
+   "GAI-001/CLN-005 computer fights reach every ground position; the old fixed AI never reached mount, knee on belly or back control",
+   "MODE-001/002 every mode at every fighter count: no teammate targets, clinch modes spread, grapplers take each other down",
+   "EVA-001 evasive opponent in the clinch picks pull, defend and both",
+   "TEAM-001/002 Teams unticked by default and team numbers follow the team assignment",
+   "GUIDE-001 every Opponent choice explains itself; MODE-003 only free-for-all uses skin styles",
+   "CAM-005 ground Fighter POV eye stays outside the opponent torso and head",
+   "CAM-006 ground Fighter POV eye sits in front of the own head along the view",
+   "GUIDE-002 Opponent menu starts Passive, Defensive / evasive, Grappler, Ground and pound (owner order)"
   ],
   "assetTestNames": [
    "all 17 registered CC0 clips match source manifest and contain humanoid animation"
