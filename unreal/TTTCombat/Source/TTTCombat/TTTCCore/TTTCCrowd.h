@@ -110,6 +110,7 @@ public:
 	std::vector<Vec3> chestBody;  // the vendor's chest body: what other fighters turn to face
 	const Grapple* grapple(int i = 0) const { auto p = ground.get(i); return p ? &p->state : nullptr; }
 	int groundTop(int i = 0) const;     // fighter on top of i's ground pair, -1 when none
+	int groundPartner(int i = 0) const { auto p = ground.get(i); return p ? (p->ids[0] == i ? p->ids[1] : p->ids[0]) : -1; }
 	bool groundBreaking(int i = 0) const { auto p = ground.get(i); return p && p->breaking.has_value(); }
 	double hitReaction(int i) const { return std::max(0.0, reactions[i].until - ticks * fixed); }
 	struct Reaction { double until = 0; std::string zone = "head"; Vec3 direction; double strength = 0; };

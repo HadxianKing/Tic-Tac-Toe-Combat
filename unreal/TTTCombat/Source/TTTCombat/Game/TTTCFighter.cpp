@@ -199,6 +199,20 @@ void ATTTCFighter::ApplyKinematic(const BodyPose& Pose)
 	}
 }
 
+void ATTTCFighter::ShowPose(const BodyPose& Pose, double FacingAngle, double ClockSeconds, bool bGrounded)
+{
+	if (!bShowOnly)
+	{
+		// The engine never simulates these bodies: no physics, and nothing for them to hit.
+		SetKinematic(true);
+		for (auto& It : Parts) if (It.Value) It.Value->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		bShowOnly = true;
+	}
+	FacingYaw = FacingAngle;
+	ApplyKinematic(Pose);
+	UpdateSkin(ClockSeconds, bGrounded);
+}
+
 void ATTTCFighter::Drive(float Dt, const FTTTCDriveInput& In)
 {
 	if (Dt <= 0 || bKnockedDown || bPosed) return;  // a ragdoll, or following a ground position or a rise

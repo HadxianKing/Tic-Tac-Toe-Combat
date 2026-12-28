@@ -2,11 +2,10 @@
 // One fighter: the web game's 17 physics blocks and 16 joints (vendor RagdollFighter,
 // exported to Content/Data/ragdoll.json) rebuilt as Chaos bodies and constraints.
 //
-// Standing, the blocks follow the web fighter's own pose (TTTCCore/TTTCVendorFighter:
-// RagdollFighter.update and MMAStrikerStyle) kinematically, as the web game does with
-// Cannon's kinematic bodies. Knocked down they become a ragdoll on the joints; on the
-// mat they follow the ground positions. The web game's extra strike posing on top of
-// the vendor pose (combat-shared.ts) is the next port.
+// The match (TTTCGameMode) draws the fight engine's poses on it with ShowPose: the
+// engine (TTTCCore/TTTCCrowd, the web game's crowd.ts) poses every body kinematically,
+// standing, striking, on the mat and knocked down, as the web game does. Drive and the
+// ragdoll are the earlier stand-in duel's and are no longer used by the match.
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "TTTCGameData.h"
@@ -44,6 +43,9 @@ public:
 	void Build(const FTTTCRagdollData& Data, int32 InIndex, const tttc::Vec3& OriginWeb, double YawWeb, const FLinearColor& Color);
 	void Drive(float Dt, const FTTTCDriveInput& In);
 	void SetKnockedDown(bool bDown);
+	// The fight engine (TTTCCrowd) poses every body: draw that pose on the blocks and the
+	// skin. Facing is the web facing angle; grounded: paired on the mat (tttcGrounded).
+	void ShowPose(const tttc::BodyPose& Pose, double FacingAngle, double ClockSeconds, bool bGrounded);
 
 	// Ground positions (grapple-poses.ts): while paired on the mat the blocks follow the
 	// ported pose exactly, as the web fighters follow currentPoseTarget.
@@ -91,6 +93,7 @@ private:
 	TMap<FName, tttc::Quat> RestRotationWeb;
 	double RestPelvisHeight = .845;
 	double FacingYaw = 0;
+	bool bShowOnly = false;
 	UStaticMeshComponent* Part(FName N) const;
 	void ApplyKinematic(const tttc::BodyPose& Pose);
 	void SetKinematic(bool bKinematic);

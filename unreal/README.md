@@ -5,8 +5,13 @@ unchanged and stays the reference until the Unreal build matches it.
 
 - `TTTCombat/` — the Unreal project (`TTTCombat.uproject`), set up for iPhone.
   - `Source/TTTCombat/TTTCCore/` — the game rules in plain C++ (no Unreal headers),
-    ported line by line from the web game.
-  - `Source/TTTCombat/Game/` — the Unreal side: arena, fighters, cameras, touch controls (in progress).
+    ported line by line from the web game. `TTTCCrowd` is the web game's own fight
+    engine (`simulator/crowd.ts`, which the live game runs for every match), and
+    `TTTCJsMath` is the browser's own trigonometry, so matches replay bit for bit.
+  - `Source/TTTCombat/Game/` — the Unreal side: the match runs `TTTCCrowd` every 1/30 s
+    and draws its poses on the blocks and skin bodies, with the arena, cameras and
+    touch controls (in progress). The match settings (opponents, behaviour, styles,
+    arena, lives, teams, referee) are on `TTTCGameMode`.
   - `Content/Data/` — tuned numbers exported from the web game (JSON), the built skeleton
     (`rig-*.txt`) and the two skin bodies (`skin-*.bin`).
   - `Content/Python/init_unreal.py` — runs when the editor opens and makes the two skin materials.
@@ -14,6 +19,13 @@ unchanged and stays the reference until the Unreal build matches it.
 - `core-tests/` — builds `TTTCCore/` on any computer and runs the web game's tests on it.
 - `PORT-MAP.md` — what carries over from the web game and where it lives now.
 - `PLAYER-FEATURES-UNREAL.md` — the 63 player features and their Unreal status.
+
+## Keeping the web game and the Unreal build in step
+
+The web game stays the one to test on a phone, and every change goes into both. The
+tuned numbers live in the web game and the scripts in `tools/` copy them over. After a
+change to the web game's rules, rerun the golden scripts (each one says how at its
+top); the tests below then show any part of the Unreal port that no longer matches.
 
 ## Check the rules on any computer
 
