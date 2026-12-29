@@ -50,7 +50,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 | C16 | Independent exact technique execution, pursue and miss | P | P | P0 | Target lock and exact strike independent of manual bindings; invalid target/cancel parity, no auto-hit. |
 | C17 | Contextual grappling sequences advance on real events | P | P | P1 | Current timed intents not guaranteed actual transitions; validate entry, reclose, shot, stand. |
 | C18 | Longer sequences and richer gesture matching | O | O | P2 | Beyond 3 by approved design; joystick incidental diagonals and conflict policy. |
-| C19 | Knob menu with Standing, Clinch and Ground sections | N | I | P1 | Owner 2026-12-28: triple tap opens one menu on the section for the current situation (ground, clinch, standing); tabs switch sections; standing holds stance, clinch grips (kept if picked on the ground), ground positions. |
+| C19 | Knob menu with Standing, Clinch and Ground sections | N | I | P1 | Owner 2026-12-28: triple tap opens one menu on the section for the current situation (ground, clinch, standing); tabs switch sections; standing holds stance, clinch grips (kept if picked on the ground), ground positions. CLN-007 (owner 2026-12-29): radar ring on the joystick in clinch range, steady ring in a clinch; while it shows, a quick tap anywhere on the joystick counts as a knob tap (enter, push off, let go, triple-tap menu). Ground taps stay on the knob. |
 
 ## Movement
 
