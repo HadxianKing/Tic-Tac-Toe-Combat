@@ -44,3 +44,10 @@ colours and Balanced MMA behaviour.
 - Face shape: five offsets by head-space position (see the LOOK-001 face pass), skipped
   for vertices weighted to the eye bones.
 - UI: the Fighters sheet (size row plus Customize) and the per-size saved lineup rule.
+
+## Teams and lives (LOOK-005, King 2026-12-28)
+- The Teams checkbox moved from the main bar to the top of the Fighters list. Ticked:
+  fighters only attack the other team. Unticked: free-for-all. The Fighters button
+  shows "Teams" or "Free-for-all" after the size.
+- A match starts with 3 lives; Practice is still in the Lives menu.
+- Unreal port: same Teams placement in the size list, 3 lives as the default.

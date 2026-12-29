@@ -14,7 +14,7 @@ try{
   try{for(let attempt=0;attempt<16;attempt++){const s=await state();if(s.metrics.arenaGap<=1.22)return;const p=s.metrics.positions[0],q=s.metrics.positions[1],dx=q[0]-p[0],dz=q[2]-p[2],d=Math.hypot(dx,dz),cos=Math.cos(s.azimuth),sin=Math.sin(s.azimuth),x=(dx*cos-dz*sin)/d,z=(dx*sin+dz*cos)/d;const r=await page.locator('#joystick').boundingBox();await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width*(.5+x*.44),y:r.y+r.height*(.5+z*.44),id:87}]});try{await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.arenaGap<=1.22,{},{timeout:800});}catch{}await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}assert.ok((await state()).metrics.arenaGap<=1.25,JSON.stringify(await state()));}finally{await touch.detach();}
  }
 
- await page.locator('#matchTeams').uncheck();await page.waitForFunction(()=>window.__TTTC_STATE__().ready);await page.selectOption('#crowdCount','1');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!window.__TTTC_STATE__().metrics.crowd);await page.locator('#referee').uncheck();await page.selectOption('#ai','idle');
+ await page.locator('#matchTeams').evaluate(e=>{e.checked=false;e.dispatchEvent(new Event('change'))});await page.waitForFunction(()=>window.__TTTC_STATE__().ready);await page.selectOption('#matchLives','0');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.match?.lives!==3);await page.selectOption('#crowdCount','1');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!window.__TTTC_STATE__().metrics.crowd);await page.locator('#referee').uncheck();await page.selectOption('#ai','idle');
  assert.equal((await state()).orientation,'portrait');assert.ok((await state()).framed);
  assert.deepEqual(await page.locator('.action-buttons button').evaluateAll(es=>es.map(e=>e.id)),['jab','cross','leadHook','rearHook']);assert.equal(await page.locator('#knob > #clinch').count(),1,'clinch sits on the joystick knob');assert.equal(await page.locator('#clinch').textContent(),'Clinch');assert.equal(await page.locator('#leadHook').textContent(),'Lead hook');assert.equal(await page.locator('#rearHook').textContent(),'Rear hook');
  for(const engine of ['cannon','rapier']){
@@ -139,9 +139,7 @@ try{
  // Exercise the actual staged recovery in the browser, with a known knockdown.
  await page.locator('#load').click();
  await page.waitForFunction(()=>window.__TTTC_STATE__().ready);
- await page.locator('#physicsPanel').evaluate(e=>e.open=true);
- await page.locator('#perturb').click();
- await page.locator('#physicsPanel').evaluate(e=>e.open=false);
+ await page.evaluate(()=>window.__TTTC_PERTURB__());
  await page.locator('#play').click();
  await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.recovering[1]&&window.__TTTC_STATE__().metrics.practice.health[1]===0&&!document.querySelector('#jab').disabled);
  await page.waitForFunction(()=>{const m=window.__TTTC_STATE__().metrics;return m.gettingUp[1]&&m.practice.health[1]>0&&m.practice.health[1]<100;},{},{timeout:30000});
@@ -204,14 +202,14 @@ try{
  // Separate crowd mode must use all character meshes and preserve the duel lab.
  await page.selectOption('#arenaSize','large');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.arenaRadius===5.15);
  await page.selectOption('#crowdCount','19');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.count===20,{},{timeout:30000});
- await page.locator('#matchTeams').check();await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.match.teams?.length===20);
+ await page.locator('#matchTeams').evaluate(e=>{e.checked=true;e.dispatchEvent(new Event('change'))});await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.match.teams?.length===20);
  await page.selectOption('#matchLives','3');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.match.lives===3);
  await page.locator('#referee').check();await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!!window.__TTTC_STATE__().metrics.referee);
  await page.locator('#play').click();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.totalHits>0&&window.__TTTC_STATE__().framed,{},{timeout:40000});
  await page.screenshot({path:'arena-20-team-referee.png'});await page.locator('#stop').click();
  await page.locator('#referee').uncheck();await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!window.__TTTC_STATE__().metrics.referee);
  await page.selectOption('#matchLives','0');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.match.lives===0);
- await page.locator('#matchTeams').uncheck();await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!window.__TTTC_STATE__().metrics.match.teams);
+ await page.locator('#matchTeams').evaluate(e=>{e.checked=false;e.dispatchEvent(new Event('change'))});await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!window.__TTTC_STATE__().metrics.match.teams);
  await page.selectOption('#arenaSize','medium');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.arenaRadius===3.5);
  await page.selectOption('#crowdCount','12');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.count===13,{},{timeout:30000});
  await page.selectOption('#ai','nearest');await page.locator('#play').click();
@@ -219,7 +217,7 @@ try{
  await page.screenshot({path:'crowd-free-for-all.png'});
  await page.locator('#stop').click();await page.selectOption('#crowdCount','2');
  await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.count===3);
- await page.selectOption('#ai','seek');await page.locator('#play').click();
+ await page.selectOption('#ai','clinch-attacker');await page.locator('#play').click();
  await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.activeTies>0,{},{timeout:25000});
  await page.screenshot({path:'crowd-clinch.png'});
  await page.locator('#stop').click();await page.selectOption('#crowdCount','1');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!window.__TTTC_STATE__().metrics.crowd);
@@ -273,6 +271,8 @@ try{
  // LOOK-003 Fighters sheet: each size has its own Customize; a tap on any card shows that fighter.
  await page.locator('#skinPanel').evaluate(e=>e.open=true);await page.selectOption('#blueSkin','random');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.skins.slice(1).every(id=>id.startsWith('look:')),{},{timeout:60000});await page.locator('#skinPanel').evaluate(e=>e.open=false);
  await page.locator('#countPicker').click();await page.waitForFunction(()=>document.querySelector('#countPanel').open&&document.querySelectorAll('#countRows .countRow').length===21);
+ // LOOK-005 Teams sits at the top of the Fighters list: ticked = attack only the other team, unticked = free-for-all.
+ {const was=await page.locator('#matchTeams').isChecked();await page.locator('.countTeams').click();await page.waitForFunction(w=>document.querySelector('#matchTeams').checked!==w&&document.querySelector('#countPanel').open,was);assert.ok((await page.locator('#countPicker').textContent()).includes(was?'Free-for-all':'Teams'));await page.waitForFunction(()=>window.__TTTC_STATE__().ready,{},{timeout:60000});if(was){await page.locator('.countTeams').click();await page.waitForFunction(()=>document.querySelector('#matchTeams').checked);}await page.waitForFunction(()=>window.__TTTC_STATE__().ready,{},{timeout:60000});}
  await page.getByRole('button',{name:'2 v 2 · 4 · customize',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('#countPanel').open&&document.querySelector('#rosterPanel').open&&document.querySelectorAll('.rosterCard').length===4);
  assert.equal(await page.locator('#crowdCount').inputValue(),'3');assert.equal(await page.getByLabel('Fighter 2 appearance',{exact:true}).inputValue(),'random');
  await page.locator('.rosterCard[data-slot="2"] .rosterName').click();await page.waitForFunction(()=>document.querySelector('.rosterCard[data-slot="2"]').classList.contains('selected')&&document.querySelector('#rosterPreviewStatus').dataset.slot==='2');

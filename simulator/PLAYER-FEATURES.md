@@ -76,7 +76,7 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-54 | Arena | Octagon cage with fence collision | lab:MMA cage panels align; lab:fence stops outward movement |
 | PF-55 | Extras | Record the game to a video | ui:recordGame; ui:stopRecording |
 | PF-56 | Extras | Motion preview and full-body rig retarget | ui:motionSelect; ui:motionRetarget |
-| PF-57 | Extras | Physics panel: speed, single step, push test and release | ui:speed; ui:step; ui:perturb |
+| PF-57 | Extras | Physics panel: speed and single step | ui:speed; ui:step |
 | PF-58 | Look | Stock fighters have painted faces (brows, lids, lips, irises) | manual: faces read in the review stills |
 | PF-59 | Grappling | On the ground no skin sinks into the mat, with you on top or underneath | lab:MAT-001/VOL-004 grappling skin stays above the mat |
 | PF-60 | Grappling | A third fighter steps back out of a pair on the ground instead of standing in them | lab:MAT-001/VOL-004 grappling skin stays above the mat and a third fighter stays out of the pair |
@@ -85,12 +85,15 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-63 | Grappling | The bottom fighter's hands stay up in front: a shield in mount, framing in knee on belly | lab:GRP-021 mount punches and elbows land, and the bottom fighter keeps his hands up in front |
 | PF-64 | Cameras | The referee fades to a ghost when he stands in the middle of the view, Fighter POV included | lab:REF-003 the referee fades when he fills the view, as in Fighter POV from under mount, and stays solid off to the side |
 | PF-65 | Knockdowns | A fighter knocked down at the fence falls, lies and gets up inside the cage, at every fighter count | lab:KO-002 a knockdown at the fence lands, lies and gets up inside the cage, at every fighter count, with no jump when he stands |
+| PF-92 | Grappling | In the rear body lock the stick walks the opponent around while you hold his back, and a tap of the knob turns into the close clinch | lab:RBL-001/002 in the rear body lock you walk the opponent around with the stick, a clinch tap turns into the close clinch, and up still steps back |
 | PF-66 | Defense | Pulling back defends with a mix of blocks, parries, slips and rolls picked by the strike coming in (straights slip and parry, hooks roll, body shots and kicks block); any defense can meet any strike | lab:DEF-001 every defense can meet every strike; lab:DEF-004 a slip or roll moves the head off the line |
 | PF-67 | Defense | Timing matters: pulling back just as a strike starts reads it (more slips, rolls and parries that work); holding the guard for seconds shells up and mostly blocks | lab:DEF-002 pulling back just before the strike is a read |
 | PF-68 | Defense | Defense can fail: combinations tire it out and chain into sequences (slip then roll, block then roll), a failed slip or roll gets hit clean, a parry takes no damage; the status line names the defense | lab:DEF-003 strikes in quick succession tire the defense; lab:DEF-005 crowd: pulling back defends with real geometry |
 | PF-80 | Setup | Every opponent is dressed for his style (boxing trunks, Muay Thai shorts and ankle wraps, wrestling singlet and shoes, rash guard, kickboxing pants, spats) and has his own skin tone, hair, beard, eye colour and face shape | lab:LOOK-001 each opponent is dressed for his style |
 | PF-81 | Setup | A new random lineup of styles and looks every match; you stay player 1; fighters picked in Customize for a size stay for that size until you make them random again | lab:LOOK-002 a random lineup each match keeps you as player 1 |
 | PF-82 | Setup | The Fighters button opens a list of sizes, each with its own Customize: tap a size to play it, or Customize to pick the fighters for that size | ui:countPicker; ui:countPanel; ui:countRows; browser:Fighters sheet |
+| PF-95 | Setup | Teams sits at the top of the Fighters list: ticked, fighters only attack the other team; unticked, a free-for-all. The Fighters button shows which | ui:matchTeams; browser:LOOK-005 Teams sits at the top of the Fighters list |
+| PF-96 | Setup | A match starts with 3 lives unless you pick Practice | ui:matchLives; lab:LOOK-005 three lives is the default |
 | PF-83 | Defense | AI fighters defend in every mode except Passive: each strike at them gets a random roll against their style's guard number, and a yes runs the same blocks, parries, slips and rolls, which can still fail | lab:DEF-006 AI fighters defend in every mode |
 | PF-84 | Defense | Opponent modes that override the fighters' styles set their own guard level (Passive never, Defensive always, Retreat often, Grappler and Clinch sometimes, Pressure and Ground and pound less); Fight nearest and Approach + strike keep each style's own guard | lab:DEF-007 opponent modes that override the style set their own guard level |
 | PF-85 | Ground | Computer fighters on top and underneath mix their choices (get up, sweep, stall, strike, pin, stand up), seeded, so fights reach every ground position | lab:GAI-001 ground brain; lab:GAI-001/CLN-005 computer fights reach every ground position |
@@ -100,9 +103,11 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-89 | Setup | Teams starts unticked; with Teams on each fighter's foot ring shows the team number, and team 1 bars are red, team 2 green | ui:matchTeams; lab:TEAM-001/002 |
 | PF-90 | Setup | An arrow beside Opponent opens every choice, each with its own arrow that explains what that opponent will try | ui:aiInfo; ui:aiGuide; lab:GUIDE-001 every Opponent choice explains itself |
 | PF-91 | Defense | Boxers and counter strikers defend most often, wrestlers seldom (they take a shot instead) | lab:DEF-009 boxers and counter strikers defend more often than wrestlers |
-| PF-92 | Stance | Everyone starts orthodox; the player switches to southpaw or back from the knob menu, and the lead hand and leg change with it | lab:STANCE-001 everyone starts orthodox; browser:STANCE-001: standing, the knob menu opens on Standing |
-| PF-93 | Stance | Computer fighters switch stance mid-fight when it suits them, switch hitters more than grapplers, never mid-exchange | lab:STANCE-002 computer fighters switch stance when it suits them |
-| PF-94 | Controls | One knob menu with Standing, Clinch and Ground tabs; it opens on the section for where you are and you can change the others from there | ui:menuStand; ui:menuClinch; ui:menuGround; browser:MENU-001; lab:MENU-001 a grip picked from the knob menu on the ground is kept |
+| PF-97 | Fight | Clinch attacker drives the opponent around the cage in spells and strikes in between; the Opponent menu runs Passive, Defensive / evasive, Grappler, Ground and pound, Clinch attacker, Approach + strike, Pressure test, Characters Default style, Get the referee | lab:CLN-006; lab:GUIDE-002 |
+| PF-98 | Fight | Characters Default style: every opponent fights with its own style's brain, picking strikes, clinches and takedowns by distance and backing off when hurt; Teams decides who fights whom | lab:BRAIN-001 style brains keep their ranges; lab:GUIDE-002 |
+| PF-99 | Stance | Everyone starts orthodox; the player switches to southpaw or back from the knob menu, and the lead hand and leg change with it | lab:STANCE-001 everyone starts orthodox; browser:STANCE-001: standing, the knob menu opens on Standing |
+| PF-100 | Stance | Computer fighters switch stance mid-fight when it suits them, switch hitters more than grapplers, never mid-exchange | lab:STANCE-002 computer fighters switch stance when it suits them |
+| PF-101 | Controls | One knob menu with Standing, Clinch and Ground tabs; it opens on the section for where you are and you can change the others from there | ui:menuStand; ui:menuClinch; ui:menuGround; browser:MENU-001; lab:MENU-001 a grip picked from the knob menu on the ground is kept |
 
 ## Retired on purpose
 
@@ -111,3 +116,5 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | — | Separate Clinch button above the joystick (replaced by the joystick knob, PF-16) | 2026-12-27 | King |
 | — | Hold the Clinch button for the grip menu (replaced by a triple tap on the knob, PF-16) | 2026-12-27 | King |
 | — | Retreat / spacing test opponent (its pulling away now lives in Defensive / evasive, PF-88) | 2026-12-28 | King |
+| — | Approach + clinch and Active clinch opponents (folded into Clinch attacker) | 2026-12-28 | King |
+| — | MMA and RFC AI + clinch opponents (folded into Characters Default style, PF-98; MMA's fighters use the RFC-based brain as Balanced MMA) | 2026-12-28 | King |

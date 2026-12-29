@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "c7481f0b2afdd2aa3d27f0418e2b775a91a19ad0",
+  "registerBlob": "8fe64ae345d098af31188a2bbcb22bc468aad64a",
   "files": [
     {
       "path": "academy.ts",
@@ -115,7 +115,7 @@
     },
     {
       "path": "avatar-record-test.mjs",
-      "blob": "738b808680a8ce7ac9bdd25dca6424b2f25f7b1c",
+      "blob": "0b244607c28c5821aa2130373a096a9e45b72981",
       "features": [
         "Q04"
       ]
@@ -129,8 +129,9 @@
     },
     {
       "path": "browser-test.mjs",
-      "blob": "c95843466603cd861008e562e68873c6bed108d2",
+      "blob": "04ea998be1e7f5a3a4248e38c13da0c4469c0531",
       "features": [
+        "A10",
         "Q01",
         "Q06",
         "U02",
@@ -320,13 +321,14 @@
     },
     {
       "path": "crowd.ts",
-      "blob": "1c78272fad7a100998e455fb442a70d539070e83",
+      "blob": "89e919b6dc02efb360c31874ca74de0cee17497b",
       "features": [
         "A01",
         "A02",
         "A03",
         "A06",
         "A09",
+        "A10",
         "C01",
         "C06",
         "C09",
@@ -391,9 +393,10 @@
     },
     {
       "path": "defense-brain.ts",
-      "blob": "e55f1d5d302db514475626740feebcefd821de76",
+      "blob": "9b65e6ee79f209d28cd4cb9ae4aa7770af9aa04a",
       "features": [
         "A09",
+        "A10",
         "S14"
       ]
     },
@@ -406,7 +409,7 @@
     },
     {
       "path": "defense-record.mjs",
-      "blob": "704a6dc6ba81a9fbbe48a93ccae78bf9cb9a7dd9",
+      "blob": "1ec298d0ecea5bc22e00ae57cd5f9e08a25a5c14",
       "features": [
         "S14"
       ]
@@ -423,6 +426,13 @@
         "S09",
         "S10",
         "S11"
+      ]
+    },
+    {
+      "path": "fighter-brain.ts",
+      "blob": "7331049525f102f197acd594b419e5441327695e",
+      "features": [
+        "A10"
       ]
     },
     {
@@ -472,7 +482,7 @@
     },
     {
       "path": "grapple.ts",
-      "blob": "b313a6950c24b6a7d611e7cdd88e661205d153f3",
+      "blob": "b243ca1d3a2643a29dd7630b44c82fd40289c8f5",
       "features": [
         "G01",
         "G02",
@@ -522,9 +532,10 @@
     },
     {
       "path": "index.html",
-      "blob": "0cf465617eb0bf9414f65356c2875868c3bab937",
+      "blob": "5befbc205f8c826467c42dc4277ab33d4dec6503",
       "features": [
         "A09",
+        "A10",
         "C03",
         "C08",
         "C14",
@@ -542,9 +553,10 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "cfd60f7f0271819a749c080409182d21fb544a85",
+      "blob": "d02390ee8042ba8c3425226059a219439b26054a",
       "features": [
         "A09",
+        "A10",
         "Q01",
         "Q03",
         "Q06",
@@ -580,11 +592,12 @@
     },
     {
       "path": "main.ts",
-      "blob": "f2014443d631d22f11ae708e5f9b9bc208b83e37",
+      "blob": "218e165c5f1872b5ebfc1ca622170e98709a9941",
       "features": [
         "A03",
         "A05",
         "A09",
+        "A10",
         "C01",
         "C02",
         "C03",
@@ -626,11 +639,12 @@
     },
     {
       "path": "match-config.ts",
-      "blob": "f0990b7f57c551fb3276f34477e363e162c7de42",
+      "blob": "0b3799c3622e5a6bd9fc3e766066b3b5e5f18e9b",
       "features": [
         "A02",
         "A03",
         "A09",
+        "A10",
         "M01",
         "Q03"
       ]
@@ -681,9 +695,10 @@
     },
     {
       "path": "opponent-guide.ts",
-      "blob": "1b98015e5becbb90c7a9923dbeb6ceb6535d0414",
+      "blob": "b8daa12ece11d55862b5b9bbb01c4de07999176a",
       "features": [
-        "A09"
+        "A09",
+        "A10"
       ]
     },
     {
@@ -711,12 +726,13 @@
     },
     {
       "path": "profiles.ts",
-      "blob": "a4910ef89d5ad308b7153695434ae6cab988d5b7",
+      "blob": "27b5ef4e48cc220abf2093c6671c55211ae1d7cc",
       "features": [
         "A01",
         "A04",
         "A05",
         "A09",
+        "A10",
         "M05",
         "S14",
         "V20"
@@ -804,7 +820,7 @@
     },
     {
       "path": "skeleton-record.mjs",
-      "blob": "836cd37b94a170b113de40fae7862550b42ec6a0",
+      "blob": "708b1e836d7d6d36c67fab0a0d663dc2f1b7972c",
       "features": [
         "V15"
       ]
@@ -825,8 +841,9 @@
     },
     {
       "path": "skeleton/drive.ts",
-      "blob": "f22434114cfdfbaae2c5c823cd41954b59984f91",
+      "blob": "f62ae65629f5983fbe502db3387ea941c0b5c506",
       "features": [
+        "A10",
         "V15"
       ]
     },
@@ -900,7 +917,7 @@
     },
     {
       "path": "unified-runtime-test.mjs",
-      "blob": "56bfb00dd7b04d820d01408e9807784fd555be8e",
+      "blob": "b9cb4e878d87f0e0a2edd86c9a8e2eb506e4b474",
       "features": [
         "Q06",
         "U02",
@@ -945,7 +962,7 @@
     },
     {
       "path": "wrestling-intent.ts",
-      "blob": "19f17d41478d9f44f486f90625ee6e4489dccdc8",
+      "blob": "0c3ab9765c633e9899a9324d825e62a226e56eb8",
       "features": [
         "K03"
       ]

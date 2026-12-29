@@ -397,8 +397,8 @@ test('Cannon close clinch hook buttons use head and body strike trajectories',as
 import {createCrowd,crowdRoster,nearestTarget} from './crowd';
 test('crowd roster sizes and independent nearest-target selection',()=>{const ids=SKINS.map(s=>s.id);assert.equal(new Set(crowdRoster(10,'all',ids)).size,10);assert.equal(crowdRoster(99,'all',ids).length,20);assert.deepEqual(crowdRoster(2,'boxer',ids),['boxer','boxer']);const p=[new T.Vector3(0,0,0),new T.Vector3(3,0,0),new T.Vector3(2.8,0,0)];assert.equal(nearestTarget(1,p,[true,true,true],'nearest'),2);assert.equal(nearestTarget(1,p,[true,true,true],'hunt'),0);assert.equal(nearestTarget(1,p,[true,true,false],'nearest'),0);});
 test('crowd 12 opponents spawn, choose nearest targets, attack each other and remain in bounds',()=>{const l=createCrowd(new T.Scene(),12,'all','classic',SKINS.map(s=>s.id),'nearest');try{assert.equal(l.metrics().count,13);for(let i=0;i<240;i++)l.step();const m=l.metrics();assert.ok(m.finite);assert.ok(m.positions.every(p=>Math.hypot(p[0],p[2])<=3.50001));assert.ok(m.targets.slice(1).some(t=>t>0));assert.ok(m.totalHits>0,JSON.stringify(m));assert.ok(l.bodyPoints().length>100);l.sync();}finally{l.dispose();}});
-test('crowd hunt and clinch modes target player, exclusive pairs and active hits',()=>{const l=createCrowd(new T.Scene(),2,'all','classic',SKINS.map(s=>s.id),'clinch',{toughness:[5,1,1]});try{for(let i=0;i<180;i++){l.step();assert.ok(l.metrics().ties.every((j,i)=>j<0||l.metrics().ties[j]===i));}const m=l.metrics();assert.ok(m.activeTies>=1,JSON.stringify(m));assert.ok(m.targets.slice(1).every(t=>t===0));assert.ok(m.totalHits>0);assert.equal(m.recovering[0],false);}finally{l.dispose();}});
-test('AUD-R01 crowd KO releases ties, excludes downed target and retains exclusive pair ownership',()=>{const l=createCrowd(new T.Scene(),2,'all','classic',SKINS.map(s=>s.id),'clinch');try{let tied=false,ko=false,rising=false,ready=false;for(let n=0;n<600;n++){l.step();const m=l.metrics();assert.ok(m.ties.every((j,i)=>j<0||m.ties[j]===i));tied||=m.activeTies>=1;if(m.recovering[0]){if(ko)assert.ok(m.targets.slice(1).every(j=>j!==0));ko=true;rising||=m.gettingUp[0];assert.equal(m.ties[0],-1);assert.ok(m.ties.slice(1).every(j=>j!==0));}else if(ko){ready=true;break;}}assert.ok(tied&&ko&&rising&&ready);}finally{l.dispose();}});
+test('crowd hunt and clinch modes target player, exclusive pairs and active hits',()=>{const l=createCrowd(new T.Scene(),2,'all','classic',SKINS.map(s=>s.id),'clinch-attacker',{toughness:[5,1,1]});try{for(let i=0;i<180;i++){l.step();assert.ok(l.metrics().ties.every((j,i)=>j<0||l.metrics().ties[j]===i));}const m=l.metrics();assert.ok(m.activeTies>=1,JSON.stringify(m));assert.ok(m.targets.slice(1).every(t=>t===0));assert.ok(m.totalHits>0);assert.equal(m.recovering[0],false);}finally{l.dispose();}});
+test('AUD-R01 crowd KO releases ties, excludes downed target and retains exclusive pair ownership',()=>{const l=createCrowd(new T.Scene(),2,'all','classic',SKINS.map(s=>s.id),'clinch-attacker');try{let tied=false,ko=false,rising=false,ready=false;for(let n=0;n<600;n++){l.step();const m=l.metrics();assert.ok(m.ties.every((j,i)=>j<0||m.ties[j]===i));tied||=m.activeTies>=1;if(m.recovering[0]){if(ko)assert.ok(m.targets.slice(1).every(j=>j!==0));ko=true;rising||=m.gettingUp[0];assert.equal(m.ties[0],-1);assert.ok(m.ties.slice(1).every(j=>j!==0));}else if(ko){ready=true;break;}}assert.ok(tied&&ko&&rising&&ready);}finally{l.dispose();}});
 
 test('held straight punches reuse long-extension types, tap and modifiers retain existing action',()=>{
  for(const [a,s] of [['jab','leadExtended'],['cross','rearExtended']] as const){const x=new Actions();x.press(a);assert.equal(x.punch,a);const y=new Actions();y.press(a,'neutral',true);assert.equal(y.punch,s);assert.equal(contextualStrike(a,false,true,'neutral',true),a==='jab'?'leadElbow':'rearElbow');assert.equal(contextualStrike(a,true,false,'neutral',true),a==='jab'?'leadElbow':'rearElbow');assert.equal(contextualStrike(a,false,false,'up',true),a==='jab'?'leadLeap':'rearLeap');}
@@ -584,7 +584,7 @@ test('appearance switch preserves authoritative duel physics and action state',a
 for(const opponents of [2,20])test('appearance switch shares same renderer and preserves crowd state with '+opponents+' opponents',()=>{const l=createCrowd(new T.Scene(),opponents,'classic','classic',['classic'],'idle');try{l.step();const before=l.metrics();assert.ok(l.setVisualStyle('athletic'));const after=l.metrics();assert.equal(after.visualStyle,'athletic');assert.deepEqual(after.positions,before.positions);assert.deepEqual(after.allHealth,before.allHealth);assert.deepEqual(after.ties,before.ties);assert.deepEqual(after.action,before.action);assert.ok(l.setVisualStyle('arcade'));}finally{l.dispose();}});
 
 import {matchBackend,crowdBehaviorFor,supportedCrowdAI,CROWD_AI_OPTIONS} from './match-config';
-test('AUD-M01 canonical match routing preserves duel, diagnostic and crowd configurations',()=>{const base={count:1,allSkins:false,watch:false,teams:false,lives:0,arcadeReferee:false,ai:'idle',engine:'cannon'};assert.equal(matchBackend(base),'crowd');assert.equal(matchBackend(base,true),'duel');assert.equal(matchBackend({...base,engine:'rapier'}),'rapier');for(const n of [2,5,19,20])assert.equal(matchBackend({...base,count:n}),'crowd');for(const x of [{watch:true},{teams:true},{lives:3},{arcadeReferee:true},{allSkins:true},{ai:'nearest'},{ai:'hunt'}])assert.equal(matchBackend({...base,...x}),'crowd');assert.equal(matchBackend({...base,ai:'profile'}),'crowd');assert.equal(matchBackend({...base,ai:'profile'},true),'duel');assert.equal(crowdBehaviorFor('pressure'),'pressure');assert.equal(crowdBehaviorFor('retreat'),'hunt'/* mode removed: an old saved choice falls back */);assert.ok(!(CROWD_AI_OPTIONS as readonly string[]).includes('retreat'));assert.equal(crowdBehaviorFor('active'),'clinch');assert.equal(crowdBehaviorFor('profile'),'nearest');assert.equal(crowdBehaviorFor('seek'),'clinch');assert.equal(crowdBehaviorFor('ground-pound'),'ground-pound');assert.equal(supportedCrowdAI('vendor'),false);});
+test('AUD-M01 canonical match routing preserves duel, diagnostic and crowd configurations',()=>{const base={count:1,allSkins:false,watch:false,teams:false,lives:0,arcadeReferee:false,ai:'idle',engine:'cannon'};assert.equal(matchBackend(base),'crowd');assert.equal(matchBackend(base,true),'duel');assert.equal(matchBackend({...base,engine:'rapier'}),'rapier');for(const n of [2,5,19,20])assert.equal(matchBackend({...base,count:n}),'crowd');for(const x of [{watch:true},{teams:true},{lives:3},{arcadeReferee:true},{allSkins:true},{ai:'nearest'},{ai:'hunt'}])assert.equal(matchBackend({...base,...x}),'crowd');assert.equal(matchBackend({...base,ai:'profile'}),'crowd');assert.equal(matchBackend({...base,ai:'profile'},true),'duel');assert.equal(crowdBehaviorFor('pressure'),'pressure');assert.equal(crowdBehaviorFor('retreat'),'hunt'/* mode removed: an old saved choice falls back */);assert.ok(!(CROWD_AI_OPTIONS as readonly string[]).includes('retreat'));assert.equal(crowdBehaviorFor('active'),'clinch-attacker');assert.equal(crowdBehaviorFor('profile'),'nearest');assert.equal(crowdBehaviorFor('seek'),'clinch-attacker');assert.equal(crowdBehaviorFor('ground-pound'),'ground-pound');assert.equal(supportedCrowdAI('vendor'),false);});
 test('AUD-C01 exact common attack identifiers and buffering survive 1v1 and 1v2/1v20 adapters',async()=>{const labs=[await createLab('cannon'),createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle'),createCrowd(new T.Scene(),2,'classic','classic',['classic'],'idle'),createCrowd(new T.Scene(),20,'classic','classic',['classic'],'idle')];try{for(const l of labs){l.action('jab');l.action('cross');const a=l.metrics().action;assert.equal(a.punch,'jab');assert.equal(a.queued,'cross');assert.equal(a.count,1);}}finally{labs.forEach(l=>l.dispose());}});
 
 import {combatMovement,groundScreenMovement} from './camera';
@@ -1388,7 +1388,7 @@ test('MAT-001/VOL-004 grappling skin stays above the mat and a third fighter sta
  const inside=(p:any,v:T.Vector3)=>{let d=0;for(const t of TORSO_PARTS)d=Math.max(d,ellipsoidDepth(p,t,v,0).depth);for(const n of LIMB_PARTS){const c=capsule(p,n),ab=c.b.clone().sub(c.a),t=ab.lengthSq()<1e-9?0:T.MathUtils.clamp(v.clone().sub(c.a).dot(ab)/ab.lengthSq(),0,1);d=Math.max(d,c.r-v.distanceTo(c.a.clone().addScaledVector(ab,t)));}return d;};
  const me=await load('Model A · Hadxian'),opp=await load('Model A');const bad:string[]=[];
  for(const n of [1,2])for(const [st,adv,sd,onTop] of [[4,'knee-on-belly',1,false],[4,'knee-on-belly',-1,false],[4,'mount',1,false],[0,undefined,1,false],[0,undefined,-1,true],[4,'knee-on-belly',1,true],[1,undefined,1,false],[5,undefined,1,false]] as [number,string|undefined,number,boolean][]){
-  const l:any=createCrowd(new T.Scene(),n,'classic','classic',['classic'],'profile');try{const F=l.avatarFighters();
+  const l:any=createCrowd(new T.Scene(),n,'classic','classic',['classic'],'nearest' as any);try{const F=l.avatarFighters();
    const ents=F.map((f:any,i:number)=>f?.meshGroup?attachAvatar(f,i===0?me:opp,i===0?'likeness':'skeleton'):null);
    for(let i=0;i<30;i++)l.step();l.debugGround(st,adv,sd,onTop);let mat=0,third=0,samples=0;
    for(let k=0;k<110;k++){l.step();if(k<70||k%10)continue;l.sync();if(!l.metrics().grapple?.active)continue;samples++;
@@ -1426,6 +1426,18 @@ test('CLN-004 a mostly sideways stick in a clinch pulls straight away instead of
 
 // GRP-021/022/023 (owner review 2026-12-28): mount punches and elbows land, and the bottom fighter's
 // hands are up in front, as a shield in mount and framing in knee on belly.
+test('RBL-001/002 in the rear body lock you walk the opponent around with the stick, a clinch tap turns into the close clinch, and up still steps back',()=>{
+ const l:any=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{for(let i=0;i<30;i++)l.step();assert.ok(l.debugGround(3,undefined,1,true,{x:0,z:0}));for(let i=0;i<40;i++)l.step();
+  assert.equal(l.metrics().grapple.stage,'rear-body-lock');const before=l.position(0).clone(),opp=l.position(1).clone();
+  for(let i=0;i<90;i++)l.step({x:1,z:0});
+  const moved=l.position(0).clone().sub(before),dragged=l.position(1).clone().sub(opp);
+  assert.ok(moved.x>.35,'walked the stick way: '+moved.x.toFixed(2));assert.ok(dragged.x>.35,'took the opponent along: '+dragged.x.toFixed(2));assert.equal(l.metrics().grapple.stage,'rear-body-lock','still holding the back');
+  l.action('clinch');for(let i=0;i<10;i++)l.step();assert.ok(!l.metrics().grapple?.active,'let go of the waist');assert.equal(l.isClinch(),true,'into the close standing clinch');
+ }finally{l.dispose();}
+ const u:any=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{for(let i=0;i<30;i++)u.step();u.debugGround(3,undefined,1,true,{x:0,z:0});for(let i=0;i<40;i++)u.step();
+  for(let i=0;i<120&&u.metrics().grapple?.active;i++)u.step({x:0,z:-1},undefined,.6,'up');assert.ok(!u.metrics().grapple?.active,'up still steps back to standing');
+ }finally{u.dispose();}
+});
 test('KO-002 a knockdown at the fence lands, lies and gets up inside the cage, at every fighter count, with no jump when he stands',()=>{
  for(const n of [1,2,3]){const l:any=createCrowd(new T.Scene(),n,'classic','classic',['classic'],'idle',{referee:true});try{const lim=l.metrics().arenaRadius,fence=lim+.196;for(let i=0;i<20;i++)l.step();
   for(let k=0;k<8;k++)for(const turn of [0,Math.PI/2,Math.PI]){const id=k%(n+1),a=k*Math.PI/4,p={x:Math.cos(a)*(lim-.3),z:Math.sin(a)*(lim-.3)};
@@ -1558,8 +1570,8 @@ test('DEF-006 AI fighters defend in every mode, as often as their style guard sa
 });
 test('DEF-007 opponent modes that override the style set their own guard level; style modes keep each fighter\'s guard',()=>{
  assert.equal(aiGuardChance('idle',.6),0);assert.equal(aiGuardChance('defensive',.2),1);assert.equal(aiGuardChance('nearest',.52),.52);assert.equal(aiGuardChance('hunt',.65),MODE_STYLES.hunt.guard/* MODE-003: Approach + strike gives everyone one style */);
- assert.ok(aiGuardChance('clinch',0)>aiGuardChance('pressure',1),'covering on the way in defends more than walking through');
- for(const m of ['clinch','grappler','clinch-attacker','ground-pound','pressure','hunt'])assert.ok(aiGuardChance(m,0)>0&&aiGuardChance(m,0)<1,m);
+ assert.ok(aiGuardChance('grappler',0)>aiGuardChance('pressure',1),'covering on the way in defends more than walking through');
+ for(const m of ['grappler','clinch-attacker','ground-pound','pressure','hunt'])assert.ok(aiGuardChance(m,0)>0&&aiGuardChance(m,0)<1,m);
  const l=createCrowd(new T.Scene(),3,'all','classic',SKINS.map(s=>s.id),'pressure');try{const f=l.metrics().defense.fighters;assert.ok(f.slice(1).every(x=>x.guard===aiGuardChance('pressure',0)),JSON.stringify(f));l.setMode('nearest');assert.ok(l.metrics().defense.fighters.slice(1).every(x=>x.guard===x.styleGuard));}finally{l.dispose();}
 });
 test('DEF-008 the upper diagonal away from the opponent defends while standing; straight up and the upper diagonal toward keep their jobs',async()=>{
@@ -1571,6 +1583,12 @@ test('DEF-008 the upper diagonal away from the opponent defends while standing; 
   assert.equal(standingGesture(-toward*.6,.6,toward),'guard','lower diagonals still guard');assert.equal(standingGesture(-toward*.9,0,toward),'neutral','straight back still walks away');}
  assert.equal(stickGesture(-.7,-.7),'neutral','clinch and ground keep the old stick');
  const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{l.step({x:-.7,z:-.7},'idle',.6,standingGesture(-.7,-.7,1));assert.ok(l.metrics().guarding);}finally{l.dispose();}
+});
+test('LOOK-005 three lives is the default and Teams sits at the top of the Fighters list',()=>{
+ const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+ const lives=/<select id="matchLives">(.*?)<\/select>/s.exec(html)![1];assert.match(lives,/<option value="3" selected>3 lives<\/option>/);assert.doesNotMatch(lives,/value="0" selected/);
+ const panel=/<dialog id="countPanel"[^>]*>(.*?)<\/dialog>/s.exec(html)![1];assert.ok(panel.indexOf('id="matchTeams"')>=0&&panel.indexOf('id="matchTeams"')<panel.indexOf('id="countRows"'),'Teams above the sizes');
+ assert.equal(html.split('id="matchTeams"').length,2,'one Teams checkbox');
 });
 
 // GAI-001 (owner 2026-12-28): computer fighters on the ground mix their choices, so fights reach every position.
@@ -1595,7 +1613,7 @@ test('GAI-001/CLN-005 computer fights reach every ground position; the old fixed
 
 // MODE-001/002 (owner 2026-12-28): every opponent mode applies to every computer fighter at any fighter count, Teams on or off.
 test('MODE-001/002 every mode at every fighter count: no teammate targets, clinch modes spread, grapplers take each other down',()=>{
- const modes=['hunt','nearest','clinch','pressure','defensive','grappler','clinch-attacker','ground-pound','idle'] as const;const bad:string[]=[];
+ const modes=['hunt','nearest','pressure','defensive','grappler','clinch-attacker','ground-pound','idle'] as const;const bad:string[]=[];
  for(const mode of modes)for(const teams of [false,true])for(const count of [1,3,6,10]){
   const n=count+1,l:any=createCrowd(new T.Scene(),count,'all','classic',SKINS.map(s=>s.id),mode,{teams,referee:false,toughness:Array(n).fill(6)});try{
    const tied=Array(n).fill(false),moved=Array(n).fill(0);let prev=l.metrics().positions;
@@ -1605,7 +1623,7 @@ test('MODE-001/002 every mode at every fighter count: no teammate targets, clinc
    if(mode==='idle'){if(ai.some(i=>moved[i]>.5))bad.push(name+': a passive fighter walked');continue;}
    if(ai.some(i=>moved[i]<.3&&!tied[i]))bad.push(name+': a computer fighter never moved');
    // clinch modes: all but at most one computer fighter (odd one out) get into a tie
-   if(['clinch','pressure','grappler','clinch-attacker','ground-pound'].includes(mode)&&ai.filter(i=>!tied[i]).length>1)bad.push(name+': '+ai.filter(i=>!tied[i]).length+' computer fighters never clinched');
+   if(['pressure','grappler','clinch-attacker','ground-pound'].includes(mode)&&ai.filter(i=>!tied[i]).length>1)bad.push(name+': '+ai.filter(i=>!tied[i]).length+' computer fighters never clinched');
    if(['grappler','ground-pound'].includes(mode)&&count>=6&&m.arenaEvents.takedowns<2)bad.push(name+': only '+m.arenaEvents.takedowns+' takedowns');
   }finally{l.dispose();}
  }
@@ -1631,8 +1649,8 @@ test('TEAM-001/002 Teams unticked by default and team numbers follow the team as
 import {opponentGuide} from './opponent-guide';
 test('GUIDE-001 every Opponent choice explains itself; MODE-003 only free-for-all uses skin styles',()=>{
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8'),sel=html.slice(html.indexOf('<select id="ai">'),html.indexOf('</select>',html.indexOf('<select id="ai">')));
- const values=[...sel.matchAll(/value="([^"]+)"/g)].map(m=>m[1]);assert.ok(values.length>=12);for(const v of values)assert.ok(opponentGuide(v).length>40,'no description for '+v);
- assert.match(html,/id="aiInfo"/);assert.match(opponentGuide('nearest'),/own skin/);assert.match(opponentGuide('hunt'),/whatever its skin/);
+ const values=[...sel.matchAll(/value="([^"]+)"/g)].map(m=>m[1]);assert.ok(values.length>=9);for(const v of values)assert.ok(opponentGuide(v).length>40,'no description for '+v);
+ assert.match(html,/id="aiInfo"/);assert.match(opponentGuide('nearest'),/own character/);assert.match(opponentGuide('hunt'),/whatever its skin/);
  const src=readFileSync(new URL('./crowd.ts',import.meta.url),'utf8');assert.match(src,/const styleOf=\(i:number\)=>mode==='nearest'\?profiles\[i\]:MODE_STYLES\[mode\]\?\?PROFILES\.classic/);
  assert.doesNotMatch(src,/profiles\[\w+\]\.(shot|clinch|strike|range|body|exit|groundStrike)/,'behaviour reads styles through styleOf only');
 });
@@ -1651,9 +1669,47 @@ test('CAM-006 ground Fighter POV eye sits in front of the own head along the vie
  const v=fighterEyeView({position:head,rotation:down,fallback:new T.Vector3(-1,0,0),target:new T.Vector3(-.9,.35,0)});
  assert.ok(v.eye.clone().sub(head).dot(v.direction)>=.165,JSON.stringify(v));
 });
-test('GUIDE-002 Opponent menu starts Passive, Defensive / evasive, Grappler, Ground and pound (owner order)',()=>{
+test('GUIDE-002 Opponent menu follows the owner order; Approach + clinch and Active clinch are gone',()=>{
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8'),sel=html.slice(html.indexOf('<select id="ai">'),html.indexOf('</select>',html.indexOf('<select id="ai">')));
- assert.deepEqual([...sel.matchAll(/value="([^"]+)"/g)].map(m=>m[1]).slice(0,4),['idle','defensive','grappler','ground-pound']);
+ const v=[...sel.matchAll(/value="([^"]+)"/g)].map(m=>m[1]);assert.deepEqual(v,['idle','defensive','grappler','ground-pound','clinch-attacker','hunt','pressure','nearest','refhunt']);assert.ok(sel.includes('<option value="nearest">Characters Default style</option>'));
+ assert.ok(!v.includes('seek')&&!v.includes('active'));assert.equal(crowdBehaviorFor('seek'),'clinch-attacker');
+});
+test('CLN-006 Clinch attacker drives the pair in spells and still never shoots',()=>{
+ const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'clinch-attacker',{toughness:[20,20]});try{let tied=0,moved=0,prev:number[]|null=null;for(let k=0;k<30*20;k++){l.step();const m=l.metrics();if(m.ties[0]>=0){tied++;const mid=[(m.positions[0][0]+m.positions[1][0])/2,(m.positions[0][2]+m.positions[1][2])/2];if(prev)moved+=Math.hypot(mid[0]-prev[0],mid[1]-prev[1]);prev=mid;}else prev=null;}
+  assert.ok(tied>30*5,'clinched');assert.ok(moved>.8,'the pair moved around in the clinch: '+moved.toFixed(2));assert.equal(l.metrics().arenaEvents.takedowns,0);}finally{l.dispose();}
+});
+
+// BRAIN-001 (owner 2026-12-28): every character fights with one full fighter brain tuned to its style (STYLE-BRAINS.md).
+import {FighterBrain,STYLE_BRAINS,bandOf} from './fighter-brain';
+test('BRAIN-001 style brains keep their ranges, pick their own strikes and back off when hurt',()=>{
+ const KICK=/Kick|Knee|teep/i;const run=(style:string,gap:number,tied:boolean,life=1,seed=7)=>{const b=new FighterBrain(STYLE_BRAINS[style],new GroundRandom(seed));const out:any={strikes:{} as Record<string,number>,along:0,states:{} as Record<string,number>,knee:0,shoot:0};
+  for(let n=0;n<900;n++){const o=b.step({gap,tied,close:gap<.9,canStrike:n%6===0,opponentStriking:false,opponentStruckAt:-9,now:n/30,ownLife:life,opponentLife:1,atFence:false});
+   if(o.strike)out.strikes[o.strike]=(out.strikes[o.strike]??0)+1;out.along+=o.along;out.states[o.state]=(out.states[o.state]??0)+1;if(tied&&o.strike&&/Knee/i.test(o.strike))out.knee++;if(o.shoot)out.shoot++;}return out;};
+ for(const gap of [1.8,1.5,1.15,.95]){const s=run('boxer',gap,false);assert.ok(!Object.keys(s.strikes).some(k=>KICK.test(k)),'boxer kicked at '+gap+': '+JSON.stringify(s.strikes));}
+ assert.equal(bandOf(1.5,false),'kicking');assert.equal(bandOf(.9,true),'clinch');
+ // kicking range: a kickboxer holds it (little forward drive), a boxer walks in to boxing range
+ assert.ok(run('kickboxer',1.5,false).along<run('boxer',1.5,false).along,'kickboxer stays at kicking range longer than a boxer');
+ const kb=run('kickboxer',1.5,false);assert.ok(Object.keys(kb.strikes).some(k=>/Kick/.test(k)),'kickboxer kicks at range');
+ // put a kickboxer in the clinch and it knees; Muay Thai knees more
+ const kbClinch=STYLE_BRAINS.kickboxer.clinch.find(([m])=>m==='knee')?.[1]??0;assert.ok(kbClinch>0);
+ assert.ok((STYLE_BRAINS['muay-thai'].clinch.find(([m])=>m==='knee')?.[1]??0)>=kbClinch);
+ // grapplers tie up and shoot; strikers mostly do not
+ for(const g of ['wrestler','bjj','chinstrap'])assert.ok(STYLE_BRAINS[g].tie>STYLE_BRAINS.boxer.tie&&STYLE_BRAINS[g].shoot>STYLE_BRAINS.boxer.shoot,g);
+ assert.equal(STYLE_BRAINS.boxer.shoot,0);
+ // Balanced MMA (owner): striking, clinching and wrestling roughly evenly spread
+ const c=STYLE_BRAINS.classic;const w=Object.fromEntries(c.clinch);assert.ok(c.tie>.2&&c.shoot>.2);for(const k of ['knee','elbow','punch','drive'])assert.ok(w[k]>0,k);
+ // low life: backs off and circles instead of pressing (no stamina in this game, owner)
+ const hurt=run('undercut',1.15,false,.12),fresh=run('undercut',1.15,false,1);assert.ok((hurt.states.recover??0)>300,'hurt fighter recovers');assert.ok(hurt.along<fresh.along);
+ // seeded: the same seed gives the same fight
+ assert.deepEqual(run('classic',1.15,false,1,3),run('classic',1.15,false,1,3));
+});
+
+// CLN-007 (owner 2026-12-28, every mode at every count): two computer fighters in a clinch never freeze pushing into each other or into the fence.
+test('CLN-007 computer clinch pairs travel instead of freezing, in big team fights',()=>{
+ for(const mode of ['clinch-attacker','pressure'] as const){const n=11,l:any=createCrowd(new T.Scene(),10,'all','classic',SKINS.map(s=>s.id),mode,{teams:true,referee:false,toughness:Array(n).fill(6)});
+  try{const p0=l.metrics().positions.map((p:number[])=>p.slice());for(let k=0;k<300;k++)l.step();const m=l.metrics();let frozen=0;
+   for(let i=1;i<n;i++){const p=m.positions[i];if(m.ties[i]>=0&&Math.hypot(p[0]-p0[i][0],p[2]-p0[i][2])<.15)frozen++;}
+   assert.ok(frozen<=1,mode+': '+frozen+' clinched fighters never moved');assert.ok(m.overlapAlarm.worst.depth<.10,mode+' bodies sink '+m.overlapAlarm.worst.depth);}finally{l.dispose();}}
 });
 test('DEF-009 boxers and counter strikers defend more often than wrestlers',()=>{assert.ok(PROFILES.boxer.guard>=.7&&PROFILES.topknot.guard>=.7);assert.ok(PROFILES.wrestler.guard<PROFILES.boxer.guard-.25);assert.equal(aiGuardChance('nearest',PROFILES.wrestler.guard),PROFILES.wrestler.guard);});
 // STANCE-001..003 and MENU-001: southpaw stance and the combined knob menu.

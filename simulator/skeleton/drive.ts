@@ -331,8 +331,8 @@ export function driveFromSegments(rig:HumanoidRig,pose:SegmentPose,options:Drive
    report.ankleError[k]=solveLimb(rig,P('UpperLeg'),P('UpperLegTwist'),P('LowerLeg'),P('LowerLegTwist'),P('Foot'),ankle,best.pole).error;}}
   // GRP-010: a knee never sinks into the mat. If the solve put it below the
   // floor, turn the bend about the hip-to-ankle line until the knee clears it.
-  {const fl=(options.floorY??0)+.07,kp=rig.position[P('LowerLeg')];if(options.toeContact!==false&&!options.followBlocks&&kp.y<fl){const hp=rig.position[P('UpperLeg')].clone(),ax=ankle.clone().sub(hp);if(ax.lengthSq()>1e-6){ax.normalize();const mid=hp.clone().addScaledVector(ax,kp.clone().sub(hp).dot(ax)),arm=kp.clone().sub(mid);let best:T.Vector3|null=null;
-   for(const deg of [20,-20,40,-40,60,-60,80,-80,100,-100]){const c=mid.clone().add(arm.clone().applyAxisAngle(ax,deg*Math.PI/180));if(c.y>=fl){best=c;break;}}
+  /* MAT-005: on the ground (followBlocks) too, a skin knee pushed under the mat mid-move (the skin leg is longer than the block leg, so it overshoots the block knee) turns up off the mat, by at most 60 degrees so it stays by the block knee. */{const fl=(options.floorY??0)+(options.followBlocks?.05:.07),kp=rig.position[P('LowerLeg')];if(options.toeContact!==false&&kp.y<fl){const hp=rig.position[P('UpperLeg')].clone(),ax=ankle.clone().sub(hp);if(ax.lengthSq()>1e-6){ax.normalize();const mid=hp.clone().addScaledVector(ax,kp.clone().sub(hp).dot(ax)),arm=kp.clone().sub(mid);let best:T.Vector3|null=null;
+   for(const deg of options.followBlocks?[15,-15,30,-30,45,-45,60,-60]:[20,-20,40,-40,60,-60,80,-80,100,-100]){const c=mid.clone().add(arm.clone().applyAxisAngle(ax,deg*Math.PI/180));if(c.y>=fl){best=c;break;}}
    if(best)report.ankleError[k]=solveLimb(rig,P('UpperLeg'),P('UpperLegTwist'),P('LowerLeg'),P('LowerLegTwist'),P('Foot'),ankle,best).error;}}}
   // MAT-001: when the leg can't reach its block ankle (joint limits, a shorter
   // leg), the solve can leave the foot under the mat. Swing the whole leg up
