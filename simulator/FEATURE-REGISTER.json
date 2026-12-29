@@ -4272,6 +4272,37 @@
     "rapier-diagnostic": "not certified",
     "physical-mobile": "browser-test MENU-001 step (phone viewport)"
    }
+  },
+  {
+   "id": "A11",
+   "domain": "AI",
+   "title": "Reversals from every ground position and getting up when left alone",
+   "duel": "N",
+   "crowd": "P",
+   "priority": "P0",
+   "files": [
+    "grapple.ts",
+    "crowd.ts",
+    "lab.test.ts"
+   ],
+   "acceptance": "Owner direction 2026-12-29. REV-001: the bottom fighter can reverse every ground position: half guard and knee on belly sweeps land on top in half guard; the mount upa lands in the guard and passes to half guard (no full guard pose yet, so the pass is immediate); turning in from back control lands on top in half guard; the turtle switch ends on top of a turtle; the switch from one knee and the standing switch take the back in the rear body lock. GU-001: a fighter left alone on the mat (the top fighter neither holds down nor strikes for 3 s) gets up on his own, in every mode.",
+   "verification": "Local lab tests GAI-001, GAI-001/CLN-005, MODE-001/002, EVA-001, TEAM-001/002, GUIDE-001 plus the existing MAT-001/VOL-004 and VOL-002 skin and overlap tests; headless tallies of 20-fighter and 1 v 1 crowd fights.",
+   "evidence": "ground-ai.ts; opponent-guide.ts; lab.test.ts GAI-001 MODE-001 EVA-001 TEAM-001 GUIDE-001; owner messages 2026-12-28",
+   "modeEvidence": {
+    "duel-1v1": "not certified",
+    "crowd-1v1": "Local only 2026-12-28: computer 1 v 1 reaches takedowns and ground positions headless.",
+    "crowd-1v2": "Local only: mode check 1 v 1 to 1 v 10, Teams on and off.",
+    "teams-3v3": "not certified",
+    "teams-10v10": "not certified",
+    "crowd-1v20": "Local only: 20-fighter tally reaches every ground position.",
+    "watch": "not certified",
+    "lives/chaos": "not certified",
+    "training": "not certified",
+    "avatar001": "not certified",
+    "rapier-diagnostic": "not certified",
+    "physical-mobile": "not certified"
+   },
+   "reviewNotes": []
   }
  ],
  "sourceCatalog": {
@@ -4854,7 +4885,7 @@
    "AUD-S10 guard requires swept geometric interception before body contact",
    "AUD-K01 crowd manual clinch uses shared entry state and range-gated release",
    "AUD-G07 reversal pilot takes two uninterrupted seconds despite top strikes, cancels on top up, swaps roles once",
-   "AUD-G08 reversal landings use existing positions; mount does not fake full guard",
+   "AUD-G08 reversal landings use existing positions; the mount upa passes the guard to half guard",
    "AUD-G07 live duel reversal flips top and preserves health while transitioning",
    "AUD-G07 live crowd reversal from bottom reserves pair and swaps actual actor IDs",
    "AUD-S08 reference strike lanes are identical across pose and body adapters",
@@ -4942,7 +4973,8 @@
    "DEF-009 boxers and counter strikers defend more often than wrestlers",
    "STANCE-001 everyone starts orthodox; the player can switch to southpaw and the lead hand changes",
    "STANCE-002 computer fighters switch stance when it suits them, switch hitters more than grapplers, never mid-exchange",
-   "MENU-001 a grip picked from the knob menu on the ground is kept for the next clinch"
+   "MENU-001 a grip picked from the knob menu on the ground is kept for the next clinch",
+   "REV-001 every ground position has a reversal; GU-001 a fighter left alone on the mat gets up"
   ],
   "assetTestNames": [
    "all 17 registered CC0 clips match source manifest and contain humanoid animation"
