@@ -25,7 +25,7 @@ jobs:
       - name: Checkout pinned original Vanguard game asset
         uses: actions/checkout@v4
         with:
-          ref: 332af7a83bd0bf45a7e2dc7f50772eb31f80d6f0
+          ref: dbaa0ebaaac11e283286da0e687c0ab2ba3b2274
           path: vanguard-source
           persist-credentials: false
           sparse-checkout: character-library/characters/vanguard/models
