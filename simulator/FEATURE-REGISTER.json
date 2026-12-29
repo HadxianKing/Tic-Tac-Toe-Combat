@@ -4174,6 +4174,46 @@
     "physical-mobile": "not certified"
    },
    "reviewNotes": []
+  },
+  {
+   "id": "A10",
+   "domain": "AI",
+   "title": "Style fighter brains and Characters Default style",
+   "duel": "N",
+   "crowd": "P",
+   "priority": "P0",
+   "files": [
+    "fighter-brain.ts",
+    "STYLE-BRAINS.md",
+    "crowd.ts",
+    "main.ts",
+    "index.html",
+    "match-config.ts",
+    "opponent-guide.ts",
+    "profiles.ts",
+    "defense-brain.ts",
+    "browser-test.mjs",
+    "skeleton/drive.ts",
+    "lab.test.ts"
+   ],
+   "acceptance": "Owner direction 2026-12-28. BRAIN-001: every character fights with one full fighter brain built from the vendored RFC FighterAI decision model (MIT): strikes picked by distance (outside, kicking, boxing, pocket, clinch), distance kept per style, counters, an angle out after striking, swarming a hurt opponent and backing off to circle when its own life is low (the game has no stamina). Each of the 10 styles is tuned from STYLE-BRAINS.md: boxers never kick, kickboxers hold kicking range and knee in the clinch, grapplers tie up and shoot, Balanced MMA mixes striking, clinching and wrestling evenly. MODE-004: MMA, Fight nearest and the RFC demo opponent are one choice, Characters Default style; Teams decides who fights whom. CLN-006: Approach + clinch and Active clinch folded into Clinch attacker, which drives the opponent in spells. GUIDE-002: Opponent menu in the owner's order. MAT-005: a skin knee pushed under the mat mid-move turns up. CLN-007: two computer fighters in a clinch no longer freeze pushing into each other or into the fence: one drives, the other moves with it, and a pair at the fence travels along it.",
+   "verification": "Local lab tests GAI-001, GAI-001/CLN-005, MODE-001/002, EVA-001, TEAM-001/002, GUIDE-001 plus the existing MAT-001/VOL-004 and VOL-002 skin and overlap tests; headless tallies of 20-fighter and 1 v 1 crowd fights.",
+   "evidence": "ground-ai.ts; opponent-guide.ts; lab.test.ts GAI-001 MODE-001 EVA-001 TEAM-001 GUIDE-001; owner messages 2026-12-28",
+   "modeEvidence": {
+    "duel-1v1": "not certified",
+    "crowd-1v1": "Local only 2026-12-28: computer 1 v 1 reaches takedowns and ground positions headless.",
+    "crowd-1v2": "Local only: mode check 1 v 1 to 1 v 10, Teams on and off.",
+    "teams-3v3": "not certified",
+    "teams-10v10": "not certified",
+    "crowd-1v20": "Local only: 20-fighter tally reaches every ground position.",
+    "watch": "not certified",
+    "lives/chaos": "not certified",
+    "training": "not certified",
+    "avatar001": "not certified",
+    "rapier-diagnostic": "not certified",
+    "physical-mobile": "not certified"
+   },
+   "reviewNotes": []
   }
  ],
  "sourceCatalog": {
@@ -4344,15 +4384,11 @@
      "defensive",
      "grappler",
      "ground-pound",
-     "profile",
      "clinch-attacker",
-     "pressure",
      "hunt",
+     "pressure",
      "nearest",
-     "refhunt",
-     "active",
-     "seek",
-     "vendor"
+     "refhunt"
     ]
    },
    {
@@ -4528,7 +4564,9 @@
    "./core",
    "./defense-brain",
    "./defense-pose",
+   "./fighter-brain",
    "./ground-ai",
+   "./looks",
    "./referee-blast",
    "./roster",
    "./skeleton/humanoid"
@@ -4838,7 +4876,10 @@
    "GUIDE-001 every Opponent choice explains itself; MODE-003 only free-for-all uses skin styles",
    "CAM-005 ground Fighter POV eye stays outside the opponent torso and head",
    "CAM-006 ground Fighter POV eye sits in front of the own head along the view",
-   "GUIDE-002 Opponent menu starts Passive, Defensive / evasive, Grappler, Ground and pound (owner order)",
+   "GUIDE-002 Opponent menu follows the owner order; Approach + clinch and Active clinch are gone",
+   "CLN-006 Clinch attacker drives the pair in spells and still never shoots",
+   "BRAIN-001 style brains keep their ranges, pick their own strikes and back off when hurt",
+   "CLN-007 computer clinch pairs travel instead of freezing, in big team fights",
    "DEF-009 boxers and counter strikers defend more often than wrestlers"
   ],
   "assetTestNames": [
