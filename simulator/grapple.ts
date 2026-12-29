@@ -44,6 +44,7 @@ export class Grapple {
   // sequence: knee on belly or mount to half guard, back control to turtle, turtle or one
   // knee back to the rear body lock, the rear body lock back to the standing clinch, and
   // from half guard he stands up and leaves the bottom fighter on the mat.
+  if(t.release&&this.stage===3&&this.transition>=1){this.regress=0;this.last='Turn into close clinch';this.reset();return true;}
   if(t.up&&!t.striking&&this.transition>=1){this.regress+=dt;if(this.regress>=REGRESS_SECONDS-1e-8){this.regress=0;const s=this.stage;
    if(s===4){this.move(0);this.last='Back to half guard';return false;}if(s===5){this.move(1);this.last='Back to turtle';return false;}
    if(s===1||s===2){this.move(3);this.last='Back to the rear body lock';return false;}

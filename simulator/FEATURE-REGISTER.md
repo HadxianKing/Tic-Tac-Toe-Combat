@@ -312,7 +312,6 @@ These identifiers are present in source, not proof of actual contact, animation,
 | `customBeard` | CLEAN_SHAVEN, LEAN_GOATEE, TRIMMED_GOATEE, RUGGED_TRIMMED, FULL_GINGER_BEARD, DAGESTANI_CHINSTRAP, MUSTACHE_STUBBLE, SAMURAI_TUFT |
 | `motionSelect` | Generated at runtime |
 | `speed` | 1, .5, .25 |
-| `pose` | ready, guard, reach |
 
 ### Code dependency and adapter inventory
 
@@ -333,7 +332,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (218 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (219 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -529,6 +528,7 @@ Source-derived literal-name extraction (218 simulator literals, 1 asset literals
 - MAT-001/VOL-004 grappling skin stays above the mat and a third fighter stays out of the pair
 - CLN-004 clinch stick side follows the live camera with a small dead band
 - CLN-004 a mostly sideways stick in a clinch pulls straight away instead of circling
+- RBL-001/002 in the rear body lock you walk the opponent around with the stick, a clinch tap turns into the close clinch, and up still steps back
 - KO-002 a knockdown at the fence lands, lies and gets up inside the cage, at every fighter count, with no jump when he stands
 - REF-003 the referee fades when he fills the view, as in Fighter POV from under mount, and stays solid off to the side
 - GRP-021 mount punches and elbows land, and the bottom fighter keeps his hands up in front
