@@ -105,6 +105,9 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-91 | Defense | Boxers and counter strikers defend most often, wrestlers seldom (they take a shot instead) | lab:DEF-009 boxers and counter strikers defend more often than wrestlers |
 | PF-97 | Fight | Clinch attacker drives the opponent around the cage in spells and strikes in between; the Opponent menu runs Passive, Defensive / evasive, Grappler, Ground and pound, Clinch attacker, Approach + strike, Pressure test, Characters Default style, Get the referee | lab:CLN-006; lab:GUIDE-002 |
 | PF-98 | Fight | Characters Default style: every opponent fights with its own style's brain, picking strikes, clinches and takedowns by distance and backing off when hurt; Teams decides who fights whom | lab:BRAIN-001 style brains keep their ranges; lab:GUIDE-002 |
+| PF-99 | Stance | Everyone starts orthodox; the player switches to southpaw or back from the knob menu, and the lead hand and leg change with it | lab:STANCE-001 everyone starts orthodox; browser:STANCE-001: standing, the knob menu opens on Standing |
+| PF-100 | Stance | Computer fighters switch stance mid-fight when it suits them, switch hitters more than grapplers, never mid-exchange | lab:STANCE-002 computer fighters switch stance when it suits them |
+| PF-101 | Controls | One knob menu with Standing, Clinch and Ground tabs; it opens on the section for where you are and you can change the others from there | ui:menuStand; ui:menuClinch; ui:menuGround; browser:MENU-001; lab:MENU-001 a grip picked from the knob menu on the ground is kept |
 
 ## Retired on purpose
 

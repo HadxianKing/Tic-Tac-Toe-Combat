@@ -51,6 +51,7 @@ jobs:
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           npx playwright-core install ffmpeg
           node defense-record.mjs
+          npm run test:browser
       - name: Save to the evidence branch
         run: |
           src="$(pwd)/avatar-evidence/defense-record"

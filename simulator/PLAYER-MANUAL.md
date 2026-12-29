@@ -115,3 +115,11 @@ defenses can fail like yours.
 The upper diagonal away from the opponent (up and back at 45 degrees) now defends too while
 standing free. Straight up still circles, and up toward the opponent still picks upward attacks.
 In a clinch or on the ground the stick works as before.
+
+## Stance and the knob menu (2026-12-28)
+
+Everyone starts orthodox. Triple tap the knob to open the menu: standing it opens on Standing,
+where Jab picks orthodox and Cross picks southpaw; in a clinch it opens on Clinch (grips) and on the
+ground on Ground (positions). The tabs above the buttons switch sections, so you can set your grip
+or ground position from anywhere. Computer fighters switch stance during a fight when it suits their
+style. See STANCE-AND-MENU.md.
