@@ -129,7 +129,7 @@
     },
     {
       "path": "browser-test.mjs",
-      "blob": "c03849f0f906ce602c2d2890fa50d56540a644d4",
+      "blob": "c95843466603cd861008e562e68873c6bed108d2",
       "features": [
         "Q01",
         "Q06",
@@ -580,7 +580,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "1a31d9f3db5daca5228d778c2b494608aa1527fa",
+      "blob": "f2014443d631d22f11ae708e5f9b9bc208b83e37",
       "features": [
         "A03",
         "A05",

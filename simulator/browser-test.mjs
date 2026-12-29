@@ -64,9 +64,12 @@ try{
   await knob(1);await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.clinchRange==='extended'&&!window.__TTTC_STATE__().metrics.action.extending,{},{timeout:20000});assert.equal((await state()).metrics.action.mode,'clinch');await knob(1);await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.mode==='free',{},{timeout:15000});await page.waitForFunction(()=>document.querySelector('#clinch').textContent==='Clinch');
   // MENU-001 / STANCE-001: standing, the knob menu opens on Standing (stance); the tabs switch to Clinch and Ground and back.
   await knob(3);await page.waitForFunction(()=>document.querySelector('#clinch').textContent==='Stance'&&!document.querySelector('#menuTabs').hidden);
-  await page.locator('#cross').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.stance[0]==='SOUTHPAW');
-  await knob(3);await page.waitForFunction(()=>document.querySelector('#clinch').textContent==='Stance');await page.locator('#menuGround').tap();await page.waitForFunction(()=>document.querySelector('#clinch').textContent==='Ground mode');
-  await page.locator('#menuClinch').tap();await page.waitForFunction(()=>document.querySelector('#clinch').textContent==='Grip mode');await page.locator('#menuStand').tap();await page.locator('#jab').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.stance[0]==='ORTHODOX'&&document.querySelector('#menuTabs').hidden);
+  if((await state()).metrics.stance){await page.locator('#cross').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.stance[0]==='SOUTHPAW');await knob(3);await page.waitForFunction(()=>document.querySelector('#clinch').textContent==='Stance');}
+  else assert.ok(await page.locator('#cross').isDisabled(),'stance needs the unified engine; the legacy duel shows it disabled');
+  await page.locator('#menuGround').tap();await page.waitForFunction(()=>document.querySelector('#clinch').textContent==='Ground mode');
+  await page.locator('#menuClinch').tap();await page.waitForFunction(()=>document.querySelector('#clinch').textContent==='Grip mode');await page.locator('#menuStand').tap();await page.waitForFunction(()=>document.querySelector('#clinch').textContent==='Stance');
+  if((await state()).metrics.stance){await page.locator('#jab').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.stance[0]==='ORTHODOX'&&document.querySelector('#menuTabs').hidden);}
+  else{await knob(3);await page.waitForFunction(()=>document.querySelector('#menuTabs').hidden);}
   await page.setViewportSize({width:844,height:390});
   await page.waitForFunction(()=>window.__TTTC_STATE__().orientation==='landscape'&&!window.__TTTC_STATE__().playing);
   assert.ok((await state()).framed);
