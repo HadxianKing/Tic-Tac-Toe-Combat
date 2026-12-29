@@ -44,11 +44,13 @@ export class Grapple {
   // sequence: knee on belly or mount to half guard, back control to turtle, turtle or one
   // knee back to the rear body lock, the rear body lock back to the standing clinch, and
   // from half guard he stands up and leaves the bottom fighter on the mat.
-  if(t.release&&this.stage===3&&this.transition>=1){this.regress=0;this.last='Turn into close clinch';this.reset();return true;}
+  // RBL-003 (owner 2026-12-29): the back fighter letting go of the rear body lock pushes off into
+  // open space, no clinch; the front fighter defending (escape) still turns into the close clinch.
+  if(t.release&&this.stage===3&&this.transition>=1){this.regress=0;this.last='Push off';this.reset();return true;}
   if(t.up&&!t.striking&&this.transition>=1){this.regress+=dt;if(this.regress>=REGRESS_SECONDS-1e-8){this.regress=0;const s=this.stage;
    if(s===4){this.move(0);this.last='Back to half guard';return false;}if(s===5){this.move(1);this.last='Back to turtle';return false;}
    if(s===1||s===2){this.move(3);this.last='Back to the rear body lock';return false;}
-   if(s===3){this.last='Turn into close clinch';this.reset();return true;}
+   if(s===3){this.last='Push off';this.reset();return true;}
    if(s===0){this.last='Stood up — opponent left down';this.reset();return true;}}}else this.regress=0;
   if(t.up){this.sweep=0;}else if(b.down&&!b.striking&&this.sweepLanding>=0&&this.transition>=1){this.sweep+=dt;this.quiet=0;this.passive=0;this.contested=0;this.progress=0;if(this.sweep>=GRAPPLE_TIMING.sweep-1e-8){const next=this.sweepLanding;this.top=1-this.top;this.move(next);this.last='Ground reversal — roles swapped';}return false;}else this.sweep=0;
   this.quiet=groundStalled(t,b,damage,passiveOpponent)?this.quiet+dt:0;

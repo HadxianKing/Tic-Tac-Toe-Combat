@@ -50,7 +50,7 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-28 | Clinch | Rear body lock entry from behind | lab:rear entry geometry |
 | PF-29 | Clinch | Long-range tie leans in so the elbows bend | lab:CLN-002 |
 | PF-30 | Ground | Takedown from the clinch by holding down, contested by the opponent | lab:grapple contested takedown; lab:one-second shot |
-| PF-31 | Ground | Takedowns land on either side at random; half guard locks the same-side leg with a figure four | lab:GRP-011/013 |
+| PF-31 | Ground | Takedowns land on either side at random; in half guard the bottom's same-side leg crosses over the top's trapped calf, knee up | lab:GRP-011/013 |
 | PF-32 | Ground | Holding down moves forward a position (half guard to knee on belly or mount, turtle to back control) | lab:knee on belly shares the advanced tier; lab:grapple contested takedown |
 | PF-33 | Ground | Holding up steps back a position in every sequence; from half guard you stand up and leave the opponent down | lab:GRP-018 |
 | PF-34 | Ground | Pick mount or knee on belly as your favourite (ground menu, or the knob's label) | ui:preGround; browser:Ground mode |
@@ -85,7 +85,7 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-63 | Grappling | The bottom fighter's hands stay up in front: a shield in mount, framing in knee on belly | lab:GRP-021 mount punches and elbows land, and the bottom fighter keeps his hands up in front |
 | PF-64 | Cameras | The referee fades to a ghost when he stands in the middle of the view, Fighter POV included | lab:REF-003 the referee fades when he fills the view, as in Fighter POV from under mount, and stays solid off to the side |
 | PF-65 | Knockdowns | A fighter knocked down at the fence falls, lies and gets up inside the cage, at every fighter count | lab:KO-002 a knockdown at the fence lands, lies and gets up inside the cage, at every fighter count, with no jump when he stands |
-| PF-92 | Grappling | In the rear body lock the stick walks the opponent around while you hold his back, and a tap of the knob turns into the close clinch | lab:RBL-001/002 in the rear body lock you walk the opponent around with the stick, a clinch tap turns into the close clinch, and up still steps back |
+| PF-92 | Grappling | In the rear body lock the stick walks the opponent around while you hold his back; letting go or stepping back pushes off, his defense turns into the clinch, a punch from the back lets go and lands for double damage | lab:RBL-001..004 rear body lock: the stick walks him around, letting go pushes off with no clinch, a punch from the back lets go and lands for double damage, up from the back pushes off too, his escape turns into the clinch |
 | PF-66 | Defense | Pulling back defends with a mix of blocks, parries, slips and rolls picked by the strike coming in (straights slip and parry, hooks roll, body shots and kicks block); any defense can meet any strike | lab:DEF-001 every defense can meet every strike; lab:DEF-004 a slip or roll moves the head off the line |
 | PF-67 | Defense | Timing matters: pulling back just as a strike starts reads it (more slips, rolls and parries that work); holding the guard for seconds shells up and mostly blocks | lab:DEF-002 pulling back just before the strike is a read |
 | PF-68 | Defense | Defense can fail: combinations tire it out and chain into sequences (slip then roll, block then roll), a failed slip or roll gets hit clean, a parry takes no damage; the status line names the defense | lab:DEF-003 strikes in quick succession tire the defense; lab:DEF-005 crowd: pulling back defends with real geometry |
@@ -108,6 +108,7 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-99 | Stance | Everyone starts orthodox; the player switches to southpaw or back from the knob menu, and the lead hand and leg change with it | lab:STANCE-001 everyone starts orthodox; browser:STANCE-001: standing, the knob menu opens on Standing |
 | PF-100 | Stance | Computer fighters switch stance mid-fight when it suits them, switch hitters more than grapplers, never mid-exchange | lab:STANCE-002 computer fighters switch stance when it suits them |
 | PF-101 | Controls | One knob menu with Standing, Clinch and Ground tabs; it opens on the section for where you are and you can change the others from there | ui:menuStand; ui:menuClinch; ui:menuGround; browser:MENU-001; lab:MENU-001 a grip picked from the knob menu on the ground is kept |
+| PF-102 | Grappling | Ground positions follow the owner's placement rules: knee on belly knee on the belly with the shin folded back and the posted foot opened toward the head; mount high guard over the face; half guard inside knees crossed | lab:GRP-024 placement rules from the owner review: knee on belly, mount high guard and the half guard leg cross, both sides, you on top and underneath |
 
 ## Retired on purpose
 

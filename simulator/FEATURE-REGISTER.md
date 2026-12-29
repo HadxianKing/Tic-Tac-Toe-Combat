@@ -338,7 +338,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (225 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (226 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -521,7 +521,7 @@ Source-derived literal-name extraction (225 simulator literals, 1 asset literals
 - GRP-001/002/005 ground and get-up legs stay in their hip sockets on the right side and bend
 - GRP-003 kneeling or a body turned away from the fighter\
 - REF-001 referee watches from outside the camera line and from the far side
-- GRP-011/013 half guard on either side: both bottom legs lock round one top leg; the other knee is by the stomach
+- GRP-011/013 half guard on either side: the bottom leg on that side crosses over the top fighter trapped calf with its knee up
 - CLN-002 long-range clinch keeps a bent elbow on the tie hand
 - GRP-016 ground positions keep limbs out of the other body and above the mat
 - CAM-004 ground Fighter POV looks down at the opponent
@@ -534,7 +534,8 @@ Source-derived literal-name extraction (225 simulator literals, 1 asset literals
 - MAT-001/VOL-004 grappling skin stays above the mat and a third fighter stays out of the pair
 - CLN-004 clinch stick side follows the live camera with a small dead band
 - CLN-004 a mostly sideways stick in a clinch pulls straight away instead of circling
-- RBL-001/002 in the rear body lock you walk the opponent around with the stick, a clinch tap turns into the close clinch, and up still steps back
+- GRP-024 placement rules from the owner review: knee on belly, mount high guard and the half guard leg cross, both sides, you on top and underneath
+- RBL-001..004 rear body lock: the stick walks him around, letting go pushes off with no clinch, a punch from the back lets go and lands for double damage, up from the back pushes off too, his escape turns into the clinch
 - KO-002 a knockdown at the fence lands, lies and gets up inside the cage, at every fighter count, with no jump when he stands
 - REF-003 the referee fades when he fills the view, as in Fighter POV from under mount, and stays solid off to the side
 - GRP-021 mount punches and elbows land, and the bottom fighter keeps his hands up in front

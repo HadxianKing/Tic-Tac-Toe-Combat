@@ -4062,7 +4062,8 @@
     "2026-12-28 round 5: on the ground the skin follows the checked block knees and elbows (MAT-003, no standing joint limits), feet may pass the ankle limit to stay above the mat, clinch stick side follows the live camera (CLN-004), mount punches and elbows are separate strikes that land (GRP-021), bottom hands shield in mount and frame in knee on belly (GRP-022/023), half guard lock leg drapes over the trapped leg, knee on belly near leg lies flat.",
     "2026-12-28 REF-003: the referee also fades when any of his body points sits on the line of sight (0.6 m band, widening to a 24 degree cone for cameras at the fight such as Fighter POV), no further than the fight plus 1.8 m; owner reported him blocking Fighter POV from under mount.",
     "2026-12-28 KO-002: knockdown falls pivot at the feet, so a fighter with his back to the fence lay up to 105 cm through it (owner saw it in 1v2). The fallen pose, the get-up frames and his root now slide back inside the cage together; test knocks fighters down at 8 fence spots, 3 facings, 1v1 to 1v3.",
-    "2026-12-28 RBL-001/002: the live (crowd) engine now walks the rear body lock pair with the stick (0.44 m/s, as the one-on-one engine did) and a knob tap from the back turns into the close clinch; down still advances and up still steps back. Removed the Pose, Test push / fall / recovery and Release motors controls, which did nothing in the live engine; the browser recovery check uses a diagnostics hook instead."
+    "2026-12-28 RBL-001/002: the live (crowd) engine now walks the rear body lock pair with the stick (0.44 m/s, as the one-on-one engine did) and a knob tap from the back turns into the close clinch; down still advances and up still steps back. Removed the Pose, Test push / fall / recovery and Release motors controls, which did nothing in the live engine; the browser recovery check uses a diagnostics hook instead.",
+    "2026-12-29 owner review round 6: knee on belly shin had reached over and down the far side (bellyShin pointed away) and the posted foot toes pointed toward the feet; the shin now folds back to the top's own side and the posted foot opens toward the head. Mount guard hands had been placed with the world sign so one crossed the face; now each on its own side over the face (high guard, elbows tucked). Half guard legs rebuilt to the owner's own description with explicit knee targets. Camera aim ignores body sway under 8 cm (CAM-005). Rear body lock: back fighter letting go or stepping back pushes off, punch from the back lets go and doubles damage (RBL-003/004). New placement test GRP-024: the overlap checker only measures parts inside each other, it cannot tell a limb on the wrong side or a foot pointing the wrong way."
    ]
   },
   {
@@ -4899,7 +4900,7 @@
    "GRP-001/002/005 ground and get-up legs stay in their hip sockets on the right side and bend",
    "GRP-003 kneeling or a body turned away from the fighter\\",
    "REF-001 referee watches from outside the camera line and from the far side",
-   "GRP-011/013 half guard on either side: both bottom legs lock round one top leg; the other knee is by the stomach",
+   "GRP-011/013 half guard on either side: the bottom leg on that side crosses over the top fighter trapped calf with its knee up",
    "CLN-002 long-range clinch keeps a bent elbow on the tie hand",
    "GRP-016 ground positions keep limbs out of the other body and above the mat",
    "CAM-004 ground Fighter POV looks down at the opponent",
@@ -4912,7 +4913,8 @@
    "MAT-001/VOL-004 grappling skin stays above the mat and a third fighter stays out of the pair",
    "CLN-004 clinch stick side follows the live camera with a small dead band",
    "CLN-004 a mostly sideways stick in a clinch pulls straight away instead of circling",
-   "RBL-001/002 in the rear body lock you walk the opponent around with the stick, a clinch tap turns into the close clinch, and up still steps back",
+   "GRP-024 placement rules from the owner review: knee on belly, mount high guard and the half guard leg cross, both sides, you on top and underneath",
+   "RBL-001..004 rear body lock: the stick walks him around, letting go pushes off with no clinch, a punch from the back lets go and lands for double damage, up from the back pushes off too, his escape turns into the clinch",
    "KO-002 a knockdown at the fence lands, lies and gets up inside the cage, at every fighter count, with no jump when he stands",
    "REF-003 the referee fades when he fills the view, as in Fighter POV from under mount, and stays solid off to the side",
    "GRP-021 mount punches and elbows land, and the bottom fighter keeps his hands up in front",
