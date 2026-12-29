@@ -19,7 +19,7 @@ export const HGP={topH:.43,topX:.28,topPitch:1.42,botH:.17,botX:.34,botPitch:-1.
  // outside, foot back by his own seat. The bottom's left knee points up between the top's legs and
  // that leg crosses over the top's left calf, the ankle coming back inside toward his own seat.
  // The bottom's right leg stays outside the top's left thigh, knee up; the top's right knee posts out.
- topTrappedFoot:[-.33,.07,.25] as [number,number,number],topTrappedKnee:[-.03,.07,.00] as [number,number,number],
+ topTrappedFoot:[.12,.07,.34] as [number,number,number]/* owner 2026-12-29: about a 90 degree bend, the ankle under and outside toward his own body */,topTrappedKnee:[-.03,.07,.00] as [number,number,number],
  topFreeFoot:[-.05,.07,.58] as [number,number,number],topFreeKnee:[.30,.08,.46] as [number,number,number],
  botTrapFoot:[-.28,.13,.05] as [number,number,number],botTrapKnee:[.02,.32,.10] as [number,number,number],
  botLockFoot:[-.25,.07,-.35] as [number,number,number],botLockKnee:[.05,.36,-.42] as [number,number,number],
@@ -93,6 +93,9 @@ export function grapplePose(base:BodyPose,anchor:T.Vector3,forward:T.Vector3,sta
   // Owner review 2026-12-29: the posted foot of knee on belly opens toward the bottom fighter's
   // head, as in a wide squat, and the belly-side foot rests on its instep behind the knee,
   // toes back, not twisted the other way.
+  // Owner review 2026-12-29: the top fighter in half guard kneels laces down, soles to the
+  // ceiling, each foot lying along its shin with the toes pointing back.
+  if(HG&&top){const knee=new T.Vector3(0,-l[2]/2,0).applyQuaternion(p[th].q).add(p[th].p),toe=p[ft].p.clone().sub(knee).setY(0);if(toe.lengthSq()>1e-6){toe.normalize();p[ft].q.premultiply(new T.Quaternion().setFromUnitVectors(localF,toe)).premultiply(new T.Quaternion().setFromAxisAngle(toe,Math.PI));}}
   if(kneeBelly&&top){const toe=j===kb?bellyDir!.clone().setY(0).normalize():W(...KBP.postToe).sub(W(0,0,0)).setY(0).normalize();p[ft].q.premultiply(new T.Quaternion().setFromUnitVectors(localF,toe));}
   const shoulder=p[a].p.clone().add(p[a].p.clone().sub(p[b].p).normalize().multiplyScalar(l[0]/2));
   // GRP-016: a strike lands on the surface of the head or chest, not at its centre inside it.
