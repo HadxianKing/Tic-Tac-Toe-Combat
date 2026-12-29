@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "86e627bc7851caea23258aef7cfeba2aed438d87",
+  "registerBlob": "1ecd192c275063ba2312703b08e0ba00dbe678b4",
   "files": [
     {
       "path": "academy.ts",
@@ -321,7 +321,7 @@
     },
     {
       "path": "crowd.ts",
-      "blob": "ed011bcfba38957fd307f6e2c1b228e57d9bc633",
+      "blob": "4f5bb87220023a467f7165c5fded100d0bb5e540",
       "features": [
         "A01",
         "A02",
@@ -475,7 +475,7 @@
     },
     {
       "path": "grapple-poses.ts",
-      "blob": "240f72e42667b57f06f1be90876940e68c9369f0",
+      "blob": "948c2df83df5b2c6519cc4f76dd99f5b58325467",
       "features": [
         "G01",
         "G02"
@@ -483,7 +483,7 @@
     },
     {
       "path": "grapple.ts",
-      "blob": "df0bc6e0bdac65334c62695b74c462d6a9db455f",
+      "blob": "72d4a87da1896cdf34ad6b765222a8a79c15eb57",
       "features": [
         "A11",
         "G01",
@@ -555,7 +555,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "5760ff9004f195507d31f5909080a4fb80a6fd20",
+      "blob": "0a53264e2800bc9daf09efc282958f0ba388de08",
       "features": [
         "A09",
         "A10",
@@ -595,7 +595,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "f02078cad3068e12a7f49fd7be77c2c9ce40138a",
+      "blob": "9d6dd1e49b194296d42998e2be4a60cbf1caf411",
       "features": [
         "A03",
         "A05",

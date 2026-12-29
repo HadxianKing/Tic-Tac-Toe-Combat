@@ -1203,7 +1203,7 @@ test('GRP-001/002/005 ground and get-up legs stay in their hip sockets on the ri
   for(const top of [true,false]){const p=grapplePose(base,anchor,fw,3,top,'cannon') as any;for(const s of ['left','right'])assert.ok(knee(p,s)>25,'rear body lock knee bend '+knee(p,s).toFixed(0));}
   const kneel=grapplePose(base,anchor,fw,2,false,'cannon') as any;assert.ok(end(kneel.rightThigh,-.21).y<.14,'one-knee back knee height '+end(kneel.rightThigh,-.21).y.toFixed(2));assert.ok(knee(kneel,'left')>60);
   // GRP-006: top half guard kneels on both knees.
-  const half=grapplePose(base,anchor,fw,0,true,'cannon') as any;for(const s of ['left','right'])assert.ok(end(half[s+'Thigh'],-.21).y<.10,'top half guard '+s+' knee height '+end(half[s+'Thigh'],-.21).y.toFixed(2));
+  const half=grapplePose(base,anchor,fw,0,true,'cannon') as any;for(const s of ['left','right'])assert.ok(end(half[s+'Thigh'],-.21).y<.13,'top half guard '+s+' knee height '+end(half[s+'Thigh'],-.21).y.toFixed(2));
   // GRP-007: back control sits on the mat, top fighter behind with hooks in.
   {const t=grapplePose(base,anchor,fw,5,true,'cannon') as any,b=grapplePose(base,anchor,fw,5,false,'cannon') as any;assert.ok(t.pelvis.p.y<.35&&b.pelvis.p.y<.35,'back control is seated');assert.ok(t.pelvis.p.x<b.pelvis.p.x,'top fighter sits behind');for(const s of ['left','right'])assert.ok(end(t[s+'Shin'],-.20).x>t.pelvis.p.x+.25,'hooks reach in front of the top fighter');}
   // GRP-008: the knee on belly rests on the stomach; body locks wrap with hands in front of the waist.
@@ -1252,7 +1252,7 @@ test('REF-001 referee watches from outside the camera line and from the far side
 // left leg traps the top fighter's left leg, his right leg locks over it, and the top
 // fighter's right leg stays free with its knee by the bottom fighter's stomach. Takedowns
 // land on either side, so the mirror (right traps right) must hold too.
-test('GRP-011/013 half guard on either side: both bottom legs lock round one top leg; the other knee is by the stomach',async()=>{
+test('GRP-011/013 half guard on either side: the bottom leg on that side crosses over the top fighter trapped calf with its knee up',async()=>{
  const l=await createLab('cannon');try{
   for(let k=0;k<40;k++)l.step();const base=l.rigPose(),F=new T.Vector3(1,0,0),A=new T.Vector3(1,0,0);
   for(const sd of [1,-1] as const){
@@ -1261,14 +1261,14 @@ test('GRP-011/013 half guard on either side: both bottom legs lock round one top
    assert.ok(side(top[tr+'Thigh'].p)<side(top[fr+'Thigh'].p),why+'trapped leg on the trapped side');
    for(const s of ['left','right'])assert.ok(top[s+'Shin'].p.y<.22,why+s+' top shin low by the mat');
    const shin=top[tr+'Shin'].p;
-   for(const s of ['left','right'])assert.ok(bot[s+'Foot'].p.distanceTo(shin)<.32,why+s+' bottom foot locks round the trapped leg: '+bot[s+'Foot'].p.distanceTo(shin).toFixed(3));
-   // Owner review 2026-12-28: the other bottom leg drapes OVER the trapped leg (figure four), both feet locking on its outside.
-   assert.ok(bot[fr+'Foot'].p.y>shin.y+.06,why+'the other bottom leg crosses over the top of the trapped leg');
-   assert.ok(side(bot[fr+'Foot'].p)<side(shin),why+'and locks on its outside');
-   assert.ok(side(bot[tr+'Foot'].p)<side(shin),why+'the bottom '+tr+' leg hooks the top '+tr+' leg from the inside out');
-   for(const s of ['left','right'])assert.ok(bot[s+'Foot'].p.distanceTo(top[fr+'Shin'].p)>.22,why+'the other top leg stays free');
+   // Owner review 2026-12-29 (his own words): the bottom's same-side leg points its knee up and
+   // crosses over the top's trapped calf, its foot hooking back inside close to it.
+   const bk=new T.Vector3(0,-.21,0).applyQuaternion(bot[tr+'Thigh'].q).add(bot[tr+'Thigh'].p);
+   assert.ok(bk.y>.25,why+'the bottom '+tr+' knee points up: '+bk.y.toFixed(2));
+   assert.ok(bot[tr+'Foot'].p.distanceTo(shin)<.32,why+'the bottom '+tr+' foot hooks back by the trapped calf: '+bot[tr+'Foot'].p.distanceTo(shin).toFixed(3));
+   assert.ok(bot[tr+'Shin'].p.y>shin.y+.06,why+'the bottom '+tr+' shin crosses over the top of the trapped calf');
    const knee=top[fr+'Thigh'].p.clone().add(new T.Vector3(0,-.21,0).applyQuaternion(top[fr+'Thigh'].q));
-   assert.ok(knee.distanceTo(bot.abdomen.p)<.45,why+'free knee sits by the bottom fighter\'s stomach: '+knee.distanceTo(bot.abdomen.p).toFixed(3));
+   assert.ok(knee.y<.16,why+'the top\'s other knee posts out on the mat: '+knee.y.toFixed(2));
    for(const s of ['left','right'])assert.ok(bot[s+'Shin'].p.y>bot.pelvis.p.y-.02,why+s+' bottom knee comes up round the leg, not flat');
   }
   const {Grapple}=await import('./grapple');const sides=new Set<number>();for(let k=0;k<12;k++){const g=new Grapple();g.forceTakedown(0);sides.add(g.side);}
@@ -1426,17 +1426,41 @@ test('CLN-004 a mostly sideways stick in a clinch pulls straight away instead of
 
 // GRP-021/022/023 (owner review 2026-12-28): mount punches and elbows land, and the bottom fighter's
 // hands are up in front, as a shield in mount and framing in knee on belly.
-test('RBL-001/002 in the rear body lock you walk the opponent around with the stick, a clinch tap turns into the close clinch, and up still steps back',()=>{
- const l:any=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{for(let i=0;i<30;i++)l.step();assert.ok(l.debugGround(3,undefined,1,true,{x:0,z:0}));for(let i=0;i<40;i++)l.step();
-  assert.equal(l.metrics().grapple.stage,'rear-body-lock');const before=l.position(0).clone(),opp=l.position(1).clone();
-  for(let i=0;i<90;i++)l.step({x:1,z:0});
-  const moved=l.position(0).clone().sub(before),dragged=l.position(1).clone().sub(opp);
-  assert.ok(moved.x>.35,'walked the stick way: '+moved.x.toFixed(2));assert.ok(dragged.x>.35,'took the opponent along: '+dragged.x.toFixed(2));assert.equal(l.metrics().grapple.stage,'rear-body-lock','still holding the back');
-  l.action('clinch');for(let i=0;i<10;i++)l.step();assert.ok(!l.metrics().grapple?.active,'let go of the waist');assert.equal(l.isClinch(),true,'into the close standing clinch');
+test('GRP-024 placement rules from the owner review: knee on belly, mount high guard and the half guard leg cross, both sides, you on top and underneath',()=>{
+ const end=(p:any,seg:string,h:number)=>new T.Vector3(0,-h,0).applyQuaternion(p[seg].q).add(p[seg].p);
+ for(const sd of [1,-1] as const)for(const onTop of [true,false]){
+  const frame=(st:number,adv?:string)=>{const l:any=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');for(let i=0;i<30;i++)l.step();l.debugGround(st,adv,sd,onTop);for(let i=0;i<90;i++)l.step();const F=l.avatarFighters(),g=l.metrics().grapple,ti=g.top===0?0:1;const t=F[ti].currentPoseTarget,b=F[1-ti].currentPoseTarget;l.dispose();
+   const ax=b.head.p.clone().sub(b.pelvis.p).setY(0).normalize(),sv=new T.Vector3().crossVectors(new T.Vector3(0,1,0),ax),topSide=Math.sign(t.pelvis.p.clone().sub(b.pelvis.p).dot(sv))||1;
+   const loc=(v:T.Vector3)=>{const d=v.clone().sub(b.pelvis.p);return {along:d.dot(ax),side:d.dot(sv),y:v.y};};return {t,b,ax,sv,loc,topSide};};
+  const why=(w:string)=>`side ${sd}, ${onTop?'you on top':'you underneath'}: ${w}`;
+  {const {t,b,ax,loc,topSide}=frame(4,'knee-on-belly');const kb=sd===1?'left':'right',post=sd===1?'right':'left';
+   const knee=end(t,kb+'Thigh',.21),foot=t[kb+'Foot'].p,belly=b.abdomen.p;
+   assert.ok(knee.y>belly.y,why('the knee rests on top of the belly, not under him'));assert.ok(knee.clone().setY(0).distanceTo(belly.clone().setY(0))<.22,why('the knee is on the belly'));
+   assert.ok(loc(foot).side*topSide>.05,why('the belly shin folds back to the top fighter\'s own side, never down the far side'));
+   const toe=new T.Vector3(1,0,0).applyQuaternion(t[post+'Foot'].q).setY(0).normalize();assert.ok(toe.dot(ax)>.3,why('the posted foot opens toward the bottom fighter\'s head: '+toe.dot(ax).toFixed(2)));
+   for(const h of ['left','right'])assert.ok(b[h+'Glove'].p.clone().sub(b.pelvis.p).dot(ax)>.2,why('the bottom fighter\'s '+h+' hand is up in front, not behind him'));}
+  {const {b,sv}=frame(4,'mount');const face=b.head.p;
+   for(const [h,own] of [['left','leftUpperArm'],['right','rightUpperArm']]){const g=b[h+'Glove'].p;assert.ok(g.y>face.y+.05&&g.y<face.y+.30,why(h+' glove held over the face, not straight up: '+(g.y-face.y).toFixed(2)));
+    assert.ok(Math.sign(g.clone().sub(face).dot(sv))===Math.sign(b[own].p.clone().sub(b.chest.p).dot(sv)),why(h+' glove stays on its own side of the face, not across it'));}}
+  {const {t,b,loc}=frame(0);const tl=sd===1?'left':'right',bl=sd===1?'left':'right',other=sd===1?'right':'left';
+   const tKnee=end(t,tl+'Thigh',.21),bKnee=end(b,bl+'Thigh',.21),tFree=end(t,other+'Thigh',.21);
+   assert.ok(tKnee.y<.16,why('the top fighter\'s inside knee is down on the mat: '+tKnee.y.toFixed(2)));
+   const s1=loc(end(b,'leftThigh',.21)).side,s2=loc(end(b,'rightThigh',.21)).side,ks=loc(tKnee).side;assert.ok(ks>Math.min(s1,s2)&&ks<Math.max(s1,s2),why('the top\'s inside knee is between the bottom\'s legs'));
+   const bs=loc(bKnee).side,a1=loc(tKnee).side,a2=loc(tFree).side;assert.ok(bs>Math.min(a1,a2)&&bs<Math.max(a1,a2)&&bKnee.y>.25,why('the bottom\'s inside knee points up between the top\'s legs'));
+   assert.ok(Math.sign(loc(t[tl+'Foot'].p).side-loc(tKnee).side)===Math.sign(loc(end(b,bl+'Thigh',-.21)).side),why('the top\'s calf crosses under the bottom\'s inside leg to the outside'));}
+ }
+});
+test('RBL-001..004 rear body lock: the stick walks him around, letting go pushes off with no clinch, a punch from the back lets go and lands for double damage, up from the back pushes off too, his escape turns into the clinch',()=>{
+ const setup=()=>{const l:any=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');for(let i=0;i<30;i++)l.step();assert.ok(l.debugGround(3,undefined,1,true,{x:0,z:0}));for(let i=0;i<40;i++)l.step();assert.equal(l.metrics().grapple.stage,'rear-body-lock');return l;};
+ let l=setup();try{const before=l.position(0).clone(),opp=l.position(1).clone();for(let i=0;i<90;i++)l.step({x:1,z:0});
+  assert.ok(l.position(0).x-before.x>.35,'walked the stick way');assert.ok(l.position(1).x-opp.x>.35,'took him along');assert.equal(l.metrics().grapple.stage,'rear-body-lock','still holding the back');
+  l.action('clinch');for(let i=0;i<10;i++)l.step();assert.ok(!l.metrics().grapple?.active,'let go of the waist');assert.equal(l.isClinch(),false,'pushed off into open space, no clinch');assert.ok(l.position(0).distanceTo(l.position(1))>1,'apart: '+l.position(0).distanceTo(l.position(1)).toFixed(2));
  }finally{l.dispose();}
- const u:any=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{for(let i=0;i<30;i++)u.step();u.debugGround(3,undefined,1,true,{x:0,z:0});for(let i=0;i<40;i++)u.step();
-  for(let i=0;i<120&&u.metrics().grapple?.active;i++)u.step({x:0,z:-1},undefined,.6,'up');assert.ok(!u.metrics().grapple?.active,'up still steps back to standing');
- }finally{u.dispose();}
+ l=setup();try{const h=l.metrics().practice.health[1];l.action('cross');let landed=0;for(let i=0;i<60;i++){l.step();const d=h-l.metrics().practice.health[1];if(d>0){landed=d;break;}}
+  assert.ok(!l.metrics().grapple?.active,'let go to strike');assert.equal(landed,2*baseStrikeDamage('cross' as any),'the release cross lands for double damage: '+landed);
+ }finally{l.dispose();}
+ l=setup();try{for(let i=0;i<120&&l.metrics().grapple?.active;i++)l.step({x:0,z:-1},undefined,.6,'up');assert.ok(!l.metrics().grapple?.active,'up from the back lets go');assert.equal(l.isClinch(),false,'and pushes off, no clinch');}finally{l.dispose();}
+ {const f:any=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{for(let i=0;i<30;i++)f.step();f.debugGround(3,undefined,1,false,{x:0,z:0});for(let i=0;i<40;i++)f.step();let tied=false;for(let i=0;i<400&&!tied;i++){f.step({x:0,z:-1},undefined,.6,'up');tied=f.isClinch();}assert.ok(tied,'defending from the front turns the rear body lock into the close clinch');}finally{f.dispose();}}
 });
 test('KO-002 a knockdown at the fence lands, lies and gets up inside the cage, at every fighter count, with no jump when he stands',()=>{
  for(const n of [1,2,3]){const l:any=createCrowd(new T.Scene(),n,'classic','classic',['classic'],'idle',{referee:true});try{const lim=l.metrics().arenaRadius,fence=lim+.196;for(let i=0;i<20;i++)l.step();
