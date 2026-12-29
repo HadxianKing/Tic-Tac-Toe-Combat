@@ -50,6 +50,14 @@ EyeView fighterEyeView(const FighterEye& head) {
 			}
 		}
 	}
+	// CAM-006: when the view turns away from where the face points, the eye moves round to the side it looks from.
+	{ const double ahead = (eye - head.position).dot(direction); if (ahead < .17) eye += direction * (.17 - ahead); }
+	// CAM-005: on the ground the eye also stays out of the opponent's hips, belly and head.
+	for (int pass = 0; pass < 3 && !head.avoid.empty(); pass++) for (const EyeAvoid& a : head.avoid) {
+		Vec3 d = eye - a.p; const double l = d.length(), need = a.r + .06;
+		if (l < need) { if (l < 1e-6) d = Vec3(0, 1, 0); else d = d * (1 / l); eye += d * (need - l); }
+	}
+	eye.y = std::max(.10, eye.y);
 	return {eye, direction, eye + direction * 2.0};
 }
 

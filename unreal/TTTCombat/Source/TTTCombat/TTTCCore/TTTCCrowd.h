@@ -14,6 +14,11 @@
 #include "TTTCCombos.h"
 #include "TTTCContacts.h"
 #include "TTTCDefense.h"
+#include "TTTCDefenseBrain.h"
+#include "TTTCFighterBrain.h"
+#include "TTTCGroundAI.h"
+#include "TTTCLooks.h"
+#include "TTTCStance.h"
 #include "TTTCGait.h"
 #include "TTTCGrapple.h"
 #include "TTTCGrapplePolicy.h"
@@ -28,8 +33,10 @@
 
 namespace tttc {
 
-// Crowd behaviour for the opponents (CrowdMode): idle, hunt, clinch, nearest,
-// defensive, pressure, retreat, or a training mode (grappler, clinch-attacker, ground-pound).
+// Crowd behaviour for the opponents (CrowdMode): idle, hunt, nearest (Characters
+// Default style: each fighter's own style brain), defensive, pressure, or a training
+// mode (grappler, clinch-attacker, ground-pound). Clinch and retreat were folded into
+// Clinch attacker on Dec 28.
 struct CrowdSlot { std::string skin = "classic"; double toughness = 1; std::vector<std::string> celebrations; };
 struct CrowdOptions {
 	ArenaSize size = ArenaSize::Medium; int lives = 0; bool teams = false, referee = false, arcadeReferee = false, watch = false, refHunt = false;
@@ -37,6 +44,8 @@ struct CrowdOptions {
 	std::vector<CrowdSlot> roster;          // when it holds count + 1 slots it names every fighter
 	std::vector<double> toughness;          // per fighter, used without a roster
 	bool blocksRig = false;                 // getRigMode() === 'blocks': no stance lift
+	double groundSeed = 0x5eed1234;         // GAI-001: seeded ground and brain decisions
+	bool variedGround = true;               // groundAI 'varied' (default) or 'fixed'
 };
 
 const std::vector<std::string>& celebrationIds();
@@ -64,6 +73,7 @@ public:
 	bool sequenceTargetValid() const;
 	void setPlayerRefTarget(bool on) { if (!watch && arcade) { playerRefTarget = on; if (on && ties[0] >= 0) unlink(0); } }
 	bool setGround(AdvancedGround g);
+	bool setStance(const std::string& s) { if (watch || (s != "ORTHODOX" && s != "SOUTHPAW")) return false; preferredStance[0] = s; return true; }
 	bool setGrip(const std::string& g);
 	void setReferee(bool on);
 	void setMode(const std::string& m);
@@ -119,12 +129,26 @@ public:
 	double hitReaction(int i) const { return std::max(0.0, reactions[i].until - ticks * fixed); }
 	struct Reaction { double until = 0; std::string zone = "head"; Vec3 direction; double strength = 0; };
 	const Reaction& reaction(int i) const { return reactions[i]; }
+	// DEF-001..009: each fighter's defense brain, and how far this tick's slip or roll moved each part.
+	std::vector<DefenseBrain> defenseBrains;
+	std::vector<std::map<std::string, Vec3>> defenseShift;
+	struct DefenseEvent { int defender, attacker; std::string strike, kind, label; bool success, read; std::string outcome; };
+	std::vector<DefenseEvent> defenseEvents;
+	std::vector<std::map<std::string, int>> defenseOutcomes;
+	struct DefenseRolls { int strikes = 0, defended = 0; };
+	std::vector<DefenseRolls> defenseRolls;
+	GroundTally groundTally;
+	struct Evade { std::string plan = "defend"; double until = 0; GroundRandom rng; };
+	std::vector<Evade> evade;
+	double guardChance(int j) const { return aiGuardChance(mode, profiles[j].guard); }
+	bool defending(int j) const { return j == 0 && !watch ? guarding : mode == "defensive" || reactGuardUntil[j] > ticks * fixed; }
 
 private:
 	struct Breaking { double elapsed = 0; int top = 0; BodyPose start[2]; std::vector<BodyPose> frames[2]; };
 	struct GroundPair {
 		int ids[2] = {0, 0}; Grapple state; BodyPose base[2], start[2]; Vec3 anchor, forward; bool damage = false; double scootClock = 0;
 		std::optional<double> matReturn; std::optional<Breaking> breaking;
+		std::optional<std::string> seen; bool release = false;
 		int index(int id) const { return ids[0] == id ? 0 : ids[1] == id ? 1 : -1; }
 	};
 	// A JavaScript Map: insertion-ordered, setting an existing key keeps its place.
@@ -167,6 +191,22 @@ private:
 	bool playerRefTarget = false;
 	std::optional<int> sequenceTarget;
 	Vec3 tempRef{0, 0, -2}; std::optional<Vec3> tempAnchor; std::string tempGesture = "observe";
+	static constexpr uint32_t DEFENSE_SEED = 0x5eed;
+	std::vector<double> reactGuardUntil; std::vector<std::map<int, int>> defenseDecided;
+	GroundRandom groundRng; std::map<int, GroundBrain> brains; bool variedGround = true;
+	struct Drive { bool drive = false; double until = 0; GroundRandom rng; };
+	struct ShotPlan { std::string plan = "shoot"; double until = 0; GroundRandom rng; };
+	std::vector<Drive> drives; std::vector<FighterBrain> brains2; std::vector<std::optional<BrainOutput>> brainOut; std::vector<double> struckAt;
+	std::vector<ShotPlan> shots;
+	std::vector<std::string> preferredStance, appliedStance; std::vector<StanceBrain> stanceBrains; std::vector<std::vector<double>> cleanHitTimes;
+public:
+	std::vector<int> stanceSwitches;
+private:
+	const Profile& styleOf(int i) const;  // MODE-003
+	bool reactiveDefense() const { return mode != "defensive" && aiGuardChance(mode, 1) > 0; }
+	void finishDefense(int j, DefensePlan& p);
+	Vec3 aimAt(int j, int i, const std::string& name, const BodyPose& target) const;
+	const std::string& shotPlan(int i, double now);
 
 	Vec3 pos(int i) const;
 	std::vector<bool> alive() const;

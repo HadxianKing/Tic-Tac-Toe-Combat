@@ -13,9 +13,9 @@ Unreal project. Status: **ported** = in C++ and checked by `core-tests`,
 | skeleton/humanoid.ts, model-a-rest.json, model-a-seams.json | ~105 driven joints, joint limits, rest pose, shorts seam fix | Content/Data/skeleton.json, model-a-rest.json, model-a-seams.json, rig-combat.txt, rig-likeness.txt | exported; the built skeleton is exported for both proportions (tools/export-rig.mts) |
 | grapple-policy.ts, grapple.ts timings | Shot 1 s, escape .85 s, sweep 2 s, regress .6 s, idle reset 10 s | TTTCCore/TTTCGrapplePolicy.h | ported |
 | arena-rules.ts | Arena radii 2.65 / 3.5 / 5.15 m, lives, teams | TTTCCore/TTTCArena.h | ported |
-| profiles.ts | 10 opponent behaviours | Content/Data/profiles.json | exported; AI to do |
+| profiles.ts | 10 opponent behaviours, guard numbers, MODE_STYLES | Content/Data/profiles.json, TTTCCore/TTTCProfiles | exported and ported |
 | actions.ts, combinations.ts, grips.ts, loadouts.ts | Buttons, combos, grips, presets | TTTCCore + Content/Data | buttons ported; combos and grips exported |
-| roster.ts, skins.ts, celebrations.ts | Fighters, looks, celebrations | Content/Data | to do |
+| roster.ts, skins.ts, celebrations.ts, looks.ts | Fighters, looks, celebrations, random lineups | TTTCCore/TTTCLooks, TTTCCelebrations | looks and lineups ported (golden checks pass); painting looks on the body to do |
 | public/models/*.glb, likeness-colors.bin, likeness-shorts.png | Fighter bodies, your likeness paint | Content/Data/skin-likeness.bin, skin-anatomy.bin (tools/export-skin.mts, with the shorts seam fill) | exported; skinned on the CPU, golden check against three.js passes |
 | public/motions/*.vrma | Walk, run, idle, punch clips | retargeted in Unreal (IK Retargeter) | to do |
 | FEATURE-REGISTER.json, PLAYER-FEATURES.md | Feature list (63 rows) | unreal/PLAYER-FEATURES-UNREAL.md | started (below) |
@@ -47,7 +47,9 @@ the web tests. Unreal compiles the same files into the game.
 | gait.ts (feet and stepping) | 9 KB | ported (TTTCGait), golden checks pass |
 | vendor LimbKinematics.js (two-bone IK) | 5 KB, MIT | ported with grapple-poses |
 | profiles.ts and the duel's profile opponent (core.ts) | ~6 KB | ported (TTTCProfiles), tactics tests pass; runs the Unreal opponent |
-| vendor FighterAI.js | 16 KB, MIT | not needed: the live game's opponents run on profiles.ts inside crowd.ts |
+| vendor FighterAI.js | 16 KB, MIT | its decision model lives on in fighter-brain.ts, ported below |
+| fighter-brain.ts, ground-ai.ts, stance-brain.ts (style brains, ground brain, stance switching) | 12 KB | ported (TTTCFighterBrain, TTTCGroundAI, TTTCStance); checked inside the whole-match replays |
+| defense-brain.ts, defense-pose.ts (joystick defense, AI guard) | 11 KB | ported (TTTCDefenseBrain); checked inside the whole-match replays |
 | combat-shared.ts, clinch-motion.ts | 33 KB | ported (TTTCCombatShared, TTTCClinchMotion), golden checks pass |
 | crowd.ts (the fight engine the live game runs for every match, one on one included) | 61 KB | ported (TTTCCrowd); 12 recorded web matches (duels, clinch, takedowns, ground game, crowds, referee, arcade blast, teams) replay tick for tick, bit for bit, celebrations included |
 | core.ts (the older duel, only with ?legacyDuel=1) | 62 KB | not ported: the live game never runs it |

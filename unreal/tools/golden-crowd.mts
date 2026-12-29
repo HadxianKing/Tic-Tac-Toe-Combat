@@ -26,7 +26,7 @@ type Scenario={name:string,count:number,mode:string,ticks:number,roster:string[]
 const SC:Scenario[]=[
  {name:'duel-profile',count:1,mode:'nearest',ticks:600,roster:['hadxian','boxer'],options:{size:'medium'},player:'aggressive'},
  {name:'duel-wrestler',count:1,mode:'nearest',ticks:600,roster:['classic','wrestler'],options:{size:'small',referee:true},player:'grappler'},
- {name:'duel-clinch',count:1,mode:'clinch',ticks:500,roster:['classic','muay-thai'],options:{size:'medium'},player:'grappler'},
+ {name:'duel-clinch',count:1,mode:'clinch-attacker',ticks:500,roster:['classic','muay-thai'],options:{size:'medium'},player:'grappler'},
  {name:'duel-grappler',count:1,mode:'grappler',ticks:600,roster:['bjj','bjj'],options:{size:'medium'},player:'passive'},
  {name:'duel-groundpound',count:1,mode:'ground-pound',ticks:500,roster:['classic','wrestler'],options:{size:'large'},player:'passive'},
  {name:'duel-defensive',count:1,mode:'defensive',ticks:400,roster:['kickboxer','undercut'],options:{size:'medium'},player:'aggressive'},

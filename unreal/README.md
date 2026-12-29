@@ -26,6 +26,15 @@ The web game stays the one to test on a phone, and every change goes into both. 
 tuned numbers live in the web game and the scripts in `tools/` copy them over. After a
 change to the web game's rules, rerun the golden scripts (each one says how at its
 top); the tests below then show any part of the Unreal port that no longer matches.
+Most scripts need the motion files, so run them with the hooks, from `simulator/`:
+`node --import tsx --import ../unreal/tools/node-hooks.mjs ../unreal/tools/<script>.mts`.
+
+Last brought in step on Dec 29, 2026 with web commit b6a1393 (southpaw stance and the
+knob menu) and the Dec 28 changes before it: style fighter brains, the ground brain, the
+joystick and AI defense with guard numbers, Clinch attacker, rear body lock walking,
+random lineups and looks, 3 lives, and the knockdown, mat and camera fixes. Visual-only
+pieces (team ring numbers, referee fade, painted looks, menus) wait until the game can be
+played on a Mac.
 
 ## Check the rules on any computer
 

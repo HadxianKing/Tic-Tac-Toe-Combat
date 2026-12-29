@@ -1,10 +1,11 @@
 # Player features in the Unreal build
 
-The same 63 features as simulator/PLAYER-FEATURES.md, with where each stands in the
+The same 88 features as simulator/PLAYER-FEATURES.md, with where each stands in the
 Unreal build. "Rules ported" means the C++ in TTTCCore/ passes the web tests; the feature
 still needs its Unreal side before a player can use it on the phone. "Ported in the
 engine" means it is part of TTTCCrowd, the web game's own fight engine, which the Unreal
-match now runs: twelve recorded web matches replay on it tick for tick.
+match now runs: twelve recorded web matches replay on it tick for tick (refreshed Dec 29
+with the defense, fighter brains, ground brain, stance switching and looks).
 
 | ID | Feature | Unreal status |
 |---|---|---|
@@ -13,7 +14,7 @@ match now runs: twelve recorded web matches replay on it tick for tick.
 | PF-03 | Customize roster: pick, preview (front, side, back, zoom), mix and apply opponents | to do |
 | PF-04 | Arena size, lives, teams, referee and referee chaos switches | engine ported (arena size, lives, teams, referee, arcade referee as settings); setup screen to do |
 | PF-05 | Reset and Play / Pause buttons | Reset and Pause buttons scaffolded |
-| PF-06 | Opponent behaviour picker (passive, pressure, grappler and the rest) | every web behaviour ported (Behaviour setting: nearest is the web default, plus hunt, clinch, defensive, pressure, retreat, idle, grappler, clinch-attacker, ground-pound) and ten fighter styles; picker screen to do |
+| PF-06 | Opponent behaviour picker (passive, pressure, grappler and the rest) | every web behaviour ported (Behaviour setting: nearest is Characters Default style, plus hunt, defensive, pressure, idle, grappler, clinch-attacker, ground-pound) and ten fighter styles; picker screen to do |
 | PF-07 | Health bars for you and your target, practice status and hit messages | health bars and hit message scaffolded |
 | PF-08 | Status line names the ground position and whether you are on top, and which leg is trapped in half guard | status line scaffolded (position, top or bottom, trapped leg) |
 | PF-09 | Target referee button, referee health and drain, referee messages | engine ported (referee targeting, health, hits, blast); target button and referee bar to do |
@@ -71,3 +72,28 @@ match now runs: twelve recorded web matches replay on it tick for tick.
 | PF-61 | In a clinch, left and right on the stick follow the screen as it is now; a mostly sideways push pulls straight away | ported |
 | PF-62 | From mount the top row punches and the bottom row throws elbows, and all four land | ported in the engine (mounted hooks become elbows) |
 | PF-63 | The bottom fighter's hands stay up in front: a shield in mount, framing in knee on belly | bottom hands shield and frame ported |
+| PF-64 | The referee fades when he stands in the middle of the view, Fighter POV included | to do (visual, held) |
+| PF-65 | A fighter knocked down at the fence falls, lies and gets up inside the cage | ported in the engine (KO-002) |
+| PF-92 | Rear body lock: the stick walks the opponent around; a knob tap turns into the close clinch | ported in the engine (RBL-001/002) |
+| PF-66 | Pulling back defends with blocks, parries, slips and rolls picked by the strike | ported in the engine (TTTCDefenseBrain), slips and rolls move the real pose; Unreal pull-back gesture wired |
+| PF-67 | Timing matters: a read on time, a shell when the guard is held long | ported in the engine |
+| PF-68 | Defense can fail, tires under combinations, chains into sequences; the status line names it | ported in the engine |
+| PF-80 | Every opponent dressed for his style, with his own skin, hair, beard, eyes and face | look data ported (TTTCLooks, golden checks pass); painting it on the Unreal body to do (visual, held) |
+| PF-81 | A new random lineup of styles and looks every match | ported (OpponentStyle "random", the default); Customize keeping picks to do |
+| PF-82 | Fighters sheet with a Customize per size | to do (setup screen, held) |
+| PF-95 | Teams at the top of the Fighters list | to do (setup screen, held); teams setting works |
+| PF-96 | A match starts with 3 lives unless you pick Practice | ported (Lives defaults to 3) |
+| PF-83 | AI fighters defend in every mode except Passive, by their style's guard number | ported in the engine |
+| PF-84 | Modes that override styles set their own guard level | ported in the engine |
+| PF-85 | Computer fighters mix ground choices, seeded, so fights reach every position | ported in the engine (TTTCGroundAI) |
+| PF-86 | A fighter asking for the takedown pulls an arm's-length clinch in close | ported in the engine (CLN-005) |
+| PF-87 | Every opponent choice works at every fighter count, Teams on or off | ported in the engine (MODE-001..003) |
+| PF-88 | Defensive / evasive mixes pulling away with defending the takedown | ported in the engine (EVA-001) |
+| PF-89 | Teams starts unticked; team numbers on foot rings, red and green bars | engine side ported; ring numbers and bar colours to do (visual, held) |
+| PF-90 | An arrow beside Opponent explains every choice | to do (setup screen, held) |
+| PF-91 | Boxers and counter strikers defend most often, wrestlers seldom | ported (guard numbers) |
+| PF-97 | Clinch attacker drives round the cage in spells; the merged Opponent menu | ported in the engine (CLN-006/007); menu to do |
+| PF-98 | Characters Default style: each opponent runs its own style's brain | ported in the engine (TTTCFighterBrain), replays the web game exactly |
+| PF-99 | Everyone starts orthodox; the player switches stance from the knob menu | engine side ported (Crowd::setStance); knob menu to do |
+| PF-100 | Computer fighters switch stance when it suits them | ported in the engine (TTTCStance) |
+| PF-101 | One knob menu with Standing, Clinch and Ground tabs | to do (held); a grip picked on the ground is kept, as the web game |

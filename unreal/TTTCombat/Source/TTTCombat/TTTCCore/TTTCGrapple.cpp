@@ -58,6 +58,7 @@ bool Grapple::updateGround(double dt, const std::array<IntentFlags, 2>& intents,
 	const IntentFlags& t = intents[top]; const IntentFlags& b = intents[bottom()];
 	bool hold = t.down && !t.striking, rise = b.up && !b.striking;
 	defense = b.striking ? GroundDefense::None : b.groundDefense;
+	if (t.release && stage == 3 && transition >= 1) { regress = 0; last = "Turn into close clinch"; reset(); return true; }
 	// GRP-018: the top fighter holding UP steps back one position in every sequence.
 	if (t.up && !t.striking && transition >= 1) {
 		regress += dt;

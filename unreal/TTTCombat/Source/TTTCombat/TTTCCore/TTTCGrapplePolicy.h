@@ -20,7 +20,7 @@ const char* toString(GroundDefense d);
 GroundDefense groundDefenseIntent(const std::string& gesture, double towardDot, const std::string& stage);
 double groundDefenseFactor(GroundDefense d, const std::string& stage);
 
-struct IntentFlags { bool down = false, up = false, striking = false, away = false; GroundDefense groundDefense = GroundDefense::None; };
+struct IntentFlags { bool down = false, up = false, striking = false, away = false; GroundDefense groundDefense = GroundDefense::None; bool release = false; /* RBL-001: a clinch tap from the back in the rear body lock */ };
 bool groundStalled(const IntentFlags& t, const IntentFlags& b, bool damage, bool passive);
 
 struct GrappleFeedback { std::string kind = "none"; double progress = 0; bool contested = false; std::string label; };

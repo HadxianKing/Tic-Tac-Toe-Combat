@@ -1,4 +1,5 @@
 #include "TTTCProfiles.h"
+#include "TTTCLooks.h"
 #include <map>
 
 namespace tttc {
@@ -6,19 +7,24 @@ namespace tttc {
 static const std::map<std::string, Profile>& table() {
 	static const std::map<std::string, Profile> P = {
 		{"classic", {"Balanced MMA", .42, .35, .65, 1.2, .35, .35, .48, .35}},
-		{"boxer", {"Boxing / punch first", .05, 0, .92, 1.12, .70, .52, .25, .92}},
+		{"boxer", {"Boxing / punch first", .05, 0, .92, 1.12, .70, .70, .25, .92}},
 		{"muay-thai", {"Muay Thai / clinch striker", .76, .12, .82, 1.25, .42, .48, .40, .16}},
 		{"kickboxer", {"Kickboxing / outside striker", .12, .04, .88, 1.55, .30, .42, .34, .82}},
 		{"bjj", {"BJJ / positional grappler", .84, .68, .35, 1.4, .30, .55, .22, .15}},
-		{"wrestler", {"Wrestling / entry and control", .94, .95, .14, 1.55, .22, .65, 0, .06}},
-		{"topknot", {"Counter striker", .20, .15, .60, 1.6, .28, .65, .30, .70}},
+		{"wrestler", {"Wrestling / entry and control", .94, .95, .14, 1.55, .22, .35, 0, .06}},
+		{"topknot", {"Counter striker", .20, .15, .60, 1.6, .28, .75, .30, .70}},
 		{"undercut", {"Pressure boxer", .28, .12, .90, 1.06, .62, .38, .48, .48}},
 		{"chinstrap", {"Control grappler", .86, .85, .30, 1.35, .35, .55, .28, .10}},
 		{"mustache", {"Mixed counter grappler", .50, .48, .58, 1.3, .45, .50, .40, .40}}};
 	return P;
 }
 
-const Profile& profileFor(const std::string& id) { auto it = table().find(id); return it == table().end() ? table().at("classic") : it->second; }
+const Profile* modeStyle(const std::string& mode) {
+	// MODE-003: the one style every computer fighter uses in a chosen mode other than Fight nearest / MMA.
+	static const std::map<std::string, Profile> M = {{"hunt", {"Approach + strike", 0, 0, .85, 1.12, .40, .40, .50, .30}}};
+	auto it = M.find(mode); return it == M.end() ? nullptr : &it->second;
+}
+const Profile& profileFor(const std::string& id) { auto it = table().find(baseStyle(id)); return it == table().end() ? table().at("classic") : it->second; }
 std::vector<std::string> profileIds() { std::vector<std::string> v; for (auto& [k, p] : table()) v.push_back(k); return v; }
 
 double choice(double t, double salt) { const double x = js::sin(t * 127.1 + salt * 311.7) * 43758.5453; return x - std::floor(x); }

@@ -10,6 +10,8 @@ struct Stick { double x = 0, z = 0; };
 Stick stickVector(double x, double y, double dead = .10);
 // "neutral", "up", "down", "guard", "upForward"
 std::string stickGesture(double x, double z);
+// DEF-008: standing free, the upper diagonal away from the opponent also defends (towardSign: +1 when the opponent is to screen right).
+std::string standingGesture(double x, double z, double towardSign);
 std::string attackGesture(double x, double z, double towardSign);
 // action: "jab", "cross", "leadHook", "rearHook", "leadKick", "rearKick"
 std::string contextualStrike(const std::string& action, bool close, bool clinch, const std::string& gesture = "neutral", bool held = false);

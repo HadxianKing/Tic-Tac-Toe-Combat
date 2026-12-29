@@ -3,6 +3,7 @@
 // joystick (screen movement, clinch side, ground turning). Web coordinates.
 #include "TTTCMath.h"
 #include <string>
+#include <vector>
 
 namespace tttc {
 
@@ -15,7 +16,9 @@ Vec3 cameraDirection(double azimuth);
 Input2 screenMovement(Input2 in, double azimuth);
 inline double firstPersonFov(double aspect) { return aspect < 1 ? 82 : 74; }
 
-struct FighterEye { Vec3 position; Quat rotation; Vec3 fallback; bool hasTarget = false; Vec3 target; };
+struct EyeAvoid { Vec3 p; double r; };
+// avoid: the opponent's hips, belly, chest, head and thighs on the ground (CAM-005).
+struct FighterEye { Vec3 position; Quat rotation; Vec3 fallback; bool hasTarget = false; Vec3 target; std::vector<EyeAvoid> avoid; };
 struct EyeView { Vec3 eye, direction, focus; };
 EyeView fighterEyeView(const FighterEye& head);
 

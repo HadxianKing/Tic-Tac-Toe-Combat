@@ -365,16 +365,17 @@ DriveReport driveFromSegments(HumanoidRig& rig, const BodyPose& pose, const Driv
 		}
 		// GRP-010: a knee never sinks into the mat.
 		{
-			const double fl = options.floorY + .07;
+			// MAT-005: on the ground (followBlocks) too, a skin knee pushed under the mat mid-move turns up off it, by at most 60 degrees.
+			const double fl = options.floorY + (options.followBlocks ? .05 : .07);
 			const Vec3 kp = rig.position[P("LowerLeg")];
-			if (options.toeContact && !options.followBlocks && kp.y < fl) {
+			if (options.toeContact && kp.y < fl) {
 				const Vec3 hp = rig.position[P("UpperLeg")];
 				Vec3 ax = ankle - hp;
 				if (ax.lengthSq() > 1e-6) {
 					ax = ax.normalized();
 					const Vec3 mid = hp + ax * ((kp - hp).dot(ax)), arm = kp - mid;
 					std::optional<Vec3> best;
-					for (double deg : {20.0, -20.0, 40.0, -40.0, 60.0, -60.0, 80.0, -80.0, 100.0, -100.0}) {
+					for (double deg : options.followBlocks ? std::vector<double>{15, -15, 30, -30, 45, -45, 60, -60} : std::vector<double>{20, -20, 40, -40, 60, -60, 80, -80, 100, -100}) {
 						const Vec3 c = mid + arm.applyQuaternion(Quat::fromAxisAngle(ax, deg * kPi / 180));
 						if (c.y >= fl) { best = c; break; }
 					}

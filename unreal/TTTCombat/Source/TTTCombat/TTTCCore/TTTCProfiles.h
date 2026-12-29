@@ -9,7 +9,9 @@
 namespace tttc {
 
 struct Profile { std::string label; double clinch, shot, strike, range, body, guard, groundStrike, exit; };
+// guard (DEF-009): how often a fighter defends a strike. profileFor takes a preset or a generated look id.
 const Profile& profileFor(const std::string& id);
+const Profile* modeStyle(const std::string& mode);  // profiles.ts MODE_STYLES, null when the mode has none
 std::vector<std::string> profileIds();
 // Deterministic variation (profiles.ts choice) so practice and tests repeat.
 double choice(double t, double salt = 0);

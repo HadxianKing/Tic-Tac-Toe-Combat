@@ -67,6 +67,14 @@ void ATTTCGameMode::BuildMatch()
 	O.size = ArenaSize == TEXT("small") ? tttc::ArenaSize::Small : ArenaSize == TEXT("large") ? tttc::ArenaSize::Large : tttc::ArenaSize::Medium;
 	O.lives = Lives; O.teams = bTeams; O.referee = bReferee; O.arcadeReferee = bArcadeReferee; O.watch = bWatch;
 	const int Count = FMath::Clamp(Opponents, 1, 20);
+	{
+		// LOOK-002 (main.ts): a new lineup each match. The player stays; Random slots get a new style and look.
+		const std::string Opp = Utf8(OpponentStyle);
+		std::vector<std::string> Picks = {Utf8(PlayerStyle)};
+		if (Opp == "all") for (const auto& S : crowdRoster(Count, "all", Styles)) Picks.push_back(S);
+		else for (int I = 0; I < Count; I++) Picks.push_back(Opp);
+		for (const auto& Id : resolveLineup(Picks, Styles, [] { return static_cast<double>(FMath::FRand()); })) { CrowdSlot Slot; Slot.skin = Id; O.roster.push_back(Slot); }
+	}
 	Match = std::make_unique<Crowd>(Count, Utf8(OpponentStyle), Utf8(PlayerStyle), Styles, Utf8(Behaviour), O);
 	Arena = W->SpawnActor<ATTTCArenaActor>();
 	Arena->Build(Match->limit);
@@ -133,10 +141,14 @@ void ATTTCGameMode::StepMatch(ATTTCPlayerController* PC)
 	const Vec3 P0 = C.position(0), P1 = C.position(1);
 	// Player stick (main.ts settings): dead zone, gesture, then the screen-relative movement.
 	const Stick S = stickVector(T.Stick.X, T.Stick.Y);
-	const std::string Gesture = stickGesture(S.x, S.z);
 	const Vec3 Back = TTTCConvert::DirFromUE(-CameraActor->GetActorForwardVector());
 	const double ViewYaw = js::atan2(Back.x, Back.z);
 	const bool bTied = C.isClinch();
+	// DEF-008: standing free, the upper diagonal away from the opponent also defends.
+	const bool bFirstPerson = CameraActor->Rig.mode == CameraMode::FirstPerson;
+	double FacingSign = 1;
+	if (!bFirstPerson) { const Vec3 D = P1 - P0; const Input2 Right = screenMovement({1, 0}, ViewYaw); const double Sg = jsSign(D.x * Right.x + D.z * Right.z); FacingSign = Sg != 0 && !std::isnan(Sg) ? Sg : 1; }
+	const std::string Gesture = !bTied && !C.groundControlFrame() && !bFirstPerson ? standingGesture(S.x, S.z, FacingSign) : stickGesture(S.x, S.z);
 	if (!bTied) ClinchSide = 0;
 	Input2 Move;
 	if (const auto Frame = C.groundControlFrame()) Move = groundScreenMovement({S.x, S.z}, Frame->forward, Frame->top, Gesture, ViewYaw);
@@ -255,7 +267,14 @@ void ATTTCGameMode::Tick(float DeltaSeconds)
 	const BodyPose& Me = C.pose(0);
 	if (Me.count("head")) { In.eye.position = Me.at("head").p; In.eye.rotation = Me.at("head").q; }
 	In.eye.fallback = (C.position(1) - C.position(0)).flat();
-	if (C.isGround(0)) { const int Other = C.groundPartner(0); In.eye.fallback = (C.fighterPosition(Other) - C.position(0)).flat(); In.eye.hasTarget = true; In.eye.target = C.pose(Other).at("chest").p; }
+	In.eye.avoid.clear();
+	if (C.isGround(0)) {
+		const int Other = C.groundPartner(0); In.eye.fallback = (C.fighterPosition(Other) - C.position(0)).flat(); In.eye.hasTarget = true; In.eye.target = C.pose(Other).at("chest").p;
+		// CAM-005: the eye stays out of the opponent's hips, belly, chest, head and thighs.
+		const BodyPose& OP = C.pose(Other);
+		for (const auto& A : std::vector<std::pair<const char*, double>>{{"pelvis", .22}, {"abdomen", .20}, {"chest", .22}, {"head", .16}, {"leftThigh", .12}, {"rightThigh", .12}})
+			if (OP.count(A.first)) In.eye.avoid.push_back({OP.at(A.first).p, A.second});
+	}
 	CameraActor->Apply(DeltaSeconds, bSnapCamera, In);
 	bSnapCamera = false;
 

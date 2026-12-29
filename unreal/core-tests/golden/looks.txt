@@ -1,0 +1,134 @@
+R 0.97972826776094735
+R 0.30675226449966431
+R 0.48420542152598500
+R 0.81793441250920296
+R 0.50942836934700608
+R 0.34747186047025025
+R 0.073757541831582785
+R 0.76639646734111011
+R 0.99682643939740956
+R 0.82502248510718346
+R 0.45993487350642681
+R 0.94584418600425124
+R 0.89062304119579494
+R 0.96934368554502726
+R 0.62766052805818617
+R 0.24882567464374006
+R 0.47334283916279674
+R 0.30504514812491834
+R 0.77241903473623097
+R 0.86517487675882876
+R 0.64646862284280360
+R 0.78014954901300371
+R 0.78731990396045148
+R 0.65291575039736927
+R 0.45304119610227644
+R 0.073370031313970685
+R 0.32630691421218216
+R 0.20558625715784729
+R 0.75223497045226395
+R 0.10110840061679482
+R 0.27919057710096240
+R 0.065432077506557107
+R 0.62918819789774716
+R 0.92729928670451045
+R 0.34777385112829506
+R 0.21198851405642927
+R 0.0017581747379153967
+R 0.68121310346759856
+R 0.80918989051133394
+R 0.048365477472543716
+L look:classic:0 0 classic spats b88361 7b2b2b 15110f CREW DAGESTANI_CHINSTRAP 15181d 2b2f36 - - 4f3a1c 0.63 0.12 0.7 -0.02 0.89
+L look:classic:1 1 classic mma 4a2d1e 22262d 15110f MOHAWK DAGESTANI_CHINSTRAP b3262a 6e1f1f - - 4f3a1c 0.01 -0.89 -0.01 -0.26 -0.84
+L look:classic:7 7 classic mma e6b48f 3d2f5e 7d7770 MOHAWK DAGESTANI_CHINSTRAP 15181d 3a3f46 - - 3c5a3a -0.17 -0.91 -0.11 0.21 -0.72
+L look:classic:2r 99 classic spats e6b48f 7b2b2b 221a15 SHAVED FULL_GINGER_BEARD e9e5dc 6e1f1f - - 2a1a10 -0.45 0.98 0.91 0.47 -0.54
+L look:classic:9ix 12345 classic mma a06a48 2f5a3c 3a2a1f BLEACHED_BLONDE STUBBLE e9e5dc 2b2f36 - - 4f3a1c -0.47 0.06 -0.2 0.36 0.3
+L look:classic:zik0zj 2147483647 classic spats e6b48f 22262d 15110f HIGH_TOP CLEAN_SHAVEN e9e5dc 3a3f46 - - 2a1a10 -0.39 -0.57 0.08 0.11 -0.73
+L look:classic:17wdrqp 2654435761 classic mma a06a48 3d2f5e 8b4828 CREW MUSTACHE_STUBBLE 2f6fd0 2b2f36 - - 3b2614 -0.72 -0.44 -0.36 0.83 -0.22
+L look:classic:gc0uy9 987654321 classic spats c99573 3d2f5e 15110f SLICK_UNDERCUT RUGGED_TRIMMED e9e5dc 6e1f1f - - 3a5a7a 0.11 0.86 -0.29 0.36 0.46
+L look:boxer:0 0 boxer boxing a06a48 e7e3da 8b4828 MOHAWK CLEAN_SHAVEN 2f6fd0 c9a227 ece7dc - 2a1a10 -0.31 0.75 -0.16 -0.41 0.19
+L look:boxer:1 1 boxer boxing e6b48f b22d2d 7d7770 BLEACHED_BLONDE MUSTACHE_STUBBLE 15181d 24459c ece7dc - 2a1a10 -0.64 -0.55 0.19 -0.69 0.53
+L look:boxer:7 7 boxer boxing c99573 e7e3da 3a2a1f SLICK_UNDERCUT DAGESTANI_CHINSTRAP b3262a 1d1f24 202329 - 4f3a1c -0.7 -0.72 0.34 0.03 0.22
+L look:boxer:2r 99 boxer boxing 7a4a30 1f6b4a 3a2a1f SLICK_FADE FULL_GINGER_BEARD 2f6fd0 c9a227 ece7dc - 3b2614 0.77 0.69 0.04 0.07 0.01
+L look:boxer:9ix 12345 boxer boxing d6a383 5e2a7e a8834e BLEACHED_BLONDE STUBBLE e9e5dc 24459c ece7dc - 4f3a1c -0.63 0.17 -0.07 0.62 -0.46
+L look:boxer:zik0zj 2147483647 boxer boxing d6a383 c9ab55 7d7770 HIGH_TOP LEAN_GOATEE d9b23a 24459c ece7dc - 1c1410 0.36 -0.02 0.63 0.71 0.39
+L look:boxer:17wdrqp 2654435761 boxer boxing 4a2d1e 1f6b4a 3a2a1f SHAVED FULL_GINGER_BEARD d9b23a 1d1f24 ece7dc - 4f3a1c 0.39 0.97 0.79 -0.08 -0.47
+L look:boxer:gc0uy9 987654321 boxer boxing c99573 5e2a7e 15110f SLICK_UNDERCUT RUGGED_TRIMMED e9e5dc 24459c 202329 - 4f3a1c 0.86 -0.29 0.36 0.46 0.07
+L look:muay-thai:0 0 muay-thai thai 4a2d1e c23a1e 8b4828 BUZZ STUBBLE d9b23a c9a227 202329 - 1c1410 -0.73 0 0.58 0.86 0.01
+L look:muay-thai:1 1 muay-thai thai f1c9a5 1aa3a8 221a15 MOHAWK CLEAN_SHAVEN e9e5dc 1d1f24 ece7dc - 1c1410 0.32 0.21 0.2 -0.65 0.99
+L look:muay-thai:7 7 muay-thai thai a06a48 1f5fbf 15110f CREW CLEAN_SHAVEN 2f6fd0 b3262a ece7dc - 4f3a1c 0.2 0.77 0.68 0.66 -0.13
+L look:muay-thai:2r 99 muay-thai thai c99573 1f5fbf 3a2a1f MOHAWK FULL_GINGER_BEARD d9b23a 24459c ece7dc - 3c5a3a -0.24 0.19 -0.7 -0.73 -0.17
+L look:muay-thai:9ix 12345 muay-thai thai 4a2d1e 141416 a8834e SLICK_FADE STUBBLE d9b23a 2a7a4a ece7dc - 3a5a7a -0.68 -0.13 0.64 -0.37 -0.1
+L look:muay-thai:zik0zj 2147483647 muay-thai thai e6b48f c23a1e 15110f HIGH_TOP CLEAN_SHAVEN e9e5dc 2a7a4a ece7dc - 3b2614 -0.57 0.08 0.11 -0.73 0.51
+L look:muay-thai:17wdrqp 2654435761 muay-thai thai a06a48 141416 8b4828 CREW MUSTACHE_STUBBLE 2f6fd0 e8e4dc ece7dc - 2a1a10 -0.44 -0.36 0.83 -0.22 0.02
+L look:muay-thai:gc0uy9 987654321 muay-thai thai 5e3a26 c23a1e 221a15 MOHAWK STUBBLE d9b23a 2a7a4a b3262a - 3b2614 0.16 0.66 -0.06 0.3 -0.02
+L look:kickboxer:0 0 kickboxer kick-pants 4a2d1e 161a20 8b4828 BUZZ STUBBLE d9b23a c9a227 202329 - 1c1410 -0.73 0 0.58 0.86 0.01
+L look:kickboxer:1 1 kickboxer kick-pants f1c9a5 2d2d2d 221a15 MOHAWK CLEAN_SHAVEN e9e5dc 1d1f24 ece7dc - 1c1410 0.32 0.21 0.2 -0.65 0.99
+L look:kickboxer:7 7 kickboxer kick-pants a06a48 b02525 15110f CREW CLEAN_SHAVEN 2f6fd0 b3262a ece7dc - 4f3a1c 0.2 0.77 0.68 0.66 -0.13
+L look:kickboxer:2r 99 kickboxer kick-pants c99573 b02525 3a2a1f MOHAWK FULL_GINGER_BEARD d9b23a 24459c ece7dc - 3c5a3a -0.24 0.19 -0.7 -0.73 -0.17
+L look:kickboxer:9ix 12345 kickboxer kick-pants 4a2d1e 2d2d2d a8834e SLICK_FADE STUBBLE d9b23a 2a7a4a ece7dc - 3a5a7a -0.68 -0.13 0.64 -0.37 -0.1
+L look:kickboxer:zik0zj 2147483647 kickboxer kick-pants e6b48f 161a20 15110f HIGH_TOP CLEAN_SHAVEN e9e5dc 2a7a4a ece7dc - 3b2614 -0.57 0.08 0.11 -0.73 0.51
+L look:kickboxer:17wdrqp 2654435761 kickboxer kick-pants a06a48 2d2d2d 8b4828 CREW MUSTACHE_STUBBLE 2f6fd0 e8e4dc ece7dc - 2a1a10 -0.44 -0.36 0.83 -0.22 0.02
+L look:kickboxer:gc0uy9 987654321 kickboxer kick-pants 5e3a26 161a20 221a15 MOHAWK STUBBLE d9b23a 2a7a4a b3262a - 3b2614 0.16 0.66 -0.06 0.3 -0.02
+L look:bjj:0 0 bjj rashguard c99573 24476e 5a3d26 CREW LEAN_GOATEE e9e5dc 1b1e23 - - 3a5a7a -0.31 0.14 0.07 0.41 -0.93
+L look:bjj:1 1 bjj rashguard 7a4a30 3b2a5e 8b4828 SLICK_UNDERCUT STUBBLE e9e5dc 2b2f36 - - 2a1a10 -0.16 -0.6 -0.16 0.31 0.71
+L look:bjj:7 7 bjj rashguard a06a48 6b1f24 5a3d26 HIGH_TOP STUBBLE 15181d 1f3a6b - - 1c1410 -0.75 -0.11 -0.04 0.93 -0.85
+L look:bjj:2r 99 bjj rashguard 5e3a26 4a4f57 5a3d26 MOHAWK TRIMMED_GOATEE 2f6fd0 2b2f36 - - 1c1410 -0.03 0.04 -0.94 0.97 -0.91
+L look:bjj:9ix 12345 bjj rashguard a06a48 3b2a5e 8b4828 CREW RUGGED_TRIMMED 2f6fd0 6e1f1f - - 3a5a7a -0.57 0.6 1 -0.11 -0.31
+L look:bjj:zik0zj 2147483647 bjj rashguard d6a383 3b2a5e 7d7770 HIGH_TOP LEAN_GOATEE d9b23a 1f3a6b - - 4f3a1c 0.85 0.36 -0.02 0.63 0.71
+L look:bjj:17wdrqp 2654435761 bjj rashguard 4a2d1e 4a4f57 3a2a1f SHAVED FULL_GINGER_BEARD d9b23a 2b2f36 - - 2a1a10 0.13 0.39 0.97 0.79 -0.08
+L look:bjj:gc0uy9 987654321 bjj rashguard c99573 2e5a4a 15110f SLICK_UNDERCUT RUGGED_TRIMMED e9e5dc 6e1f1f - - 3a5a7a 0.11 0.86 -0.29 0.36 0.46
+L look:wrestler:0 0 wrestler singlet b88361 8a1f2b 8b4828 BLEACHED_BLONDE CLEAN_SHAVEN d9b23a 2b2f36 - 2d4f9a 3c5a3a 0.37 0.58 0.96 0.35 -0.48
+L look:wrestler:1 1 wrestler singlet 4a2d1e 8a1f2b 221a15 MOHAWK LEAN_GOATEE b3262a 1b1e23 - c7a12a 3a5a7a 0.47 0.66 -0.21 0.12 -0.92
+L look:wrestler:7 7 wrestler singlet c99573 8a1f2b 15110f BLEACHED_BLONDE TRIMMED_GOATEE 15181d 6e1f1f - 1c1f26 2a1a10 0.35 -0.84 0.4 -0.59 -0.14
+L look:wrestler:2r 99 wrestler singlet 8d5a3b 2a6b3a 8b4828 MOHAWK STUBBLE e9e5dc 1b1e23 - b52b2b 4f3a1c 0.65 -0.43 -0.24 0.77 -0.49
+L look:wrestler:9ix 12345 wrestler singlet 7a4a30 222429 a8834e BLEACHED_BLONDE TRIMMED_GOATEE e9e5dc 6e1f1f - 2d4f9a 3c5a3a -0.29 -0.34 0.19 -0.23 -0.94
+L look:wrestler:zik0zj 2147483647 wrestler singlet e6b48f 8a1f2b 15110f HIGH_TOP CLEAN_SHAVEN e9e5dc 3a3f46 - 1c1f26 3b2614 -0.57 0.08 0.11 -0.73 0.51
+L look:wrestler:17wdrqp 2654435761 wrestler singlet a06a48 c7a12a 8b4828 CREW MUSTACHE_STUBBLE 2f6fd0 2b2f36 - 2d4f9a 2a1a10 -0.44 -0.36 0.83 -0.22 0.02
+L look:wrestler:gc0uy9 987654321 wrestler singlet 5e3a26 8a1f2b 221a15 MOHAWK STUBBLE d9b23a 3a3f46 - b52b2b 3b2614 0.16 0.66 -0.06 0.3 -0.02
+L look:topknot:0 0 topknot mma b88361 5a5f66 15110f SAMURAI_TOPKNOT LEAN_GOATEE b3262a 6e1f1f - - 2a1a10 0.01 0.63 0.12 0.7 -0.02
+L look:topknot:1 1 topknot thai 4a2d1e c23a1e 15110f SAMURAI_TOPKNOT TRIMMED_GOATEE b3262a c9a227 b3262a - 4f3a1c 0.01 -0.89 -0.01 -0.26 -0.84
+L look:topknot:7 7 topknot thai e6b48f 141416 7d7770 SAMURAI_TOPKNOT TRIMMED_GOATEE b3262a 24459c 202329 - 3c5a3a -0.17 -0.91 -0.11 0.21 -0.72
+L look:topknot:2r 99 topknot mma e6b48f 2f5a3c 221a15 SAMURAI_TOPKNOT CLEAN_SHAVEN 2f6fd0 1b1e23 - - 4f3a1c -0.58 -0.45 0.98 0.91 0.47
+L look:topknot:9ix 12345 topknot thai a06a48 2c9a5a 3a2a1f SAMURAI_TOPKNOT FULL_GINGER_BEARD d9b23a 1d1f24 ece7dc - 4f3a1c -0.47 0.06 -0.2 0.36 0.3
+L look:topknot:zik0zj 2147483647 topknot mma e6b48f 22262d 15110f SAMURAI_TOPKNOT RUGGED_TRIMMED e9e5dc 1b1e23 - - 1c1410 -0.88 -0.39 -0.57 0.08 0.11
+L look:topknot:17wdrqp 2654435761 topknot thai a06a48 141416 8b4828 SAMURAI_TOPKNOT LEAN_GOATEE 15181d 2a7a4a ece7dc - 3b2614 -0.72 -0.44 -0.36 0.83 -0.22
+L look:topknot:gc0uy9 987654321 topknot mma c99573 3d2f5e 15110f SAMURAI_TOPKNOT MUSTACHE_STUBBLE 2f6fd0 1b1e23 - - 4f3a1c 0.65 0.11 0.86 -0.29 0.36
+L look:undercut:0 0 undercut boxing b88361 b22d2d 8b4828 SLICK_UNDERCUT RUGGED_TRIMMED e9e5dc 1d1f24 ece7dc - 3b2614 0.28 0.37 0.58 0.96 0.35
+L look:undercut:1 1 undercut boxing 4a2d1e b22d2d 221a15 SLICK_UNDERCUT DAGESTANI_CHINSTRAP 15181d c9a227 ece7dc - 3a5a7a 0.53 0.47 0.66 -0.21 0.12
+L look:undercut:7 7 undercut boxing c99573 b22d2d 15110f SLICK_UNDERCUT FULL_GINGER_BEARD b3262a 24459c b3262a - 2a1a10 -0.73 0.35 -0.84 0.4 -0.59
+L look:undercut:2r 99 undercut boxing 8d5a3b e7e3da 8b4828 SLICK_UNDERCUT DAGESTANI_CHINSTRAP d9b23a b3262a ece7dc - 4f3a1c -0.03 0.65 -0.43 -0.24 0.77
+L look:undercut:9ix 12345 undercut boxing 7a4a30 e7e3da a8834e SLICK_UNDERCUT FULL_GINGER_BEARD b3262a b3262a ece7dc - 3b2614 0.28 -0.29 -0.34 0.19 -0.23
+L look:undercut:zik0zj 2147483647 undercut boxing e6b48f b22d2d 15110f SLICK_UNDERCUT RUGGED_TRIMMED e9e5dc b3262a 202329 - 2a1a10 -0.39 -0.57 0.08 0.11 -0.73
+L look:undercut:17wdrqp 2654435761 undercut boxing a06a48 5e2a7e 8b4828 SLICK_UNDERCUT LEAN_GOATEE 15181d 2a7a4a ece7dc - 3b2614 -0.72 -0.44 -0.36 0.83 -0.22
+L look:undercut:gc0uy9 987654321 undercut boxing 5e3a26 b22d2d 221a15 SLICK_UNDERCUT DAGESTANI_CHINSTRAP d9b23a 1d1f24 202329 - 4f3a1c -0.18 0.16 0.66 -0.06 0.3
+L look:chinstrap:0 0 chinstrap rashguard 4a2d1e 1a1c22 8b4828 BUZZ DAGESTANI_CHINSTRAP d9b23a 2b2f36 - - 3c5a3a 0.97 0.92 -0.73 0 0.58
+L look:chinstrap:1 1 chinstrap rashguard f1c9a5 4a4f57 221a15 MOHAWK DAGESTANI_CHINSTRAP e9e5dc 1b1e23 - - 2a1a10 -0.91 0.75 0.32 0.21 0.2
+L look:chinstrap:7 7 chinstrap singlet a06a48 1f3f8a 15110f CREW DAGESTANI_CHINSTRAP e9e5dc 3a3f46 - 1c1f26 3b2614 -0.1 0.2 0.77 0.68 0.66
+L look:chinstrap:2r 99 chinstrap singlet c99573 1f3f8a 3a2a1f MOHAWK DAGESTANI_CHINSTRAP 2f6fd0 2b2f36 - e6e3dc 2a1a10 0.29 -0.24 0.19 -0.7 -0.73
+L look:chinstrap:9ix 12345 chinstrap rashguard 4a2d1e 2e5a4a a8834e SLICK_FADE DAGESTANI_CHINSTRAP d9b23a 2b2f36 - - 1c1410 -0.45 0.44 -0.68 -0.13 0.64
+L look:chinstrap:zik0zj 2147483647 chinstrap singlet e6b48f 8a1f2b 15110f HIGH_TOP DAGESTANI_CHINSTRAP e9e5dc 1b1e23 - c7a12a 2a1a10 -0.39 -0.57 0.08 0.11 -0.73
+L look:chinstrap:17wdrqp 2654435761 chinstrap rashguard a06a48 2e5a4a 8b4828 CREW DAGESTANI_CHINSTRAP 15181d 3a3f46 - - 3b2614 -0.32 -0.72 -0.44 -0.36 0.83
+L look:chinstrap:gc0uy9 987654321 chinstrap rashguard 5e3a26 1a1c22 221a15 MOHAWK DAGESTANI_CHINSTRAP d9b23a 2b2f36 - - 1c1410 0.04 -0.18 0.16 0.66 -0.06
+L look:mustache:0 0 mustache spats b88361 22262d 8b4828 BLEACHED_BLONDE MUSTACHE_STUBBLE e9e5dc 2b2f36 - - 3b2614 -0.36 0.28 0.37 0.58 0.96
+L look:mustache:1 1 mustache mma 4a2d1e 22262d 221a15 MOHAWK MUSTACHE_STUBBLE 15181d 1f3a6b - - 2a1a10 0.63 0.53 0.47 0.66 -0.21
+L look:mustache:7 7 mustache mma c99573 22262d 15110f BLEACHED_BLONDE MUSTACHE_STUBBLE b3262a 6e1f1f - - 3c5a3a -0.68 -0.73 0.35 -0.84 0.4
+L look:mustache:2r 99 mustache spats 8d5a3b 7b2b2b 8b4828 MOHAWK MUSTACHE_STUBBLE d9b23a 1b1e23 - - 2a1a10 -0.03 -0.03 0.65 -0.43 -0.24
+L look:mustache:9ix 12345 mustache spats 7a4a30 7b2b2b a8834e BLEACHED_BLONDE MUSTACHE_STUBBLE b3262a 1b1e23 - - 4f3a1c -0.24 0.28 -0.29 -0.34 0.19
+L look:mustache:zik0zj 2147483647 mustache spats e6b48f 22262d 15110f HIGH_TOP MUSTACHE_STUBBLE e9e5dc 1b1e23 - - 1c1410 -0.88 -0.39 -0.57 0.08 0.11
+L look:mustache:17wdrqp 2654435761 mustache mma a06a48 3d2f5e 8b4828 CREW MUSTACHE_STUBBLE 15181d 3a3f46 - - 3b2614 -0.32 -0.72 -0.44 -0.36 0.83
+L look:mustache:gc0uy9 987654321 mustache mma 5e3a26 22262d 221a15 MOHAWK MUSTACHE_STUBBLE d9b23a 2b2f36 - - 1c1410 0.04 -0.18 0.16 0.66 -0.06
+B look:robot:1 0 look:robot:1
+B look:bjj: 0 look:bjj:
+B look:bjj:12345678 0 look:bjj:12345678
+B classic 0 classic
+B look:BJJ:1 0 look:BJJ:1
+S undercut,chinstrap,kickboxer,muay-thai,boxer,wrestler,mustache,bjj,classic,topknot,wrestler,undercut,chinstrap,topknot,boxer,muay-thai,classic,kickboxer,bjj,mustache,chinstrap,wrestler,mustache
+U hadxian,look:topknot:px49rf,boxer,look:wrestler:95mqp9,look:chinstrap:5jdzu9
+E hadxian,look:bjj:i63cc4,look:bjj:itkdyl,look:bjj:llihxb
+S classic,mustache,bjj,boxer,topknot,wrestler,kickboxer,chinstrap,muay-thai,undercut,chinstrap,kickboxer,bjj,classic,topknot,wrestler,muay-thai,mustache,undercut,boxer,boxer,kickboxer,muay-thai
+U hadxian,look:chinstrap:v3sejj,boxer,look:wrestler:cttq68,look:classic:27zamg
+E hadxian,look:bjj:m33dey,look:bjj:8eobfm,look:bjj:7zwl63
+S mustache,wrestler,topknot,boxer,muay-thai,bjj,chinstrap,kickboxer,classic,undercut,mustache,chinstrap,undercut,topknot,kickboxer,muay-thai,bjj,classic,boxer,wrestler,mustache,boxer,undercut
+U hadxian,look:wrestler:rkkngj,boxer,look:classic:6pgstd,look:boxer:c2z3n5
+E hadxian,look:bjj:jk6tas,look:bjj:q9hj1j,look:bjj:m0t79n

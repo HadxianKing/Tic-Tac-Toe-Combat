@@ -12,6 +12,11 @@ Stick stickVector(double x, double y, double dead) {
 	return {x / n * scale, y / n * scale};
 }
 
+std::string standingGesture(double x, double z, double towardSign) {
+	const std::string g = stickGesture(x, z);
+	if (g == "neutral" && z < -.38 && x * towardSign < -.28 && std::abs(x / z) >= .7 && std::abs(x / z) < 1.9) return "guard";
+	return g;
+}
 std::string stickGesture(double x, double z) {
 	if (z > .38 && std::abs(x) > .28 && std::abs(x) / z > .48 && std::abs(x) / z < 1.9) return "guard";
 	if (z < -.38 && std::abs(x) < -z * .7) return "up";
