@@ -4260,7 +4260,7 @@
     "main.ts",
     "index.html"
    ],
-   "acceptance": "Owner 2026-12-28: triple tap opens one menu on the section for the current situation (ground, clinch, standing); tabs switch sections; standing holds stance, clinch grips (kept if picked on the ground), ground positions.",
+   "acceptance": "Owner 2026-12-28: triple tap opens one menu on the section for the current situation (ground, clinch, standing); tabs switch sections; standing holds stance, clinch grips (kept if picked on the ground), ground positions. CLN-007 (owner 2026-12-29): radar ring on the joystick in clinch range, steady ring in a clinch; while it shows, a quick tap anywhere on the joystick counts as a knob tap (enter, push off, let go, triple-tap menu). Ground taps stay on the knob.",
    "verification": "browser-test MENU-001 step; lab MENU-001",
    "evidence": "King 2026-12-28 (defense thread); STANCE-AND-MENU.md",
    "modeEvidence": {
