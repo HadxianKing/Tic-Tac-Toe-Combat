@@ -1667,3 +1667,4 @@ test('GUIDE-002 Opponent menu starts Passive, Defensive / evasive, Grappler, Gro
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8'),sel=html.slice(html.indexOf('<select id="ai">'),html.indexOf('</select>',html.indexOf('<select id="ai">')));
  assert.deepEqual([...sel.matchAll(/value="([^"]+)"/g)].map(m=>m[1]).slice(0,4),['idle','defensive','grappler','ground-pound']);
 });
+test('DEF-009 boxers and counter strikers defend more often than wrestlers',()=>{assert.ok(PROFILES.boxer.guard>=.7&&PROFILES.topknot.guard>=.7);assert.ok(PROFILES.wrestler.guard<PROFILES.boxer.guard-.25);assert.equal(aiGuardChance('nearest',PROFILES.wrestler.guard),PROFILES.wrestler.guard);});

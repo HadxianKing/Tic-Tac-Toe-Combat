@@ -85,7 +85,7 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-63 | Grappling | The bottom fighter's hands stay up in front: a shield in mount, framing in knee on belly | lab:GRP-021 mount punches and elbows land, and the bottom fighter keeps his hands up in front |
 | PF-64 | Cameras | The referee fades to a ghost when he stands in the middle of the view, Fighter POV included | lab:REF-003 the referee fades when he fills the view, as in Fighter POV from under mount, and stays solid off to the side |
 | PF-65 | Knockdowns | A fighter knocked down at the fence falls, lies and gets up inside the cage, at every fighter count | lab:KO-002 a knockdown at the fence lands, lies and gets up inside the cage, at every fighter count, with no jump when he stands |
-| PF-91 | Grappling | In the rear body lock the stick walks the opponent around while you hold his back, and a tap of the knob turns into the close clinch | lab:RBL-001/002 in the rear body lock you walk the opponent around with the stick, a clinch tap turns into the close clinch, and up still steps back |
+| PF-92 | Grappling | In the rear body lock the stick walks the opponent around while you hold his back, and a tap of the knob turns into the close clinch | lab:RBL-001/002 in the rear body lock you walk the opponent around with the stick, a clinch tap turns into the close clinch, and up still steps back |
 | PF-66 | Defense | Pulling back defends with a mix of blocks, parries, slips and rolls picked by the strike coming in (straights slip and parry, hooks roll, body shots and kicks block); any defense can meet any strike | lab:DEF-001 every defense can meet every strike; lab:DEF-004 a slip or roll moves the head off the line |
 | PF-67 | Defense | Timing matters: pulling back just as a strike starts reads it (more slips, rolls and parries that work); holding the guard for seconds shells up and mostly blocks | lab:DEF-002 pulling back just before the strike is a read |
 | PF-68 | Defense | Defense can fail: combinations tire it out and chain into sequences (slip then roll, block then roll), a failed slip or roll gets hit clean, a parry takes no damage; the status line names the defense | lab:DEF-003 strikes in quick succession tire the defense; lab:DEF-005 crowd: pulling back defends with real geometry |
@@ -100,6 +100,7 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-88 | Fight | The Defensive / evasive opponent mixes pulling away with defending the takedown in the clinch | lab:EVA-001 |
 | PF-89 | Setup | Teams starts unticked; with Teams on each fighter's foot ring shows the team number, and team 1 bars are red, team 2 green | ui:matchTeams; lab:TEAM-001/002 |
 | PF-90 | Setup | An arrow beside Opponent opens every choice, each with its own arrow that explains what that opponent will try | ui:aiInfo; ui:aiGuide; lab:GUIDE-001 every Opponent choice explains itself |
+| PF-91 | Defense | Boxers and counter strikers defend most often, wrestlers seldom (they take a shot instead) | lab:DEF-009 boxers and counter strikers defend more often than wrestlers |
 
 ## Retired on purpose
 
