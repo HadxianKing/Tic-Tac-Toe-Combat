@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "67403e49815893904e795a2ee895673f318024d8",
+  "registerBlob": "1ecd192c275063ba2312703b08e0ba00dbe678b4",
   "files": [
     {
       "path": "academy.ts",
@@ -129,7 +129,7 @@
     },
     {
       "path": "browser-test.mjs",
-      "blob": "04ea998be1e7f5a3a4248e38c13da0c4469c0531",
+      "blob": "6d8f689e42bdc5ae39846ffc2129aea65e33f08a",
       "features": [
         "A10",
         "Q01",
@@ -321,7 +321,7 @@
     },
     {
       "path": "crowd.ts",
-      "blob": "5dfbd23f6797093a05034d2c0b70c69bbcd25d19",
+      "blob": "4f5bb87220023a467f7165c5fded100d0bb5e540",
       "features": [
         "A01",
         "A02",
@@ -329,6 +329,7 @@
         "A06",
         "A09",
         "A10",
+        "A11",
         "C01",
         "C06",
         "C09",
@@ -482,8 +483,9 @@
     },
     {
       "path": "grapple.ts",
-      "blob": "f0f9c52c77977a4be6cd0dc1306d366dacdb8054",
+      "blob": "72d4a87da1896cdf34ad6b765222a8a79c15eb57",
       "features": [
+        "A11",
         "G01",
         "G02",
         "G03",
@@ -532,7 +534,7 @@
     },
     {
       "path": "index.html",
-      "blob": "5befbc205f8c826467c42dc4277ab33d4dec6503",
+      "blob": "0573765eb8dd101bfba36839ce9eaf0914fd42e7",
       "features": [
         "A09",
         "A10",
@@ -553,10 +555,11 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "b50cda0b2633c41c18947918c129c4f61b1a1cab",
+      "blob": "0a53264e2800bc9daf09efc282958f0ba388de08",
       "features": [
         "A09",
         "A10",
+        "A11",
         "Q01",
         "Q03",
         "Q06",
@@ -578,7 +581,7 @@
     },
     {
       "path": "looks-record.mjs",
-      "blob": "4f25bc057dc4b712989b22b8165259e64dd3f57b",
+      "blob": "a3f3208dd45a5ccf0b70d993bf1b4ac4b717a536",
       "features": [
         "V20"
       ]
@@ -592,7 +595,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "a67bb97dd19f7968ac882b4d20b6a19b5ea9c9ca",
+      "blob": "9d6dd1e49b194296d42998e2be4a60cbf1caf411",
       "features": [
         "A03",
         "A05",
