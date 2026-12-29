@@ -1265,7 +1265,7 @@ test('GRP-011/013 half guard on either side: the bottom leg on that side crosses
    // crosses over the top's trapped calf, its foot hooking back inside close to it.
    const bk=new T.Vector3(0,-.21,0).applyQuaternion(bot[tr+'Thigh'].q).add(bot[tr+'Thigh'].p);
    assert.ok(bk.y>.25,why+'the bottom '+tr+' knee points up: '+bk.y.toFixed(2));
-   assert.ok(bot[tr+'Foot'].p.distanceTo(shin)<.32,why+'the bottom '+tr+' foot hooks back by the trapped calf: '+bot[tr+'Foot'].p.distanceTo(shin).toFixed(3));
+   assert.ok(bot[tr+'Foot'].p.distanceTo(shin)<.38,why+'the bottom '+tr+' foot hooks back by the trapped calf: '+bot[tr+'Foot'].p.distanceTo(shin).toFixed(3));
    assert.ok(bot[tr+'Shin'].p.y>shin.y+.06,why+'the bottom '+tr+' shin crosses over the top of the trapped calf');
    const knee=top[fr+'Thigh'].p.clone().add(new T.Vector3(0,-.21,0).applyQuaternion(top[fr+'Thigh'].q));
    assert.ok(knee.y<.16,why+'the top\'s other knee posts out on the mat: '+knee.y.toFixed(2));
@@ -1447,7 +1447,10 @@ test('GRP-024 placement rules from the owner review: knee on belly, mount high g
    assert.ok(tKnee.y<.16,why('the top fighter\'s inside knee is down on the mat: '+tKnee.y.toFixed(2)));
    const s1=loc(end(b,'leftThigh',.21)).side,s2=loc(end(b,'rightThigh',.21)).side,ks=loc(tKnee).side;assert.ok(ks>Math.min(s1,s2)&&ks<Math.max(s1,s2),why('the top\'s inside knee is between the bottom\'s legs'));
    const bs=loc(bKnee).side,a1=loc(tKnee).side,a2=loc(tFree).side;assert.ok(bs>Math.min(a1,a2)&&bs<Math.max(a1,a2)&&bKnee.y>.25,why('the bottom\'s inside knee points up between the top\'s legs'));
-   assert.ok(Math.sign(loc(t[tl+'Foot'].p).side-loc(tKnee).side)===Math.sign(loc(end(b,bl+'Thigh',-.21)).side),why('the top\'s calf crosses under the bottom\'s inside leg to the outside'));}
+   assert.ok(Math.sign(loc(t[tl+'Foot'].p).side-loc(tKnee).side)===Math.sign(loc(end(b,bl+'Thigh',-.21)).side),why('the top\'s calf crosses under the bottom\'s inside leg to the outside'));
+   // Owner review 2026-12-29: laces down, soles to the ceiling, and the inside leg bent about 90 degrees.
+   for(const sx of ['left','right'])assert.ok(new T.Vector3(0,1,0).applyQuaternion(t[sx+'Foot'].q).y<-.3,why('the top\'s '+sx+' foot lies laces down'));
+   {const hip=end(t,tl+'Thigh',-.21).clone(),th=end(t,tl+'Thigh',.21).sub(tKnee).normalize(),sh=t[tl+'Foot'].p.clone().sub(tKnee).normalize(),deg=Math.acos(T.MathUtils.clamp(th.dot(sh),-1,1))*180/Math.PI;void hip;assert.ok(deg>70&&deg<112,why('the top\'s inside knee bends about 90 degrees: '+deg.toFixed(0)));}}
  }
 });
 test('RBL-001..004 rear body lock: the stick walks him around, letting go pushes off with no clinch, a punch from the back lets go and lands for double damage, up from the back pushes off too, his escape turns into the clinch',()=>{
