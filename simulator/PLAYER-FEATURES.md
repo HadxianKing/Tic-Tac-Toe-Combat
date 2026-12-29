@@ -103,6 +103,8 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-89 | Setup | Teams starts unticked; with Teams on each fighter's foot ring shows the team number, and team 1 bars are red, team 2 green | ui:matchTeams; lab:TEAM-001/002 |
 | PF-90 | Setup | An arrow beside Opponent opens every choice, each with its own arrow that explains what that opponent will try | ui:aiInfo; ui:aiGuide; lab:GUIDE-001 every Opponent choice explains itself |
 | PF-91 | Defense | Boxers and counter strikers defend most often, wrestlers seldom (they take a shot instead) | lab:DEF-009 boxers and counter strikers defend more often than wrestlers |
+| PF-97 | Fight | Clinch attacker drives the opponent around the cage in spells and strikes in between; the Opponent menu runs Passive, Defensive / evasive, Grappler, Ground and pound, Clinch attacker, Approach + strike, Pressure test, Characters Default style, Get the referee | lab:CLN-006; lab:GUIDE-002 |
+| PF-98 | Fight | Characters Default style: every opponent fights with its own style's brain, picking strikes, clinches and takedowns by distance and backing off when hurt; Teams decides who fights whom | lab:BRAIN-001 style brains keep their ranges; lab:GUIDE-002 |
 
 ## Retired on purpose
 
@@ -111,3 +113,5 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | — | Separate Clinch button above the joystick (replaced by the joystick knob, PF-16) | 2026-12-27 | King |
 | — | Hold the Clinch button for the grip menu (replaced by a triple tap on the knob, PF-16) | 2026-12-27 | King |
 | — | Retreat / spacing test opponent (its pulling away now lives in Defensive / evasive, PF-88) | 2026-12-28 | King |
+| — | Approach + clinch and Active clinch opponents (folded into Clinch attacker) | 2026-12-28 | King |
+| — | MMA and RFC AI + clinch opponents (folded into Characters Default style, PF-98; MMA's fighters use the RFC-based brain as Balanced MMA) | 2026-12-28 | King |

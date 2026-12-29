@@ -209,7 +209,7 @@ try{
  await page.screenshot({path:'crowd-free-for-all.png'});
  await page.locator('#stop').click();await page.selectOption('#crowdCount','2');
  await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.count===3);
- await page.selectOption('#ai','seek');await page.locator('#play').click();
+ await page.selectOption('#ai','clinch-attacker');await page.locator('#play').click();
  await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.activeTies>0,{},{timeout:25000});
  await page.screenshot({path:'crowd-clinch.png'});
  await page.locator('#stop').click();await page.selectOption('#crowdCount','1');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!window.__TTTC_STATE__().metrics.crowd);

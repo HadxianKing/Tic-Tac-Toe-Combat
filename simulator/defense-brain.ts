@@ -160,7 +160,6 @@ export const MODE_GUARD:Record<string,number>={
  idle:0,// Passive: a practice dummy that never defends
  defensive:1,// Defensive / evasive: guard up for every strike
  hunt:.40,// Approach + strike: one striking style for every opponent (MODE_STYLES.hunt)
- clinch:.40,// Approach + clinch and Active clinch: covers up on the way in
  grappler:.45,// Grappler: covers up to set up the shot
  'clinch-attacker':.35,
  'ground-pound':.30,

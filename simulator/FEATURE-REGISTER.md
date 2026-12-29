@@ -4,7 +4,7 @@ Generated from FEATURE-REGISTER.json. Update JSON then run `node audit-register.
 
 Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c57fb09c42063b17ff0d2acf23a4b26f`; Avatar test `a6356414c57fb09c42063b17ff0d2acf23a4b26f`. Active simulator + published generic and isolated Avatar branch + review policies + Studio/legacy boundary. Not exhaustive historical chat access; unknowns stay open. I is code presence, not proof of parity.
 
-**139 feature groups** (not a count of individual tests). I: 29 · mixed: 13 · O: 31 · P: 58 · R: 6 · X: 2. No full parity signoff claimed.
+**140 feature groups** (not a count of individual tests). I: 29 · mixed: 14 · O: 31 · P: 58 · R: 6 · X: 2. No full parity signoff claimed.
 
 - I = Implemented (candidate)
 - P = Partial / discrepancy
@@ -151,6 +151,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 | A07 | Batch seeded matchup statistics, player-style analytics | O | O | P2 | 100s repeats, sample counts, control/strikes, no real-fight prediction. |
 | A08 | Fight-study evidence-driven profiles and sequence replay | O | O | P2 | Verified technique frequency and confidence, distinguish simulation from evidence. |
 | A09 | Varied ground decisions and every opponent mode at every fighter count | N | P | P0 | Owner direction 2026-12-28. GAI-001: computer fighters on top and underneath pick seeded plans of one to three tactics (rise, sweep, stall, cover, hold, strike, pin, ride, stand up), weighted by style and position, so crowd and 1 v 1 fights reach half guard, turtle, one knee, rear body lock, mount, knee on belly and back control, with sweeps. Cause found: the AI always pinned on top and always rose underneath, so mount, back control and sweeps could never trigger. CLN-005: a fighter asking for the takedown pulls an extended tie to close range (the both-lean-in stalemate held 1.04 m forever, so 1 v 1 computer fights never reached a takedown). MAT-004/VOL-005: blends between ground positions lift bodies above the mat and standing fighters step back off a ground pair. Retreat / spacing opponent removed (owner). EVA-001: defensive opponent mixes pulling away and takedown defence in the clinch. MODE-001/002/003: clinch modes retarget a free opponent when theirs is busy; computer grapplers mix shoot / defend / neither against each other; only Fight nearest (and MMA) use each skin's style profile, every other mode applies the same way to all. TEAM-001/002/003: Teams starts unticked; team numbers in the foot rings and red / green bars per team. GUIDE-001: arrow beside Opponent opens a description of every choice. CAM-005: on the ground Fighter POV keeps the eye out of the opponent's hips, belly, chest, head and thighs. CAM-006: the eye moves in front of the fighter's own head along the view, so his own hair never fills the picture. MODE_STYLES: Approach + strike gives every opponent one striking style (no clinch or shots), the clinch modes one clinching style; DEF-005 now uses Fight nearest for its boxer. GUIDE-002 (owner): the Opponent menu starts Passive, Defensive / evasive, Grappler, Ground and pound. DEF-007 hunt guard .40 to match MODE-003; retreat guard level removed. |
+| A10 | Style fighter brains and Characters Default style | N | P | P0 | Owner direction 2026-12-28. BRAIN-001: every character fights with one full fighter brain built from the vendored RFC FighterAI decision model (MIT): strikes picked by distance (outside, kicking, boxing, pocket, clinch), distance kept per style, counters, an angle out after striking, swarming a hurt opponent and backing off to circle when its own life is low (the game has no stamina). Each of the 10 styles is tuned from STYLE-BRAINS.md: boxers never kick, kickboxers hold kicking range and knee in the clinch, grapplers tie up and shoot, Balanced MMA mixes striking, clinching and wrestling evenly. MODE-004: MMA, Fight nearest and the RFC demo opponent are one choice, Characters Default style; Teams decides who fights whom. CLN-006: Approach + clinch and Active clinch folded into Clinch attacker, which drives the opponent in spells. GUIDE-002: Opponent menu in the owner's order. MAT-005: a skin knee pushed under the mat mid-move turns up. CLN-007: two computer fighters in a clinch no longer freeze pushing into each other or into the fence: one drives, the other moves with it, and a pair at the fence travels along it. |
 
 ## Characters
 
@@ -289,7 +290,7 @@ These identifiers are present in source, not proof of actual contact, animation,
 | `crowdCount` | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, all |
 | `arenaSize` | small, medium, large |
 | `matchLives` | 0, 3 |
-| `ai` | idle, defensive, grappler, ground-pound, profile, clinch-attacker, pressure, hunt, nearest, refhunt, active, seek, vendor |
+| `ai` | idle, defensive, grappler, ground-pound, clinch-attacker, hunt, pressure, nearest, refhunt |
 | `camera` | arcade, cinematic, fixed, orbit, referee, firstperson |
 | `toughness` | 1, 2, 3, 4, 5 |
 | `fighterVisual` | arcade, athletic |
@@ -317,7 +318,7 @@ These identifiers are present in source, not proof of actual contact, animation,
 
 - Shared local imports (22): `./actions`, `./arena-rules`, `./body-volumes`, `./clinch-motion`, `./combat-shared`, `./combinations`, `./defense`, `./gait`, `./grapple`, `./grapple-policy`, `./grapple-poses`, `./grips`, `./impact`, `./melee-contact`, `./official`, `./official-contact`, `./profiles`, `./recovery`, `./skins`, `./vendor/rfc/src/fighter/RagdollFighter.js`, `./vendor/rfc/src/fighter/kinematics/LimbKinematics.js`, `./wrestling-intent`.
 - Duel-only local imports: `./vendor/rfc/src/ai/FighterAI.js`, `./vendor/stick-steel/lib/rig/physics`.
-- Crowd-only local imports: `./celebrations`, `./core`, `./defense-brain`, `./defense-pose`, `./ground-ai`, `./referee-blast`, `./roster`, `./skeleton/humanoid`.
+- Crowd-only local imports: `./celebrations`, `./core`, `./defense-brain`, `./defense-pose`, `./fighter-brain`, `./ground-ai`, `./looks`, `./referee-blast`, `./roster`, `./skeleton/humanoid`.
 - Duel named functions (50): boundedInput, relativeInput, seekInput, createLab, setSkin, setVisualStyle, rootRotation, rootPoint, initGait, gaitFeet, cannonGait, cameraBodyPoints, bodyPoints, cameraFocus, fighterEye, footPositions, sync, handPositions, targetPair, attackState, sideIndex, toward, kickGoal, cannonClinch, cannonPush, rapierHands, bodyAt, strikeSample, fall, capturePose, applyRise, recover, advanceRise, checkPose, impact, sequenceTargetValid, sequenceStrike, action, beginGround, finishGround, refereeGround, startRefBreak, stepRefBreak, groundStep, step, release, perturb, pose, metrics, dispose.
 - Crowd named functions (33): crowdRoster, nearestTarget, bound, createCrowd, finishDefense, knockDown, unlink, link, direction, resetStrikeContacts, gripAllows, begin, startGround, rearEntry, sequenceTargetValid, beginSequence, endSequence, sequenceStrike, action, poseStrike, step, knockdownPose, sync, faceBars, metrics, setVisualStyle, setSkin, cameraBodyPoints, bodyPoints, cameraFocus, fighterEye, dispose, fadeOfficial.
 
@@ -329,10 +330,11 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 - V15: crowd-1v1 — Local only 2026-12-26: backflip and handstand celebrations run on the skeleton in headless tests; browser and owner review pending..
 - S14: crowd-1v1 — lab DEF-005 (75 s scripted fight against a boxer AI, guard held vs not); crowd-1v20 — lab DEF-006 (1v5 free-for-all, AI defense rate tracks style guard).
 - A09: crowd-1v1 — Local only 2026-12-28: computer 1 v 1 reaches takedowns and ground positions headless.; crowd-1v2 — Local only: mode check 1 v 1 to 1 v 10, Teams on and off.; crowd-1v20 — Local only: 20-fighter tally reaches every ground position..
+- A10: crowd-1v1 — Local only 2026-12-28: computer 1 v 1 reaches takedowns and ground positions headless.; crowd-1v2 — Local only: mode check 1 v 1 to 1 v 10, Teams on and off.; crowd-1v20 — Local only: 20-fighter tally reaches every ground position..
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (219 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (222 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -551,6 +553,9 @@ Source-derived literal-name extraction (219 simulator literals, 1 asset literals
 - GUIDE-001 every Opponent choice explains itself; MODE-003 only free-for-all uses skin styles
 - CAM-005 ground Fighter POV eye stays outside the opponent torso and head
 - CAM-006 ground Fighter POV eye sits in front of the own head along the view
-- GUIDE-002 Opponent menu starts Passive, Defensive / evasive, Grappler, Ground and pound (owner order)
+- GUIDE-002 Opponent menu follows the owner order; Approach + clinch and Active clinch are gone
+- CLN-006 Clinch attacker drives the pair in spells and still never shoots
+- BRAIN-001 style brains keep their ranges, pick their own strikes and back off when hurt
+- CLN-007 computer clinch pairs travel instead of freezing, in big team fights
 - DEF-009 boxers and counter strikers defend more often than wrestlers
 - all 17 registered CC0 clips match source manifest and contain humanoid animation

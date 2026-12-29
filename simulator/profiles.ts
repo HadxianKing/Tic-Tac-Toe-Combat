@@ -19,7 +19,6 @@ import {baseStyle} from './looks';
 // MODE-003: the one style every computer fighter uses in a chosen mode other than Fight nearest / MMA.
 export const MODE_STYLES:Record<string,Profile>={
  hunt:{label:'Approach + strike',clinch:0,shot:0,strike:.85,range:1.12,body:.40,guard:.40,groundStrike:.50,exit:.30},
- clinch:{label:'Approach + clinch',clinch:1,shot:.35,strike:.55,range:1.05,body:.35,guard:.40,groundStrike:.40,exit:.10},
 };
 export const profileFor=(id:string)=>PROFILES[baseStyle(id)]??PROFILES.classic;
 // Deterministic variation allows reproducible practice and regression tests.
