@@ -4117,8 +4117,8 @@
     "looks-record.mjs",
     "LOOKS.md"
    ],
-   "acceptance": "Each style wears its own gear (trunks, Muay Thai shorts and wraps, singlet and shoes, rash guard, kickboxing pants, spats) and every opponent has its own skin tone, hair, beard, eyes and face shape; player 1 stays the player; Random slots get a new style and look each match; Customize picks stay for their size until made random; the Fighters sheet offers Customize beside each size; tapping a Customize card previews that fighter. Teams sits at the top of the Fighters list (unticked = free-for-all); a match starts with 3 lives.",
-   "verification": "lab LOOK-001, LOOK-002; browser Fighters sheet; looks-record.mjs stills (LOOK-004) pending owner review; lab LOOK-005; browser LOOK-005",
+   "acceptance": "Each style wears its own gear (trunks, Muay Thai shorts and wraps, singlet and shoes, rash guard, kickboxing pants, spats) and every opponent has its own skin tone, hair, beard, eyes and face shape; player 1 stays the player; Random slots get a new style and look each match; Customize picks stay for their size until made random; the Fighters sheet offers Customize beside each size; tapping a Customize card previews that fighter. Teams sits at the top of the Fighters list (unticked = free-for-all); a match starts with 3 lives. With Teams ticked, Customize cards take the team colour (team 1 red, team 2 green).",
+   "verification": "lab LOOK-001, LOOK-002; browser Fighters sheet; looks-record.mjs stills (LOOK-004) pending owner review; lab LOOK-005; browser LOOK-005; browser LOOK-006",
    "evidence": "King 2026-12-28 (opponent looks thread); LOOKS.md",
    "modeEvidence": {
     "duel-1v1": "not certified",

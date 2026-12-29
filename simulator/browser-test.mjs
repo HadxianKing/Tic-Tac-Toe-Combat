@@ -278,6 +278,13 @@ try{
  await page.locator('.rosterCard[data-slot="2"] .rosterName').click();await page.waitForFunction(()=>document.querySelector('.rosterCard[data-slot="2"]').classList.contains('selected')&&document.querySelector('#rosterPreviewStatus').dataset.slot==='2');
  await page.locator('#closeRoster').click();await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.count===4,{},{timeout:60000});
  {const m=(await state()).metrics;assert.ok(m.skins.slice(1).every(id=>id.startsWith('look:')),'random lineup');assert.equal(new Set(m.skins.slice(1)).size,3);}
+ // LOOK-006 team colours in Customize: with Teams ticked, team 1 cards are red and team 2 cards green.
+ await page.locator('#matchTeams').evaluate(e=>{e.checked=true;e.dispatchEvent(new Event('change'))});await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!!window.__TTTC_STATE__().metrics.match?.teams,{},{timeout:60000});
+ await page.locator('#countPicker').click();await page.waitForFunction(()=>document.querySelector('#countPanel').open);await page.getByRole('button',{name:'2 v 2 · 4 · customize',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#rosterPanel').open&&document.querySelectorAll('.rosterCard').length===4);
+ {const cards=await page.evaluate(()=>[...document.querySelectorAll('.rosterCard')].map(c=>({slot:c.dataset.slot,team:c.dataset.team,red:c.classList.contains('team1'),green:c.classList.contains('team2')})));const want=[1,2,1,2];for(const c of cards){assert.equal(Number(c.team),want[Number(c.slot)]);assert.equal(c.red,want[Number(c.slot)]===1);assert.equal(c.green,want[Number(c.slot)]===2);}
+  assert.deepEqual(await page.locator('.rosterSide > strong').allTextContents(),['Team 1 · red · 2','Team 2 · green · 2']);await page.screenshot({path:'avatar-evidence/customize-teams.png'}).catch(()=>{});}
+ await page.locator('#closeRoster').click();await page.waitForFunction(()=>!document.querySelector('#rosterPanel').open&&window.__TTTC_STATE__().ready,{},{timeout:60000});
+ await page.locator('#matchTeams').evaluate(e=>{e.checked=false;e.dispatchEvent(new Event('change'))});await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!window.__TTTC_STATE__().metrics.match?.teams,{},{timeout:60000});
  console.log('Fighters sheet: per-size Customize, card tap selects the fighter, random lineup passed.');
  console.log('Browser acceptance: two simultaneous touch pointers, movement during jab, elbow buttons, portrait/landscape, both engines, framing, Arcade/Cinematic/fixed/orbit and side-lock controls; four-direction joystick no-scroll checks passed.');
 }finally{await browser.close();}

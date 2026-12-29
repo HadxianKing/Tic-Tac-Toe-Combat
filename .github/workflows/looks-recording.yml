@@ -4,7 +4,7 @@ name: Opponent looks browser recording
 # It never deploys anything and never touches the live game.
 on:
   push:
-    branches: ['looks/varied-opponents','looks/teams-in-fighters']
+    branches: ['looks/varied-opponents','looks/teams-in-fighters','looks/team-colours-customize']
     paths: ['.github/workflows/looks-recording.yml', 'simulator/**']
   workflow_dispatch:
 permissions:

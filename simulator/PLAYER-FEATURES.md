@@ -108,6 +108,7 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-99 | Stance | Everyone starts orthodox; the player switches to southpaw or back from the knob menu, and the lead hand and leg change with it | lab:STANCE-001 everyone starts orthodox; browser:STANCE-001: standing, the knob menu opens on Standing |
 | PF-100 | Stance | Computer fighters switch stance mid-fight when it suits them, switch hitters more than grapplers, never mid-exchange | lab:STANCE-002 computer fighters switch stance when it suits them |
 | PF-101 | Controls | One knob menu with Standing, Clinch and Ground tabs; it opens on the section for where you are and you can change the others from there | ui:menuStand; ui:menuClinch; ui:menuGround; browser:MENU-001; lab:MENU-001 a grip picked from the knob menu on the ground is kept |
+| PF-110 | Setup | With Teams ticked, Customize colours each fighter's card by team (team 1 red, team 2 green, like the life bars) so you can pick the fighters for each team | browser:LOOK-006 team colours in Customize |
 
 ## Retired on purpose
 

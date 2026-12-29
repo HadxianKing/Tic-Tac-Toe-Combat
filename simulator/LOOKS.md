@@ -51,3 +51,9 @@ colours and Balanced MMA behaviour.
   shows "Teams" or "Free-for-all" after the size.
 - A match starts with 3 lives; Practice is still in the Lives menu.
 - Unreal port: same Teams placement in the size list, 3 lives as the default.
+
+## Team colours in Customize (LOOK-006, King 2026-12-29)
+- With Teams ticked, Customize shows two columns, "Team 1 · red" and "Team 2 · green",
+  and each card has a stripe and tint in its team's life bar colour plus "· Team N" in
+  its name, so the fighter picked on a card fights for that team. Unticked, cards stay
+  neutral. Unreal port: same colours (team 1 #ff615a, team 2 #7bd7a3).
