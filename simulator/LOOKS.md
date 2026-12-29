@@ -57,3 +57,12 @@ colours and Balanced MMA behaviour.
   and each card has a stripe and tint in its team's life bar colour plus "· Team N" in
   its name, so the fighter picked on a card fights for that team. Unticked, cards stay
   neutral. Unreal port: same colours (team 1 #ff615a, team 2 #7bd7a3).
+
+## Same-looking crowd fix (LOOK-007, King 2026-12-29)
+- Cause: Apply in Customize also set the Opponent menu to fighter 2's pick. Every size
+  you had not customized then filled all its opponents with that one fighter, so a
+  10 v 11 played after customizing any size could be twenty copies of one fighter.
+- Apply no longer touches the Opponent menu. Leaving All skins for another size goes
+  back to Random mix. All skins now draws every style once, each with its own look,
+  and one style picked in the Opponent menu for a crowd gives that style with a
+  different look per fighter (one opponent still gets the exact preset).
