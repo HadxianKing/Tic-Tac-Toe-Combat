@@ -4077,9 +4077,10 @@
     "defense-pose.ts",
     "defense-record.mjs",
     "main.ts",
-    "actions.ts"
+    "actions.ts",
+    "profiles.ts"
    ],
-   "acceptance": "Guard gesture (pulling back) picks a defense per incoming strike, weighted by strike family (straights slip/parry, hooks roll, body shots and kicks block); every defense possible against every strike. Read (guard started up to 0.4 s before the strike) raises active-defense odds; a shell (guard held 1.2 s or more) mostly blocks. Defense load from strikes in quick succession lowers success; back-to-back defenses chain (slip then roll, block then roll, roll then slip, parry then slip). Slips and rolls move the real pose target with feet planted; attackers aim where the head was. Failed slip/roll = clean hit with guard off the line; failed parry = one hand left; successful parry = no damage. Seeded so a fight replays the same. DEF-006 (owner request 2026-12-28): AI fighters in every mode except Passive roll each new strike at them once against their style profile guard value; a yes raises the guard for that strike and runs the same defense. Defensive mode keeps the guard up for every strike. DEF-007 (owner request 2026-12-28): opponent modes that override the style use MODE_GUARD levels (idle 0, defensive 1, retreat .60, grappler .45, clinch .40, clinch-attacker .35, pressure .30, ground-pound .30); nearest and hunt keep the style guard. DEF-008 (owner request 2026-12-28): while standing free, the upper diagonal away from the opponent is also the guard gesture (standingGesture); straight up stays up and the upper diagonal toward stays upward attacks.",
+   "acceptance": "Guard gesture (pulling back) picks a defense per incoming strike, weighted by strike family (straights slip/parry, hooks roll, body shots and kicks block); every defense possible against every strike. Read (guard started up to 0.4 s before the strike) raises active-defense odds; a shell (guard held 1.2 s or more) mostly blocks. Defense load from strikes in quick succession lowers success; back-to-back defenses chain (slip then roll, block then roll, roll then slip, parry then slip). Slips and rolls move the real pose target with feet planted; attackers aim where the head was. Failed slip/roll = clean hit with guard off the line; failed parry = one hand left; successful parry = no damage. Seeded so a fight replays the same. DEF-006 (owner request 2026-12-28): AI fighters in every mode except Passive roll each new strike at them once against their style profile guard value; a yes raises the guard for that strike and runs the same defense. Defensive mode keeps the guard up for every strike. DEF-007 (owner request 2026-12-28): opponent modes that override the style use MODE_GUARD levels (idle 0, defensive 1, retreat .60, grappler .45, clinch .40, clinch-attacker .35, pressure .30, ground-pound .30); nearest and hunt keep the style guard. DEF-008 (owner request 2026-12-28): while standing free, the upper diagonal away from the opponent is also the guard gesture (standingGesture); straight up stays up and the upper diagonal toward stays upward attacks. DEF-009 (owner 2026-12-28): style guard values boxer .70, counter striker .75, wrestler .35.",
    "verification": "lab DEF-001..007; browser recording from all cameras at desktop and phone size (defense-record.mjs)",
    "evidence": "King 2026-12-28 (defense request thread); defense-brain.ts header",
    "modeEvidence": {
@@ -4843,7 +4844,8 @@
    "GUIDE-001 every Opponent choice explains itself; MODE-003 only free-for-all uses skin styles",
    "CAM-005 ground Fighter POV eye stays outside the opponent torso and head",
    "CAM-006 ground Fighter POV eye sits in front of the own head along the view",
-   "GUIDE-002 Opponent menu starts Passive, Defensive / evasive, Grappler, Ground and pound (owner order)"
+   "GUIDE-002 Opponent menu starts Passive, Defensive / evasive, Grappler, Ground and pound (owner order)",
+   "DEF-009 boxers and counter strikers defend more often than wrestlers"
   ],
   "assetTestNames": [
    "all 17 registered CC0 clips match source manifest and contain humanoid animation"
