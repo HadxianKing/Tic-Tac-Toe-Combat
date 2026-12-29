@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "a3c3414b7f90cd57bf2026890579949c1e1f918c",
+  "registerBlob": "3a82282495eeead73541e14289e5bab22cdda7f9",
   "files": [
     {
       "path": "academy.ts",
@@ -129,7 +129,7 @@
     },
     {
       "path": "browser-test.mjs",
-      "blob": "6d8f689e42bdc5ae39846ffc2129aea65e33f08a",
+      "blob": "59ee59e77b23b6a7dca758df1f31f1dcb0d8ae5a",
       "features": [
         "A10",
         "Q01",
@@ -589,7 +589,7 @@
     },
     {
       "path": "looks-record.mjs",
-      "blob": "a3f3208dd45a5ccf0b70d993bf1b4ac4b717a536",
+      "blob": "7c394dc6f2f5341056833a215ee19b5064ea4142",
       "features": [
         "V20"
       ]
@@ -603,7 +603,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "9d6dd1e49b194296d42998e2be4a60cbf1caf411",
+      "blob": "5dc41a01bbed2facd006b2781574bd6266871512",
       "features": [
         "A03",
         "A05",
