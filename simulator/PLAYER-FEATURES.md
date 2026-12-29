@@ -99,6 +99,7 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-88 | Fight | The Defensive / evasive opponent mixes pulling away with defending the takedown in the clinch | lab:EVA-001 |
 | PF-89 | Setup | Teams starts unticked; with Teams on each fighter's foot ring shows the team number, and team 1 bars are red, team 2 green | ui:matchTeams; lab:TEAM-001/002 |
 | PF-90 | Setup | An arrow beside Opponent opens every choice, each with its own arrow that explains what that opponent will try | ui:aiInfo; ui:aiGuide; lab:GUIDE-001 every Opponent choice explains itself |
+| PF-91 | Defense | Boxers and counter strikers defend most often, wrestlers seldom (they take a shot instead) | lab:DEF-009 boxers and counter strikers defend more often than wrestlers |
 
 ## Retired on purpose
 
