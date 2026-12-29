@@ -4282,11 +4282,13 @@
    "crowd": "P",
    "priority": "P0",
    "files": [
-    "grapple.ts",
     "crowd.ts",
-    "lab.test.ts"
+    "grapple.ts",
+    "ground-ai.ts",
+    "lab.test.ts",
+    "profiles.ts"
    ],
-   "acceptance": "Owner direction 2026-12-29. REV-001: the bottom fighter can reverse every ground position: half guard and knee on belly sweeps land on top in half guard; the mount upa lands in the guard and passes to half guard (no full guard pose yet, so the pass is immediate); turning in from back control lands on top in half guard; the turtle switch ends on top of a turtle; the switch from one knee and the standing switch take the back in the rear body lock. GU-001: a fighter left alone on the mat (the top fighter neither holds down nor strikes for 3 s) gets up on his own, in every mode.",
+   "acceptance": "Owner direction 2026-12-29. REV-001: the bottom fighter can reverse every ground position: half guard and knee on belly sweeps land on top in half guard; the mount upa lands in the guard and passes to half guard (no full guard pose yet, so the pass is immediate); turning in from back control lands on top in half guard; the turtle switch ends on top of a turtle; the switch from one knee and the standing switch take the back in the rear body lock. GU-001: a fighter left alone on the mat (the top fighter neither holds down nor strikes) gets up on his own after the usual 10 s stall window, in every mode (owner moved it from 3 s). GAI-002: BJJ sweeps hardest from the guard positions, wrestlers and the control grappler switch and stand up from turtle, one knee and the rear body lock, and both still get up.",
    "verification": "Local lab tests GAI-001, GAI-001/CLN-005, MODE-001/002, EVA-001, TEAM-001/002, GUIDE-001 plus the existing MAT-001/VOL-004 and VOL-002 skin and overlap tests; headless tallies of 20-fighter and 1 v 1 crowd fights.",
    "evidence": "ground-ai.ts; opponent-guide.ts; lab.test.ts GAI-001 MODE-001 EVA-001 TEAM-001 GUIDE-001; owner messages 2026-12-28",
    "modeEvidence": {
@@ -4976,7 +4978,8 @@
    "STANCE-001 everyone starts orthodox; the player can switch to southpaw and the lead hand changes",
    "STANCE-002 computer fighters switch stance when it suits them, switch hitters more than grapplers, never mid-exchange",
    "MENU-001 a grip picked from the knob menu on the ground is kept for the next clinch",
-   "REV-001 every ground position has a reversal; GU-001 a fighter left alone on the mat gets up"
+   "REV-001 every ground position has a reversal; GU-001 a fighter left alone on the mat gets up after the usual 10 s",
+   "GAI-002 grapplers mix reversals with getting up from the bottom"
   ],
   "assetTestNames": [
    "all 17 registered CC0 clips match source manifest and contain humanoid animation"

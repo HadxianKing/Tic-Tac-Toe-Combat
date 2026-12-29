@@ -37,7 +37,14 @@ export function groundPlans(profile:Profile,ctx:GroundContext):Plan[]{
  const grap=(profile.shot+profile.clinch)/2,strk=ctx.forceStrike?1:profile.groundStrike,exit=profile.exit;
  const s=ctx.allowStrike&&ctx.canStrike,plans:Plan[]=[];
  if(ctx.role==='bottom'){
-  const rise=.9+exit*1.2,stall=.55+(1-exit)*.35,sweep=ctx.sweepOk?.45+grap*1.1:0,strike=s?.25+strk*1.0:0;
+  // GAI-002 (owner 2026-12-29): grapplers go for reversals from the bottom as well as getting up.
+  // A BJJ fighter (bottomGame 'guard') sweeps hardest from half guard, knee on belly, mount and back
+  // control; a wrestler ('scramble') switches from turtle, one knee and the rear body lock and stands up
+  // everywhere. A failed reversal can turn straight into getting up, and the other way round.
+  const guardSpot=['half-guard','knee-on-belly','mount','back-control'].includes(ctx.stage),scrambleSpot=['turtle','one-knee','rear-body-lock'].includes(ctx.stage);
+  const bottomGame=profile.bottomGame==='guard'?(guardSpot?1.6:.6):profile.bottomGame==='scramble'?(scrambleSpot?1.6:.4):0;
+  const rise=(.9+exit*1.2)*(profile.bottomGame==='scramble'?1.25:1),stall=.55+(1-exit)*.35,sweep=ctx.sweepOk?(.45+grap*1.1)*(1+bottomGame):0,strike=s?.25+strk*1.0:0;
+  if(sweep&&bottomGame>0)plans.push({steps:['sweep','rise'],weight:sweep*.25*bottomGame},{steps:['rise','sweep','rise'],weight:sweep*.15*bottomGame});
   plans.push({steps:['rise'],weight:rise},{steps:['stall'],weight:stall*.8},{steps:['cover'],weight:stall*.6});
   // Holding the top fighter close only applies where the bottom fighter faces him.
   if(ctx.stage==='half-guard'||ctx.stage==='knee-on-belly'||ctx.stage==='mount')plans.push({steps:['hold'],weight:.35+grap*.4},{steps:['hold','sweep'],weight:sweep*.5});
