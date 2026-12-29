@@ -4117,8 +4117,8 @@
     "looks-record.mjs",
     "LOOKS.md"
    ],
-   "acceptance": "Each style wears its own gear (trunks, Muay Thai shorts and wraps, singlet and shoes, rash guard, kickboxing pants, spats) and every opponent has its own skin tone, hair, beard, eyes and face shape; player 1 stays the player; Random slots get a new style and look each match; Customize picks stay for their size until made random; the Fighters sheet offers Customize beside each size; tapping a Customize card previews that fighter.",
-   "verification": "lab LOOK-001, LOOK-002; browser Fighters sheet; looks-record.mjs stills (LOOK-004) pending owner review",
+   "acceptance": "Each style wears its own gear (trunks, Muay Thai shorts and wraps, singlet and shoes, rash guard, kickboxing pants, spats) and every opponent has its own skin tone, hair, beard, eyes and face shape; player 1 stays the player; Random slots get a new style and look each match; Customize picks stay for their size until made random; the Fighters sheet offers Customize beside each size; tapping a Customize card previews that fighter. Teams sits at the top of the Fighters list (unticked = free-for-all); a match starts with 3 lives.",
+   "verification": "lab LOOK-001, LOOK-002; browser Fighters sheet; looks-record.mjs stills (LOOK-004) pending owner review; lab LOOK-005; browser LOOK-005",
    "evidence": "King 2026-12-28 (opponent looks thread); LOOKS.md",
    "modeEvidence": {
     "duel-1v1": "not certified",
@@ -4829,6 +4829,7 @@
    "DEF-006 AI fighters defend in every mode, as often as their style guard says, and the defense can still fail",
    "DEF-007 opponent modes that override the style set their own guard level; style modes keep each fighter\\",
    "DEF-008 the upper diagonal away from the opponent defends while standing; straight up and the upper diagonal toward keep their jobs",
+   "LOOK-005 three lives is the default and Teams sits at the top of the Fighters list",
    "GAI-001 ground brain: seeded, both roles get a real mix of tactics",
    "GAI-001/CLN-005 computer fights reach every ground position; the old fixed AI never reached mount, knee on belly or back control",
    "MODE-001/002 every mode at every fighter count: no teammate targets, clinch modes spread, grapplers take each other down",

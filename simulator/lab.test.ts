@@ -1584,6 +1584,12 @@ test('DEF-008 the upper diagonal away from the opponent defends while standing; 
  assert.equal(stickGesture(-.7,-.7),'neutral','clinch and ground keep the old stick');
  const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{l.step({x:-.7,z:-.7},'idle',.6,standingGesture(-.7,-.7,1));assert.ok(l.metrics().guarding);}finally{l.dispose();}
 });
+test('LOOK-005 three lives is the default and Teams sits at the top of the Fighters list',()=>{
+ const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+ const lives=/<select id="matchLives">(.*?)<\/select>/s.exec(html)![1];assert.match(lives,/<option value="3" selected>3 lives<\/option>/);assert.doesNotMatch(lives,/value="0" selected/);
+ const panel=/<dialog id="countPanel"[^>]*>(.*?)<\/dialog>/s.exec(html)![1];assert.ok(panel.indexOf('id="matchTeams"')>=0&&panel.indexOf('id="matchTeams"')<panel.indexOf('id="countRows"'),'Teams above the sizes');
+ assert.equal(html.split('id="matchTeams"').length,2,'one Teams checkbox');
+});
 
 // GAI-001 (owner 2026-12-28): computer fighters on the ground mix their choices, so fights reach every position.
 import {GroundBrain,GroundRandom,groundPlans} from './ground-ai';
