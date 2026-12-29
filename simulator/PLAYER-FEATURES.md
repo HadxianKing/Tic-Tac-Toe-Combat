@@ -76,7 +76,7 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-54 | Arena | Octagon cage with fence collision | lab:MMA cage panels align; lab:fence stops outward movement |
 | PF-55 | Extras | Record the game to a video | ui:recordGame; ui:stopRecording |
 | PF-56 | Extras | Motion preview and full-body rig retarget | ui:motionSelect; ui:motionRetarget |
-| PF-57 | Extras | Physics panel: speed, single step, push test and release | ui:speed; ui:step; ui:perturb |
+| PF-57 | Extras | Physics panel: speed and single step | ui:speed; ui:step |
 | PF-58 | Look | Stock fighters have painted faces (brows, lids, lips, irises) | manual: faces read in the review stills |
 | PF-59 | Grappling | On the ground no skin sinks into the mat, with you on top or underneath | lab:MAT-001/VOL-004 grappling skin stays above the mat |
 | PF-60 | Grappling | A third fighter steps back out of a pair on the ground instead of standing in them | lab:MAT-001/VOL-004 grappling skin stays above the mat and a third fighter stays out of the pair |
@@ -85,6 +85,7 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-63 | Grappling | The bottom fighter's hands stay up in front: a shield in mount, framing in knee on belly | lab:GRP-021 mount punches and elbows land, and the bottom fighter keeps his hands up in front |
 | PF-64 | Cameras | The referee fades to a ghost when he stands in the middle of the view, Fighter POV included | lab:REF-003 the referee fades when he fills the view, as in Fighter POV from under mount, and stays solid off to the side |
 | PF-65 | Knockdowns | A fighter knocked down at the fence falls, lies and gets up inside the cage, at every fighter count | lab:KO-002 a knockdown at the fence lands, lies and gets up inside the cage, at every fighter count, with no jump when he stands |
+| PF-92 | Grappling | In the rear body lock the stick walks the opponent around while you hold his back, and a tap of the knob turns into the close clinch | lab:RBL-001/002 in the rear body lock you walk the opponent around with the stick, a clinch tap turns into the close clinch, and up still steps back |
 | PF-66 | Defense | Pulling back defends with a mix of blocks, parries, slips and rolls picked by the strike coming in (straights slip and parry, hooks roll, body shots and kicks block); any defense can meet any strike | lab:DEF-001 every defense can meet every strike; lab:DEF-004 a slip or roll moves the head off the line |
 | PF-67 | Defense | Timing matters: pulling back just as a strike starts reads it (more slips, rolls and parries that work); holding the guard for seconds shells up and mostly blocks | lab:DEF-002 pulling back just before the strike is a read |
 | PF-68 | Defense | Defense can fail: combinations tire it out and chain into sequences (slip then roll, block then roll), a failed slip or roll gets hit clean, a parry takes no damage; the status line names the defense | lab:DEF-003 strikes in quick succession tire the defense; lab:DEF-005 crowd: pulling back defends with real geometry |

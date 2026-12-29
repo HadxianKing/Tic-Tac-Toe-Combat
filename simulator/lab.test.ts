@@ -1426,6 +1426,18 @@ test('CLN-004 a mostly sideways stick in a clinch pulls straight away instead of
 
 // GRP-021/022/023 (owner review 2026-12-28): mount punches and elbows land, and the bottom fighter's
 // hands are up in front, as a shield in mount and framing in knee on belly.
+test('RBL-001/002 in the rear body lock you walk the opponent around with the stick, a clinch tap turns into the close clinch, and up still steps back',()=>{
+ const l:any=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{for(let i=0;i<30;i++)l.step();assert.ok(l.debugGround(3,undefined,1,true,{x:0,z:0}));for(let i=0;i<40;i++)l.step();
+  assert.equal(l.metrics().grapple.stage,'rear-body-lock');const before=l.position(0).clone(),opp=l.position(1).clone();
+  for(let i=0;i<90;i++)l.step({x:1,z:0});
+  const moved=l.position(0).clone().sub(before),dragged=l.position(1).clone().sub(opp);
+  assert.ok(moved.x>.35,'walked the stick way: '+moved.x.toFixed(2));assert.ok(dragged.x>.35,'took the opponent along: '+dragged.x.toFixed(2));assert.equal(l.metrics().grapple.stage,'rear-body-lock','still holding the back');
+  l.action('clinch');for(let i=0;i<10;i++)l.step();assert.ok(!l.metrics().grapple?.active,'let go of the waist');assert.equal(l.isClinch(),true,'into the close standing clinch');
+ }finally{l.dispose();}
+ const u:any=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{for(let i=0;i<30;i++)u.step();u.debugGround(3,undefined,1,true,{x:0,z:0});for(let i=0;i<40;i++)u.step();
+  for(let i=0;i<120&&u.metrics().grapple?.active;i++)u.step({x:0,z:-1},undefined,.6,'up');assert.ok(!u.metrics().grapple?.active,'up still steps back to standing');
+ }finally{u.dispose();}
+});
 test('KO-002 a knockdown at the fence lands, lies and gets up inside the cage, at every fighter count, with no jump when he stands',()=>{
  for(const n of [1,2,3]){const l:any=createCrowd(new T.Scene(),n,'classic','classic',['classic'],'idle',{referee:true});try{const lim=l.metrics().arenaRadius,fence=lim+.196;for(let i=0;i<20;i++)l.step();
   for(let k=0;k<8;k++)for(const turn of [0,Math.PI/2,Math.PI]){const id=k%(n+1),a=k*Math.PI/4,p={x:Math.cos(a)*(lim-.3),z:Math.sin(a)*(lim-.3)};
