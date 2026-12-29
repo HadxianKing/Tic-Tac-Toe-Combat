@@ -20,7 +20,7 @@ jobs:
         with:
           # Explicitly pinned test build; update only after review.
           # Owner approved 2026-12-27: the merged skeleton and likeness build (PR 10).
-          ref: 981c310610cd6cb99e8c57fa772c5b25bc129bcb
+          ref: 43bc4b2f28522002db6c24dfb6b4875895ceb50d
           persist-credentials: false
       - name: Checkout pinned original Vanguard game asset
         uses: actions/checkout@v4
