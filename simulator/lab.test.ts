@@ -1763,14 +1763,24 @@ test('MENU-001 a grip picked from the knob menu on the ground is kept for the ne
 });
 
 // REV-001 / GU-001 (owner 2026-12-29): every ground position can be reversed, and a fighter left alone on the mat gets up after 3 s.
-test('REV-001 every ground position has a reversal; GU-001 a fighter left alone on the mat gets up',()=>{
+test('REV-001 every ground position has a reversal; GU-001 a fighter left alone on the mat gets up after the usual 10 s',()=>{
  const gi2=(down=false,up=false,striking=false)=>({down,up,striking});
  const want:[number,string|null,string][]=[[0,null,'half-guard'],[4,'knee-on-belly','half-guard'],[4,'mount','half-guard'],[5,null,'half-guard'],[1,null,'turtle'],[2,null,'rear-body-lock'],[3,null,'rear-body-lock']];
  for(const [stage,adv,landing] of want){const g=new Grapple();if(adv)g.setAdvanced(adv as any);g.forceTakedown(0);g.stage=stage;g.transition=1;const from=g.position;
   for(let n=0;n<75&&g.top===0;n++)g.updateGround(1/30,[gi2(true),gi2(true)],false);assert.equal(g.top,1,'reversal from '+from);assert.equal(g.position,landing,'reversal from '+from+' lands in '+landing);}
  // left alone: top neither holds nor strikes; bottom gets up after about 3 s, whatever he does
- for(const stage of [0,1,2,4,5]){const g=new Grapple();g.forceTakedown(0);g.stage=stage;g.transition=1;let t=0,done=false;for(;t<5&&!done;t+=1/30)done=g.updateGround(1/30,[gi2(),gi2()],false);
-  assert.ok(done,'stage '+stage+' never got up');assert.ok(t>2.9&&t<3.2,'got up after '+t.toFixed(2)+' s');assert.match(g.last,/Got up/);}
+ for(const stage of [0,1,2,4,5]){const g=new Grapple();g.forceTakedown(0);g.stage=stage;g.transition=1;let t=0,done=false;for(;t<12&&!done;t+=1/30)done=g.updateGround(1/30,[gi2(),gi2()],false);
+  assert.ok(done,'stage '+stage+' never got up');assert.ok(t>9.9&&t<10.2,'got up after '+t.toFixed(2)+' s, the usual 10 s stall window (owner)');assert.match(g.last,/Got up/);}
  // held down: no free get-up
  {const g=new Grapple();g.forceTakedown(0);g.stage=4;g.transition=1;let done=false;for(let n=0;n<150&&!done;n++)done=g.updateGround(1/30,[gi2(true),gi2()],false);assert.ok(!done||!/Got up/.test(g.last));}
+});
+
+// GAI-002 (owner 2026-12-29): BJJ and wrestlers go for reversals from the bottom as well as getting up.
+test('GAI-002 grapplers mix reversals with getting up from the bottom',()=>{
+ const share=(id:string,stage:string,tac:string)=>{const pl=groundPlans((PROFILES as any)[id],{stage:stage as any,role:'bottom',canStrike:true,sweepOk:true,allowStrike:true,forceStrike:false,allowStandUp:true});const tot=pl.reduce((a,x)=>a+x.weight,0);return pl.filter(x=>x.steps.includes(tac as any)).reduce((a,x)=>a+x.weight,0)/tot;};
+ assert.ok(share('bjj','half-guard','sweep')>share('boxer','half-guard','sweep')+.3,'BJJ sweeps from half guard');
+ assert.ok(share('bjj','mount','sweep')>share('wrestler','mount','sweep'),'BJJ is the better guard sweeper');
+ assert.ok(share('wrestler','turtle','sweep')>share('bjj','turtle','sweep'),'wrestlers switch from turtle');
+ for(const id of ['bjj','wrestler'])for(const st of ['half-guard','mount','turtle'])assert.ok(share(id,st,'rise')>.3,id+' still gets up from '+st);
+ assert.ok(groundPlans((PROFILES as any).bjj,{stage:'mount',role:'bottom',canStrike:true,sweepOk:true,allowStrike:true,forceStrike:false,allowStandUp:true}).some(p=>p.steps.join()==='sweep,rise'),'a failed sweep turns into getting up');
 });

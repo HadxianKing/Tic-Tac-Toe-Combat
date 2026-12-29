@@ -60,9 +60,10 @@ export class Grapple {
    if(s===0){this.last='Stood up — opponent left down';this.reset();return true;}}}else this.regress=0;
   if(t.up){this.sweep=0;}else if(b.down&&!b.striking&&this.sweepLanding>=0&&this.transition>=1){this.sweep+=dt;this.quiet=0;this.passive=0;this.contested=0;this.progress=0;if(this.sweep>=GRAPPLE_TIMING.sweep-1e-8){const next=this.sweepLanding,from=this.position??'';this.top=1-this.top;this.move(next);this.last=(Grapple.REVERSAL_LABEL[from]??'Ground reversal')+' — roles swapped';}return false;}else this.sweep=0;
   // GU-001 (owner 2026-12-29): a fighter left alone on the mat gets up on his own. When the top fighter
-  // neither holds him down nor strikes for 3 s, the bottom fighter stands up, whatever his mode.
+  // neither holds him down nor strikes, the bottom fighter stands up, whatever his mode, after the usual
+  // 10 s stall window (owner, later that day: 3 s stood half guard up too early).
   if(this.stage!==3&&!t.down&&!t.striking&&!damage&&this.transition>=1)this.alone+=dt;else this.alone=0;/* the rear body lock is standing, not on the mat */
-  if(this.alone>=GRAPPLE_TIMING.soloPassiveRiseDelay-1e-8){this.last='Got up — left alone';this.reset();return true;}
+  if(this.alone>=IDLE_RESET_SECONDS-1e-8){this.last='Got up — left alone';this.reset();return true;}
   this.quiet=groundStalled(t,b,damage,passiveOpponent)?this.quiet+dt:0;
   if(this.quiet>=IDLE_RESET_SECONDS-1e-8){this.last='Inactivity reset to standing';this.reset();return true;}
   // Bottom attacks are not escape defense; top can advance if bottom stops rising.
