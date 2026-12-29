@@ -22,6 +22,7 @@ try{
  await page.screenshot({path:out+'/customize-2v2.png'});
  for(const slot of [1,2,3]){await page.locator('.rosterCard[data-slot="'+slot+'"] .rosterName').click();await page.waitForFunction(i=>document.querySelector('#rosterPreviewStatus').dataset.slot===String(i)&&!!document.querySelector('#rosterPreviewStatus').dataset.identity,slot,{timeout:60000});await page.waitForTimeout(400);await page.locator('#rosterPreviewView').screenshot({path:out+'/preview-slot'+(slot+1)+'-body.png'});await page.locator('#rosterZoom').click();await page.waitForTimeout(300);await page.locator('#rosterPreviewView').screenshot({path:out+'/preview-slot'+(slot+1)+'-face.png'});await page.locator('#rosterZoom').click();}
  await page.locator('#closeRoster').click();
+ await page.locator('#matchTeams').evaluate(e=>{e.checked=true;e.dispatchEvent(new Event('change'))});await pickSize('3 v 3 · 6',true);await page.waitForFunction(()=>document.querySelector('#rosterPanel').open&&document.querySelectorAll('.rosterCard.team2').length===3);await page.screenshot({path:out+'/customize-teams-3v3.png'});await page.locator('#closeRoster').click();await page.locator('#matchTeams').evaluate(e=>{e.checked=false;e.dispatchEvent(new Event('change'))});await page.waitForTimeout(500);
  await pickSize('10 v 11 · 21');await ready(21);await settle();await shot('10v11');
  const big=(await page.evaluate(()=>window.__TTTC_STATE__().metrics.skins));
  await fs.writeFile(out+'/lineups.json',JSON.stringify({first,second,big,errors},null,1));
