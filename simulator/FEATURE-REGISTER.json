@@ -4214,6 +4214,64 @@
     "physical-mobile": "not certified"
    },
    "reviewNotes": []
+  },
+  {
+   "id": "S15",
+   "domain": "Strikes",
+   "title": "Orthodox and southpaw stance; computer fighters switch stance",
+   "duel": "N",
+   "crowd": "I",
+   "priority": "P1",
+   "files": [
+    "stance-brain.ts",
+    "crowd.ts"
+   ],
+   "acceptance": "Owner 2026-12-28: everyone starts orthodox; player switches from the knob menu; computer fighters switch mid-fight by style tendency (STANCE_SWITCH), only while standing free outside punching range, more after three clean hits in 4 s. Strikes take the hand or leg from strikeSideIndex with the stance.",
+   "verification": "lab STANCE-001, STANCE-002; browser MENU-001/STANCE-001 step",
+   "evidence": "King 2026-12-28 (defense thread); STANCE-AND-MENU.md",
+   "modeEvidence": {
+    "duel-1v1": "not certified",
+    "crowd-1v1": "not certified",
+    "crowd-1v2": "not certified",
+    "teams-3v3": "not certified",
+    "teams-10v10": "not certified",
+    "crowd-1v20": "lab STANCE-002 (1v5 free-for-all)",
+    "watch": "not certified",
+    "lives/chaos": "not certified",
+    "training": "not certified",
+    "avatar001": "not certified",
+    "rapier-diagnostic": "not certified",
+    "physical-mobile": "not certified"
+   }
+  },
+  {
+   "id": "C19",
+   "domain": "Controls",
+   "title": "Knob menu with Standing, Clinch and Ground sections",
+   "duel": "N",
+   "crowd": "I",
+   "priority": "P1",
+   "files": [
+    "main.ts",
+    "index.html"
+   ],
+   "acceptance": "Owner 2026-12-28: triple tap opens one menu on the section for the current situation (ground, clinch, standing); tabs switch sections; standing holds stance, clinch grips (kept if picked on the ground), ground positions.",
+   "verification": "browser-test MENU-001 step; lab MENU-001",
+   "evidence": "King 2026-12-28 (defense thread); STANCE-AND-MENU.md",
+   "modeEvidence": {
+    "duel-1v1": "not certified",
+    "crowd-1v1": "not certified",
+    "crowd-1v2": "not certified",
+    "teams-3v3": "not certified",
+    "teams-10v10": "not certified",
+    "crowd-1v20": "not certified",
+    "watch": "not certified",
+    "lives/chaos": "not certified",
+    "training": "not certified",
+    "avatar001": "not certified",
+    "rapier-diagnostic": "not certified",
+    "physical-mobile": "browser-test MENU-001 step (phone viewport)"
+   }
   }
  ],
  "sourceCatalog": {
@@ -4569,7 +4627,8 @@
    "./looks",
    "./referee-blast",
    "./roster",
-   "./skeleton/humanoid"
+   "./skeleton/humanoid",
+   "./stance-brain"
   ],
   "duelFunctions": [
    "boundedInput",
@@ -4880,7 +4939,10 @@
    "CLN-006 Clinch attacker drives the pair in spells and still never shoots",
    "BRAIN-001 style brains keep their ranges, pick their own strikes and back off when hurt",
    "CLN-007 computer clinch pairs travel instead of freezing, in big team fights",
-   "DEF-009 boxers and counter strikers defend more often than wrestlers"
+   "DEF-009 boxers and counter strikers defend more often than wrestlers",
+   "STANCE-001 everyone starts orthodox; the player can switch to southpaw and the lead hand changes",
+   "STANCE-002 computer fighters switch stance when it suits them, switch hitters more than grapplers, never mid-exchange",
+   "MENU-001 a grip picked from the knob menu on the ground is kept for the next clinch"
   ],
   "assetTestNames": [
    "all 17 registered CC0 clips match source manifest and contain humanoid animation"

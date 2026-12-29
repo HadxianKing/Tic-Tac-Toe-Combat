@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "51f91cd1f98f276685872f3c7b54b70daf25200c",
+  "registerBlob": "8fe64ae345d098af31188a2bbcb22bc468aad64a",
   "files": [
     {
       "path": "academy.ts",
@@ -129,7 +129,7 @@
     },
     {
       "path": "browser-test.mjs",
-      "blob": "fc299ee109299301b05a18b1905cca24300ccd75",
+      "blob": "04ea998be1e7f5a3a4248e38c13da0c4469c0531",
       "features": [
         "A10",
         "Q01",
@@ -321,7 +321,7 @@
     },
     {
       "path": "crowd.ts",
-      "blob": "8f5de1f41f0523eb307c4fb9d3bc28aabb8fdbb8",
+      "blob": "89e919b6dc02efb360c31874ca74de0cee17497b",
       "features": [
         "A01",
         "A02",
@@ -379,6 +379,7 @@
         "S11",
         "S12",
         "S14",
+        "S15",
         "U02",
         "U03",
         "U05",
@@ -531,13 +532,14 @@
     },
     {
       "path": "index.html",
-      "blob": "bca4ebbd95305f859b6899f37d6550c4d8258e45",
+      "blob": "5befbc205f8c826467c42dc4277ab33d4dec6503",
       "features": [
         "A09",
         "A10",
         "C03",
         "C08",
         "C14",
+        "C19",
         "G17",
         "M01",
         "Q04",
@@ -551,7 +553,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "333a1807d7d53526e6f2d53480a2cf99b8461191",
+      "blob": "d02390ee8042ba8c3425226059a219439b26054a",
       "features": [
         "A09",
         "A10",
@@ -590,7 +592,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "3a1204b1b6e91109824bbb0170d4b7d68c200e5d",
+      "blob": "218e165c5f1872b5ebfc1ca622170e98709a9941",
       "features": [
         "A03",
         "A05",
@@ -610,6 +612,7 @@
         "C15",
         "C16",
         "C17",
+        "C19",
         "E01",
         "E02",
         "G07",
@@ -894,6 +897,13 @@
         "V01",
         "V02",
         "V20"
+      ]
+    },
+    {
+      "path": "stance-brain.ts",
+      "blob": "44293e17fcf8ae3e13ac184e46779907e739a6d1",
+      "features": [
+        "S15"
       ]
     },
     {
