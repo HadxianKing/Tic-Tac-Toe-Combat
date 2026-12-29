@@ -14,7 +14,7 @@ try{
   try{for(let attempt=0;attempt<16;attempt++){const s=await state();if(s.metrics.arenaGap<=1.22)return;const p=s.metrics.positions[0],q=s.metrics.positions[1],dx=q[0]-p[0],dz=q[2]-p[2],d=Math.hypot(dx,dz),cos=Math.cos(s.azimuth),sin=Math.sin(s.azimuth),x=(dx*cos-dz*sin)/d,z=(dx*sin+dz*cos)/d;const r=await page.locator('#joystick').boundingBox();await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width*(.5+x*.44),y:r.y+r.height*(.5+z*.44),id:87}]});try{await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.arenaGap<=1.22,{},{timeout:800});}catch{}await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}assert.ok((await state()).metrics.arenaGap<=1.25,JSON.stringify(await state()));}finally{await touch.detach();}
  }
 
- await page.locator('#matchTeams').uncheck();await page.waitForFunction(()=>window.__TTTC_STATE__().ready);await page.selectOption('#crowdCount','1');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!window.__TTTC_STATE__().metrics.crowd);await page.locator('#referee').uncheck();await page.selectOption('#ai','idle');
+ await page.locator('#matchTeams').evaluate(e=>{e.checked=false;e.dispatchEvent(new Event('change'))});await page.waitForFunction(()=>window.__TTTC_STATE__().ready);await page.selectOption('#matchLives','0');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.match?.lives!==3);await page.selectOption('#crowdCount','1');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!window.__TTTC_STATE__().metrics.crowd);await page.locator('#referee').uncheck();await page.selectOption('#ai','idle');
  assert.equal((await state()).orientation,'portrait');assert.ok((await state()).framed);
  assert.deepEqual(await page.locator('.action-buttons button').evaluateAll(es=>es.map(e=>e.id)),['jab','cross','leadHook','rearHook']);assert.equal(await page.locator('#knob > #clinch').count(),1,'clinch sits on the joystick knob');assert.equal(await page.locator('#clinch').textContent(),'Clinch');assert.equal(await page.locator('#leadHook').textContent(),'Lead hook');assert.equal(await page.locator('#rearHook').textContent(),'Rear hook');
  for(const engine of ['cannon','rapier']){
@@ -119,7 +119,7 @@ try{
   await touch.detach();
  }
  await page.locator('#skinPanel').evaluate(e=>e.open=true);
- assert.equal(await page.locator('#redSkin option').count(),11);assert.equal(await page.locator('#blueSkin option').count(),11);
+ assert.equal(await page.locator('#redSkin option').count(),11);assert.equal(await page.locator('#blueSkin option').count(),12,'ten styles, All skins and Random mix');
  await page.selectOption('#redSkin','boxer');await page.selectOption('#blueSkin','topknot');
  await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.skins.join(',')==='boxer,topknot');
  await page.selectOption('#engine','cannon');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.engine==='cannon'&&window.__TTTC_STATE__().metrics.skins.join(',')==='boxer,topknot');
@@ -131,9 +131,7 @@ try{
  // Exercise the actual staged recovery in the browser, with a known knockdown.
  await page.locator('#load').click();
  await page.waitForFunction(()=>window.__TTTC_STATE__().ready);
- await page.locator('#physicsPanel').evaluate(e=>e.open=true);
- await page.locator('#perturb').click();
- await page.locator('#physicsPanel').evaluate(e=>e.open=false);
+ await page.evaluate(()=>window.__TTTC_PERTURB__());
  await page.locator('#play').click();
  await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.recovering[1]&&window.__TTTC_STATE__().metrics.practice.health[1]===0&&!document.querySelector('#jab').disabled);
  await page.waitForFunction(()=>{const m=window.__TTTC_STATE__().metrics;return m.gettingUp[1]&&m.practice.health[1]>0&&m.practice.health[1]<100;},{},{timeout:30000});
@@ -142,10 +140,10 @@ try{
  await page.waitForFunction(()=>!window.__TTTC_STATE__().metrics.recovering[1]&&!document.querySelector('#jab').disabled,{},{timeout:20000});
  await page.locator('#stop').click();
  await page.locator('#load').click();await page.waitForFunction(()=>window.__TTTC_STATE__().ready);
- await page.selectOption('#ai','retreat');await page.locator('#play').click();
+ await page.selectOption('#ai','idle');await page.locator('#play').click();/* the retreat opponent mode was removed (owner 2026-12-28): walk away from a passive opponent */
  const wideTouch=await page.context().newCDPSession(page),wideBox=await page.locator('#joystick').boundingBox(),wideBase=(await state()).cameraDistance;
  await wideTouch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:wideBox.x+wideBox.width*.08,y:wideBox.y+wideBox.height*.5,id:9}]});
- await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.arenaGap>6.2&&window.__TTTC_STATE__().framed,{},{timeout:25000});
+ await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.arenaGap>4.4&&window.__TTTC_STATE__().framed,{},{timeout:25000});
  assert.ok((await state()).cameraDistance>wideBase);
  await page.screenshot({path:'arena-full-separation.png'});
  await wideTouch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await wideTouch.detach();await page.locator('#stop').click();await page.selectOption('#ai','idle');
@@ -158,9 +156,9 @@ try{
  await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.clinchInteraction==='stalemate',{},{timeout:12000});
  await page.waitForFunction(()=>document.querySelector('#rangeStatus').textContent==='Pressure stalemate');
  await pt.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
- await page.selectOption('#ai','retreat');
+ await page.selectOption('#ai','idle');/* pulling back against an opponent who no longer pushes lets go of the tie */
  await pt.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:pb.x+pb.width*.08,y:pb.y+pb.height*.5,id:11}]});
- await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.mode==='free'&&window.__TTTC_STATE__().metrics.action.last.includes('Mutual retreat'),{},{timeout:15000});
+ await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.mode==='free',{},{timeout:15000});
  await pt.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await pt.detach();await page.locator('#stop').click();await page.selectOption('#ai','idle');
  // Tap and long press are mutually exclusive, with cancellation and no duplicate strike.
  await page.locator('#load').click();await page.waitForFunction(()=>window.__TTTC_STATE__().ready);
@@ -196,14 +194,14 @@ try{
  // Separate crowd mode must use all character meshes and preserve the duel lab.
  await page.selectOption('#arenaSize','large');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.arenaRadius===5.15);
  await page.selectOption('#crowdCount','19');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.count===20,{},{timeout:30000});
- await page.locator('#matchTeams').check();await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.match.teams?.length===20);
+ await page.locator('#matchTeams').evaluate(e=>{e.checked=true;e.dispatchEvent(new Event('change'))});await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.match.teams?.length===20);
  await page.selectOption('#matchLives','3');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.match.lives===3);
  await page.locator('#referee').check();await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!!window.__TTTC_STATE__().metrics.referee);
  await page.locator('#play').click();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.totalHits>0&&window.__TTTC_STATE__().framed,{},{timeout:40000});
  await page.screenshot({path:'arena-20-team-referee.png'});await page.locator('#stop').click();
  await page.locator('#referee').uncheck();await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!window.__TTTC_STATE__().metrics.referee);
  await page.selectOption('#matchLives','0');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.match.lives===0);
- await page.locator('#matchTeams').uncheck();await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!window.__TTTC_STATE__().metrics.match.teams);
+ await page.locator('#matchTeams').evaluate(e=>{e.checked=false;e.dispatchEvent(new Event('change'))});await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!window.__TTTC_STATE__().metrics.match.teams);
  await page.selectOption('#arenaSize','medium');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.arenaRadius===3.5);
  await page.selectOption('#crowdCount','12');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.count===13,{},{timeout:30000});
  await page.selectOption('#ai','nearest');await page.locator('#play').click();
@@ -211,7 +209,7 @@ try{
  await page.screenshot({path:'crowd-free-for-all.png'});
  await page.locator('#stop').click();await page.selectOption('#crowdCount','2');
  await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.count===3);
- await page.selectOption('#ai','seek');await page.locator('#play').click();
+ await page.selectOption('#ai','clinch-attacker');await page.locator('#play').click();
  await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.activeTies>0,{},{timeout:25000});
  await page.screenshot({path:'crowd-clinch.png'});
  await page.locator('#stop').click();await page.selectOption('#crowdCount','1');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!window.__TTTC_STATE__().metrics.crowd);
@@ -262,5 +260,16 @@ try{
 
  await page.locator('#academyPanel').evaluate(e=>e.open=true);await page.waitForFunction(()=>document.querySelector('#guideText').textContent.includes('standing striking-range'));await page.locator('#guideNext').click();await page.waitForFunction(()=>document.querySelector('#guideText').textContent.includes('Button 1'));await page.locator('#guideStop').click();assert.ok((await page.locator('#guideStatus').textContent()).includes('stopped'));await page.locator('#lessonStart').click();await page.waitForFunction(()=>!document.querySelector('#lessonHud').hidden);await page.locator('#lessonEnd').click();assert.ok(await page.locator('#lessonHud').isHidden());
  const arenaState=(await state()).arena;assert.equal(arenaState.panels,8);assert.equal(arenaState.paddedPosts,8);assert.equal(arenaState.topPads,8);assert.equal(arenaState.spectators,480);await page.locator('#arenaPanel').evaluate(e=>e.open=true);await page.locator('#arenaAudience').uncheck();assert.equal((await state()).arena.audience,false);await page.locator('#arenaAudience').check();assert.equal((await state()).arena.audience,true);await page.locator('#arenaSound').check();await page.waitForFunction(()=>window.__TTTC_STATE__().audience.sound||document.querySelector('#arenaSoundStatus').textContent.includes('unavailable'));await page.locator('#arenaSound').uncheck();await page.locator('#fighterVisualPanel').evaluate(e=>e.open=true);const beforeStyle=(await state()).metrics;await page.selectOption('#fighterVisual','athletic');await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.visualStyle==='athletic');assert.deepEqual((await state()).metrics.positions,beforeStyle.positions);await page.screenshot({path:'original-athletic-fighter-preview.png'});await page.selectOption('#fighterVisual','arcade');await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.visualStyle==='arcade');assert.deepEqual(errors,[]);
+ // LOOK-003 Fighters sheet: each size has its own Customize; a tap on any card shows that fighter.
+ await page.locator('#skinPanel').evaluate(e=>e.open=true);await page.selectOption('#blueSkin','random');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.skins.slice(1).every(id=>id.startsWith('look:')),{},{timeout:60000});await page.locator('#skinPanel').evaluate(e=>e.open=false);
+ await page.locator('#countPicker').click();await page.waitForFunction(()=>document.querySelector('#countPanel').open&&document.querySelectorAll('#countRows .countRow').length===21);
+ // LOOK-005 Teams sits at the top of the Fighters list: ticked = attack only the other team, unticked = free-for-all.
+ {const was=await page.locator('#matchTeams').isChecked();await page.locator('.countTeams').click();await page.waitForFunction(w=>document.querySelector('#matchTeams').checked!==w&&document.querySelector('#countPanel').open,was);assert.ok((await page.locator('#countPicker').textContent()).includes(was?'Free-for-all':'Teams'));await page.waitForFunction(()=>window.__TTTC_STATE__().ready,{},{timeout:60000});if(was){await page.locator('.countTeams').click();await page.waitForFunction(()=>document.querySelector('#matchTeams').checked);}await page.waitForFunction(()=>window.__TTTC_STATE__().ready,{},{timeout:60000});}
+ await page.getByRole('button',{name:'2 v 2 · 4 · customize',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('#countPanel').open&&document.querySelector('#rosterPanel').open&&document.querySelectorAll('.rosterCard').length===4);
+ assert.equal(await page.locator('#crowdCount').inputValue(),'3');assert.equal(await page.getByLabel('Fighter 2 appearance',{exact:true}).inputValue(),'random');
+ await page.locator('.rosterCard[data-slot="2"] .rosterName').click();await page.waitForFunction(()=>document.querySelector('.rosterCard[data-slot="2"]').classList.contains('selected')&&document.querySelector('#rosterPreviewStatus').dataset.slot==='2');
+ await page.locator('#closeRoster').click();await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.count===4,{},{timeout:60000});
+ {const m=(await state()).metrics;assert.ok(m.skins.slice(1).every(id=>id.startsWith('look:')),'random lineup');assert.equal(new Set(m.skins.slice(1)).size,3);}
+ console.log('Fighters sheet: per-size Customize, card tap selects the fighter, random lineup passed.');
  console.log('Browser acceptance: two simultaneous touch pointers, movement during jab, elbow buttons, portrait/landscape, both engines, framing, Arcade/Cinematic/fixed/orbit and side-lock controls; four-direction joystick no-scroll checks passed.');
 }finally{await browser.close();}

@@ -15,7 +15,7 @@ export function screenMovement(input:{x:number,z:number},azimuth:number){
 
 export type CameraMode='arcade'|'cinematic'|'fixed'|'orbit'|'referee'|'firstperson';
 export type CameraFocus={target:number|null;player:T.Vector3;opponent:T.Vector3|null;points:T.Vector3[]};
-export type FighterEye={position:T.Vector3;rotation:T.Quaternion;fallback:T.Vector3;target?:T.Vector3};
+export type FighterEye={position:T.Vector3;rotation:T.Quaternion;fallback:T.Vector3;target?:T.Vector3;avoid?:{p:T.Vector3,r:number}[]};
 export function firstPersonFov(aspect:number){return aspect<1?82:74;}
 // Canonical Cannon head faces +X. The eye sits just outside the rendered
 // face so the native mesh, hair and gloves can remain visible naturally.
@@ -33,6 +33,10 @@ export function fighterEyeView(head:FighterEye){
 
  // CAM-004: on the ground the fighter looks at the opponent's body, which lies below his eyes.
  if(head.target){eye.y+=.16;const to=head.target.clone().sub(eye),len=to.length();if(len>1e-6){to.divideScalar(len);if(len<.75)eye.addScaledVector(to,len-.75);direction.lerp(to,.85).normalize();if(direction.y<-.85){const h=Math.sqrt(1-.85*.85),flat=direction.clone().setY(0);if(flat.lengthSq()<1e-6)flat.copy(horizontal).setY(0);flat.normalize().multiplyScalar(h);direction.set(flat.x,-.85,flat.z);}}}/* never look straight down, which flips the picture *//* lift and step the eye back so it never sits inside the opponent */
+ /* CAM-005: on the ground the eye also stays out of the opponent's hips, belly and head (the view used to sit inside his shorts or hair from under one knee and turtle). */
+ /* CAM-006: when the view turns away from where the face points (head down on the mat, looking at the opponent), the eye moves round to the side it looks from, so the fighter's own hair and head never fill the picture. */{const ahead=eye.clone().sub(head.position).dot(direction);if(ahead<.17)eye.addScaledVector(direction,.17-ahead);}
+ if(head.avoid)for(let pass=0;pass<3;pass++)for(const a of head.avoid){const d=eye.clone().sub(a.p),l=d.length(),need=a.r+.06;if(l<need){if(l<1e-6)d.set(0,1,0);else d.divideScalar(l);eye.addScaledVector(d,need-l);}}
+ eye.y=Math.max(.10,eye.y);
  return {eye,direction,focus:eye.clone().addScaledVector(direction,2.0)};
 }
 export function angleDelta(from:number,to:number){return Math.atan2(Math.sin(to-from),Math.cos(to-from));}

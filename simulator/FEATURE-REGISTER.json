@@ -4059,8 +4059,161 @@
     "2026-12-27 sweep pass 2: GRP-015 the mounted elbow bends the top fighter down from the hips and drives the elbow at the face; CAM-004 the ground POV eye lifts and keeps 0.75 m from the opponent so it never sits inside him.",
     "2026-12-27 owner review: VOL-001/002 body volumes fitted to the skin, an overlap alarm every step and a resolver that moves hands, elbows, knees and feet out of the other fighter; CAGE-001 ground pairs stay inside the cage; GRP-017 knee on belly posts the other leg out in a T; GRP-018 joystick up steps back a position in every ground sequence and stands up from half guard; CLN-003 the knob turns green in clinch range and one tap clinches; PLAYER-FEATURES.md is the permanent player feature list, checked before every test run.",
     "2026-12-27 round 4: skin checked against the mat (MAT-001: feet turn and legs swing up so no skin sinks under the mat), knee on belly rebuilt with the knee placed on the belly and the shin across it (GRP-019), no standing stance on the ground, third fighter ejected from a ground pair (VOL-004), mat and self overlap in the alarm, likeness body on by default.",
-    "2026-12-28 round 5: on the ground the skin follows the checked block knees and elbows (MAT-003, no standing joint limits), feet may pass the ankle limit to stay above the mat, clinch stick side follows the live camera (CLN-004), mount punches and elbows are separate strikes that land (GRP-021), bottom hands shield in mount and frame in knee on belly (GRP-022/023), half guard lock leg drapes over the trapped leg, knee on belly near leg lies flat."
+    "2026-12-28 round 5: on the ground the skin follows the checked block knees and elbows (MAT-003, no standing joint limits), feet may pass the ankle limit to stay above the mat, clinch stick side follows the live camera (CLN-004), mount punches and elbows are separate strikes that land (GRP-021), bottom hands shield in mount and frame in knee on belly (GRP-022/023), half guard lock leg drapes over the trapped leg, knee on belly near leg lies flat.",
+    "2026-12-28 REF-003: the referee also fades when any of his body points sits on the line of sight (0.6 m band, widening to a 24 degree cone for cameras at the fight such as Fighter POV), no further than the fight plus 1.8 m; owner reported him blocking Fighter POV from under mount.",
+    "2026-12-28 KO-002: knockdown falls pivot at the feet, so a fighter with his back to the fence lay up to 105 cm through it (owner saw it in 1v2). The fallen pose, the get-up frames and his root now slide back inside the cage together; test knocks fighters down at 8 fence spots, 3 facings, 1v1 to 1v3.",
+    "2026-12-28 RBL-001/002: the live (crowd) engine now walks the rear body lock pair with the stick (0.44 m/s, as the one-on-one engine did) and a knob tap from the back turns into the close clinch; down still advances and up still steps back. Removed the Pose, Test push / fall / recovery and Release motors controls, which did nothing in the live engine; the browser recovery check uses a diagnostics hook instead."
    ]
+  },
+  {
+   "id": "S14",
+   "domain": "Strikes",
+   "title": "Joystick defense: block, parry, slip, roll and combined sequences",
+   "duel": "N",
+   "crowd": "I",
+   "priority": "P0",
+   "files": [
+    "crowd.ts",
+    "defense-brain.ts",
+    "defense-pose.ts",
+    "defense-record.mjs",
+    "main.ts",
+    "actions.ts",
+    "profiles.ts"
+   ],
+   "acceptance": "Guard gesture (pulling back) picks a defense per incoming strike, weighted by strike family (straights slip/parry, hooks roll, body shots and kicks block); every defense possible against every strike. Read (guard started up to 0.4 s before the strike) raises active-defense odds; a shell (guard held 1.2 s or more) mostly blocks. Defense load from strikes in quick succession lowers success; back-to-back defenses chain (slip then roll, block then roll, roll then slip, parry then slip). Slips and rolls move the real pose target with feet planted; attackers aim where the head was. Failed slip/roll = clean hit with guard off the line; failed parry = one hand left; successful parry = no damage. Seeded so a fight replays the same. DEF-006 (owner request 2026-12-28): AI fighters in every mode except Passive roll each new strike at them once against their style profile guard value; a yes raises the guard for that strike and runs the same defense. Defensive mode keeps the guard up for every strike. DEF-007 (owner request 2026-12-28): opponent modes that override the style use MODE_GUARD levels (idle 0, defensive 1, retreat .60, grappler .45, clinch .40, clinch-attacker .35, pressure .30, ground-pound .30); nearest and hunt keep the style guard. DEF-008 (owner request 2026-12-28): while standing free, the upper diagonal away from the opponent is also the guard gesture (standingGesture); straight up stays up and the upper diagonal toward stays upward attacks. DEF-009 (owner 2026-12-28): style guard values boxer .70, counter striker .75, wrestler .35.",
+   "verification": "lab DEF-001..007; browser recording from all cameras at desktop and phone size (defense-record.mjs)",
+   "evidence": "King 2026-12-28 (defense request thread); defense-brain.ts header",
+   "modeEvidence": {
+    "duel-1v1": "not certified",
+    "crowd-1v1": "lab DEF-005 (75 s scripted fight against a boxer AI, guard held vs not)",
+    "crowd-1v2": "not certified",
+    "teams-3v3": "not certified",
+    "teams-10v10": "not certified",
+    "crowd-1v20": "lab DEF-006 (1v5 free-for-all, AI defense rate tracks style guard)",
+    "watch": "not certified",
+    "lives/chaos": "not certified",
+    "training": "not certified",
+    "avatar001": "not certified",
+    "rapier-diagnostic": "not certified",
+    "physical-mobile": "not certified"
+   }
+  },
+  {
+   "id": "V20",
+   "domain": "Characters",
+   "title": "Opponents dressed by style with their own looks, random lineup and the Fighters sheet",
+   "duel": "I",
+   "crowd": "I",
+   "priority": "P1",
+   "files": [
+    "looks.ts",
+    "roster-anatomy.ts",
+    "skins.ts",
+    "main.ts",
+    "profiles.ts",
+    "celebrations.ts",
+    "index.html",
+    "looks-record.mjs",
+    "LOOKS.md"
+   ],
+   "acceptance": "Each style wears its own gear (trunks, Muay Thai shorts and wraps, singlet and shoes, rash guard, kickboxing pants, spats) and every opponent has its own skin tone, hair, beard, eyes and face shape; player 1 stays the player; Random slots get a new style and look each match; Customize picks stay for their size until made random; the Fighters sheet offers Customize beside each size; tapping a Customize card previews that fighter. Teams sits at the top of the Fighters list (unticked = free-for-all); a match starts with 3 lives.",
+   "verification": "lab LOOK-001, LOOK-002; browser Fighters sheet; looks-record.mjs stills (LOOK-004) pending owner review; lab LOOK-005; browser LOOK-005",
+   "evidence": "King 2026-12-28 (opponent looks thread); LOOKS.md",
+   "modeEvidence": {
+    "duel-1v1": "not certified",
+    "crowd-1v1": "not certified",
+    "crowd-1v2": "not certified",
+    "teams-3v3": "not certified",
+    "teams-10v10": "not certified",
+    "crowd-1v20": "not certified",
+    "watch": "not certified",
+    "lives/chaos": "not certified",
+    "training": "not certified",
+    "avatar001": "not certified",
+    "rapier-diagnostic": "not certified",
+    "physical-mobile": "not certified"
+   }
+  },
+  {
+   "id": "A09",
+   "domain": "AI",
+   "title": "Varied ground decisions and every opponent mode at every fighter count",
+   "duel": "N",
+   "crowd": "P",
+   "priority": "P0",
+   "files": [
+    "ground-ai.ts",
+    "opponent-guide.ts",
+    "crowd.ts",
+    "main.ts",
+    "index.html",
+    "match-config.ts",
+    "core.ts",
+    "arena-rules.ts",
+    "lab.test.ts",
+    "camera.ts",
+    "profiles.ts",
+    "defense-brain.ts"
+   ],
+   "acceptance": "Owner direction 2026-12-28. GAI-001: computer fighters on top and underneath pick seeded plans of one to three tactics (rise, sweep, stall, cover, hold, strike, pin, ride, stand up), weighted by style and position, so crowd and 1 v 1 fights reach half guard, turtle, one knee, rear body lock, mount, knee on belly and back control, with sweeps. Cause found: the AI always pinned on top and always rose underneath, so mount, back control and sweeps could never trigger. CLN-005: a fighter asking for the takedown pulls an extended tie to close range (the both-lean-in stalemate held 1.04 m forever, so 1 v 1 computer fights never reached a takedown). MAT-004/VOL-005: blends between ground positions lift bodies above the mat and standing fighters step back off a ground pair. Retreat / spacing opponent removed (owner). EVA-001: defensive opponent mixes pulling away and takedown defence in the clinch. MODE-001/002/003: clinch modes retarget a free opponent when theirs is busy; computer grapplers mix shoot / defend / neither against each other; only Fight nearest (and MMA) use each skin's style profile, every other mode applies the same way to all. TEAM-001/002/003: Teams starts unticked; team numbers in the foot rings and red / green bars per team. GUIDE-001: arrow beside Opponent opens a description of every choice. CAM-005: on the ground Fighter POV keeps the eye out of the opponent's hips, belly, chest, head and thighs. CAM-006: the eye moves in front of the fighter's own head along the view, so his own hair never fills the picture. MODE_STYLES: Approach + strike gives every opponent one striking style (no clinch or shots), the clinch modes one clinching style; DEF-005 now uses Fight nearest for its boxer. GUIDE-002 (owner): the Opponent menu starts Passive, Defensive / evasive, Grappler, Ground and pound. DEF-007 hunt guard .40 to match MODE-003; retreat guard level removed.",
+   "verification": "Local lab tests GAI-001, GAI-001/CLN-005, MODE-001/002, EVA-001, TEAM-001/002, GUIDE-001 plus the existing MAT-001/VOL-004 and VOL-002 skin and overlap tests; headless tallies of 20-fighter and 1 v 1 crowd fights.",
+   "evidence": "ground-ai.ts; opponent-guide.ts; lab.test.ts GAI-001 MODE-001 EVA-001 TEAM-001 GUIDE-001; owner messages 2026-12-28",
+   "modeEvidence": {
+    "duel-1v1": "not certified",
+    "crowd-1v1": "Local only 2026-12-28: computer 1 v 1 reaches takedowns and ground positions headless.",
+    "crowd-1v2": "Local only: mode check 1 v 1 to 1 v 10, Teams on and off.",
+    "teams-3v3": "not certified",
+    "teams-10v10": "not certified",
+    "crowd-1v20": "Local only: 20-fighter tally reaches every ground position.",
+    "watch": "not certified",
+    "lives/chaos": "not certified",
+    "training": "not certified",
+    "avatar001": "not certified",
+    "rapier-diagnostic": "not certified",
+    "physical-mobile": "not certified"
+   },
+   "reviewNotes": []
+  },
+  {
+   "id": "A10",
+   "domain": "AI",
+   "title": "Style fighter brains and Characters Default style",
+   "duel": "N",
+   "crowd": "P",
+   "priority": "P0",
+   "files": [
+    "fighter-brain.ts",
+    "STYLE-BRAINS.md",
+    "crowd.ts",
+    "main.ts",
+    "index.html",
+    "match-config.ts",
+    "opponent-guide.ts",
+    "profiles.ts",
+    "defense-brain.ts",
+    "browser-test.mjs",
+    "skeleton/drive.ts",
+    "lab.test.ts"
+   ],
+   "acceptance": "Owner direction 2026-12-28. BRAIN-001: every character fights with one full fighter brain built from the vendored RFC FighterAI decision model (MIT): strikes picked by distance (outside, kicking, boxing, pocket, clinch), distance kept per style, counters, an angle out after striking, swarming a hurt opponent and backing off to circle when its own life is low (the game has no stamina). Each of the 10 styles is tuned from STYLE-BRAINS.md: boxers never kick, kickboxers hold kicking range and knee in the clinch, grapplers tie up and shoot, Balanced MMA mixes striking, clinching and wrestling evenly. MODE-004: MMA, Fight nearest and the RFC demo opponent are one choice, Characters Default style; Teams decides who fights whom. CLN-006: Approach + clinch and Active clinch folded into Clinch attacker, which drives the opponent in spells. GUIDE-002: Opponent menu in the owner's order. MAT-005: a skin knee pushed under the mat mid-move turns up. CLN-007: two computer fighters in a clinch no longer freeze pushing into each other or into the fence: one drives, the other moves with it, and a pair at the fence travels along it.",
+   "verification": "Local lab tests GAI-001, GAI-001/CLN-005, MODE-001/002, EVA-001, TEAM-001/002, GUIDE-001 plus the existing MAT-001/VOL-004 and VOL-002 skin and overlap tests; headless tallies of 20-fighter and 1 v 1 crowd fights.",
+   "evidence": "ground-ai.ts; opponent-guide.ts; lab.test.ts GAI-001 MODE-001 EVA-001 TEAM-001 GUIDE-001; owner messages 2026-12-28",
+   "modeEvidence": {
+    "duel-1v1": "not certified",
+    "crowd-1v1": "Local only 2026-12-28: computer 1 v 1 reaches takedowns and ground positions headless.",
+    "crowd-1v2": "Local only: mode check 1 v 1 to 1 v 10, Teams on and off.",
+    "teams-3v3": "not certified",
+    "teams-10v10": "not certified",
+    "crowd-1v20": "Local only: 20-fighter tally reaches every ground position.",
+    "watch": "not certified",
+    "lives/chaos": "not certified",
+    "training": "not certified",
+    "avatar001": "not certified",
+    "rapier-diagnostic": "not certified",
+    "physical-mobile": "not certified"
+   },
+   "reviewNotes": []
   }
  ],
  "sourceCatalog": {
@@ -4228,19 +4381,14 @@
     "id": "ai",
     "staticOptions": [
      "idle",
-     "profile",
      "defensive",
      "grappler",
-     "clinch-attacker",
      "ground-pound",
-     "retreat",
-     "pressure",
+     "clinch-attacker",
      "hunt",
+     "pressure",
      "nearest",
-     "refhunt",
-     "active",
-     "seek",
-     "vendor"
+     "refhunt"
     ]
    },
    {
@@ -4381,14 +4529,6 @@
      ".5",
      ".25"
     ]
-   },
-   {
-    "id": "pose",
-    "staticOptions": [
-     "ready",
-     "guard",
-     "reach"
-    ]
    }
   ],
   "sharedImports": [
@@ -4422,6 +4562,11 @@
   "crowdOnlyImports": [
    "./celebrations",
    "./core",
+   "./defense-brain",
+   "./defense-pose",
+   "./fighter-brain",
+   "./ground-ai",
+   "./looks",
    "./referee-blast",
    "./roster",
    "./skeleton/humanoid"
@@ -4483,6 +4628,7 @@
    "nearestTarget",
    "bound",
    "createCrowd",
+   "finishDefense",
    "knockDown",
    "unlink",
    "link",
@@ -4707,7 +4853,34 @@
    "MAT-001/VOL-004 grappling skin stays above the mat and a third fighter stays out of the pair",
    "CLN-004 clinch stick side follows the live camera with a small dead band",
    "CLN-004 a mostly sideways stick in a clinch pulls straight away instead of circling",
-   "GRP-021 mount punches and elbows land, and the bottom fighter keeps his hands up in front"
+   "RBL-001/002 in the rear body lock you walk the opponent around with the stick, a clinch tap turns into the close clinch, and up still steps back",
+   "KO-002 a knockdown at the fence lands, lies and gets up inside the cage, at every fighter count, with no jump when he stands",
+   "REF-003 the referee fades when he fills the view, as in Fighter POV from under mount, and stays solid off to the side",
+   "GRP-021 mount punches and elbows land, and the bottom fighter keeps his hands up in front",
+   "DEF-001 every defense can meet every strike, weighted by the strike: straights slip and parry, hooks roll, body shots block",
+   "DEF-002 pulling back just before the strike is a read; a guard held for seconds is a shell that blocks and rarely slips",
+   "DEF-003 strikes in quick succession tire the defense and chain combined sequences",
+   "DEF-004 a slip or roll moves the head off the line while the feet stay planted; misses beat the guard, a failed parry leaves one hand",
+   "DEF-005 crowd: pulling back defends with real geometry, strikes still land, parries take no damage, and a fight replays the same",
+   "LOOK-001 each opponent is dressed for his style with his own skin, hair, beard, eyes and face",
+   "LOOK-002 a random lineup each match keeps you as player 1 and any fighter picked by hand",
+   "DEF-006 AI fighters defend in every mode, as often as their style guard says, and the defense can still fail",
+   "DEF-007 opponent modes that override the style set their own guard level; style modes keep each fighter\\",
+   "DEF-008 the upper diagonal away from the opponent defends while standing; straight up and the upper diagonal toward keep their jobs",
+   "LOOK-005 three lives is the default and Teams sits at the top of the Fighters list",
+   "GAI-001 ground brain: seeded, both roles get a real mix of tactics",
+   "GAI-001/CLN-005 computer fights reach every ground position; the old fixed AI never reached mount, knee on belly or back control",
+   "MODE-001/002 every mode at every fighter count: no teammate targets, clinch modes spread, grapplers take each other down",
+   "EVA-001 evasive opponent in the clinch picks pull, defend and both",
+   "TEAM-001/002 Teams unticked by default and team numbers follow the team assignment",
+   "GUIDE-001 every Opponent choice explains itself; MODE-003 only free-for-all uses skin styles",
+   "CAM-005 ground Fighter POV eye stays outside the opponent torso and head",
+   "CAM-006 ground Fighter POV eye sits in front of the own head along the view",
+   "GUIDE-002 Opponent menu follows the owner order; Approach + clinch and Active clinch are gone",
+   "CLN-006 Clinch attacker drives the pair in spells and still never shoots",
+   "BRAIN-001 style brains keep their ranges, pick their own strikes and back off when hurt",
+   "CLN-007 computer clinch pairs travel instead of freezing, in big team fights",
+   "DEF-009 boxers and counter strikers defend more often than wrestlers"
   ],
   "assetTestNames": [
    "all 17 registered CC0 clips match source manifest and contain humanoid animation"

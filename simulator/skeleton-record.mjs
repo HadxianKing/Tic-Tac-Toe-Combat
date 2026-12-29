@@ -13,7 +13,7 @@ try{
   try{
    await page.goto('http://127.0.0.1:4173/?diagnostics=1&rig='+rig);
    await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready&&Number(document.querySelector('#avatarLiveStatus')?.dataset.rosterVisible)>0,{},{timeout:90000});
-   if(await page.locator('#matchTeams').isChecked())await page.locator('#matchTeams').uncheck();
+   if(await page.locator('#matchTeams').isChecked())await page.locator('#matchTeams').evaluate(e=>{e.checked=false;e.dispatchEvent(new Event('change'))});
    await page.selectOption('#crowdCount','1');
    await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready&&window.__TTTC_STATE__().metrics.count===2,{},{timeout:60000});
    await page.waitForFunction(()=>Number(document.querySelector('#avatarLiveStatus')?.dataset.rosterVisible)===2,{},{timeout:60000});

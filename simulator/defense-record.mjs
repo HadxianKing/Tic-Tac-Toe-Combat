@@ -1,0 +1,49 @@
+// DEF-005 review: play the built game in a real browser with the player pulling back (guard)
+// against an attacking AI, and save stills of slips, rolls, parries and blocks from all six
+// cameras, at desktop and phone size. Writes avatar-evidence/defense-record.
+// Needs `npm run preview -- --port 4173`.
+import {chromium} from 'playwright-core';
+import fs from 'node:fs/promises';
+const out='avatar-evidence/defense-record';await fs.mkdir(out,{recursive:true});
+const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+const log=[];const note=m=>{log.push(m);console.log(m);};
+const CAMERAS=['arcade','cinematic','fixed','orbit','referee','firstperson'];
+const SIZES=[['desktop',{viewport:{width:1280,height:720},deviceScaleFactor:1}],['phone',{viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true}]];
+try{
+ for(const [size,opts] of SIZES){
+  const context=await browser.newContext({...opts,recordVideo:{dir:out+'/video-'+size,size:opts.viewport}});const page=await context.newPage();
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  try{
+   await page.goto('http://127.0.0.1:4173/?diagnostics=1');
+   await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready&&Number(document.querySelector('#avatarLiveStatus')?.dataset.rosterVisible)>0,{},{timeout:90000});
+   if(await page.locator('#matchTeams').isChecked().catch(()=>false))await page.locator('#matchTeams').evaluate(e=>{e.checked=false;e.dispatchEvent(new Event('change'))});
+   await page.selectOption('#crowdCount','1',{force:true});
+   await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready&&window.__TTTC_STATE__().metrics.count===2,{},{timeout:60000});
+   if(await page.locator('#referee').isChecked().catch(()=>false))await page.locator('#referee').uncheck({force:true});
+   // A boxer opponent throws punches and rarely clinches, so the defense gets to work.
+   await page.selectOption('#blueSkin','boxer',{force:true}).catch(e=>note('boxer skin: '+e.message));
+   await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready&&window.__TTTC_STATE__().metrics.count===2,{},{timeout:60000});
+   await page.selectOption('#ai','hunt',{force:true});
+   if(!(await page.evaluate(()=>window.__TTTC_STATE__().playing)))await page.evaluate(()=>document.getElementById('play').click());
+   // Pull back: the lower diagonal (down + left) is the guard gesture.
+   await page.evaluate(()=>document.activeElement?.blur?.());await page.keyboard.down('s');await page.keyboard.down('a');
+   for(const cam of CAMERAS){
+    await page.selectOption('#camera',cam,{force:true});await page.waitForTimeout(1200);
+    const shots={};const start=Date.now();
+    let tiedSince=0;
+    while(Date.now()-start<25000&&Object.keys(shots).length<3){
+     const tied=await page.evaluate(()=>window.__TTTC_STATE__().metrics.ties?.[0]>=0);if(tied){tiedSince||=Date.now();if(Date.now()-tiedSince>1500){await page.locator('#clinch').click({force:true}).catch(()=>{});tiedSince=Date.now();}}else tiedSince=0;
+     const d=await page.evaluate(()=>{const m=window.__TTTC_STATE__().metrics,a=m.defense?.player?.active??[],h=m.defense?.headShift?.[0];return {a,h:h?Math.hypot(...h):0,last:m.practice?.last??'',counts:m.defense?.player?.counts,outcomes:m.defense?.player?.outcomes};});
+     const live=d.a.find(p=>p.success&&(p.kind==='slip'||p.kind==='roll'))&&d.h>.18?d.a.find(p=>p.success):d.a.find(p=>p.success&&(p.kind==='parry'||p.kind==='block'));
+     if(live&&!shots[live.kind]){shots[live.kind]=true;const name=`${size}-${cam}-${live.kind}`;await page.screenshot({path:`${out}/${name}.png`});note(`${name}: ${live.combo??live.kind} vs ${live.strike} (read ${live.read}, head moved ${d.h.toFixed(2)} m) | ${d.last}`);}
+     if(Math.random()<.04)await page.evaluate(()=>{const b=document.getElementById('jab');if(b&&!b.disabled){const o={button:0,pointerId:2,pointerType:'mouse',bubbles:true,cancelable:true};b.dispatchEvent(new PointerEvent('pointerdown',o));setTimeout(()=>b.dispatchEvent(new PointerEvent('pointerup',o)),80);}});
+     await page.waitForTimeout(40);
+    }
+    await page.screenshot({path:`${out}/${size}-${cam}-after.png`});
+    const m=await page.evaluate(()=>window.__TTTC_STATE__().metrics.defense);note(`${size} ${cam} totals: ${JSON.stringify(m?.player?.counts)} ${JSON.stringify(m?.player?.outcomes)} | opponent: ${JSON.stringify(m?.fighters?.[1]?.reactive)} ${JSON.stringify(m?.fighters?.[1]?.outcomes)}`);
+   }
+   await page.keyboard.up('a');await page.keyboard.up('s');
+   note(size+' errors: '+(errors.join(' | ')||'none'));
+  }finally{await context.close();}
+ }
+}finally{await browser.close();await fs.writeFile(out+'/log.txt',log.join('\n')+'\n');}
