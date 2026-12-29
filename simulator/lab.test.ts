@@ -1440,7 +1440,10 @@ test('JNT-001 no knee bends backward and no ankle twists the wrong way in any gr
  }finally{l.dispose();}
  for(const sd of [1,-1] as const)for(const onTop of [true,false]){const c:any=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{for(let i=0;i<30;i++)c.step();c.debugGround(4,'knee-on-belly',sd,onTop);for(let i=0;i<90;i++)c.step();const F2=c.avatarFighters(),g=c.metrics().grapple,ti=g.top===0?0:1;
   const t=F2[ti].currentPoseTarget,kb=sd===1?'left':'right';assert.deepEqual(jointFaults(t),[],`knee on belly side ${sd}`);
-  assert.ok(new T.Vector3(0,1,0).applyQuaternion(t[kb+'Foot'].q).y<-.2,`knee on belly side ${sd}: the belly-side foot lies laces down`);}finally{c.dispose();}}
+  assert.ok(new T.Vector3(0,1,0).applyQuaternion(t[kb+'Foot'].q).y<-.2,`knee on belly side ${sd}: the belly-side foot lies laces down`);
+  // Owner review 2026-12-29 (reference photo): the other leg posts up, foot flat on the mat, knee high; the bottom fighter holds a two-glove high guard.
+  {const post=sd===1?'right':'left',pk=new T.Vector3(0,-.21,0).applyQuaternion(t[post+'Thigh'].q).add(t[post+'Thigh'].p);assert.ok(pk.y>.30,`knee on belly side ${sd}: the posted knee is up, not on the mat: ${pk.y.toFixed(2)}`);assert.ok(new T.Vector3(0,1,0).applyQuaternion(t[post+'Foot'].q).y>.8,`knee on belly side ${sd}: the posted foot is flat on the mat`);
+   const b2=F2[1-ti].currentPoseTarget,face=b2.head.p;for(const h of ['left','right']){const g=b2[h+'Glove'].p;assert.ok(g.y>face.y+.05&&g.y<face.y+.30&&g.clone().setY(0).distanceTo(face.clone().setY(0))<.30,`knee on belly side ${sd}: bottom ${h} glove in a high guard over the face`);}}}finally{c.dispose();}}
 });
 test('GRP-024 placement rules from the owner review: knee on belly, mount high guard and the half guard leg cross, both sides, you on top and underneath',()=>{
  const end=(p:any,seg:string,h:number)=>new T.Vector3(0,-h,0).applyQuaternion(p[seg].q).add(p[seg].p);
