@@ -63,14 +63,13 @@ fighters' own styles, the mode sets the guard level instead (`MODE_GUARD` in def
 |---|---|---|
 | Passive | idle | 0 (never defends) |
 | Defensive / evasive | defensive | 1 (guard up for every strike) |
-| Retreat / spacing test | retreat | .60 |
 | Grappler | grappler | .45 |
 | Approach + clinch, Active clinch | clinch | .40 |
 | Clinch attacker | clinch-attacker | .35 |
 | Pressure test | pressure | .30 |
 | Ground & pound | ground-pound | .30 |
 | MMA, Fight nearest, Get the referee | nearest | each style's own guard |
-| Approach + strike, RFC AI + clinch | hunt | each style's own guard |
+| Approach + strike, RFC AI + clinch | hunt | .40 (one striking style for everyone, MODE-003) |
 
 ## For the Unreal port (unreal/ios-port)
 

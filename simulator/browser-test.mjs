@@ -142,10 +142,10 @@ try{
  await page.waitForFunction(()=>!window.__TTTC_STATE__().metrics.recovering[1]&&!document.querySelector('#jab').disabled,{},{timeout:20000});
  await page.locator('#stop').click();
  await page.locator('#load').click();await page.waitForFunction(()=>window.__TTTC_STATE__().ready);
- await page.selectOption('#ai','retreat');await page.locator('#play').click();
+ await page.selectOption('#ai','idle');await page.locator('#play').click();/* the retreat opponent mode was removed (owner 2026-12-28): walk away from a passive opponent */
  const wideTouch=await page.context().newCDPSession(page),wideBox=await page.locator('#joystick').boundingBox(),wideBase=(await state()).cameraDistance;
  await wideTouch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:wideBox.x+wideBox.width*.08,y:wideBox.y+wideBox.height*.5,id:9}]});
- await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.arenaGap>6.2&&window.__TTTC_STATE__().framed,{},{timeout:25000});
+ await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.arenaGap>4.4&&window.__TTTC_STATE__().framed,{},{timeout:25000});
  assert.ok((await state()).cameraDistance>wideBase);
  await page.screenshot({path:'arena-full-separation.png'});
  await wideTouch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await wideTouch.detach();await page.locator('#stop').click();await page.selectOption('#ai','idle');
@@ -158,9 +158,9 @@ try{
  await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.clinchInteraction==='stalemate',{},{timeout:12000});
  await page.waitForFunction(()=>document.querySelector('#rangeStatus').textContent==='Pressure stalemate');
  await pt.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
- await page.selectOption('#ai','retreat');
+ await page.selectOption('#ai','idle');/* pulling back against an opponent who no longer pushes lets go of the tie */
  await pt.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:pb.x+pb.width*.08,y:pb.y+pb.height*.5,id:11}]});
- await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.mode==='free'&&window.__TTTC_STATE__().metrics.action.last.includes('Mutual retreat'),{},{timeout:15000});
+ await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.mode==='free',{},{timeout:15000});
  await pt.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await pt.detach();await page.locator('#stop').click();await page.selectOption('#ai','idle');
  // Tap and long press are mutually exclusive, with cancellation and no duplicate strike.
  await page.locator('#load').click();await page.waitForFunction(()=>window.__TTTC_STATE__().ready);

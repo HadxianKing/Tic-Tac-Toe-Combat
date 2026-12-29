@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "cc20e16ff1c009bd4b44be3c7dfe967c0bf2036a",
+  "registerBlob": "53e090042b97ff16a38960bcc1c7513b1687da03",
   "files": [
     {
       "path": "academy.ts",
@@ -48,9 +48,10 @@
     },
     {
       "path": "arena-rules.ts",
-      "blob": "5eb6927ff0f1b604837f361385c793d77354bce8",
+      "blob": "cd1e4c8f4c3fb3f102c75aec9e607551917fcd2a",
       "features": [
         "A06",
+        "A09",
         "L04",
         "M03",
         "M06",
@@ -114,7 +115,7 @@
     },
     {
       "path": "avatar-record-test.mjs",
-      "blob": "88a615949886aa6c4221057fa366c8d3716ba49e",
+      "blob": "0b244607c28c5821aa2130373a096a9e45b72981",
       "features": [
         "Q04"
       ]
@@ -128,7 +129,7 @@
     },
     {
       "path": "browser-test.mjs",
-      "blob": "1b8a84abfbea4d331ad74a17213c90aacbb7c770",
+      "blob": "fbd15c8362f3b9de93cc1f364b470026af2c9c77",
       "features": [
         "Q01",
         "Q06",
@@ -169,8 +170,9 @@
     },
     {
       "path": "camera.ts",
-      "blob": "d9845e5c1bfa087ce1374a4496266f3614798e7e",
+      "blob": "9a5e4c228ee2cf662b3b3f72d86775c73545acd0",
       "features": [
+        "A09",
         "C03",
         "C09",
         "L02",
@@ -259,11 +261,12 @@
     },
     {
       "path": "core.ts",
-      "blob": "c84223e02757b459a5bfc257700d980ea36003d8",
+      "blob": "8973f0060da253460a01c2b983ea389a887de85c",
       "features": [
         "A01",
         "A02",
         "A03",
+        "A09",
         "C01",
         "C06",
         "C09",
@@ -317,12 +320,13 @@
     },
     {
       "path": "crowd.ts",
-      "blob": "737627809e1ee972dc35a3955d27da17ebeca4fe",
+      "blob": "7771c653720fcea2ae7bec9caaa78910a326217e",
       "features": [
         "A01",
         "A02",
         "A03",
         "A06",
+        "A09",
         "C01",
         "C06",
         "C09",
@@ -386,8 +390,9 @@
     },
     {
       "path": "defense-brain.ts",
-      "blob": "c959a1534785ea5d05ccdd29e1b88a0f3f965417",
+      "blob": "e55f1d5d302db514475626740feebcefd821de76",
       "features": [
+        "A09",
         "S14"
       ]
     },
@@ -497,6 +502,13 @@
       ]
     },
     {
+      "path": "ground-ai.ts",
+      "blob": "efb24fdc3adce319a004d0713901409b1a247704",
+      "features": [
+        "A09"
+      ]
+    },
+    {
       "path": "impact.ts",
       "blob": "e126b0258c792445cc21ec103dda8763fd7cfe2b",
       "features": [
@@ -509,8 +521,9 @@
     },
     {
       "path": "index.html",
-      "blob": "b2734c3dc62b0722511d0c30a53440f5cba9fdb2",
+      "blob": "00dd5b5186448ce4216829657f2b3007d868016e",
       "features": [
+        "A09",
         "C03",
         "C08",
         "C14",
@@ -527,8 +540,9 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "1d1752c5aee123ae1d95e24aa962050e2fa2fe5c",
+      "blob": "17fee7cdc33d11d8002aeeb08b3d81e45d3bb5e6",
       "features": [
+        "A09",
         "Q01",
         "Q03",
         "Q06",
@@ -564,10 +578,11 @@
     },
     {
       "path": "main.ts",
-      "blob": "08949b768cd8d2a7ec10ea3aefaefaa2684fc597",
+      "blob": "ae597d6614869e4e2e67442d2f4801b90e1987e6",
       "features": [
         "A03",
         "A05",
+        "A09",
         "C01",
         "C02",
         "C03",
@@ -608,10 +623,11 @@
     },
     {
       "path": "match-config.ts",
-      "blob": "1855cf1b0752d0d9a37a7faa89e91651129d66f8",
+      "blob": "f0990b7f57c551fb3276f34477e363e162c7de42",
       "features": [
         "A02",
         "A03",
+        "A09",
         "M01",
         "Q03"
       ]
@@ -661,6 +677,13 @@
       ]
     },
     {
+      "path": "opponent-guide.ts",
+      "blob": "1b98015e5becbb90c7a9923dbeb6ceb6535d0414",
+      "features": [
+        "A09"
+      ]
+    },
+    {
       "path": "original-athletic.ts",
       "blob": "100199a9cff527387602b0ca7a2fe6ed3fd1e1ca",
       "features": [
@@ -685,11 +708,12 @@
     },
     {
       "path": "profiles.ts",
-      "blob": "6d5af214430033a61ae66eeca040ec890bc93d0f",
+      "blob": "2af6e026bcb1562c05fb3e2052b22ac5fe6fd20d",
       "features": [
         "A01",
         "A04",
         "A05",
+        "A09",
         "M05",
         "V20"
       ]
@@ -865,7 +889,7 @@
     },
     {
       "path": "unified-runtime-test.mjs",
-      "blob": "14a37b542e5fcdb8f06f9a1480ec106c51a32154",
+      "blob": "b9cb4e878d87f0e0a2edd86c9a8e2eb506e4b474",
       "features": [
         "Q06",
         "U02",

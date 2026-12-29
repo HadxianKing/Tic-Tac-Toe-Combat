@@ -91,10 +91,16 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-80 | Setup | Every opponent is dressed for his style (boxing trunks, Muay Thai shorts and ankle wraps, wrestling singlet and shoes, rash guard, kickboxing pants, spats) and has his own skin tone, hair, beard, eye colour and face shape | lab:LOOK-001 each opponent is dressed for his style |
 | PF-81 | Setup | A new random lineup of styles and looks every match; you stay player 1; fighters picked in Customize for a size stay for that size until you make them random again | lab:LOOK-002 a random lineup each match keeps you as player 1 |
 | PF-82 | Setup | The Fighters button opens a list of sizes, each with its own Customize: tap a size to play it, or Customize to pick the fighters for that size | ui:countPicker; ui:countPanel; ui:countRows; browser:Fighters sheet |
-| PF-90 | Setup | Teams sits at the top of the Fighters list: ticked, fighters only attack the other team; unticked, a free-for-all. The Fighters button shows which | ui:matchTeams; browser:LOOK-005 Teams sits at the top of the Fighters list |
-| PF-91 | Setup | A match starts with 3 lives unless you pick Practice | ui:matchLives; lab:LOOK-005 three lives is the default |
+| PF-95 | Setup | Teams sits at the top of the Fighters list: ticked, fighters only attack the other team; unticked, a free-for-all. The Fighters button shows which | ui:matchTeams; browser:LOOK-005 Teams sits at the top of the Fighters list |
+| PF-96 | Setup | A match starts with 3 lives unless you pick Practice | ui:matchLives; lab:LOOK-005 three lives is the default |
 | PF-83 | Defense | AI fighters defend in every mode except Passive: each strike at them gets a random roll against their style's guard number, and a yes runs the same blocks, parries, slips and rolls, which can still fail | lab:DEF-006 AI fighters defend in every mode |
 | PF-84 | Defense | Opponent modes that override the fighters' styles set their own guard level (Passive never, Defensive always, Retreat often, Grappler and Clinch sometimes, Pressure and Ground and pound less); Fight nearest and Approach + strike keep each style's own guard | lab:DEF-007 opponent modes that override the style set their own guard level |
+| PF-85 | Ground | Computer fighters on top and underneath mix their choices (get up, sweep, stall, strike, pin, stand up), seeded, so fights reach every ground position | lab:GAI-001 ground brain; lab:GAI-001/CLN-005 computer fights reach every ground position |
+| PF-86 | Clinch | A fighter who keeps asking for the takedown pulls an arm's-length clinch in close, so 1 v 1 computer fights reach the ground | lab:GAI-001/CLN-005 |
+| PF-87 | Fight | Every opponent choice works for every computer fighter at every fighter count, Teams on or off; only Fight nearest and MMA use each skin's own style | lab:MODE-001/002 every mode at every fighter count; lab:GUIDE-001 |
+| PF-88 | Fight | The Defensive / evasive opponent mixes pulling away with defending the takedown in the clinch | lab:EVA-001 |
+| PF-89 | Setup | Teams starts unticked; with Teams on each fighter's foot ring shows the team number, and team 1 bars are red, team 2 green | ui:matchTeams; lab:TEAM-001/002 |
+| PF-90 | Setup | An arrow beside Opponent opens every choice, each with its own arrow that explains what that opponent will try | ui:aiInfo; ui:aiGuide; lab:GUIDE-001 every Opponent choice explains itself |
 
 ## Retired on purpose
 
@@ -102,3 +108,4 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 |---|---|---|---|
 | — | Separate Clinch button above the joystick (replaced by the joystick knob, PF-16) | 2026-12-27 | King |
 | — | Hold the Clinch button for the grip menu (replaced by a triple tap on the knob, PF-16) | 2026-12-27 | King |
+| — | Retreat / spacing test opponent (its pulling away now lives in Defensive / evasive, PF-88) | 2026-12-28 | King |
