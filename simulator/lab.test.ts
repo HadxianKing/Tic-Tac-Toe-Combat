@@ -1426,6 +1426,22 @@ test('CLN-004 a mostly sideways stick in a clinch pulls straight away instead of
 
 // GRP-021/022/023 (owner review 2026-12-28): mount punches and elbows land, and the bottom fighter's
 // hands are up in front, as a shield in mount and framing in knee on belly.
+// JNT-001 (owner review 2026-12-29): limbs move like a human body. No knee bends backward, no
+// ankle twists off its shin or folds its laces against the calf, in any ground position, either
+// takedown side, either fighter, with or without strikes, and in the live arena.
+test('JNT-001 no knee bends backward and no ankle twists the wrong way in any ground position',async()=>{
+ const {jointFaults}=await import('./joint-limits');
+ const l=await createLab('cannon');try{
+  for(let k=0;k<40;k++)l.step();const base=l.rigPose(),F=new T.Vector3(1,0,0),A=new T.Vector3(1,0,0),bad:string[]=[];
+  for(const stage of [0,1,2,3,4,5])for(const adv of (stage===4?['mount','knee-on-belly']:['mount']) as ('mount'|'knee-on-belly')[])for(const side of [1,-1] as const)for(const top of [true,false])for(const [strike,hand] of [[0,0],[.5,0],[1,0],[.5,1],[1,1]] as [number,number][]){
+   const p=grapplePose(base,A,F,stage,top,'cannon',strike,hand,undefined,0,adv,side);
+   for(const f of jointFaults(p))bad.push(`${stage}/${adv}/${side}/${top?'top':'bottom'}/${strike}/${hand} ${f.joint} ${f.why}`);}
+  assert.deepEqual(bad,[]);
+ }finally{l.dispose();}
+ for(const sd of [1,-1] as const)for(const onTop of [true,false]){const c:any=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{for(let i=0;i<30;i++)c.step();c.debugGround(4,'knee-on-belly',sd,onTop);for(let i=0;i<90;i++)c.step();const F2=c.avatarFighters(),g=c.metrics().grapple,ti=g.top===0?0:1;
+  const t=F2[ti].currentPoseTarget,kb=sd===1?'left':'right';assert.deepEqual(jointFaults(t),[],`knee on belly side ${sd}`);
+  assert.ok(new T.Vector3(0,1,0).applyQuaternion(t[kb+'Foot'].q).y<-.2,`knee on belly side ${sd}: the belly-side foot lies laces down`);}finally{c.dispose();}}
+});
 test('GRP-024 placement rules from the owner review: knee on belly, mount high guard and the half guard leg cross, both sides, you on top and underneath',()=>{
  const end=(p:any,seg:string,h:number)=>new T.Vector3(0,-h,0).applyQuaternion(p[seg].q).add(p[seg].p);
  for(const sd of [1,-1] as const)for(const onTop of [true,false]){
@@ -1450,7 +1466,9 @@ test('GRP-024 placement rules from the owner review: knee on belly, mount high g
    assert.ok(Math.sign(loc(t[tl+'Foot'].p).side-loc(tKnee).side)===Math.sign(loc(end(b,bl+'Thigh',-.21)).side),why('the top\'s calf crosses under the bottom\'s inside leg to the outside'));
    // Owner review 2026-12-29: laces down, soles to the ceiling, and the inside leg bent about 90 degrees.
    for(const sx of ['left','right'])assert.ok(new T.Vector3(0,1,0).applyQuaternion(t[sx+'Foot'].q).y<-.3,why('the top\'s '+sx+' foot lies laces down'));
-   {const hip=end(t,tl+'Thigh',-.21).clone(),th=end(t,tl+'Thigh',.21).sub(tKnee).normalize(),sh=t[tl+'Foot'].p.clone().sub(tKnee).normalize(),deg=Math.acos(T.MathUtils.clamp(th.dot(sh),-1,1))*180/Math.PI;void hip;assert.ok(deg>70&&deg<112,why('the top\'s inside knee bends about 90 degrees: '+deg.toFixed(0)));}}
+   {const hip=end(t,tl+'Thigh',-.21).clone(),th=end(t,tl+'Thigh',-.21).sub(tKnee).normalize(),sh=t[tl+'Foot'].p.clone().sub(tKnee).normalize(),deg=Math.acos(T.MathUtils.clamp(th.dot(sh),-1,1))*180/Math.PI;void hip;assert.ok(deg>95&&deg<116,why('the top\'s inside knee bends about 105 degrees: '+deg.toFixed(0)));}
+   // Owner review 2026-12-29: the bottom's leg splits the top's crotch, so his hips sit off to one side.
+   {const ps=loc(t.pelvis.p).side,bk=loc(end(b,bl+'Thigh',.21)).side;assert.ok(Math.abs(ps)>.08,why('the top\'s hips sit off to one side: '+ps.toFixed(2)));assert.ok(Math.abs(bk-ps)<.14,why('the bottom\'s inside leg runs under the top\'s crotch: '+(bk-ps).toFixed(2)));}}
  }
 });
 test('RBL-001..004 rear body lock: the stick walks him around, letting go pushes off with no clinch, a punch from the back lets go and lands for double damage, up from the back pushes off too, his escape turns into the clinch',()=>{
