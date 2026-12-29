@@ -100,6 +100,9 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-89 | Setup | Teams starts unticked; with Teams on each fighter's foot ring shows the team number, and team 1 bars are red, team 2 green | ui:matchTeams; lab:TEAM-001/002 |
 | PF-90 | Setup | An arrow beside Opponent opens every choice, each with its own arrow that explains what that opponent will try | ui:aiInfo; ui:aiGuide; lab:GUIDE-001 every Opponent choice explains itself |
 | PF-91 | Defense | Boxers and counter strikers defend most often, wrestlers seldom (they take a shot instead) | lab:DEF-009 boxers and counter strikers defend more often than wrestlers |
+| PF-92 | Stance | Everyone starts orthodox; the player switches to southpaw or back from the knob menu, and the lead hand and leg change with it | lab:STANCE-001 everyone starts orthodox; browser:STANCE-001: standing, the knob menu opens on Standing |
+| PF-93 | Stance | Computer fighters switch stance mid-fight when it suits them, switch hitters more than grapplers, never mid-exchange | lab:STANCE-002 computer fighters switch stance when it suits them |
+| PF-94 | Controls | One knob menu with Standing, Clinch and Ground tabs; it opens on the section for where you are and you can change the others from there | ui:menuStand; ui:menuClinch; ui:menuGround; browser:MENU-001; lab:MENU-001 a grip picked from the knob menu on the ground is kept |
 
 ## Retired on purpose
 

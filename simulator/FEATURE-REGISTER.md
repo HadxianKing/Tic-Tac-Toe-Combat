@@ -4,7 +4,7 @@ Generated from FEATURE-REGISTER.json. Update JSON then run `node audit-register.
 
 Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c57fb09c42063b17ff0d2acf23a4b26f`; Avatar test `a6356414c57fb09c42063b17ff0d2acf23a4b26f`. Active simulator + published generic and isolated Avatar branch + review policies + Studio/legacy boundary. Not exhaustive historical chat access; unknowns stay open. I is code presence, not proof of parity.
 
-**139 feature groups** (not a count of individual tests). I: 29 · mixed: 13 · O: 31 · P: 58 · R: 6 · X: 2. No full parity signoff claimed.
+**141 feature groups** (not a count of individual tests). I: 29 · mixed: 15 · O: 31 · P: 58 · R: 6 · X: 2. No full parity signoff claimed.
 
 - I = Implemented (candidate)
 - P = Partial / discrepancy
@@ -50,6 +50,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 | C16 | Independent exact technique execution, pursue and miss | P | P | P0 | Target lock and exact strike independent of manual bindings; invalid target/cancel parity, no auto-hit. |
 | C17 | Contextual grappling sequences advance on real events | P | P | P1 | Current timed intents not guaranteed actual transitions; validate entry, reclose, shot, stand. |
 | C18 | Longer sequences and richer gesture matching | O | O | P2 | Beyond 3 by approved design; joystick incidental diagonals and conflict policy. |
+| C19 | Knob menu with Standing, Clinch and Ground sections | N | I | P1 | Owner 2026-12-28: triple tap opens one menu on the section for the current situation (ground, clinch, standing); tabs switch sections; standing holds stance, clinch grips (kept if picked on the ground), ground positions. |
 
 ## Movement
 
@@ -80,6 +81,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 | S12 | Directional hit reactions, clean/block/stumble/KO | P | P | P0 | Duel physical impulse vs crowd render recoil; common reaction state/strength, no intersection. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial. |
 | S13 | Controller rumble and striking audiovisual feedback | O | O | P2 | Contact-only strength/zone cues; device support; no damage rule change. |
 | S14 | Joystick defense: block, parry, slip, roll and combined sequences | N | I | P0 | Guard gesture (pulling back) picks a defense per incoming strike, weighted by strike family (straights slip/parry, hooks roll, body shots and kicks block); every defense possible against every strike. Read (guard started up to 0.4 s before the strike) raises active-defense odds; a shell (guard held 1.2 s or more) mostly blocks. Defense load from strikes in quick succession lowers success; back-to-back defenses chain (slip then roll, block then roll, roll then slip, parry then slip). Slips and rolls move the real pose target with feet planted; attackers aim where the head was. Failed slip/roll = clean hit with guard off the line; failed parry = one hand left; successful parry = no damage. Seeded so a fight replays the same. DEF-006 (owner request 2026-12-28): AI fighters in every mode except Passive roll each new strike at them once against their style profile guard value; a yes raises the guard for that strike and runs the same defense. Defensive mode keeps the guard up for every strike. DEF-007 (owner request 2026-12-28): opponent modes that override the style use MODE_GUARD levels (idle 0, defensive 1, retreat .60, grappler .45, clinch .40, clinch-attacker .35, pressure .30, ground-pound .30); nearest and hunt keep the style guard. DEF-008 (owner request 2026-12-28): while standing free, the upper diagonal away from the opponent is also the guard gesture (standingGesture); straight up stays up and the upper diagonal toward stays upward attacks. DEF-009 (owner 2026-12-28): style guard values boxer .70, counter striker .75, wrestler .35. |
+| S15 | Orthodox and southpaw stance; computer fighters switch stance | N | I | P1 | Owner 2026-12-28: everyone starts orthodox; player switches from the knob menu; computer fighters switch mid-fight by style tendency (STANCE_SWITCH), only while standing free outside punching range, more after three clean hits in 4 s. Strikes take the hand or leg from strikeSideIndex with the stance. |
 
 ## Clinch
 
@@ -318,7 +320,7 @@ These identifiers are present in source, not proof of actual contact, animation,
 
 - Shared local imports (22): `./actions`, `./arena-rules`, `./body-volumes`, `./clinch-motion`, `./combat-shared`, `./combinations`, `./defense`, `./gait`, `./grapple`, `./grapple-policy`, `./grapple-poses`, `./grips`, `./impact`, `./melee-contact`, `./official`, `./official-contact`, `./profiles`, `./recovery`, `./skins`, `./vendor/rfc/src/fighter/RagdollFighter.js`, `./vendor/rfc/src/fighter/kinematics/LimbKinematics.js`, `./wrestling-intent`.
 - Duel-only local imports: `./vendor/rfc/src/ai/FighterAI.js`, `./vendor/stick-steel/lib/rig/physics`.
-- Crowd-only local imports: `./celebrations`, `./core`, `./defense-brain`, `./defense-pose`, `./ground-ai`, `./referee-blast`, `./roster`, `./skeleton/humanoid`.
+- Crowd-only local imports: `./celebrations`, `./core`, `./defense-brain`, `./defense-pose`, `./ground-ai`, `./looks`, `./referee-blast`, `./roster`, `./skeleton/humanoid`, `./stance-brain`.
 - Duel named functions (50): boundedInput, relativeInput, seekInput, createLab, setSkin, setVisualStyle, rootRotation, rootPoint, initGait, gaitFeet, cannonGait, cameraBodyPoints, bodyPoints, cameraFocus, fighterEye, footPositions, sync, handPositions, targetPair, attackState, sideIndex, toward, kickGoal, cannonClinch, cannonPush, rapierHands, bodyAt, strikeSample, fall, capturePose, applyRise, recover, advanceRise, checkPose, impact, sequenceTargetValid, sequenceStrike, action, beginGround, finishGround, refereeGround, startRefBreak, stepRefBreak, groundStep, step, release, perturb, pose, metrics, dispose.
 - Crowd named functions (33): crowdRoster, nearestTarget, bound, createCrowd, finishDefense, knockDown, unlink, link, direction, resetStrikeContacts, gripAllows, begin, startGround, rearEntry, sequenceTargetValid, beginSequence, endSequence, sequenceStrike, action, poseStrike, step, knockdownPose, sync, faceBars, metrics, setVisualStyle, setSkin, cameraBodyPoints, bodyPoints, cameraFocus, fighterEye, dispose, fadeOfficial.
 
@@ -330,10 +332,12 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 - V15: crowd-1v1 — Local only 2026-12-26: backflip and handstand celebrations run on the skeleton in headless tests; browser and owner review pending..
 - S14: crowd-1v1 — lab DEF-005 (75 s scripted fight against a boxer AI, guard held vs not); crowd-1v20 — lab DEF-006 (1v5 free-for-all, AI defense rate tracks style guard).
 - A09: crowd-1v1 — Local only 2026-12-28: computer 1 v 1 reaches takedowns and ground positions headless.; crowd-1v2 — Local only: mode check 1 v 1 to 1 v 10, Teams on and off.; crowd-1v20 — Local only: 20-fighter tally reaches every ground position..
+- S15: crowd-1v20 — lab STANCE-002 (1v5 free-for-all).
+- C19: physical-mobile — browser-test MENU-001 step (phone viewport).
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (217 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (220 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -552,4 +556,7 @@ Source-derived literal-name extraction (217 simulator literals, 1 asset literals
 - CAM-006 ground Fighter POV eye sits in front of the own head along the view
 - GUIDE-002 Opponent menu starts Passive, Defensive / evasive, Grappler, Ground and pound (owner order)
 - DEF-009 boxers and counter strikers defend more often than wrestlers
+- STANCE-001 everyone starts orthodox; the player can switch to southpaw and the lead hand changes
+- STANCE-002 computer fighters switch stance when it suits them, switch hitters more than grapplers, never mid-exchange
+- MENU-001 a grip picked from the knob menu on the ground is kept for the next clinch
 - all 17 registered CC0 clips match source manifest and contain humanoid animation

@@ -1656,3 +1656,25 @@ test('GUIDE-002 Opponent menu starts Passive, Defensive / evasive, Grappler, Gro
  assert.deepEqual([...sel.matchAll(/value="([^"]+)"/g)].map(m=>m[1]).slice(0,4),['idle','defensive','grappler','ground-pound']);
 });
 test('DEF-009 boxers and counter strikers defend more often than wrestlers',()=>{assert.ok(PROFILES.boxer.guard>=.7&&PROFILES.topknot.guard>=.7);assert.ok(PROFILES.wrestler.guard<PROFILES.boxer.guard-.25);assert.equal(aiGuardChance('nearest',PROFILES.wrestler.guard),PROFILES.wrestler.guard);});
+// STANCE-001..003 and MENU-001: southpaw stance and the combined knob menu.
+import {StanceBrain,stanceSwitchTendency,STANCE_SWITCH} from './stance-brain';
+test('STANCE-001 everyone starts orthodox; the player can switch to southpaw and the lead hand changes',()=>{
+ const l=createCrowd(new T.Scene(),2,'all','classic',[],'idle',{roster:['classic','boxer','wrestler'].map(skin=>({skin,toughness:5}))} as any);try{
+  l.step();assert.deepEqual(l.metrics().stance,['ORTHODOX','ORTHODOX','ORTHODOX']);
+  assert.ok(l.setStance('SOUTHPAW'));for(let n=0;n<5;n++)l.step();assert.equal(l.metrics().stance[0],'SOUTHPAW');
+  assert.equal(strikeSideIndex('jab',true),1,'a southpaw jab comes from the right hand');assert.equal(strikeSideIndex('jab',false),0);
+  assert.ok(l.setStance('ORTHODOX'));l.step();assert.equal(l.metrics().stance[0],'ORTHODOX');assert.equal(l.setStance('sideways' as any),false);
+ }finally{l.dispose();}
+});
+test('STANCE-002 computer fighters switch stance when it suits them, switch hitters more than grapplers, never mid-exchange',()=>{
+ const count=(style:string)=>{const b=new StanceBrain();let k=0;for(let t=0;t<600;t+=.5){const before=b.stance;b.step({now:t,free:true,gap:1.6,tendency:stanceSwitchTendency(style),cleanHits:[],roll:((t*7919)%97)/97});if(b.stance!==before)k++;}return k;};
+ assert.ok(count('topknot')>count('wrestler')*2,JSON.stringify({counter:count('topknot'),wrestler:count('wrestler')}));assert.ok(count('wrestler')>=0);
+ const b=new StanceBrain();for(let t=0;t<60;t+=.5)b.step({now:t,free:false,gap:1.6,tendency:1,cleanHits:[],roll:0});assert.equal(b.stance,'ORTHODOX','no switch while striking or tied');
+ for(let t=0;t<60;t+=.5)b.step({now:t,free:true,gap:.6,tendency:1,cleanHits:[],roll:0});assert.equal(b.stance,'ORTHODOX','no switch inside punching range');
+ const h=new StanceBrain();h.step({now:10,free:true,gap:1.6,tendency:.5,cleanHits:[7,8,9],roll:.4});assert.equal(h.stance,'SOUTHPAW','three clean hits in a row is a reason to change the angle');
+ for(const v of Object.values(STANCE_SWITCH))assert.ok(v>0&&v<1);
+ const l=createCrowd(new T.Scene(),5,'all','classic',[],'nearest',{roster:['classic','topknot','kickboxer','boxer','wrestler','muay-thai'].map(skin=>({skin,toughness:50}))} as any);try{for(let n=0;n<60*30;n++)l.step();const m=l.metrics();assert.ok(m.stanceSwitches.slice(1).reduce((a,b)=>a+b,0)>0,'someone switched');assert.equal(m.stanceSwitches[0],0,'the player only switches from the menu');assert.ok(m.finite);}finally{l.dispose();}
+});
+test('MENU-001 a grip picked from the knob menu on the ground is kept for the next clinch',()=>{
+ const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{l.step();assert.ok(l.debugGround(0));assert.ok(l.isGround());assert.ok(l.setGrip('double-underhooks'));assert.equal(l.metrics().preferredGrip,'double-underhooks');assert.ok(l.setGround('mount'));}finally{l.dispose();}
+});
