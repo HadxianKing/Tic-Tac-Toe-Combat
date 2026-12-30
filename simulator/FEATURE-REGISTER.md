@@ -341,7 +341,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (252 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (253 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -542,6 +542,7 @@ Source-derived literal-name extraction (252 simulator literals, 1 asset literals
 - CLN-004 a mostly sideways stick in a clinch pulls straight away instead of circling
 - GRD-001 every ground strike lands on the target at its peak, top and bottom, punches and elbows
 - GRD-004 every ground strike button does damage in every position where the striker may strike
+- FIST-001 closed fists with the thumb tucked across the index and middle fingers, both hands
 - JNT-001 no knee bends backward and no ankle twists the wrong way in any ground position
 - GRP-024 placement rules from the owner review: knee on belly, mount high guard and the half guard leg cross, both sides, you on top and underneath
 - RBL-001..004 rear body lock: the stick walks him around, letting go pushes off with no clinch, a punch from the back lets go and lands for double damage, up from the back pushes off too, his escape turns into the clinch

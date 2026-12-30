@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "5250898dc88e0f019ce7c6b1bde183987e0971ce",
+  "registerBlob": "e11bab96a379f473c0f646a2deb5a1e33c6369fa",
   "files": [
     {
       "path": "academy.ts",
@@ -572,7 +572,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "d52054d1faa43627769540798b08c2c723e3cfbf",
+      "blob": "757ce34c237490d9321f88ec31851e89d138f559",
       "features": [
         "A09",
         "A10",
@@ -872,7 +872,7 @@
     },
     {
       "path": "skeleton/drive.ts",
-      "blob": "f62ae65629f5983fbe502db3387ea941c0b5c506",
+      "blob": "87e6ec2d6452bd7dcda158e0696ea49e4c36eacf",
       "features": [
         "A10",
         "V15"
@@ -915,7 +915,7 @@
     },
     {
       "path": "skeleton/rig.ts",
-      "blob": "cfdf3212ae083a355a33aba020a7bc233d5e8d2a",
+      "blob": "cf5f3d7593b4b27875818c438d74248405bcb067",
       "features": [
         "V15"
       ]

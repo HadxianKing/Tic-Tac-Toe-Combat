@@ -142,6 +142,7 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-175 | Controls | Outside striking range fighters move up to 35% faster; inside the invisible stance range they move carefully in their stance | lab:MOVE-012 fighters move up to 35% faster outside the stance range |
 | PF-176 | Camera | The follow cameras keep the tops of the fighters' heads clear of the timer and camera buttons, with less mat under the feet | lab:CAM-006 the follow camera keeps the heads below the top band |
 | PF-181 | Fighter brains | Wrestler, BJJ and Control grappler strike on their feet about half the time they could (was 35 to 40%) and add a cross and hooks, still less often than the Boxer, Pressure boxer, Kickboxer, Muay Thai and Balanced MMA | lab:BRAIN-003 pure grapplers throw a cross and a hook on their feet |
+| PF-177 | Fighters | In stance and when striking the hands are closed square fists with the thumb folded across the index and middle fingers, on both hands, with finger and thumb lengths matched to adult hand proportions | lab:FIST-001 closed fists with the thumb tucked across the index and middle fingers, both hands |
 
 ## Retired on purpose
 
