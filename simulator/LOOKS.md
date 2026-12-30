@@ -78,3 +78,9 @@ colours and Balanced MMA behaviour.
 - A new lineup builds each fighter's look and attaches its body within about 12 ms per
   frame, instead of all at once, and the shared garment topology is worked out once
   instead of for every fighter. A 21 fighter match no longer blocks the page while it loads.
+
+## Cage size by fighter count (CAGE-001, King 2026-12-30)
+- Picking a fighter count (Fighters list, a size's Customize, or at page start) sets
+  the cage: 4 fighters or fewer small, 5 to 10 medium, more than 10 large. A size
+  picked in Arena afterwards stays for that match, including Reset, until another
+  count is picked. Unreal port: same thresholds (roster.ts cageFor).

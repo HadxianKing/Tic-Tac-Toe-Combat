@@ -1805,3 +1805,8 @@ test('GAI-002 grapplers mix reversals with getting up from the bottom',()=>{
  for(const id of ['bjj','wrestler'])for(const st of ['half-guard','mount','turtle'])assert.ok(share(id,st,'rise')>.3,id+' still gets up from '+st);
  assert.ok(groundPlans((PROFILES as any).bjj,{stage:'mount',role:'bottom',canStrike:true,sweepOk:true,allowStrike:true,forceStrike:false,allowStandUp:true}).some(p=>p.steps.join()==='sweep,rise'),'a failed sweep turns into getting up');
 });
+
+import {cageFor} from './roster';
+test('CAGE-001 the cage size follows the fighter count',()=>{
+ for(let n=2;n<=4;n++)assert.equal(cageFor(n),'small');for(let n=5;n<=10;n++)assert.equal(cageFor(n),'medium');for(let n=11;n<=21;n++)assert.equal(cageFor(n),'large');
+});

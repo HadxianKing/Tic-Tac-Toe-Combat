@@ -116,6 +116,7 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-114 | Clinch | In clinch range a green radar ring spreads from the joystick centre to its edge, and a steady ring shows in a clinch; while it shows, a quick tap anywhere on the joystick works like a tap on the knob | ui:clinchRadar; browser:CLN-007 |
 | PF-125 | Setup | Customize lists odd-numbered fighters on the left (You are 1) and even-numbered on the right, each card its normal size; with Teams ticked the columns are Team 1 red and Team 2 green | browser:LOOK-008 Customize columns |
 | PF-126 | Setup | The Fighters list and Customize scroll right away: the game behind them pauses while they are open, and a big lineup builds a few fighters per frame instead of freezing the page | browser:LOOK-009 the Fighters list scrolls right away |
+| PF-127 | Setup | Picking a fighter count picks the cage: 4 or fewer small, 5 to 10 medium, more than 10 large; a size you pick in Arena afterwards stays for that match | lab:CAGE-001 the cage size follows the fighter count; ui:arenaSize |
 
 ## Retired on purpose
 
