@@ -44,7 +44,11 @@ try{
    }
    await page.keyboard.up('a');await page.keyboard.up('s');
    // DEF-010: on the phone, with the camera orbited to several angles, a touch 45 degrees either side of straight away from the opponent guards.
-   if(size==='phone'){await page.selectOption('#ai','idle',{force:true});await page.selectOption('#camera','orbit',{force:true});await page.waitForTimeout(600);const touch=await context.newCDPSession(page);
+   if(size==='phone'){// A fresh match: the long recording can end the fight, and the match stats then cover the stick.
+    await page.evaluate(()=>{const d=document.getElementById('statsPanel');if(d?.open)d.close();});await page.locator('#load').click({force:true});
+    await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready&&window.__TTTC_STATE__().metrics.count===2,{},{timeout:60000});
+    await page.evaluate(()=>{const d=document.getElementById('statsPanel');if(d?.open)d.close();});if(!(await page.evaluate(()=>window.__TTTC_STATE__().playing)))await page.evaluate(()=>document.getElementById('play').click());
+    await page.selectOption('#ai','idle',{force:true});await page.selectOption('#camera','orbit',{force:true});await page.waitForTimeout(600);const touch=await context.newCDPSession(page);
     // Let go of any clinch with two quick taps on the knob, so the check starts standing free.
     const untie=async()=>{for(let k=0;k<8&&await page.evaluate(()=>window.__TTTC_STATE__().metrics.ties?.[0]>=0);k++){const b=await page.locator('#knob').boundingBox();for(let t=0;t<2;t++){await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2,id:93}]});await page.waitForTimeout(60);await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(90);}await page.waitForTimeout(900);}};
     try{for(const az of [90,0,160]){for(const off of [45,-45,0]){
