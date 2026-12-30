@@ -1990,6 +1990,28 @@ test('BRAIN-002 Muay Thai throws knees and elbows in the clinch more than any ot
  const rate=(style:string)=>{const b=new FighterBrain(STYLE_BRAINS[style],new GroundRandom(11));let n=0,steps=0;for(let t=0;t<120;t+=1/30){steps++;const o=b.step({gap:.7,tied:true,close:true,canStrike:true,opponentStriking:false,opponentStruckAt:-1,now:t,ownLife:1,opponentLife:1,atFence:false});if(o.strike&&/Knee|Elbow/.test(o.strike))n++;}return n/steps;};
  const mt=rate('muay-thai');for(const s of Object.keys(STYLE_BRAINS))if(s!=='muay-thai')assert.ok(mt>rate(s),'Muay Thai '+mt+' vs '+s+' '+rate(s));assert.ok(mt>.5,'Muay Thai clinch strike rate '+mt);
 });
+// LOOK-015 (owner 2026-12-30): outfits are drawn from one garment program, per pixel in the shader and per corner on the CPU.
+import {garmentAt,GEAR_CODE,GARMENT,outfitMaterial} from './outfit-shader';
+test('LOOK-015 garments cover cleanly: straps reach the shoulder, nothing shows skin under the shorts, sleeves end round the arm',()=>{
+ const col=(h:number)=>{const c=new T.Color(h);return [c.r,c.g,c.b];};
+ const p={gear:GEAR_CODE.singlet,shorts:new T.Color(0x2e6b3a),kit:new T.Color(0xffffff),trim:new T.Color(0x111111),accent:new T.Color(0x88aa88),spats:new T.Color(0x222222),glove:new T.Color(0x222222),wraps:null,shoes:null,sole:new T.Color(0x111111)};
+ const skin=col(0xc08a66),torso=[1,0,0,0,0,0,0,0],body=[1,0,0];
+ const near=(a:number[],b:number[])=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+ // A strap on top of the shoulder, beside the neck.
+ const strap=garmentAt(p,skin,[.09,1.47,0,0],torso,body)[0];assert.ok(near(strap,col(0x2e6b3a))<.05,'strap over the shoulder');
+ // The neck stays bare.
+ assert.ok(near(garmentAt(p,skin,[.03,1.53,.05,0],torso,body)[0],skin)<.02,'neck bare');
+ // Under the shorts' top edge the body takes the shorts colour, for every style.
+ for(const gear of Object.keys(GEAR_CODE)){const g=garmentAt({...p,gear:GEAR_CODE[gear]},skin,[.08,1.07,.13,0],torso,body)[0];assert.ok(near(g,skin)>.15,gear+' no skin at the waist');}
+ // A rash guard sleeve covers the upper arm and stops before the elbow.
+ const rg={...p,gear:GEAR_CODE.rashguard},arm=[0,1,0,0,0,0,0,0];
+ assert.ok(near(garmentAt(rg,skin,[.25,1.40,.02,0],arm,body)[0],skin)>.2,'sleeve on the upper arm');
+ assert.ok(near(garmentAt(rg,skin,[.42,1.20,.08,0],[0,0,0,0,0,0,0,1],body)[0],skin)<.02,'forearm bare');
+ // The shader and the CPU run the same program, with the muscle definition and fabric detail added in the shader.
+ const m=outfitMaterial(p),s:any={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'void main() {\n#include <color_fragment>\n#include <roughnessmap_fragment>\n#include <normal_fragment_maps>\n#include <opaque_fragment>'};m.onBeforeCompile(s,null as never);
+ assert.ok(s.fragmentShader.includes(GARMENT.trim().slice(0,60))&&s.fragmentShader.includes('anatomyHeight')&&s.vertexShader.includes('vRest=aRest'));
+ assert.equal(s.uniforms.uGear.value,GEAR_CODE.singlet);
+});
 
 // BRAIN-003 (owner 2026-12-30): grapplers strike enough on their feet to defend themselves, still below every striker.
 test('BRAIN-003 pure grapplers throw a cross and a hook on their feet and strike less often than every striker',()=>{

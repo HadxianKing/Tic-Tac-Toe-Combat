@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
 try{
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});
- const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(/Shader Error|WebGLProgram|VALIDATE_STATUS/.test(m.text()))errors.push('shader: '+m.text().slice(0,600));});
  await page.goto('http://127.0.0.1:4173/?diagnostics=1&legacyDuel=1');
  await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready,{},{timeout:30000});
  const state=()=>page.evaluate(()=>window.__TTTC_STATE__());
