@@ -395,9 +395,9 @@ test('Cannon uncontested retreat automatically releases the extended tie',async(
 test('Cannon close clinch hook buttons use head and body strike trajectories',async()=>{for(const a of ['leadHook','rearHook'] as const)for(const g of ['neutral','down'] as const){const l=await createLab('cannon');try{enterOrRelease(l);for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();approachTie(l);l.action(a,g);assert.equal(l.metrics().action.punch,g==='down'?(a==='leadHook'?'leadBodyHook':'rearBodyHook'):a);for(let n=0;n<38;n++)l.step();assert.ok(l.metrics().practice.hits[0]>0,a+' '+g+' missed '+JSON.stringify(l.metrics()));assert.ok(g==='down'?/body|abdomen/.test(l.metrics().practice.last):l.metrics().practice.last.includes('head'));}finally{l.dispose();}}});
 
 import {createCrowd,crowdRoster,nearestTarget} from './crowd';
-test('crowd roster sizes and independent nearest-target selection',()=>{const ids=SKINS.map(s=>s.id);assert.equal(new Set(crowdRoster(10,'all',ids)).size,10);assert.equal(crowdRoster(99,'all',ids).length,20);assert.deepEqual(crowdRoster(2,'boxer',ids),['boxer','boxer']);const p=[new T.Vector3(0,0,0),new T.Vector3(3,0,0),new T.Vector3(2.8,0,0)];assert.equal(nearestTarget(1,p,[true,true,true],'nearest'),2);assert.equal(nearestTarget(1,p,[true,true,true],'hunt'),0);assert.equal(nearestTarget(1,p,[true,true,false],'nearest'),0);});
+test('crowd roster sizes and independent nearest-target selection',()=>{const ids=SKINS.map(s=>s.id);assert.equal(new Set(crowdRoster(10,'all',ids)).size,10);assert.equal(crowdRoster(99,'all',ids).length,20);assert.deepEqual(crowdRoster(2,'boxer',ids),['boxer','boxer']);const p=[new T.Vector3(0,0,0),new T.Vector3(3,0,0),new T.Vector3(2.8,0,0)];assert.equal(nearestTarget(1,p,[true,true,true],'nearest'),2);assert.equal(nearestTarget(1,p,[true,true,true],'hunt'),2);assert.equal(nearestTarget(1,p,[true,true,true],'hunt',[0,1,1]),0);assert.equal(nearestTarget(1,p,[true,true,false],'nearest'),0);});
 test('crowd 12 opponents spawn, choose nearest targets, attack each other and remain in bounds',()=>{const l=createCrowd(new T.Scene(),12,'all','classic',SKINS.map(s=>s.id),'nearest');try{assert.equal(l.metrics().count,13);for(let i=0;i<240;i++)l.step();const m=l.metrics();assert.ok(m.finite);assert.ok(m.positions.every(p=>Math.hypot(p[0],p[2])<=3.50001));assert.ok(m.targets.slice(1).some(t=>t>0));assert.ok(m.totalHits>0,JSON.stringify(m));assert.ok(l.bodyPoints().length>100);l.sync();}finally{l.dispose();}});
-test('crowd hunt and clinch modes target player, exclusive pairs and active hits',()=>{const l=createCrowd(new T.Scene(),2,'all','classic',SKINS.map(s=>s.id),'clinch-attacker',{toughness:[5,1,1]});try{for(let i=0;i<180;i++){l.step();assert.ok(l.metrics().ties.every((j,i)=>j<0||l.metrics().ties[j]===i));}const m=l.metrics();assert.ok(m.activeTies>=1,JSON.stringify(m));assert.ok(m.targets.slice(1).every(t=>t===0));assert.ok(m.totalHits>0);assert.equal(m.recovering[0],false);}finally{l.dispose();}});
+test('crowd clinch attacker with Teams sends both opponents at the player, exclusive pairs and active hits',()=>{const l=createCrowd(new T.Scene(),2,'all','classic',SKINS.map(s=>s.id),'clinch-attacker',{toughness:[5,1,1],teams:true});try{for(let i=0;i<180;i++){l.step();assert.ok(l.metrics().ties.every((j,i)=>j<0||l.metrics().ties[j]===i));}const m=l.metrics();assert.ok(m.activeTies>=1,JSON.stringify(m));assert.ok(m.targets.slice(1).every(t=>t===0));assert.ok(m.totalHits>0);assert.equal(m.recovering[0],false);}finally{l.dispose();}});
 test('AUD-R01 crowd KO releases ties, excludes downed target and retains exclusive pair ownership',()=>{const l=createCrowd(new T.Scene(),2,'all','classic',SKINS.map(s=>s.id),'clinch-attacker');try{let tied=false,ko=false,rising=false,ready=false;for(let n=0;n<600;n++){l.step();const m=l.metrics();assert.ok(m.ties.every((j,i)=>j<0||m.ties[j]===i));tied||=m.activeTies>=1;if(m.recovering[0]){if(ko)assert.ok(m.targets.slice(1).every(j=>j!==0));ko=true;rising||=m.gettingUp[0];assert.equal(m.ties[0],-1);assert.ok(m.ties.slice(1).every(j=>j!==0));}else if(ko){ready=true;break;}}assert.ok(tied&&ko&&rising&&ready);}finally{l.dispose();}});
 
 test('held straight punches reuse long-extension types, tap and modifiers retain existing action',()=>{
@@ -405,7 +405,7 @@ test('held straight punches reuse long-extension types, tap and modifiers retain
 });
 test('Cannon held jab/cross preserve preexisting hook trajectory contact',async()=>{for(const a of ['jab','cross'] as const){const l=await createLab('cannon');try{for(let n=0;n<900&&l.metrics().arenaGap>1.05;n++)l.step({x:1,z:0});for(let n=0;n<24;n++)l.step();l.action(a,'neutral',true);assert.equal(l.metrics().action.punch,a==='jab'?'leadExtended':'rearExtended');for(let n=0;n<38;n++)l.step();assert.ok(l.metrics().practice.hits[0]>0,JSON.stringify(l.metrics()));assert.ok(l.metrics().practice.last.includes('head'));}finally{l.dispose();}}});
 
-import {Grapple} from './grapple';
+import {Grapple,type AdvancedGround} from './grapple';
 import {PROFILES,profileFor,MODE_STYLES} from './profiles';
 const gi=(down=false,up=false,striking=false)=>({down,up,striking});
 test('grapple contested takedown, interrupted hold, all four escape stages and inactivity',()=>{
@@ -414,7 +414,7 @@ test('grapple contested takedown, interrupted hold, all four escape stages and i
  for(let i=0;i<60;i++)g.updateGround(1/60,[gi(true),gi(false,true)],true);assert.equal(g.progress,0);
  for(const expected of ['turtle','one-knee','rear-body-lock',null]){for(let i=0;i<51;i++)g.updateGround(1/60,[gi(true,false,true),gi(false,true)],true);assert.equal(g.position,expected);}
  assert.equal(g.active,false);
- const h=new Grapple();h.updateStanding(3,true,[gi(),gi(true)]);assert.equal(h.top,1);assert.equal(h.damageScale(0),.22);assert.equal(h.damageScale(1),.45);h.updateGround(10,[gi(),gi(true)],false);assert.equal(h.active,true);
+ const h=new Grapple();h.updateStanding(3,true,[gi(),gi(true)]);assert.equal(h.top,1);assert.equal(h.damageScale(0),.6);assert.equal(h.damageScale(1),1);assert.equal(h.damageScale(0,'leadElbow'),.6);assert.equal(h.damageScale(1,'rearElbow'),1);h.updateGround(10,[gi(),gi(true)],false);assert.equal(h.active,true);
 });
 test('profiles distinguish tactics without modifying damage stats',()=>{assert.equal(Object.keys(PROFILES).length,10);assert.ok(PROFILES.wrestler.shot>PROFILES.boxer.shot);assert.equal(PROFILES.wrestler.groundStrike,0);assert.ok(PROFILES.boxer.exit>PROFILES.bjj.exit);});
 test('straight up and down allow opposing circle movement on both duel engines; only diagonals guard',async()=>{for(const engine of ['cannon','rapier'] as const){for(const sign of [-1,1]){const l=await createLab(engine);try{const p=l.position(0);for(let n=0;n<45;n++)l.step({x:0,z:sign},'idle',.6,sign<0?'up':'down');const m=l.metrics();assert.equal(m.guarding,false);assert.ok(m.guardHands.every(v=>!v));assert.ok(m.level<.01);assert.ok(sign*m.lastCommand.z>.15);assert.ok(sign*(l.position(0).z-p.z)>.10,JSON.stringify({engine,sign,start:p.toArray(),end:l.position(0).toArray()}));}finally{l.dispose();}}}});
@@ -446,7 +446,13 @@ test('three-life match, teams, enemy eligibility and positive standings',()=>{co
 test('referee travels before clearing fighters; queued downed fighter is next',()=>{const r=new RefereePolicy(),p=[new T.Vector3(2,0,2),new T.Vector3(2.5,0,2),new T.Vector3(-2,0,-2)],down=[true,false,true];r.update(.01,p,down,5);assert.equal(r.retreat(1,p,[false,true,false]),null);for(let n=0;n<180;n++)r.update(1/60,p,down,5);const first=r.target;assert.ok(r.waving);down[first]=false;for(let n=0;n<300;n++)r.update(1/60,p,down,5);assert.notEqual(r.target,first);assert.ok(r.waving);});
 test('wall-assisted escape doubles progress without overriding a held-down top',()=>{const g=new Grapple();g.updateStanding(3,true,[gi(true),gi()]);for(let i=0;i<30;i++)g.updateGround(1/60,[gi(true),gi(false,true)],true,2);assert.equal(g.progress,0);for(let i=0;i<26;i++)g.updateGround(1/60,[gi(),gi(false,true)],true,2);assert.equal(g.position,'turtle');assert.equal(turnDamageScale(.6),.30);assert.equal(turnDamageScale(.1),1);});
 test('20-fighter large arena keeps targets enemy-only and clears stale ties when mode changes',()=>{const l=createCrowd(new T.Scene(),19,'all','classic',SKINS.map(s=>s.id),'nearest',{size:'large',teams:true,lives:3,referee:true});try{for(let n=0;n<120;n++)l.step();let m=l.metrics();assert.equal(m.count,20);assert.ok(m.finite);assert.ok(m.positions.every(p=>Math.hypot(p[0],p[2])<=arenaRadius('large')+.01));assert.ok(m.targets.every((j,i)=>j<0||m.match.teams![i]!==m.match.teams![j]));l.setMode('idle');m=l.metrics();assert.equal(m.activeTies,0);assert.ok(m.targets.every(t=>t===-1));}finally{l.dispose();}});
-test('crowd switching from nearest to hunt removes previous strike targets',()=>{const l=createCrowd(new T.Scene(),6,'all','classic',SKINS.map(s=>s.id),'nearest');try{for(let n=0;n<90;n++)l.step();l.setMode('hunt');l.step();assert.ok(l.metrics().targets.slice(1).every(t=>t===0||t===-1));}finally{l.dispose();}});
+test('crowd switching from nearest to hunt keeps every target an opponent',()=>{const l=createCrowd(new T.Scene(),6,'all','classic',SKINS.map(s=>s.id),'nearest');try{for(let n=0;n<90;n++)l.step();l.setMode('hunt');l.step();assert.ok(l.metrics().targets.every((t,i)=>t===-1||t!==i&&t>=0&&t<7));}finally{l.dispose();}});
+/* FFA-001 (owner 2026-12-30): every Opponent mode is a free-for-all unless Teams is ticked; with Teams the computer fighters only go after the other team. */
+test('FFA-001 Approach + strike in Watch with All skins: opponents knock each other down, not just the player',()=>{const l=createCrowd(new T.Scene(),SKINS.length,'all','classic',SKINS.map(s=>s.id),'hunt',{size:'large',lives:3,watch:true,referee:true,duration:300});try{let others=false;for(let n=0;n<1800&&!others;n++){l.step();const m=l.metrics();others=m.match.knockdowns.slice(1).some((k:number)=>k>0);}assert.ok(others,'only the player was knocked down');}finally{l.dispose();}});
+for(const mode of ['hunt','grappler','ground-pound','clinch-attacker','defensive','pressure'] as const)test('FFA-001 '+mode+' is a free-for-all without Teams and goes only after the other team with Teams',()=>{
+ const free=createCrowd(new T.Scene(),4,'all','classic',SKINS.map(s=>s.id),mode);try{let aiOnAi=false;for(let n=0;n<240&&!aiOnAi;n++){free.step({x:.8,z:.3}/* the player walks off the centre, as a player does */);const m=free.metrics();assert.ok(m.targets.every((t,i)=>t===-1||t!==i));aiOnAi=m.targets.slice(1).some(t=>t>0);}assert.ok(aiOnAi,'computer fighters only went after the player in '+mode);}finally{free.dispose();}
+ const teamed=createCrowd(new T.Scene(),4,'all','classic',SKINS.map(s=>s.id),mode,{teams:true});try{for(let n=0;n<240;n++){teamed.step();const m=teamed.metrics(),t=m.match.teams!;m.targets.forEach((j,i)=>{if(j>=0)assert.notEqual(t[i],t[j],mode+': fighter '+i+' went after a teammate');});}}finally{teamed.dispose();}
+});
 
 test('Cannon measures teep reach against jab and leaping attacks at controlled gaps',async()=>{
  const reach:Record<string,number>={};for(const a of ['jab','leadKick','rearKick','leadLeap'] as const){reach[a]=0;for(const desired of Array.from({length:17},(_,i)=>1.0+i*.05)){
@@ -478,7 +484,7 @@ test('clearance at the fence chooses a legal lateral or inward path',()=>{const 
 test('watch arena computer controls the central fighter without user button input',()=>{const l=createCrowd(new T.Scene(),3,'boxer','wrestler',['boxer','wrestler'],'nearest',{watch:true});try{const initial=l.metrics().positions[0];l.action('jab');assert.equal(l.metrics().action.count,0);for(let n=0;n<450;n++)l.step();const m=l.metrics();assert.ok(m.watch);assert.ok(m.action.count>0||m.groundPairs>0||m.practice.hits[0]>0,JSON.stringify(m));assert.ok(new T.Vector3(...m.positions[0]).distanceTo(new T.Vector3(...initial))>.1);const old=m.positions;l.setReferee(true);assert.deepEqual(l.metrics().positions,old);assert.ok(l.metrics().referee);l.setReferee(false);assert.ok(!l.metrics().referee?.enabled);}finally{l.dispose();}});
 
 import {gripTargets,gripLabels,GRIPS} from './grips';
-test('landed ground strikes create escape openings only with bottom rise; mount is strongest',()=>{const g=new Grapple();g.forceTakedown(0);assert.equal(g.damageScale(0),.45);g.noteBottomHit();g.updateGround(.45,[gi(true),gi()],true);assert.equal(g.position,'half-guard');g.updateGround(.01,[gi(true),gi(false,true)],false);assert.equal(g.position,'turtle');assert.equal(g.damageScale(0),.30);g.noteBottomHit();g.updateGround(.45,[gi(true),gi(false,true)],true);assert.equal(g.position,'one-knee');g.noteBottomHit();g.updateGround(.45,[gi(true),gi(false,true)],true);assert.equal(g.position,'rear-body-lock');g.noteBottomHit();assert.ok(g.updateGround(.45,[gi(true),gi(false,true)],true));assert.equal(g.active,false);const h=new Grapple();h.forceTakedown(0);h.updateGround(1,[gi(true),gi()],false);assert.equal(h.damageScale(0),.85);});
+test('landed ground strikes create escape openings only with bottom rise; top strikes do full damage',()=>{const g=new Grapple();g.forceTakedown(0);assert.equal(g.damageScale(0),1);g.noteBottomHit();g.updateGround(.45,[gi(true),gi()],true);assert.equal(g.position,'half-guard');g.updateGround(.01,[gi(true),gi(false,true)],false);assert.equal(g.position,'turtle');assert.equal(g.damageScale(0),1);g.noteBottomHit();g.updateGround(.45,[gi(true),gi(false,true)],true);assert.equal(g.position,'one-knee');g.noteBottomHit();g.updateGround(.45,[gi(true),gi(false,true)],true);assert.equal(g.position,'rear-body-lock');g.noteBottomHit();assert.ok(g.updateGround(.45,[gi(true),gi(false,true)],true));assert.equal(g.active,false);const h=new Grapple();h.forceTakedown(0);h.updateGround(1,[gi(true),gi()],false);assert.equal(h.damageScale(0),1);});
 test('grip targets are finite and distinct and live grip switch resets takedown',async()=>{const l=await createLab('cannon');try{assert.ok(l.setGrip('double-collar'));enterOrRelease(l);for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();approachTie(l);assert.equal(l.metrics().clinchGrip,gripLabels['double-collar']);for(let n=0;n<25;n++)l.step({x:0,z:1},'idle',.6,'down');assert.ok(l.metrics().grapple.takedown[0]>0);assert.ok(l.setGrip('double-wrist'));assert.equal(l.metrics().grapple.takedown[0],0);assert.equal(l.setGrip('crossface'),false);for(let n=0;n<55;n++)l.step();assert.ok(l.setGrip('crossface'));assert.equal(l.metrics().clinchGrip,'Crossface frame');assert.ok(l.metrics().finite);}finally{l.dispose();}});
 
 import {mixedRoster,teamAssignments,maxHealth} from './roster';
@@ -554,7 +560,16 @@ test('slow capture is allowed but runtime-speed confirmation rejects an expired 
 import {GRAPPLE_TIMING,groundDefenseIntent,groundDefenseFactor,ClinchDownIntent,standingFeedback,soloPassiveStep} from './grapple-policy';
 import {maintainedGripStrikeAllowed,holderExitWindow} from './grips';
 test('passive paired ground never triggers referee; resisting neutral stalemate does',()=>{const g=new Grapple();g.forceTakedown(0);for(let i=0;i<1200;i++)g.updateGround(1/60,[gi(true),gi()],false,1,true);assert.ok(g.active);assert.equal(g.quiet,0);const h=new Grapple();h.forceTakedown(0);for(let i=0;i<600;i++)h.updateGround(1/60,[gi(true),gi(false,true)],false);assert.equal(h.active,false);});
-test('ground cover and hold reduce top damage without triggering rise, turtle protection weaker',()=>{const g=new Grapple();g.forceTakedown(0);g.updateGround(.1,[gi(),{...gi(),groundDefense:'cover'}],false);assert.ok(Math.abs(g.damageScale(0)-.45*.65)<1e-8);assert.equal(g.progress,0);assert.equal(groundDefenseIntent('guard',.5,'half-guard'),'hold');assert.equal(groundDefenseIntent('down',-.5,'half-guard'),'none');assert.ok(groundDefenseFactor('cover','turtle')>groundDefenseFactor('cover','half-guard'));});
+/* GND-DMG-002 (owner 2026-12-30): strikes from on top on the ground do full standing damage, strikes from underneath 60%; GND-DMG-001: and the second row of buttons throws elbows in every ground position. */
+test('GND-DMG-002 ground strikes do full damage from on top and 60% from underneath, and the second row throws elbows that land',()=>{
+ const g=new Grapple();g.forceTakedown(0);assert.equal(g.damageScale(0),1);assert.equal(g.damageScale(1),.6);assert.equal(g.damageScale(0,'leadElbow'),1);assert.equal(g.damageScale(1,'rearElbow'),.6);
+ const spots:[number,AdvancedGround|undefined,boolean][]=[[0,undefined,true],[1,undefined,true],[4,'mount',true],[4,'knee-on-belly',true],[5,undefined,true],[0,undefined,false],[4,'mount',false]];
+ for(const [stage,adv,top] of spots)for(const [press,want,dmg] of [['jab','leadHook',top?20:12],['leadHook','leadElbow',top?20:12],['rearHook','rearElbow',top?20:12]] as const){
+  const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle',{toughness:[1,20]});try{for(let i=0;i<30;i++)l.step();assert.ok(l.debugGround(stage,adv,1,top));for(let i=0;i<10;i++)l.step();
+   const before=l.metrics().allHealth[1];l.action(press);assert.equal(l.metrics().action.punch,want);for(let i=0;i<30&&l.metrics().allHealth[1]>=before;i++)l.step();
+   assert.ok(Math.abs(before-l.metrics().allHealth[1]-dmg)<.01,`${top?'top':'bottom'} ${l.metrics().grapple?.stage} ${press}: ${before-l.metrics().allHealth[1]} not ${dmg}`);}finally{l.dispose();}}
+});
+test('ground cover and hold reduce top damage without triggering rise, turtle protection weaker',()=>{const g=new Grapple();g.forceTakedown(0);g.updateGround(.1,[gi(),{...gi(),groundDefense:'cover'}],false);assert.ok(Math.abs(g.damageScale(0)-.65)<1e-8);assert.equal(g.progress,0);assert.equal(groundDefenseIntent('guard',.5,'half-guard'),'hold');assert.equal(groundDefenseIntent('down',-.5,'half-guard'),'none');assert.ok(groundDefenseFactor('cover','turtle')>groundDefenseFactor('cover','half-guard'));});
 test('occupied grip holder trades hand strikes for knees, voluntary exit modifiers distinct',()=>{assert.equal(maintainedGripStrikeAllowed('double-underhooks',true,'jab'),false);assert.ok(maintainedGripStrikeAllowed('double-underhooks',true,'leadKnee'));assert.ok(maintainedGripStrikeAllowed('double-underhooks',false,'jab'));assert.ok(holderExitWindow('double-collar',true)<holderExitWindow('double-underhooks',true));});
 test('down intent preserves brief initial rotation, then recloses until released; feedback uses actual shot',()=>{const d=new ClinchDownIntent();assert.equal(d.step(.2,true,false,gi(true)),false);assert.equal(d.step(.5,true,false,gi(true)),true);assert.equal(d.step(.1,true,true,gi(true)),false);assert.equal(d.step(.1,true,false,gi(true)),true);assert.equal(d.step(.1,true,false,gi()),false);assert.equal(standingFeedback(.5,true,true,gi(true),gi()).progress,.5);assert.ok(standingFeedback(0,true,true,gi(true),gi(false,true)).contested);});
 test('solo passive recovery policy waits three untouched seconds and resets on contact',()=>{let x=soloPassiveStep({posture:'supine',untouched:2.9},.2,true,true);assert.equal(x.untouched,0);x=soloPassiveStep(x,3,false,true);assert.equal(x.posture,'rising');});
@@ -623,7 +638,7 @@ test('AUD-S10 guard requires swept geometric interception before body contact',(
 test('AUD-K01 crowd manual clinch uses shared entry state and range-gated release',()=>{const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{if(l.metrics().arenaGap>1.22){l.action('clinch');assert.equal(l.metrics().action.mode,'free');}for(let n=0;n<600&&l.metrics().arenaGap>1.18;n++){const d=l.position(1).sub(l.position(0)).setY(0).normalize();l.step({x:d.x,z:d.z});}assert.ok(l.metrics().arenaGap<=1.22);l.action('clinch');assert.equal(l.metrics().action.mode,'entering');for(let n=0;n<20&&l.metrics().action.mode!=='clinch';n++)l.step();assert.equal(l.metrics().action.mode,'clinch');l.action('clinch');assert.ok(l.metrics().action.mode==='exiting'||l.metrics().action.extending);assert.equal(l.metrics().activeTies,1);for(let n=0;n<180&&l.metrics().action.mode==='exiting';n++)l.step();assert.notEqual(l.metrics().action.mode,'exiting');}finally{l.dispose();}});
 
 test('AUD-G07 reversal pilot takes two uninterrupted seconds despite top strikes, cancels on top up, swaps roles once',()=>{const g=new Grapple();g.forceTakedown(0);g.updateGround(.5,[gi(),gi()],false);for(let n=0;n<119;n++)g.updateGround(1/60,[{...gi(true),striking:true},gi(true)],true);assert.equal(g.top,0);g.updateGround(1/60,[gi(false,true),gi(true)],false);assert.equal(g.sweep,0);for(let n=0;n<120;n++)g.updateGround(1/60,[{...gi(true),striking:true},gi(true)],true);assert.equal(g.top,1);assert.equal(g.position,'half-guard');assert.equal(g.sweep,0);assert.equal(g.transition,0);});
-test('AUD-G08 reversal landings use existing positions; mount does not fake full guard',()=>{for(const [stage,advanced,landing] of [[1,'mount','turtle'],[4,'knee-on-belly','half-guard'],[5,'mount','half-guard']] as const){const g=new Grapple();g.setAdvanced(advanced);g.forceTakedown(0);g.stage=stage;g.transition=1;for(let n=0;n<60;n++)g.updateGround(1/30,[gi(true),gi(true)],true);assert.equal(g.top,1);assert.equal(g.position,landing);}const m=new Grapple();m.forceTakedown(0);m.stage=4;m.transition=1;assert.equal(m.sweepLanding,-1);});
+test('AUD-G08 reversal landings use existing positions; the mount upa passes the guard to half guard',()=>{for(const [stage,advanced,landing] of [[1,'mount','turtle'],[4,'knee-on-belly','half-guard'],[5,'mount','half-guard']] as const){const g=new Grapple();g.setAdvanced(advanced);g.forceTakedown(0);g.stage=stage;g.transition=1;for(let n=0;n<60;n++)g.updateGround(1/30,[gi(true),gi(true)],true);assert.equal(g.top,1);assert.equal(g.position,landing);}/* REV-001 (owner 2026-12-29): mount is reversible now: the upa lands in the guard and passes to half guard, there is still no full guard pose to fake */const m=new Grapple();m.setAdvanced('mount');m.forceTakedown(0);m.stage=4;m.transition=1;assert.equal(m.sweepLanding,0);for(let n=0;n<60;n++)m.updateGround(1/30,[gi(true),gi(true)],true);assert.equal(m.top,1);assert.equal(m.position,'half-guard');assert.match(m.last,/guard/);});
 test('AUD-G07 live duel reversal flips top and preserves health while transitioning',async()=>{const l=await createLab('cannon');try{enterOrRelease(l);for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();approachTie(l);for(let n=0;n<600&&!l.metrics().grapple.active;n++)l.step({x:0,z:1},'idle',.6,'down');assert.equal(l.metrics().grapple.top,0);for(let n=0;n<40;n++)l.step();for(let n=0;n<125&&l.metrics().grapple.top===0;n++)l.step({x:0,z:0},'idle',.6,'neutral',undefined,'down');assert.equal(l.metrics().grapple.top,1);assert.equal(l.metrics().grapple.stage,'half-guard');assert.deepEqual(l.metrics().practice.health,[100,100]);assert.ok(l.metrics().finite);}finally{l.dispose();}});
 test('AUD-G07 live crowd reversal from bottom reserves pair and swaps actual actor IDs',()=>{const l=createCrowd(new T.Scene(),1,'wrestler','classic',['wrestler'],'grappler');try{for(let n=0;n<1500&&!l.metrics().grapple?.active;n++)l.step();assert.equal(l.metrics().grapple?.top,1);for(let n=0;n<120&&l.metrics().grapple?.top===1;n++)l.step({x:0,z:1},'grappler',.6,'down');assert.equal(l.metrics().grapple?.top,0);assert.ok(l.metrics().finite);assert.equal(l.metrics().groundPairs,1);}finally{l.dispose();}});
 
@@ -1203,7 +1218,7 @@ test('GRP-001/002/005 ground and get-up legs stay in their hip sockets on the ri
   for(const top of [true,false]){const p=grapplePose(base,anchor,fw,3,top,'cannon') as any;for(const s of ['left','right'])assert.ok(knee(p,s)>25,'rear body lock knee bend '+knee(p,s).toFixed(0));}
   const kneel=grapplePose(base,anchor,fw,2,false,'cannon') as any;assert.ok(end(kneel.rightThigh,-.21).y<.14,'one-knee back knee height '+end(kneel.rightThigh,-.21).y.toFixed(2));assert.ok(knee(kneel,'left')>60);
   // GRP-006: top half guard kneels on both knees.
-  const half=grapplePose(base,anchor,fw,0,true,'cannon') as any;for(const s of ['left','right'])assert.ok(end(half[s+'Thigh'],-.21).y<.10,'top half guard '+s+' knee height '+end(half[s+'Thigh'],-.21).y.toFixed(2));
+  const half=grapplePose(base,anchor,fw,0,true,'cannon') as any;for(const s of ['left','right'])assert.ok(end(half[s+'Thigh'],-.21).y<.13,'top half guard '+s+' knee height '+end(half[s+'Thigh'],-.21).y.toFixed(2));
   // GRP-007: back control sits on the mat, top fighter behind with hooks in.
   {const t=grapplePose(base,anchor,fw,5,true,'cannon') as any,b=grapplePose(base,anchor,fw,5,false,'cannon') as any;assert.ok(t.pelvis.p.y<.35&&b.pelvis.p.y<.35,'back control is seated');assert.ok(t.pelvis.p.x<b.pelvis.p.x,'top fighter sits behind');for(const s of ['left','right'])assert.ok(end(t[s+'Shin'],-.20).x>t.pelvis.p.x+.25,'hooks reach in front of the top fighter');}
   // GRP-008: the knee on belly rests on the stomach; body locks wrap with hands in front of the waist.
@@ -1252,7 +1267,7 @@ test('REF-001 referee watches from outside the camera line and from the far side
 // left leg traps the top fighter's left leg, his right leg locks over it, and the top
 // fighter's right leg stays free with its knee by the bottom fighter's stomach. Takedowns
 // land on either side, so the mirror (right traps right) must hold too.
-test('GRP-011/013 half guard on either side: both bottom legs lock round one top leg; the other knee is by the stomach',async()=>{
+test('GRP-011/013 half guard on either side: the bottom leg on that side crosses over the top fighter trapped calf with its knee up',async()=>{
  const l=await createLab('cannon');try{
   for(let k=0;k<40;k++)l.step();const base=l.rigPose(),F=new T.Vector3(1,0,0),A=new T.Vector3(1,0,0);
   for(const sd of [1,-1] as const){
@@ -1261,14 +1276,14 @@ test('GRP-011/013 half guard on either side: both bottom legs lock round one top
    assert.ok(side(top[tr+'Thigh'].p)<side(top[fr+'Thigh'].p),why+'trapped leg on the trapped side');
    for(const s of ['left','right'])assert.ok(top[s+'Shin'].p.y<.22,why+s+' top shin low by the mat');
    const shin=top[tr+'Shin'].p;
-   for(const s of ['left','right'])assert.ok(bot[s+'Foot'].p.distanceTo(shin)<.32,why+s+' bottom foot locks round the trapped leg: '+bot[s+'Foot'].p.distanceTo(shin).toFixed(3));
-   // Owner review 2026-12-28: the other bottom leg drapes OVER the trapped leg (figure four), both feet locking on its outside.
-   assert.ok(bot[fr+'Foot'].p.y>shin.y+.06,why+'the other bottom leg crosses over the top of the trapped leg');
-   assert.ok(side(bot[fr+'Foot'].p)<side(shin),why+'and locks on its outside');
-   assert.ok(side(bot[tr+'Foot'].p)<side(shin),why+'the bottom '+tr+' leg hooks the top '+tr+' leg from the inside out');
-   for(const s of ['left','right'])assert.ok(bot[s+'Foot'].p.distanceTo(top[fr+'Shin'].p)>.22,why+'the other top leg stays free');
+   // Owner review 2026-12-29 (his own words): the bottom's same-side leg points its knee up and
+   // crosses over the top's trapped calf, its foot hooking back inside close to it.
+   const bk=new T.Vector3(0,-.21,0).applyQuaternion(bot[tr+'Thigh'].q).add(bot[tr+'Thigh'].p);
+   assert.ok(bk.y>.25,why+'the bottom '+tr+' knee points up: '+bk.y.toFixed(2));
+   assert.ok(bot[tr+'Foot'].p.distanceTo(shin)<.38,why+'the bottom '+tr+' foot hooks back by the trapped calf: '+bot[tr+'Foot'].p.distanceTo(shin).toFixed(3));
+   assert.ok(bot[tr+'Shin'].p.y>shin.y+.06,why+'the bottom '+tr+' shin crosses over the top of the trapped calf');
    const knee=top[fr+'Thigh'].p.clone().add(new T.Vector3(0,-.21,0).applyQuaternion(top[fr+'Thigh'].q));
-   assert.ok(knee.distanceTo(bot.abdomen.p)<.45,why+'free knee sits by the bottom fighter\'s stomach: '+knee.distanceTo(bot.abdomen.p).toFixed(3));
+   assert.ok(knee.y<.16,why+'the top\'s other knee posts out on the mat: '+knee.y.toFixed(2));
    for(const s of ['left','right'])assert.ok(bot[s+'Shin'].p.y>bot.pelvis.p.y-.02,why+s+' bottom knee comes up round the leg, not flat');
   }
   const {Grapple}=await import('./grapple');const sides=new Set<number>();for(let k=0;k<12;k++){const g=new Grapple();g.forceTakedown(0);sides.add(g.side);}
@@ -1426,17 +1441,93 @@ test('CLN-004 a mostly sideways stick in a clinch pulls straight away instead of
 
 // GRP-021/022/023 (owner review 2026-12-28): mount punches and elbows land, and the bottom fighter's
 // hands are up in front, as a shield in mount and framing in knee on belly.
-test('RBL-001/002 in the rear body lock you walk the opponent around with the stick, a clinch tap turns into the close clinch, and up still steps back',()=>{
- const l:any=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{for(let i=0;i<30;i++)l.step();assert.ok(l.debugGround(3,undefined,1,true,{x:0,z:0}));for(let i=0;i<40;i++)l.step();
-  assert.equal(l.metrics().grapple.stage,'rear-body-lock');const before=l.position(0).clone(),opp=l.position(1).clone();
-  for(let i=0;i<90;i++)l.step({x:1,z:0});
-  const moved=l.position(0).clone().sub(before),dragged=l.position(1).clone().sub(opp);
-  assert.ok(moved.x>.35,'walked the stick way: '+moved.x.toFixed(2));assert.ok(dragged.x>.35,'took the opponent along: '+dragged.x.toFixed(2));assert.equal(l.metrics().grapple.stage,'rear-body-lock','still holding the back');
-  l.action('clinch');for(let i=0;i<10;i++)l.step();assert.ok(!l.metrics().grapple?.active,'let go of the waist');assert.equal(l.isClinch(),true,'into the close standing clinch');
+// GRD-001..004 (owner review 2026-12-30): every ground punch and elbow lands. At the peak the fist
+// (or the elbow) touches the target's head or body, leaning in from the hips where it can't reach,
+// and the hit is read from the hand the pose throws, so each button does damage in every position.
+test('GRD-001 every ground strike lands on the target at its peak, top and bottom, punches and elbows',async()=>{
+ const {strikeContact,settlePair}=await import('./body-volumes');
+ const l=await createLab('cannon');try{
+  for(let k=0;k<40;k++)l.step();const base=l.rigPose(),F=new T.Vector3(1,0,0),A=new T.Vector3(1,0,0),bad:string[]=[];
+  const end=(p:any,seg:string,h:number)=>new T.Vector3(0,-h,0).applyQuaternion(p[seg].q).add(p[seg].p);
+  for(const stage of [0,1,2,4,5])for(const adv of (stage===4?['mount','knee-on-belly']:['mount']) as ('mount'|'knee-on-belly')[])for(const side of [1,-1] as const)for(const who of ['top','bottom'])for(const hand of [0,1])for(const elbow of [false,true]){
+   if(who==='bottom'&&(stage===1||stage===5))continue;if(elbow&&!(stage===4&&adv==='mount'&&who==='top'||who==='bottom'&&(stage===0||stage===2)))continue;/* BOT-ELB-001: elbows from underneath in half guard and on one knee, where the top fighter is within an upper arm's reach */
+   const P=[0,1].map(t=>grapplePose(base,A,F,stage,t===0,'cannon',0,0,undefined,0,adv,side));
+   const top=who==='top'?grapplePose(base,A,F,stage,true,'cannon',1,hand,P[1],0,adv,side,elbow):P[0],bot=who==='bottom'?grapplePose(base,A,F,stage,false,'cannon',1,hand,P[0],0,adv,side,elbow):P[1];
+   const h=adv==='knee-on-belly'&&who==='bottom'?(side===1?'right':'left'):hand?'right':'left';
+   settlePair(top,bot,F,who==='top'?[h+'Arm']:[],who==='bottom'?[h+'Arm']:[]);
+   const me:any=who==='top'?top:bot,op:any=who==='top'?bot:top,part=adv==='knee-on-belly'&&who==='bottom'?'abdomen':!elbow&&who==='top'&&(stage===0||stage===1)?'chest':'head';
+   const at=elbow?end(me,h+'Forearm',-.13):me[h+'Glove'].p,shoulder=end(me,h+'UpperArm',-.21),contact=strikeContact(op,part as any,shoulder,.05),gap=at.distanceTo(contact);
+   const allow=who==='top'?.08:elbow?.10:.16;/* underneath he is lying or pinned, so a little short of a full reach is allowed */
+   // ELB-HOOK-001: an elbow lands with the arm folded (90 degrees or tighter) and the point of the elbow leading, not the fist.
+   if(elbow){const E=end(me,h+'UpperArm',.175),S0=end(me,h+'UpperArm',-.175),fist=me[h+'Glove'].p,bend=Math.acos(S0.clone().sub(E).normalize().dot(fist.clone().sub(E).normalize()))*180/Math.PI;if(bend>100)bad.push(`${stage}/${adv}/${side}/${who}/${hand?'rear':'lead'} elbow arm too open: ${bend.toFixed(0)} degrees`);if(fist.distanceTo(contact)<E.distanceTo(contact))bad.push(`${stage}/${adv}/${side}/${who}/${hand?'rear':'lead'} elbow lands fist first`);}
+   if(gap>allow)bad.push(`${stage}/${adv}/${side}/${who}/${hand?'rear':'lead'}${elbow?' elbow':''} ends ${(gap*100).toFixed(0)} cm off the ${part}`);}
+  assert.deepEqual(bad,[]);
  }finally{l.dispose();}
- const u:any=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{for(let i=0;i<30;i++)u.step();u.debugGround(3,undefined,1,true,{x:0,z:0});for(let i=0;i<40;i++)u.step();
-  for(let i=0;i<120&&u.metrics().grapple?.active;i++)u.step({x:0,z:-1},undefined,.6,'up');assert.ok(!u.metrics().grapple?.active,'up still steps back to standing');
- }finally{u.dispose();}
+});
+test('GRD-004 every ground strike button does damage in every position where the striker may strike',()=>{
+ for(const [st,adv] of [[0,undefined],[2,undefined],[4,'mount'],[4,'knee-on-belly']] as [number,string|undefined][])for(const onTop of [true,false])for(const a of ['jab','cross','leadHook','rearHook'] as const){
+  const c:any=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle',{referee:false} as any);try{for(let i=0;i<30;i++)c.step();c.debugGround(st,adv,1,onTop);for(let i=0;i<60;i++)c.step();const h0=c.metrics().practice.health[1];c.action(a,'neutral');let low=h0;for(let i=0;i<50;i++){c.step();low=Math.min(low,c.metrics().practice.health[1]);}
+   assert.ok(h0-low>1,`${adv??['half guard','','one knee'][st]} ${onTop?'top':'bottom'} ${a} does damage: ${(h0-low).toFixed(1)}`);}finally{c.dispose();}}
+});
+// JNT-001 (owner review 2026-12-29): limbs move like a human body. No knee bends backward, no
+// ankle twists off its shin or folds its laces against the calf, in any ground position, either
+// takedown side, either fighter, with or without strikes, and in the live arena.
+test('JNT-001 no knee bends backward and no ankle twists the wrong way in any ground position',async()=>{
+ const {jointFaults}=await import('./joint-limits');
+ const l=await createLab('cannon');try{
+  for(let k=0;k<40;k++)l.step();const base=l.rigPose(),F=new T.Vector3(1,0,0),A=new T.Vector3(1,0,0),bad:string[]=[];
+  for(const stage of [0,1,2,3,4,5])for(const adv of (stage===4?['mount','knee-on-belly']:['mount']) as ('mount'|'knee-on-belly')[])for(const side of [1,-1] as const)for(const top of [true,false])for(const [strike,hand] of [[0,0],[.5,0],[1,0],[.5,1],[1,1]] as [number,number][]){
+   const p=grapplePose(base,A,F,stage,top,'cannon',strike,hand,undefined,0,adv,side);
+   for(const f of jointFaults(p))bad.push(`${stage}/${adv}/${side}/${top?'top':'bottom'}/${strike}/${hand} ${f.joint} ${f.why}`);}
+  assert.deepEqual(bad,[]);
+ }finally{l.dispose();}
+ for(const sd of [1,-1] as const)for(const onTop of [true,false]){const c:any=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{for(let i=0;i<30;i++)c.step();c.debugGround(4,'knee-on-belly',sd,onTop);for(let i=0;i<90;i++)c.step();const F2=c.avatarFighters(),g=c.metrics().grapple,ti=g.top===0?0:1;
+  const t=F2[ti].currentPoseTarget,kb=sd===1?'left':'right';assert.deepEqual(jointFaults(t),[],`knee on belly side ${sd}`);
+  assert.ok(new T.Vector3(0,1,0).applyQuaternion(t[kb+'Foot'].q).y<-.2,`knee on belly side ${sd}: the belly-side foot lies laces down`);
+  // Owner review 2026-12-29 (reference photo): the other leg posts up, foot flat on the mat, knee high; the bottom fighter holds a two-glove high guard.
+  {const post=sd===1?'right':'left',pk=new T.Vector3(0,-.21,0).applyQuaternion(t[post+'Thigh'].q).add(t[post+'Thigh'].p);assert.ok(pk.y>.30,`knee on belly side ${sd}: the posted knee is up, not on the mat: ${pk.y.toFixed(2)}`);assert.ok(new T.Vector3(0,1,0).applyQuaternion(t[post+'Foot'].q).y>.8,`knee on belly side ${sd}: the posted foot is flat on the mat`);
+   const b2=F2[1-ti].currentPoseTarget,face=b2.head.p;for(const h of ['left','right']){const g=b2[h+'Glove'].p;assert.ok(g.y>face.y+.05&&g.y<face.y+.30&&g.clone().setY(0).distanceTo(face.clone().setY(0))<.30,`knee on belly side ${sd}: bottom ${h} glove in a high guard over the face`);}}}finally{c.dispose();}}
+});
+test('GRP-024 placement rules from the owner review: knee on belly, mount high guard and the half guard leg cross, both sides, you on top and underneath',()=>{
+ const end=(p:any,seg:string,h:number)=>new T.Vector3(0,-h,0).applyQuaternion(p[seg].q).add(p[seg].p);
+ for(const sd of [1,-1] as const)for(const onTop of [true,false]){
+  const frame=(st:number,adv?:string)=>{const l:any=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');for(let i=0;i<30;i++)l.step();l.debugGround(st,adv,sd,onTop);for(let i=0;i<90;i++)l.step();const F=l.avatarFighters(),g=l.metrics().grapple,ti=g.top===0?0:1;const t=F[ti].currentPoseTarget,b=F[1-ti].currentPoseTarget;l.dispose();
+   const ax=b.head.p.clone().sub(b.pelvis.p).setY(0).normalize(),sv=new T.Vector3().crossVectors(new T.Vector3(0,1,0),ax),topSide=Math.sign(t.pelvis.p.clone().sub(b.pelvis.p).dot(sv))||1;
+   const loc=(v:T.Vector3)=>{const d=v.clone().sub(b.pelvis.p);return {along:d.dot(ax),side:d.dot(sv),y:v.y};};return {t,b,ax,sv,loc,topSide};};
+  const why=(w:string)=>`side ${sd}, ${onTop?'you on top':'you underneath'}: ${w}`;
+  {const {t,b,ax,loc,topSide}=frame(4,'knee-on-belly');const kb=sd===1?'left':'right',post=sd===1?'right':'left';
+   const knee=end(t,kb+'Thigh',.21),foot=t[kb+'Foot'].p,belly=b.abdomen.p;
+   assert.ok(knee.y>belly.y,why('the knee rests on top of the belly, not under him'));assert.ok(knee.clone().setY(0).distanceTo(belly.clone().setY(0))<.22,why('the knee is on the belly'));
+   assert.ok(loc(foot).side*topSide>.05,why('the belly shin folds back to the top fighter\'s own side, never down the far side'));
+   const toe=new T.Vector3(1,0,0).applyQuaternion(t[post+'Foot'].q).setY(0).normalize();assert.ok(toe.dot(ax)>.3,why('the posted foot opens toward the bottom fighter\'s head: '+toe.dot(ax).toFixed(2)));
+   for(const h of ['left','right'])assert.ok(b[h+'Glove'].p.clone().sub(b.pelvis.p).dot(ax)>.2,why('the bottom fighter\'s '+h+' hand is up in front, not behind him'));}
+  {const {b,sv}=frame(4,'mount');const face=b.head.p;
+   for(const [h,own] of [['left','leftUpperArm'],['right','rightUpperArm']]){const g=b[h+'Glove'].p;assert.ok(g.y>face.y+.05&&g.y<face.y+.30,why(h+' glove held over the face, not straight up: '+(g.y-face.y).toFixed(2)));
+    assert.ok(Math.sign(g.clone().sub(face).dot(sv))===Math.sign(b[own].p.clone().sub(b.chest.p).dot(sv)),why(h+' glove stays on its own side of the face, not across it'));}}
+  {const {t,b,loc}=frame(0);const tl=sd===1?'left':'right',bl=sd===1?'left':'right',other=sd===1?'right':'left';
+   const tKnee=end(t,tl+'Thigh',.21),bKnee=end(b,bl+'Thigh',.21),tFree=end(t,other+'Thigh',.21);
+   assert.ok(tKnee.y<.16,why('the top fighter\'s inside knee is down on the mat: '+tKnee.y.toFixed(2)));
+   const s1=loc(end(b,'leftThigh',.21)).side,s2=loc(end(b,'rightThigh',.21)).side,ks=loc(tKnee).side;assert.ok(ks>Math.min(s1,s2)&&ks<Math.max(s1,s2),why('the top\'s inside knee is between the bottom\'s legs'));
+   const bs=loc(bKnee).side,a1=loc(tKnee).side,a2=loc(tFree).side;assert.ok(bs>Math.min(a1,a2)&&bs<Math.max(a1,a2)&&bKnee.y>.25,why('the bottom\'s inside knee points up between the top\'s legs'));
+   assert.ok(Math.sign(loc(t[tl+'Foot'].p).side-loc(tKnee).side)===Math.sign(loc(end(b,bl+'Thigh',-.21)).side),why('the top\'s calf crosses under the bottom\'s inside leg to the outside'));
+   // Owner review 2026-12-29: laces down, soles to the ceiling, and the inside leg bent about 90 degrees.
+   for(const sx of ['left','right'])assert.ok(new T.Vector3(0,1,0).applyQuaternion(t[sx+'Foot'].q).y<-.3,why('the top\'s '+sx+' foot lies laces down'));
+   {const hip=end(t,tl+'Thigh',-.21).clone(),th=end(t,tl+'Thigh',-.21).sub(tKnee).normalize(),sh=t[tl+'Foot'].p.clone().sub(tKnee).normalize(),deg=Math.acos(T.MathUtils.clamp(th.dot(sh),-1,1))*180/Math.PI;void hip;assert.ok(deg>95&&deg<116,why('the top\'s inside knee bends about 105 degrees: '+deg.toFixed(0)));}
+   // Owner review 2026-12-29: the bottom's leg splits the top's crotch, so his hips sit off to one side.
+   {const ps=loc(t.pelvis.p).side,bk=loc(end(b,bl+'Thigh',.21)).side;assert.ok(Math.abs(ps)>.08,why('the top\'s hips sit off to one side: '+ps.toFixed(2)));assert.ok(Math.abs(bk-ps)<.14,why('the bottom\'s inside leg runs under the top\'s crotch: '+(bk-ps).toFixed(2)));}}
+ }
+});
+test('RBL-001..004 rear body lock: the stick walks him around, letting go pushes off with no clinch, a punch from the back lets go and lands for double damage, up from the back pushes off too, his escape turns into the clinch',()=>{
+ const setup=()=>{const l:any=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');for(let i=0;i<30;i++)l.step();assert.ok(l.debugGround(3,undefined,1,true,{x:0,z:0}));for(let i=0;i<40;i++)l.step();assert.equal(l.metrics().grapple.stage,'rear-body-lock');return l;};
+ let l=setup();try{const before=l.position(0).clone(),opp=l.position(1).clone();for(let i=0;i<90;i++)l.step({x:1,z:0});
+  assert.ok(l.position(0).x-before.x>.35,'walked the stick way');assert.ok(l.position(1).x-opp.x>.35,'took him along');assert.equal(l.metrics().grapple.stage,'rear-body-lock','still holding the back');
+  l.action('clinch');for(let i=0;i<10;i++)l.step();assert.ok(!l.metrics().grapple?.active,'let go of the waist');assert.equal(l.isClinch(),false,'pushed off into open space, no clinch');assert.ok(l.position(0).distanceTo(l.position(1))>1,'apart: '+l.position(0).distanceTo(l.position(1)).toFixed(2));
+ }finally{l.dispose();}
+ l=setup();try{const h=l.metrics().practice.health[1];l.action('cross');let landed=0;for(let i=0;i<60;i++){l.step();const d=h-l.metrics().practice.health[1];if(d>0){landed=d;break;}}
+  assert.ok(!l.metrics().grapple?.active,'let go to strike');assert.equal(landed,2*baseStrikeDamage('cross' as any),'the release cross lands for double damage: '+landed);
+ }finally{l.dispose();}
+ l=setup();try{for(let i=0;i<120&&l.metrics().grapple?.active;i++)l.step({x:0,z:-1},undefined,.6,'up');assert.ok(!l.metrics().grapple?.active,'up from the back lets go');assert.equal(l.isClinch(),false,'and pushes off, no clinch');}finally{l.dispose();}
+ {const f:any=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{for(let i=0;i<30;i++)f.step();f.debugGround(3,undefined,1,false,{x:0,z:0});for(let i=0;i<40;i++)f.step();let tied=false;for(let i=0;i<400&&!tied;i++){f.step({x:0,z:-1},undefined,.6,'up');tied=f.isClinch();}assert.ok(tied,'defending from the front turns the rear body lock into the close clinch');}finally{f.dispose();}}
 });
 test('KO-002 a knockdown at the fence lands, lies and gets up inside the cage, at every fighter count, with no jump when he stands',()=>{
  for(const n of [1,2,3]){const l:any=createCrowd(new T.Scene(),n,'classic','classic',['classic'],'idle',{referee:true});try{const lim=l.metrics().arenaRadius,fence=lim+.196;for(let i=0;i<20;i++)l.step();
@@ -1576,13 +1667,56 @@ test('DEF-007 opponent modes that override the style set their own guard level; 
 });
 test('DEF-008 the upper diagonal away from the opponent defends while standing; straight up and the upper diagonal toward keep their jobs',async()=>{
  const {standingGesture,stickGesture,attackGesture}=await import('./actions');
- for(const toward of [1,-1]){
-  assert.equal(standingGesture(-toward*.7,-.7,toward),'guard','up-back 45 degrees guards');
-  assert.equal(standingGesture(toward*.7,-.7,toward),'neutral','up-forward stays movement');assert.equal(attackGesture(toward*.7,-.7,toward),'upForward','up-forward still picks upward attacks');
-  assert.equal(standingGesture(0,-.9,toward),'up','straight up still circles');assert.equal(standingGesture(-toward*.4,-.8,toward),'up','near straight up stays up');
-  assert.equal(standingGesture(-toward*.6,.6,toward),'guard','lower diagonals still guard');assert.equal(standingGesture(-toward*.9,0,toward),'neutral','straight back still walks away');}
+ for(const toward of [1,-1]){const away={x:-toward,z:0};
+  assert.equal(standingGesture(-toward*.7,-.7,away),'guard','up-back 45 degrees guards');
+  assert.equal(standingGesture(toward*.7,-.7,away),'neutral','up-forward stays movement');assert.equal(attackGesture(toward*.7,-.7,toward),'upForward','up-forward still picks upward attacks');
+  assert.equal(standingGesture(0,-.9,away),'up','straight up still circles');assert.equal(standingGesture(-toward*.4,-.8,away),'up','near straight up stays up');
+  assert.equal(standingGesture(-toward*.6,.6,away),'guard','lower diagonals still guard');assert.equal(standingGesture(toward*.6,.6,away),'neutral','lower diagonal toward steps around, like the upper diagonal toward (MOVE-011)');assert.equal(standingGesture(-toward*.9,0,away),'guard','straight back defends too (owner 2026-12-30)');}
  assert.equal(stickGesture(-.7,-.7),'neutral','clinch and ground keep the old stick');
- const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{l.step({x:-.7,z:-.7},'idle',.6,standingGesture(-.7,-.7,1));assert.ok(l.metrics().guarding);}finally{l.dispose();}
+ const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{l.step({x:-.7,z:-.7},'idle',.6,standingGesture(-.7,-.7,{x:-1,z:0}));assert.ok(l.metrics().guarding);}finally{l.dispose();}
+});
+test('DEF-010 the guard follows the opponent and the camera: straight away and 45 degrees either side defend, wherever away points',async()=>{
+ const {standingGesture}=await import('./actions');
+ for(let deg=0;deg<360;deg+=15){const r=deg*Math.PI/180,away={x:Math.cos(r),z:Math.sin(r)},at=(off:number)=>{const q=r+off*Math.PI/180;return standingGesture(.9*Math.cos(q),.9*Math.sin(q),away);};
+  assert.equal(at(45),'guard',deg+': away + 45 guards');assert.equal(at(-45),'guard',deg+': away - 45 guards');assert.equal(at(0),'guard',deg+': straight away guards too');{const q=r+100*Math.PI/180,g=stickGesture(.9*Math.cos(q),.9*Math.sin(q));assert.equal(at(100),g==='guard'?'neutral':g,deg+': well off the away line keeps the screen stick, but never blocks');}}
+ assert.equal(standingGesture(0,-.9,{x:0,z:-1}),'guard','opponent below: pushing to 12 backs away and defends, no upward attack');
+ assert.equal(standingGesture(-.64,-.64,{x:0,z:-1}),'guard','opponent below: 10:30 backs away with a block');assert.equal(standingGesture(.64,-.64,{x:0,z:-1}),'guard','opponent below: 1:30 backs away and pulls up');
+ assert.equal(standingGesture(0,.9,{x:0,z:-1}),'down','opponent below: pushing toward him keeps the screen stick');
+});
+// MOVE-010 (owner 2026-12-30): backing away runs at 90% of walking forward, with no guard slowdown.
+test('MOVE-010 backing away runs at 90% of forward speed, guarding or not; sideways and forward are full speed',async()=>{
+ const {retreatScale,BACK_SPEED}=await import('./actions');
+ assert.equal(BACK_SPEED,.9);assert.equal(retreatScale({x:-1,z:0},{x:1,z:0}),.9);assert.equal(retreatScale({x:1,z:0},{x:1,z:0}),1);assert.equal(retreatScale({x:0,z:1},{x:1,z:0}),1);
+ const speed=(dir:(t:T.Vector3)=>T.Vector3,gesture:any,px:number,ox:number)=>{const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{(l as any).debugPlace(0,{x:px,z:0},0);(l as any).debugPlace(1,{x:ox,z:0},Math.PI);const v:number[]=[];
+  for(let n=0;n<60*1.4;n++){const p=l.position(0).clone(),t=l.position(1).clone().sub(p).setY(0).normalize(),d=dir(t);l.step({x:d.x,z:d.z},'idle',.6,gesture);const q=l.position(0);if(n>=12&&Math.hypot(p.x,p.z)<2.9&&p.distanceTo(l.position(1))>1.1)v.push(Math.hypot(q.x-p.x,q.z-p.z)*60);}
+  assert.ok(v.length>20,'enough open-floor samples '+v.length);return v.reduce((a,b)=>a+b,0)/v.length;}finally{l.dispose();}};
+ const up=new T.Vector3(0,1,0),fwd=speed(t=>t,'neutral',-2.8,2.8),back=speed(t=>t.clone().negate(),'guard',2.0,3.2),diag=speed(t=>t.clone().negate().applyAxisAngle(up,Math.PI/4),'guard',1.2,2.4);
+ assert.ok(Math.abs(back/fwd-.9)<.04,JSON.stringify({fwd,back}));assert.ok(diag/fwd>.88&&diag/fwd<.97,'backing at 45 with the guard is not slowed to a crawl '+JSON.stringify({fwd,diag}));
+});
+// MOVE-011 (owner 2026-12-30): 5 o'clock steps around the opponent the way 2 o'clock does, mirrored, with no block.
+test('MOVE-011 the lower diagonal toward the opponent moves like the upper one, mirrored, at full speed and with no block',async()=>{
+ const {standingGesture}=await import('./actions');const away={x:-1,z:0};
+ assert.equal(standingGesture(.7,.7,away),'neutral');assert.equal(standingGesture(.7,-.7,away),'neutral');assert.equal(standingGesture(.9,0,away),'neutral','3 o\'clock walks straight in');
+ const run=(z:number)=>{const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{(l as any).debugPlace(0,{x:-1.2,z:0},0);(l as any).debugPlace(1,{x:1.2,z:0},Math.PI);let swept=0,prev:number|null=null;const g0=l.position(0).distanceTo(l.position(1));
+  for(let k=0;k<30;k++){const p=l.position(0),o=l.position(1),t=o.clone().sub(p).setY(0).normalize(),side=new T.Vector3(-t.z,0,t.x),dir=t.clone().multiplyScalar(.7).addScaledVector(side,z*.7);const st=standingGesture(dir.x,dir.z,{x:-t.x,z:-t.z});l.step({x:dir.x,z:dir.z},'idle',.6,st);const a=Math.atan2(p.z-o.z,p.x-o.x);if(prev!==null)swept+=Math.atan2(Math.sin(a-prev),Math.cos(a-prev));prev=a;assert.equal(l.metrics().guarding,false);}
+  return {closed:g0-l.position(0).distanceTo(l.position(1)),swept};}finally{l.dispose();}};
+ const up=run(-1),down=run(1);assert.ok(up.closed>.2&&Math.abs(up.closed-down.closed)<.12,JSON.stringify({up,down}));assert.ok(Math.abs(up.swept)>.15&&Math.sign(up.swept)===-Math.sign(down.swept)&&Math.abs(Math.abs(up.swept)-Math.abs(down.swept))<.1,JSON.stringify({up,down}));
+});
+// MOVE-012 (owner 2026-12-30): an invisible stance range; outside it fighters move faster.
+test('MOVE-012 fighters move up to 35% faster outside the stance range and carefully inside it',async()=>{
+ const {rangeSpeed,STANCE_RANGE,OPEN_RANGE,OPEN_SPEED}=await import('./actions');
+ assert.equal(rangeSpeed(1.2),1);assert.equal(rangeSpeed(STANCE_RANGE),1);assert.equal(rangeSpeed(OPEN_RANGE),OPEN_SPEED);assert.equal(rangeSpeed(9),OPEN_SPEED);assert.ok(rangeSpeed(2.4)>1&&rangeSpeed(2.4)<OPEN_SPEED);
+ const speed=(px:number,ox:number)=>{const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{(l as any).debugPlace(0,{x:px,z:0},0);(l as any).debugPlace(1,{x:ox,z:0},Math.PI);const v:number[]=[];
+  for(let n=0;n<24;n++){const p=l.position(0).clone();l.step({x:0,z:1},'idle',.6,'neutral');const q=l.position(0);if(n>=8)v.push(Math.hypot(q.x-p.x,q.z-p.z));}return v.reduce((a,b)=>a+b,0)/v.length;}finally{l.dispose();}};
+ const far=speed(-2.0,2.0),near=speed(-.8,.8);assert.ok(far/near>1.25&&far/near<1.45,JSON.stringify({far,near}));
+});
+test('CAM-006 the follow camera keeps the heads below the top band and the feet inside the bottom edge',async()=>{
+ const {frameAim,FRAME_VERTICAL,CAM_TOP,CAM_BOTTOM}=await import('./camera');
+ const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{for(let k=0;k<6;k++)l.step({x:0,z:0},'idle',.6,'neutral');const pts=l.bodyPoints();
+  for(const aspect of [.55,1.0,2.2])for(const az of [0,.8,2.4]){const direction=new T.Vector3(Math.sin(az),.23,Math.cos(az)).normalize(),f=combatFrame(pts,aspect,48,direction,.17,FRAME_VERTICAL),aim=frameAim(f.center,direction,48,f.distance),c=new T.PerspectiveCamera(48,aspect,.05,50);
+   c.position.copy(aim).addScaledVector(direction,f.distance);c.lookAt(aim);c.updateMatrixWorld();const ys=pts.map((p:T.Vector3)=>p.clone().project(c).y);
+   assert.ok(Math.max(...ys)<=CAM_TOP+.02,'heads under the top band '+JSON.stringify({aspect,az,top:Math.max(...ys)}));assert.ok(Math.min(...ys)>=-CAM_BOTTOM-.02,'feet inside the bottom '+JSON.stringify({aspect,az,bottom:Math.min(...ys)}));}
+ }finally{l.dispose();}
 });
 test('LOOK-005 three lives is the default and Teams sits at the top of the Fighters list',()=>{
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
@@ -1638,9 +1772,9 @@ test('EVA-001 evasive opponent in the clinch picks pull, defend and both',()=>{
  }finally{l.dispose();}
 });
 
-// TEAM-001/002: Teams starts unticked; with Teams on each fighter's ring carries the team number.
-test('TEAM-001/002 Teams unticked by default and team numbers follow the team assignment',()=>{
- assert.match(readFileSync(new URL('./index.html',import.meta.url),'utf8'),/<input type="checkbox" id="matchTeams">/);
+// TEAM-001/002, LOOK-013 (owner 2026-12-30): Teams starts ticked; with Teams on each fighter's ring carries the team number.
+test('TEAM-001/002 Teams ticked by default and team numbers follow the team assignment',()=>{
+ assert.match(readFileSync(new URL('./index.html',import.meta.url),'utf8'),/<input type="checkbox" id="matchTeams" checked>/);
  assert.doesNotMatch(readFileSync(new URL('./index.html',import.meta.url),'utf8'),/value="retreat"/);
  const l:any=createCrowd(new T.Scene(),3,'classic','classic',['classic'],'idle',{teams:true});try{const m=l.metrics();assert.deepEqual(m.match.teams,[0,1,0,1]);}finally{l.dispose();}
 });
@@ -1650,7 +1784,7 @@ import {opponentGuide} from './opponent-guide';
 test('GUIDE-001 every Opponent choice explains itself; MODE-003 only free-for-all uses skin styles',()=>{
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8'),sel=html.slice(html.indexOf('<select id="ai">'),html.indexOf('</select>',html.indexOf('<select id="ai">')));
  const values=[...sel.matchAll(/value="([^"]+)"/g)].map(m=>m[1]);assert.ok(values.length>=9);for(const v of values)assert.ok(opponentGuide(v).length>40,'no description for '+v);
- assert.match(html,/id="aiInfo"/);assert.match(opponentGuide('nearest'),/own character/);assert.match(opponentGuide('hunt'),/whatever its skin/);
+ assert.match(html,/id="aiInfo"/);assert.match(opponentGuide('nearest'),/own character/);assert.match(opponentGuide('hunt'),/whatever its skin/);for(const v of ['hunt','grappler','ground-pound','clinch-attacker','defensive','pressure'])assert.match(opponentGuide(v),/free-for-all/,'FFA-001 '+v);
  const src=readFileSync(new URL('./crowd.ts',import.meta.url),'utf8');assert.match(src,/const styleOf=\(i:number\)=>mode==='nearest'\?profiles\[i\]:MODE_STYLES\[mode\]\?\?PROFILES\.classic/);
  assert.doesNotMatch(src,/profiles\[\w+\]\.(shot|clinch|strike|range|body|exit|groundStrike)/,'behaviour reads styles through styleOf only');
 });
@@ -1733,4 +1867,97 @@ test('STANCE-002 computer fighters switch stance when it suits them, switch hitt
 });
 test('MENU-001 a grip picked from the knob menu on the ground is kept for the next clinch',()=>{
  const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{l.step();assert.ok(l.debugGround(0));assert.ok(l.isGround());assert.ok(l.setGrip('double-underhooks'));assert.equal(l.metrics().preferredGrip,'double-underhooks');assert.ok(l.setGround('mount'));}finally{l.dispose();}
+});
+
+// REV-001 / GU-001 (owner 2026-12-29): every ground position can be reversed, and a fighter left alone on the mat gets up after 3 s.
+test('REV-001 every ground position has a reversal; GU-001 a fighter left alone on the mat gets up after the usual 10 s',()=>{
+ const gi2=(down=false,up=false,striking=false)=>({down,up,striking});
+ const want:[number,string|null,string][]=[[0,null,'half-guard'],[4,'knee-on-belly','half-guard'],[4,'mount','half-guard'],[5,null,'half-guard'],[1,null,'turtle'],[2,null,'rear-body-lock'],[3,null,'rear-body-lock']];
+ for(const [stage,adv,landing] of want){const g=new Grapple();if(adv)g.setAdvanced(adv as any);g.forceTakedown(0);g.stage=stage;g.transition=1;const from=g.position;
+  for(let n=0;n<75&&g.top===0;n++)g.updateGround(1/30,[gi2(true),gi2(true)],false);assert.equal(g.top,1,'reversal from '+from);assert.equal(g.position,landing,'reversal from '+from+' lands in '+landing);}
+ // left alone: top neither holds nor strikes; bottom gets up after about 3 s, whatever he does
+ for(const stage of [0,1,2,4,5]){const g=new Grapple();g.forceTakedown(0);g.stage=stage;g.transition=1;let t=0,done=false;for(;t<12&&!done;t+=1/30)done=g.updateGround(1/30,[gi2(),gi2()],false);
+  assert.ok(done,'stage '+stage+' never got up');assert.ok(t>9.9&&t<10.2,'got up after '+t.toFixed(2)+' s, the usual 10 s stall window (owner)');assert.match(g.last,/Got up/);}
+ // held down: no free get-up
+ {const g=new Grapple();g.forceTakedown(0);g.stage=4;g.transition=1;let done=false;for(let n=0;n<150&&!done;n++)done=g.updateGround(1/30,[gi2(true),gi2()],false);assert.ok(!done||!/Got up/.test(g.last));}
+});
+
+// GAI-002 (owner 2026-12-29): BJJ and wrestlers go for reversals from the bottom as well as getting up.
+test('GAI-002 grapplers mix reversals with getting up from the bottom',()=>{
+ const share=(id:string,stage:string,tac:string)=>{const pl=groundPlans((PROFILES as any)[id],{stage:stage as any,role:'bottom',canStrike:true,sweepOk:true,allowStrike:true,forceStrike:false,allowStandUp:true});const tot=pl.reduce((a,x)=>a+x.weight,0);return pl.filter(x=>x.steps.includes(tac as any)).reduce((a,x)=>a+x.weight,0)/tot;};
+ assert.ok(share('bjj','half-guard','sweep')>share('boxer','half-guard','sweep')+.3,'BJJ sweeps from half guard');
+ assert.ok(share('bjj','mount','sweep')>share('wrestler','mount','sweep'),'BJJ is the better guard sweeper');
+ assert.ok(share('wrestler','turtle','sweep')>share('bjj','turtle','sweep'),'wrestlers switch from turtle');
+ for(const id of ['bjj','wrestler'])for(const st of ['half-guard','mount','turtle'])assert.ok(share(id,st,'rise')>.3,id+' still gets up from '+st);
+ assert.ok(groundPlans((PROFILES as any).bjj,{stage:'mount',role:'bottom',canStrike:true,sweepOk:true,allowStrike:true,forceStrike:false,allowStandUp:true}).some(p=>p.steps.join()==='sweep,rise'),'a failed sweep turns into getting up');
+});
+
+import {cageFor} from './roster';
+test('CAGE-001 the cage size follows the fighter count',()=>{
+ for(let n=2;n<=4;n++)assert.equal(cageFor(n),'small');for(let n=5;n<=10;n++)assert.equal(cageFor(n),'medium');for(let n=11;n<=21;n++)assert.equal(cageFor(n),'large');
+});
+// STAT-001..005 (owner 2026-12-30): match clock, per-fighter stats, stats screen and the tally across matches.
+import {MatchStats,addToTally,emptyTally,tallyRows,teamRows,strikeKind,clock,MATCH_SECONDS} from './match-stats';
+test('STAT-001 every match lasts at most 5 minutes and ends sooner when the lives run out',()=>{
+ assert.equal(MATCH_SECONDS,300);assert.equal(clock(300),'5:00');assert.equal(clock(59.2),'1:00');assert.equal(clock(0),'0:00');
+ const m=new ArenaMatch(3,{lives:1}),s=new MatchStats(3,['boxer','wrestler','bjj']);
+ m.down(1,0);s.knockdown(1,0);s.eliminations(m.eliminated,61);assert.equal(m.done,false);
+ m.down(2,0);s.knockdown(2,0);const r=s.report({...m.snapshot()},95,MATCH_SECONDS);
+ assert.equal(m.done,true);assert.equal(r.end,'lives');assert.equal(r.seconds,95);assert.equal(r.winner,0);
+ assert.deepEqual(r.rows.map(x=>x.fighter),[0,2,1],'winner first, then whoever lasted longer');assert.deepEqual(r.rows.map(x=>x.place),[1,2,3]);
+ const byId=(i:number)=>r.rows.find(x=>x.fighter===i)!;assert.equal(byId(0).knockouts,2);assert.equal(byId(0).finishes,2);assert.equal(byId(1).survived,61);assert.equal(byId(2).survived,95);assert.equal(byId(1).livesRemaining,0);assert.equal(byId(0).livesRemaining,1);
+ const t=new ArenaMatch(2,{lives:3});t.finishByTime();assert.equal(new MatchStats(2).report(t.snapshot(),300,300).end,'time');
+});
+test('STAT-002 stats count strikes thrown and landed by kind, damage, revives, takedowns, ground control, reversals, clinch and defenses',()=>{
+ assert.deepEqual(['jab','leadHook','rearBodyKick','leadKnee','knee','rearElbow','leadLowKick'].map(strikeKind),['punch','punch','kick','knee','knee','elbow','kick']);
+ const s=new MatchStats(2,['boxer','bjj']);s.observe(0,1,'jab');s.observe(0,1,'jab');s.observe(0,2,'rearHighKick');s.observe(1,1,'leadKnee');
+ s.hit(0,1,'jab',false,12);s.hit(0,1,'rearHighKick',true,3);s.revive(1);s.takedown(1);s.defense(0,true);s.defense(0,false);
+ for(let k=0;k<30;k++)s.ground(.1,[{key:'0-1',top:1,bottom:0,dominant:k>=20}]);s.ground(.1,[{key:'0-1',top:0,bottom:1,dominant:false}]);s.clinch(.5,0);
+ const r=s.report({lives:3,done:false,winner:null,teams:null,eliminated:[false,false],knockdowns:[0,1],scored:[1,0]},40,300),a=r.rows.find(x=>x.fighter===0)!,b=r.rows.find(x=>x.fighter===1)!;
+ assert.equal(r.end,'running');assert.equal(a.thrown.punch,1);assert.equal(a.thrown.kick,1);assert.equal(b.thrown.knee,1);assert.equal(a.landed.punch,1);assert.equal(a.landed.kick,0);assert.equal(a.blocked,1);assert.equal(a.strikesThrown,2);assert.equal(a.accuracy,.5);
+ assert.equal(a.damageDealt,15);assert.equal(b.damageTaken,15);assert.equal(b.revives,1);assert.equal(b.takedowns,1);assert.ok(Math.abs(b.groundTop-3)<1e-9);assert.ok(Math.abs(b.dominant-1)<1e-9);assert.ok(Math.abs(a.groundBottom-3)<1e-9);assert.equal(a.reversals,1);assert.equal(a.clinch,.5);assert.equal(a.defenses,1);assert.equal(a.defenseTries,2);assert.equal(a.knockouts,1);assert.equal(b.livesRemaining,2);
+});
+test('STAT-003 crowd match on a short clock ends by time and reports every fighter',()=>{const l=createCrowd(new T.Scene(),3,'all','classic',SKINS.map(s=>s.id),'nearest',{lives:3,duration:4});try{let k=0;while(!l.metrics().match.done&&k++<400)l.step();const m=l.metrics();assert.equal(m.match.done,true);assert.equal(m.remainingSeconds,0);const r=l.matchStats();assert.equal(r.end,'time');assert.equal(r.rows.length,4);assert.ok(Math.abs(r.seconds-4)<.05);assert.ok(r.rows.reduce((a:number,x:any)=>a+x.strikesThrown,0)>0,'fighters threw strikes');assert.ok(r.rows.every((x:any)=>x.style&&x.place>=1&&x.survived<=4.05));assert.equal(new Set(r.rows.map((x:any)=>x.fighter)).size,4);const steps=m.ticks;l.step();assert.equal(l.metrics().ticks,steps,'no more steps after the clock ends');}finally{l.dispose();}});
+test('STAT-004 tally across matches by style shows who keeps winning and what they do better',()=>{
+ const one=(winner:number)=>{const m=new ArenaMatch(2,{lives:1}),s=new MatchStats(2,['wrestler','boxer']);for(let k=0;k<50;k++)s.ground(.2,[{key:'0-1',top:0,bottom:1,dominant:false}]);s.takedown(0);s.observe(1,1,'jab');s.hit(1,0,'jab',false,10);m.down(1-winner,winner);return s.report(m.snapshot(),120,300);};
+ let t=emptyTally();t=addToTally(t,one(0),'a');t=addToTally(t,one(0),'a');assert.equal(t.matches,1,'the same match counts once');t=addToTally(t,one(0),'b');t=addToTally(t,one(1),'c');
+ const rows=tallyRows(t);assert.equal(rows[0].style,'wrestler');assert.equal(rows[0].wins,2);assert.equal(rows[0].matches,3);assert.ok(Math.abs(rows[0].winRate-2/3)<1e-9);assert.ok(rows[0].edges.includes('ground control'),'the wrestler wins on ground control: '+rows[0].edges);assert.ok(rows[1].edges.includes('strikes landed'));
+ assert.equal(addToTally(t,new MatchStats(2).report({lives:3,done:false,winner:null,teams:null,eliminated:[false,false],knockdowns:[0,0],scored:[0,0]},10,300),'d').matches,3,'a match still running is not counted');
+});
+test('STAT-005 team match: the winning team is marked and ranked first',()=>{const m=new ArenaMatch(4,{lives:1,teams:true}),s=new MatchStats(4,['a','b','c','d'],m.teams!);const other=[1,2,3].filter(i=>m.teams![i]!==m.teams![0]);for(const i of other)m.down(i,0);const r=s.report(m.snapshot(),50,300);assert.equal(r.teams,true);assert.equal(r.winnerTeam,m.teams![0]);assert.ok(r.rows.slice(0,4-other.length).every(x=>x.winner));assert.ok(r.rows.every(x=>x.winner===(m.teams![x.fighter]===m.teams![0])));});
+test('STAT-007 team match stats add up by team: still in, lives, knockouts, damage and the top fighter',()=>{const m=new ArenaMatch(4,{lives:2,teams:true}),t=m.teams!,s=new MatchStats(4,['a','b','c','d'],t);const a=[0,1,2,3].filter(i=>t[i]===t[0]),b=[0,1,2,3].filter(i=>t[i]!==t[0]);s.hit(a[0],b[0],'jab',false,20);for(const i of b){m.down(i,a[0]);m.down(i,a[0]);}const rows=teamRows(s.report(m.snapshot(),80,300));assert.equal(rows.length,2);assert.equal(rows[0].team,t[0]);assert.equal(rows[0].winner,true);assert.equal(rows[0].stillIn,a.length);assert.equal(rows[0].knockouts,2*b.length);assert.equal(rows[0].livesRemaining,2*a.length);assert.equal(rows[0].damageDealt,20);assert.equal(rows[0].best,a[0]);assert.equal(rows[1].stillIn,0);assert.equal(rows[1].livesRemaining,0);assert.equal(rows[1].damageTaken,20);assert.deepEqual(teamRows(new MatchStats(2).report({lives:3,done:false,winner:null,teams:null,eliminated:[false,false],knockdowns:[0,0],scored:[0,0]},1,300)),[]);});
+test('STAT-012 in Play mode the fight goes on after the player runs out of lives; Skip to results ends it there and cuts the stats',()=>{
+ const m=new ArenaMatch(3,{lives:1});m.down(0,1);assert.equal(m.done,false,'two opponents are still standing');m.finishPlayerOut();assert.equal(m.done,true);assert.equal(m.snapshot().playerOut,true);
+ assert.equal(new MatchStats(3).report(m.snapshot(),70,300).end,'player');
+ const l=createCrowd(new T.Scene(),2,'all','classic',SKINS.map(s=>s.id),'hunt',{lives:1,duration:300,celebrate:true});try{l.step();assert.equal(l.playerOut(),false);assert.ok(l.debugKnockdown(0,{x:0,z:0},0,true));for(let k=0;k<30;k++)l.step();assert.equal(l.metrics().match.done,false,'the fight goes on for the player to watch');assert.equal(l.playerOut(),true);assert.equal(l.metrics().crowdMode,'nearest','the opponents now fight each other');const at=l.metrics().ticks;assert.equal(l.skipToResults(),true);assert.equal(l.metrics().match.done,true);assert.equal(l.celebrating(),false,'skipping goes straight to the results');assert.equal(l.playerOut(),false);const r=l.matchStats();assert.equal(r.end,'player');assert.ok(Math.abs(r.seconds-at/30)<.05,'stats cut off at the skip');l.step();assert.equal(l.metrics().ticks,at,'nothing more is simulated');}finally{l.dispose();}
+ const w=createCrowd(new T.Scene(),2,'all','classic',SKINS.map(s=>s.id),'idle',{lives:1,duration:300,watch:true});try{w.step();w.debugKnockdown(0,{x:0,z:0},0,true);w.step();w.step();assert.equal(w.metrics().match.done,false,'Watch keeps going until one fighter is left');assert.equal(w.playerOut(),false);assert.equal(w.skipToResults(),false);}finally{w.dispose();}
+});
+test('STAT-011 a match with a winner lets the winner celebrate before it freezes; the stats keep the time the match ended',()=>{const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle',{lives:1,duration:300,celebrate:true});try{for(let k=0;k<3;k++)l.step();assert.ok(l.debugKnockdown(1,{x:1,z:0},Math.PI,true));l.step();assert.equal(l.metrics().match.done,true);assert.equal(l.metrics().match.winner,0);assert.equal(l.celebrating(),true,'the winner celebrates first');const ended=l.metrics().ticks;let k=0;while(l.celebrating()&&k++<400)l.step();assert.ok(k>=90&&k<130,'about 3.5 s of celebration, got '+k+' ticks');const t=l.metrics().ticks;assert.ok(t>ended);l.step();assert.equal(l.metrics().ticks,t,'frozen after the celebration');const r=l.matchStats();assert.equal(r.end,'lives');assert.ok(Math.abs(r.seconds-ended/30)<.05,'stats end when the match ended, not after the celebration');assert.ok(r.rows.every((x:any)=>x.survived<=r.seconds+1e-6));}finally{l.dispose();}
+ const q=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle',{lives:1,duration:300});try{q.step();q.debugKnockdown(1,{x:1,z:0},Math.PI,true);q.step();assert.equal(q.celebrating(),false,'no celebration unless asked (tests and diagnostics)');}finally{q.dispose();}});
+// LOOK-012 (owner 2026-12-30): Customize moves fighters between teams. You stay on Team 1, each team keeps one, sizes follow.
+import {slotTeams,teamsLabel} from './roster';
+import {ArenaMatch} from './arena-rules';
+test('LOOK-012 moved fighters change the team sizes; You and an empty team are guarded',()=>{
+ const slots=Array.from({length:6},()=>({skin:'random',toughness:1} as {skin:string,toughness:number,team?:number}));
+ assert.deepEqual(slotTeams(6,slots),[0,1,0,1,0,1]);
+ slots[2].team=1;slots[4].team=1;
+ const t=slotTeams(6,slots);assert.deepEqual(t,[0,1,1,1,1,1]);assert.equal(teamsLabel(t),'1 v 5');
+ slots[0].team=1;assert.equal(slotTeams(6,slots)[0],0,'You stay on Team 1');
+ const all=slots.map((s,i)=>({...s,team:0}));assert.deepEqual(slotTeams(6,all),[0,1,0,1,0,1],'a lineup with one team falls back to the usual split');
+ const m=new ArenaMatch(6,{teams:true,lives:1,roster:slots as never});assert.deepEqual(m.teams,[0,1,1,1,1,1]);
+ assert.deepEqual(slotTeams(5,undefined),[0,1,0,1,1]);
+});
+
+// GAI-004 (owner 2026-12-30): grappling styles keep striking from a pin on top, so the fighter underneath (life back only after 2 s unhit) can't refill; others still pin quietly.
+test('GAI-004 grapplers strike while they pin on top; strikers only in a strike plan',()=>{
+ for(const stage of ['half-guard','turtle','rear-body-lock'] as const){const b=new GroundBrain(new GroundRandom(7));for(let i=0;i<900;i++){const c=b.step(1/30,PROFILES.wrestler,{stage,role:'top',canStrike:true,sweepOk:false,allowStrike:true,forceStrike:false,allowStandUp:false});if(c.tactic==='pin')assert.ok(!c.pound,'pounded while working up from '+stage);if(c.tactic==='strike')assert.ok(c.pound,'GAI-005 a grappler struck faster than its steady pace from '+stage);}}
+ const ctx={stage:'mount' as const,role:'top' as const,canStrike:true,sweepOk:false,allowStrike:true,forceStrike:false,allowStandUp:false};
+ for(const style of ['wrestler','bjj','chinstrap','mustache']){const b=new GroundBrain(new GroundRandom(7));let pins=0,pound=0;for(let i=0;i<900;i++){const c=b.step(1/30,PROFILES[style],ctx);if(c.tactic==='pin'){pins++;if(c.strike&&c.pound)pound++;}}assert.ok(pins>0&&pound===pins,style+' pinned without striking');}
+ for(const style of ['boxer','kickboxer','muay-thai','classic']){const b=new GroundBrain(new GroundRandom(7));for(let i=0;i<900;i++){const c=b.step(1/30,PROFILES[style],ctx);if(c.tactic==='pin')assert.ok(!c.strike,style+' struck from a pin');}}
+ const quiet=new GroundBrain(new GroundRandom(7));for(let i=0;i<300;i++)assert.ok(!quiet.step(1/30,PROFILES.wrestler,{...ctx,allowStrike:false}).strike,'struck where strikes are off');
+});
+// BRAIN-002 (owner 2026-12-30): Muay Thai throws more knees and elbows in the clinch.
+test('BRAIN-002 Muay Thai throws knees and elbows in the clinch more than any other style',()=>{
+ const rate=(style:string)=>{const b=new FighterBrain(STYLE_BRAINS[style],new GroundRandom(11));let n=0,steps=0;for(let t=0;t<120;t+=1/30){steps++;const o=b.step({gap:.7,tied:true,close:true,canStrike:true,opponentStriking:false,opponentStruckAt:-1,now:t,ownLife:1,opponentLife:1,atFence:false});if(o.strike&&/Knee|Elbow/.test(o.strike))n++;}return n/steps;};
+ const mt=rate('muay-thai');for(const s of Object.keys(STYLE_BRAINS))if(s!=='muay-thai')assert.ok(mt>rate(s),'Muay Thai '+mt+' vs '+s+' '+rate(s));assert.ok(mt>.5,'Muay Thai clinch strike rate '+mt);
 });

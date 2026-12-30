@@ -90,7 +90,32 @@ fighters' own styles, the mode sets the guard level instead (`MODE_GUARD` in def
 
 ## Open
 
-- Guard gesture (DEF-008, 2026-12-28): the two lower diagonals and, while standing free, the upper
+- Guard gesture (DEF-010, 2026-12-30, replaces the DEF-008 rule): while standing free, the guard is
+  measured from `awayScreen()` in main.ts, the screen direction that moves the player straight away
+  from the locked-on opponent given the camera. Anything within 62 degrees of it guards, straight away
+  included (owner 2026-12-30); everything else keeps the screen stick, so the lower diagonals still
+  guard. Unreal: compute away from the target's screen position.
+- Speed (MOVE-010, 2026-12-30): the guard no longer slows the player (it was 45% speed). Backing away
+  runs at 90% of walking forward (`retreatScale` in actions.ts, 1 - 0.1 x how far the stick points away
+  from the opponent). Lock-on itself never slowed anyone: forward, back and sideways were all 1.33 m/s.
+- Stepping around (MOVE-011, 2026-12-30): a lower diagonal toward the opponent (5 o'clock with him at
+  3) no longer blocks; it moves like 2 o'clock, mirrored (both close about 0.9 m/s while circling).
+- Stance range (MOVE-012, 2026-12-30): `rangeSpeed` in actions.ts. Inside 2.0 m of the target speeds
+  are as above; from 2.0 to 2.8 m they blend up to 1.35x, for every free-standing fighter, not punching.
+  Measured (crowd engine, 30 steps a second, full stick):
+  | Move | Before | After |
+  | Forward / sideways, inside 2 m | 1.33 m/s | 1.33 |
+  | Forward / sideways, beyond 2.8 m | 1.33 | 1.79 |
+  | Straight back | 1.33 | 1.20 (and it guards) |
+  | Back at 45 degrees with the guard | 0.60 | 1.24 |
+  | 5 o'clock (lower diagonal toward) | 0.60, guarding | 1.38, circling like 2 o'clock |
+  | AI Hunt / Pressure walking in | 0.90 | 0.90 inside 2 m, up to 1.10 farther |
+  | AI style brains walking in | 1.05 | 1.05 inside 2 m, up to 1.25 farther |
+  Clinch: the stick is cut to 75% and shared with the partner; rear body lock walk 0.44.
+  Unreal: same scales on stick velocity and the AI's free velocity.
+- Camera (CAM-006, 2026-12-30): follow cameras fit the fighters between 90% below the middle and 62%
+  above it (`frameAim` in camera.ts), so heads clear the timer and camera buttons.
+- Earlier rule (DEF-008, 2026-12-28): the two lower diagonals and, while standing free, the upper
   diagonal away from the opponent (`standingGesture` in actions.ts, stick ratio .7 to 1.9 so near
   straight up stays 'up'). Pulling straight away only backs off. Unreal: same rule in the input map.
 - No counter window after a parry yet. Duel engine (core.ts) is not wired, since matches run on

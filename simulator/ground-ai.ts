@@ -13,7 +13,7 @@ import type {GroundStage} from './grapple';
 export type GroundTactic='rise'|'sweep'|'stall'|'cover'|'hold'|'strike'|'pin'|'ride'|'standUp';
 export type GroundStep={tactic:GroundTactic,seconds:number};
 export type GroundRole='top'|'bottom';
-export type GroundChoice={down:boolean,up:boolean,strike:boolean,groundDefense:GroundDefense,tactic:GroundTactic,advance:'mount'|'knee-on-belly'};
+export type GroundChoice={down:boolean,up:boolean,strike:boolean,pound?:boolean,groundDefense:GroundDefense,tactic:GroundTactic,advance:'mount'|'knee-on-belly'};
 export type GroundContext={stage:GroundStage,role:GroundRole,canStrike:boolean,sweepOk:boolean,allowStrike:boolean,forceStrike:boolean,allowStandUp:boolean};
 
 // Small seeded generator (mulberry32). Same seed, same sequence, in any engine.
@@ -37,7 +37,14 @@ export function groundPlans(profile:Profile,ctx:GroundContext):Plan[]{
  const grap=(profile.shot+profile.clinch)/2,strk=ctx.forceStrike?1:profile.groundStrike,exit=profile.exit;
  const s=ctx.allowStrike&&ctx.canStrike,plans:Plan[]=[];
  if(ctx.role==='bottom'){
-  const rise=.9+exit*1.2,stall=.55+(1-exit)*.35,sweep=ctx.sweepOk?.45+grap*1.1:0,strike=s?.25+strk*1.0:0;
+  // GAI-002 (owner 2026-12-29): grapplers go for reversals from the bottom as well as getting up.
+  // A BJJ fighter (bottomGame 'guard') sweeps hardest from half guard, knee on belly, mount and back
+  // control; a wrestler ('scramble') switches from turtle, one knee and the rear body lock and stands up
+  // everywhere. A failed reversal can turn straight into getting up, and the other way round.
+  const guardSpot=['half-guard','knee-on-belly','mount','back-control'].includes(ctx.stage),scrambleSpot=['turtle','one-knee','rear-body-lock'].includes(ctx.stage);
+  const bottomGame=profile.bottomGame==='guard'?(guardSpot?1.6:.6):profile.bottomGame==='scramble'?(scrambleSpot?1.6:.4):0;
+  const rise=(.9+exit*1.2)*(profile.bottomGame==='scramble'?1.25:1),stall=.55+(1-exit)*.35,sweep=ctx.sweepOk?(.45+grap*1.1)*(1+bottomGame):0,strike=s?.25+strk*1.0:0;
+  if(sweep&&bottomGame>0)plans.push({steps:['sweep','rise'],weight:sweep*.25*bottomGame},{steps:['rise','sweep','rise'],weight:sweep*.15*bottomGame});
   plans.push({steps:['rise'],weight:rise},{steps:['stall'],weight:stall*.8},{steps:['cover'],weight:stall*.6});
   // Holding the top fighter close only applies where the bottom fighter faces him.
   if(ctx.stage==='half-guard'||ctx.stage==='knee-on-belly'||ctx.stage==='mount')plans.push({steps:['hold'],weight:.35+grap*.4},{steps:['hold','sweep'],weight:sweep*.5});
@@ -67,7 +74,8 @@ export class GroundBrain{
   this.elapsed+=dt;let t=this.current.tactic;
   if(t==='strike'&&!(ctx.allowStrike&&ctx.canStrike))t=ctx.role==='top'?'pin':'rise';
   if(t==='sweep'&&!ctx.sweepOk)t='rise';
-  return {tactic:t,down:t==='pin'||t==='sweep'||t==='strike'&&ctx.role==='top',up:t==='rise'||t==='standUp',strike:t==='strike',groundDefense:t==='hold'?'hold':t==='cover'?'cover':'none',advance:this.advance};
+  /* GAI-004/005 (owner 2026-12-30): a grappler on top strikes at one steady pace, every 1.5 to 1.9 s, so the fighter underneath never goes the 2 s that starts the life refill, but one takedown on a full-life fighter who fights to get up costs about half the life bar, not all of it. It keeps hitting while it pins once it holds mount, knee on belly, back control or one knee; from half guard, turtle and the rear body lock it pins without striking, because a strike stops it moving up */const pound=!!profile.poundOnTop&&ctx.role==='top'&&(t==='strike'||t==='pin'&&!['half-guard','turtle','rear-body-lock'].includes(ctx.stage))&&ctx.allowStrike&&ctx.canStrike;
+  return {tactic:t,down:t==='pin'||t==='sweep'||t==='strike'&&ctx.role==='top',up:t==='rise'||t==='standUp',strike:t==='strike'||pound,pound,groundDefense:t==='hold'?'hold':t==='cover'?'cover':'none',advance:this.advance};
  }
 }
 

@@ -39,3 +39,14 @@ now, and tabs switch to the others so any setting can be changed from anywhere.
 - `setStance` on the crowd API; `setGrip` now also succeeds on the ground (stores the choice).
 - Menu: one state with three sections; default section = ground if grounded, clinch if tied,
   otherwise standing.
+
+## Clinch radar ring (CLN-007, owner 2026-12-29)
+
+- In clinch range (standing free, knob green) a green ring pulses from the joystick centre out to
+  its edge, so it shows with a thumb on the knob. In a clinch (or entering one) the joystick shows a
+  steady green edge.
+- While either shows, a quick tap anywhere on the joystick (under 260 ms, moving less than 30% of
+  the radius) counts as a knob tap: one tap enters or pushes off, two let go, three open the menu.
+  Holds and slides still move the stick. On the ground, taps stay on the knob, so the rear body lock
+  turn and the hold-down and push-up controls are unchanged.
+- Unreal: same rule in the touch layer: wide tap zone when the clinch is available or active.

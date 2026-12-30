@@ -60,17 +60,25 @@ export function trackingYaw(current:number,goal:number,dt:number,mode:'arcade'|'
 
 // Fit projected body bounds rather than a bounding sphere. Retains full-body framing
 // while reducing wasted horizontal space when the fighters are close.
-export function combatFrame(points:T.Vector3[],aspect:number,fov:number,direction:T.Vector3,margin=.22){
+export function combatFrame(points:T.Vector3[],aspect:number,fov:number,direction:T.Vector3,margin=.22,vertical=.90){
  const center=new T.Box3().setFromPoints(points).getCenter(new T.Vector3());
  const back=direction.clone().normalize(),right=new T.Vector3().crossVectors(new T.Vector3(0,1,0),back).normalize(),up=new T.Vector3().crossVectors(back,right);
  const v=Math.tan(T.MathUtils.degToRad(fov/2)),h=v*Math.max(.1,aspect);
  let distance=1.2;
  for(const point of points){
   const d=point.clone().sub(center),depth=d.dot(back)+margin;
-  distance=Math.max(distance,depth+(Math.abs(d.dot(right))+margin)/(h*.90),depth+(Math.abs(d.dot(up))+margin)/(v*.90));
+  distance=Math.max(distance,depth+(Math.abs(d.dot(right))+margin)/(h*.90),depth+(Math.abs(d.dot(up))+margin)/(v*vertical));
  }
  return {center,distance};
 }
+
+/** CAM-006 (owner 2026-12-30): the follow cameras fit the fighters between 90% below the middle of the view and 62%
+ * above it, so the tops of the heads clear the timer and camera buttons and less mat shows under the feet. Frame with
+ * combatFrame(..., FRAME_VERTICAL), then aim at frameAim(): the aim rises so the band sits where it should. */
+export const CAM_TOP=.62,CAM_BOTTOM=.90,FRAME_VERTICAL=(CAM_TOP+CAM_BOTTOM)/2;
+export function frameAim(center:T.Vector3,direction:T.Vector3,fov:number,distance:number){
+ const back=direction.clone().normalize(),right=new T.Vector3().crossVectors(new T.Vector3(0,1,0),back).normalize(),up=new T.Vector3().crossVectors(back,right).normalize();
+ return center.clone().addScaledVector(up,(CAM_BOTTOM-CAM_TOP)/2*Math.tan(T.MathUtils.degToRad(fov/2))*distance);}
 
 // In a maintained tie, screen up/down means continuous relative turning, not a
 // fixed world-space direction that becomes radial after a quarter turn.

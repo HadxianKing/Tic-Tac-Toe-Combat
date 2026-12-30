@@ -159,19 +159,20 @@ export class AvatarOverlay{
  private show(message:string,active=false,player:Template|null=this.template,opponent:Template|null=this.opponentTemplate,visible=0,count=0,identities:string[]=[]){if(this.status.textContent!==message)this.status.textContent=message;const hud=document.getElementById('avatarLiveStatus');if(hud){if(hud.textContent!==message)hud.textContent=message;hud.dataset.avatarIdentity=active?(player?.identity??''):'inactive';hud.dataset.modelHash=active?(player?.modelHash??''):'';hud.dataset.opponentIdentity=active?(opponent?.identity??''):'';hud.dataset.opponentModelHash=active?(opponent?.modelHash??''):'';hud.dataset.rosterVisible=String(visible);hud.dataset.rosterCount=String(count);hud.dataset.rosterIdentities=JSON.stringify(identities);}}
  // Same verified source and appearance assignment for preview and actual game.
  preview(f:any,slot:number,id:string){const template=this.forSlot(slot,id);if(!template)return null;try{const entry=attachAvatar(f,template);return {identity:template.identity,dispose:()=>entry.dispose()};}catch{return null;}}
- private rosterFor(id:string,slot:number):Template|null{
+ // derive=false returns undefined for a look not built yet, so sync can build them a few per frame (LOOK-009).
+ private rosterFor(id:string,slot:number,derive=true):Template|null|undefined{
   if(id==='hadxian')return this.rosterPersonal;
   if(!this.rosterBase)return null;
   const key=rosterAppearanceKey(id,slot);let t=this.variants.get(key);
-  if(!t){t=deriveRosterAnatomy(this.rosterBase,skinById(id),slot);this.variants.set(key,t);}
+  if(!t){if(!derive)return undefined;t=deriveRosterAnatomy(this.rosterBase,skinById(id),slot);this.variants.set(key,t);}
   return t;
  }
- private forSlot(slot:number,id:string):Template|null{
+ private forSlot(slot:number,id:string,derive=true):Template|null|undefined{
   if(this.scope==='off')return null;
   if(this.scope==='all'&&this.template)return this.template;
   if(slot===0&&this.scope!=='roster'&&this.template)return this.template;
   if(slot===1&&this.scope==='compare'&&this.opponentTemplate)return this.opponentTemplate;
-  return this.rosterFor(id,slot);
+  return this.rosterFor(id,slot,derive);
  }
  loadRoster(){
   if(this.rosterPromise)return this.rosterPromise;
@@ -208,12 +209,17 @@ export class AvatarOverlay{
  sync(fighters:any[]){
   if(this.scope==='off')return;
   if(!this.rosterBase&&!this.template)return;
-  let wanted:{fighter:any,template:Template|null}[];
-  try{wanted=fighters.map((f,i)=>({fighter:f,template:this.forSlot(i,f.tttcSkinId??'classic')}));}catch(e){this.show('Roster appearance unavailable: '+String(e));return;}
+  let wanted:{fighter:any,template:Template|null|undefined}[];
+  // LOOK-009: build new looks and attach new bodies within a small time budget per frame,
+  // so a big lineup never freezes the page; the rest follow on the next frames.
+  const now=()=>typeof performance!=='undefined'?performance.now():0,budget=now()+12;let built=0;
+  try{wanted=fighters.map((f,i)=>{const id=f.tttcSkinId??'classic';let t=this.forSlot(i,id,false);if(t===undefined&&(built===0||now()<budget)){t=this.forSlot(i,id,true);built++;}return {fighter:f,template:t};});}catch(e){this.show('Roster appearance unavailable: '+String(e));return;}
   const matches=(e:Entry)=>wanted.some(v=>v.fighter===e.fighter&&v.template===e.template);
   for(const e of this.entries.filter(e=>!matches(e)))e.dispose();
   this.entries=this.entries.filter(matches);
-  for(const v of wanted){if(!v.template||this.failed.has(v.fighter)||this.entries.some(e=>e.fighter===v.fighter))continue;try{this.entries.push(attachAvatar(v.fighter,v.template));}catch{this.failed.add(v.fighter);}}
+  // LOOK-009: attach new bodies within a small time budget per frame so a big lineup never freezes the page; the rest attach on the next frames.
+  let added=0;
+  for(const v of wanted){if(!v.template||this.failed.has(v.fighter)||this.entries.some(e=>e.fighter===v.fighter))continue;if((added>0||built>1)&&now()>budget)break;try{this.entries.push(attachAvatar(v.fighter,v.template));added++;}catch{this.failed.add(v.fighter);}}
   let ok=0;for(const e of this.entries)if(e.sync())ok++;
   const active=fighters.length>0&&ok===fighters.length;
   const player=wanted[0]?.template??null,opponent=wanted[1]?.template??null;

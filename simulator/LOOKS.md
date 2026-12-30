@@ -51,3 +51,62 @@ colours and Balanced MMA behaviour.
   shows "Teams" or "Free-for-all" after the size.
 - A match starts with 3 lives; Practice is still in the Lives menu.
 - Unreal port: same Teams placement in the size list, 3 lives as the default.
+
+## Team colours in Customize (LOOK-006, King 2026-12-29)
+- With Teams ticked, Customize shows two columns, "Team 1 · red" and "Team 2 · green",
+  and each card has a stripe and tint in its team's life bar colour plus "· Team N" in
+  its name, so the fighter picked on a card fights for that team. Unticked, cards stay
+  neutral. Unreal port: same colours (team 1 #7bd7a3 green, team 2 #ff615a red; swapped by the owner 2026-12-30, LOOK-014).
+
+## Same-looking crowd fix (LOOK-007, King 2026-12-29)
+- Cause: Apply in Customize also set the Opponent menu to fighter 2's pick. Every size
+  you had not customized then filled all its opponents with that one fighter, so a
+  10 v 11 played after customizing any size could be twenty copies of one fighter.
+- Apply no longer touches the Opponent menu. Leaving All skins for another size goes
+  back to Random mix. All skins now draws every style once, each with its own look,
+  and one style picked in the Opponent menu for a crowd gives that style with a
+  different look per fighter (one opponent still gets the exact preset).
+
+## Customize columns (LOOK-008, King 2026-12-30)
+- Free-for-all: left column "Fighters 1, 3, 5…" (You are 1), right column "Fighters 2, 4, 6…".
+  Cards keep their own height (the You card no longer stretches down the column).
+- Teams ticked: left Team 1 red (odd numbers), right Team 2 green (even numbers). With an
+  odd fighter count the last fighter joins Team 2, as the match already does.
+
+## Fighters list freeze (LOOK-009, King 2026-12-30)
+- While the Fighters list or Customize is open the game behind it is not stepped or drawn.
+- A new lineup builds each fighter's look and attaches its body within about 12 ms per
+  frame, instead of all at once, and the shared garment topology is worked out once
+  instead of for every fighter. A 21 fighter match no longer blocks the page while it loads.
+
+## Cage size by fighter count (CAGE-001, King 2026-12-30)
+- Picking a fighter count (Fighters list, a size's Customize, or at page start) sets
+  the cage: 4 fighters or fewer small, 5 to 10 medium, more than 10 large. A size
+  picked in Arena afterwards stays for that match, including Reset, until another
+  count is picked. Unreal port: same thresholds (roster.ts cageFor).
+
+## Fighters list scroll on iPhone (LOOK-010, King 2026-12-30)
+- Cause: every button in the game has touch-action:none so the fight controls never
+  scroll the page. The Fighters list is almost all buttons, so a finger that landed on
+  a size or Customize button could tap but not scroll; only the thin gaps scrolled.
+- The Fighters list and Customize now allow vertical panning, their buttons use
+  touch-action:manipulation, the page's touchmove blocker never acts inside an open
+  dialog, and opening either list clears any joystick touch left behind.
+
+## Teams wording (LOOK-011, King 2026-12-30)
+- The fight mode comes from the Opponent menu, so the Fighters button, the Teams line in
+  the Fighters list and the Customize subtitle only say whether Teams is ticked
+  ("Teams" / "☑ Teams on" / "☐ Teams off") and never "free-for-all" or "solo".
+
+## LOOK-012 Team switch in Customize (owner 2026-12-30)
+With Teams on, every card but You has a pill switch at its top right, red for Team 1 and green for Team 2. Tapping it moves the fighter to the other column with a short slide; the fighter keeps their number and pick. You stay on Team 1 and the last fighter on a team can't be moved. The team is saved on the slot (`Slot.team`) for that size, `slotTeams(n,slots)` turns it into the match's team list and `ArenaMatch` uses it, so a 3 v 3 with fighters 3 and 5 moved plays as 1 v 5. The Fighters button and Customize show the real sizes.
+
+Unreal port: carry `team` on each roster slot, build the team list with the same rule (You on team 0, unset slots follow the usual split, a one-team list falls back), and draw the switch on the card.
+
+## LOOK-013 Teams starts ticked (owner 2026-12-30)
+The Teams box in the Fighters list starts ticked. Unticked is still everyone for themselves.
+
+The switch is a small pill (the white dot and the word Team) in the card's top right corner; it never stretches across the card or covers the card heading (owner 2026-12-30).
+
+## LOOK-014 Team 1 green, Team 2 red (owner 2026-12-30)
+The left column in Customize (your team, Team 1) is green and the right column (Team 2) is red. The life bars and Team switches follow, so each team has one colour everywhere. Without Teams, your bar stays red and the others green.

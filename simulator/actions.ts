@@ -10,7 +10,32 @@ export type Gesture='neutral'|'up'|'down'|'guard'|'upForward';
 // standing free, like the two lower diagonals. Only the band that was plain movement changes: near
 // straight up stays 'up' (circle, upward attacks), and the upper diagonal toward the opponent stays
 // free for upward attacks.
-export function standingGesture(x:number,z:number,towardSign:number):Gesture{const g=stickGesture(x,z);if(g==='neutral'&&z<-.38&&x*towardSign<-.28&&Math.abs(x/z)>=.7&&Math.abs(x/z)<1.9)return 'guard';return g;}
+export const GUARD_BAND_MAX=62;// degrees either side of straight away that defend
+/** DEF-010 (owner 2026-12-30): while standing free the guard follows the opponent and the camera. `away` is the
+ * screen direction (x right, z down) that moves the fighter straight away from the locked-on opponent. Pushing
+ * anywhere within 62 degrees of it guards: straight away, backing away with a block on one side, or backing away
+ * and pulling up on the other (owner 2026-12-30: backing straight away defends too). Everything else keeps the
+ * screen stick, except that a lower diagonal toward the opponent steps around him (MOVE-011). With the opponent
+ * below, pushing 12, 10:30 or 1:30 guards. */
+export function standingGesture(x:number,z:number,away:{x:number,z:number}):Gesture{
+ const g=stickGesture(x,z),n=Math.hypot(x,z),a=Math.hypot(away.x,away.z);if(n<.38||a<1e-6)return g;
+ const deg=Math.acos(Math.max(-1,Math.min(1,(x*away.x+z*away.z)/(n*a))))*180/Math.PI;
+ if(deg<=GUARD_BAND_MAX)return 'guard';
+ /* MOVE-011 (owner 2026-12-30): a lower diagonal on the side toward the opponent (5 o'clock with him at 3) no
+  * longer blocks; it steps around him the way the upper diagonal (2 o'clock) does, mirrored. */
+ return g==='guard'?'neutral':g;}
+/** MOVE-010 (owner 2026-12-30): backing away runs at 90% of walking forward, whatever the guard, so a fighter
+ * who moves well can back off and cut angles; the chaser keeps a small edge. `toward` points at the opponent.
+ * Straight back is 0.9, sideways and forward are 1, and angles in between blend. */
+export const BACK_SPEED=.9;
+/** MOVE-012 (owner 2026-12-30): an invisible stance range, like the clinch range. Inside STANCE_RANGE (a step
+ * outside the longest kick) fighters move carefully in their stance as before; farther out, where nobody can
+ * touch anybody, they move up to OPEN_SPEED times faster, blending in over the next 0.8 m. */
+export const STANCE_RANGE=2.0,OPEN_RANGE=2.8,OPEN_SPEED=1.35;
+export function rangeSpeed(gap:number):number{if(!Number.isFinite(gap))return 1;const t=Math.max(0,Math.min(1,(gap-STANCE_RANGE)/(OPEN_RANGE-STANCE_RANGE)));return 1+(OPEN_SPEED-1)*t*t*(3-2*t);}
+export function retreatScale(v:{x:number,z:number},toward:{x:number,z:number}):number{
+ const n=Math.hypot(v.x,v.z),t=Math.hypot(toward.x,toward.z);if(n<1e-6||t<1e-6)return 1;
+ const back=Math.max(0,-(v.x*toward.x+v.z*toward.z)/(n*t));return 1-(1-BACK_SPEED)*back;}
 export function stickGesture(x:number,z:number):Gesture{if(z>.38&&Math.abs(x)>.28&&Math.abs(x)/z>.48&&Math.abs(x)/z<1.9)return 'guard';if(z<-.38&&Math.abs(x)<-z*.7)return 'up';if(z>.38&&Math.abs(x)<z*.7)return 'down';return 'neutral';}
 export function contextualStrike(a:Exclude<Action,'clinch'>,close:boolean,clinch:boolean,gesture:Gesture='neutral',held=false):Strike{
  if(clinch){
