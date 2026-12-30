@@ -123,16 +123,18 @@ const vec4 MUSCLE[62]=vec4[](
  vec4(0.14,0.38,-0.04,0.00364),vec4(0.025,0.06,0.03,0.),
  vec4(0.18,0.39,-0.035,0.00252),vec4(0.025,0.055,0.03,0.));
 float anatomyHeight(vec3 p){vec3 q=vec3(abs(p.x),p.y,p.z);float h=0.;
- for(int i=0;i<MUSCLES;i++){vec4 c=MUSCLE[2*i],r=MUSCLE[2*i+1];vec3 d=(q-c.xyz)/r.xyz;float e=dot(d,d);if(e<9.)h+=c.w*exp(-e);}
+ for(int i=0;i<MUSCLES;i++){vec4 c=MUSCLE[2*i],r=MUSCLE[2*i+1];vec3 d=(q-c.xyz)/r.xyz;float e=dot(d,d);if(e<6.)h+=c.w*exp(-e);}
  return h;}
 float detailHeight(){
  // Fine fabric weave and soft skin texture, faded out once a pixel is wider than the pattern.
- vec3 p=vRest.xyz;float fade=1.-smoothstep(.0009,.0035,fwidth(p.y));
- float weave=sin((p.x+p.z)*2100.)*sin(p.y*2100.)*.5+.5;
- float knit=vnoise(p*420.);
- float pore=vnoise(p*900.);
- gMuscle=vKind.x>.01?anatomyHeight(p)*vKind.x*(1.-gLeather)*(1.-.5*gCloth):0.;
- return gMuscle+fade*(gCloth*(weave*.7+knit*.3)*.00022+(1.-gCloth-gLeather)*pore*.00006+gLeather*vnoise(p*260.)*.00008);
+ // Only the noise a pixel needs is worked out, and the muscle height comes from outfitColor.
+ vec3 p=vRest.xyz;float fade=1.-smoothstep(.0009,.0035,fwidth(p.y)),d=0.;
+ if(fade>0.){
+  if(gCloth>.01){float weave=sin((p.x+p.z)*2100.)*sin(p.y*2100.)*.5+.5;d+=gCloth*(weave*.7+vnoise(p*420.)*.3)*.00022;}
+  else if(gLeather>.01)d+=gLeather*vnoise(p*260.)*.00008;
+  else d+=vnoise(p*900.)*.00006;
+ }
+ return gMuscle*(1.-gLeather)*(1.-.5*gCloth)+fade*d;
 }
 vec3 outfitNormal(vec3 n,float faceDirection){
  float h=detailHeight();vec2 dH=vec2(dFdx(h),dFdy(h));
@@ -151,9 +153,9 @@ vec3 outfitColor(){
  // Woven fabric reads slightly darker in its grooves; skin gets soft tone variation.
  float weave=sin((p.x+p.z)*2100.)*sin(p.y*2100.)*.5+.5;
  c*=1.-.07*cloth*fade*(1.-weave);
- c*=1.+(1.-cloth-leather)*(vnoise(p*38.)-.5)*.09;
+ if(cloth+leather<.99)c*=1.+(1.-cloth-leather)*(vnoise(p*38.)-.5)*.09;
  // Grooves between muscles sit slightly in shadow.
- if(kb>.01){float m=anatomyHeight(p)*kb;c*=1.-clamp(-m/.002,0.,1.)*.22*(1.-.5*cloth)+clamp(m/.003,0.,1.)*.03;}
+ gMuscle=0.;if(kb>.01&&y>.25&&y<1.5){gMuscle=anatomyHeight(p)*kb;float m=gMuscle;c*=1.-clamp(-m/.002,0.,1.)*.22*(1.-.5*cloth)+clamp(m/.003,0.,1.)*.03;}
  return c;
 }
 `;
