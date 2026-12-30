@@ -1019,7 +1019,7 @@ test('approved anatomical roster derives ten independent appearances without loc
 // RIG-SKEL: full hierarchical humanoid skeleton (skeleton/*).
 import {readFileSync} from 'node:fs';
 import {HumanoidRig} from './skeleton/rig';
-import {driveFromSegments,type SegmentPose} from './skeleton/drive';
+import {driveFromSegments,applyHandShape,type SegmentPose} from './skeleton/drive';
 import {segmentsFromSkeleton} from './skeleton/hit-volumes';
 import {poseMove} from './skeleton/moves';
 import {bindSource,applySourceFrame,type SourceFrame} from './skeleton/clip';
@@ -1468,6 +1468,18 @@ test('GRD-004 every ground strike button does damage in every position where the
  for(const [st,adv] of [[0,undefined],[2,undefined],[4,'mount'],[4,'knee-on-belly']] as [number,string|undefined][])for(const onTop of [true,false])for(const a of ['jab','cross','leadHook','rearHook'] as const){
   const c:any=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle',{referee:false} as any);try{for(let i=0;i<30;i++)c.step();c.debugGround(st,adv,1,onTop);for(let i=0;i<60;i++)c.step();const h0=c.metrics().practice.health[1];c.action(a,'neutral');let low=h0;for(let i=0;i<50;i++){c.step();low=Math.min(low,c.metrics().practice.health[1]);}
    assert.ok(h0-low>1,`${adv??['half guard','','one knee'][st]} ${onTop?'top':'bottom'} ${a} does damage: ${(h0-low).toFixed(1)}`);}finally{c.dispose();}}
+});
+// FIST-001 (owner review 2026-12-30): in stance and when striking the hands are closed fists with the
+// thumb folded across the index and middle fingers, never sticking up above the fist.
+test('FIST-001 closed fists with the thumb tucked across the index and middle fingers, both hands',()=>{
+
+ for(const prop of ['likeness','combat'] as const)for(const side of ['left','right'] as const)for(const shape of ['fist','guard'] as const){
+  const rig=new HumanoidRig(skeletonRest(),prop);rig.restPose();applyHandShape(rig,side,shape);rig.forward();const P=(n:string)=>rig.position[rig.get(side+n)].clone();
+  const hand=P('Hand'),iP=P('IndexProximal'),mP=P('MiddleProximal'),iI=P('IndexIntermediate'),mI=P('MiddleIntermediate'),tP=P('ThumbProximal'),tD=P('ThumbDistal'),tip=tD.clone().add(tD.clone().sub(tP).multiplyScalar(.75));
+  const center=hand.clone().lerp(iP.clone().add(mP).multiplyScalar(.5),.6),tgt=iI.clone().add(mI).multiplyScalar(.5),want=tgt.clone().addScaledVector(tgt.clone().sub(center).normalize(),.012);
+  const radial=iP.clone().sub(P('LittleProximal')).normalize(),stick=tip.dot(radial)-Math.max(iP.dot(radial),iI.dot(radial));
+  assert.ok(tip.distanceTo(want)<.02,`${prop} ${side} ${shape}: thumb tip rests on the index and middle fingers: ${(tip.distanceTo(want)*1000).toFixed(0)} mm`);
+  assert.ok(stick<.005,`${prop} ${side} ${shape}: thumb doesn't stick up above the fist: ${(stick*1000).toFixed(0)} mm`);}
 });
 // JNT-001 (owner review 2026-12-29): limbs move like a human body. No knee bends backward, no
 // ankle twists off its shin or folds its laces against the calf, in any ground position, either
@@ -1982,4 +1994,10 @@ test('LOOK-015 garments cover cleanly: straps reach the shoulder, nothing shows 
  const m=outfitMaterial(p),s:any={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'void main() {\n#include <color_fragment>\n#include <roughnessmap_fragment>\n#include <normal_fragment_maps>\n#include <opaque_fragment>'};m.onBeforeCompile(s,null as never);
  assert.ok(s.fragmentShader.includes(GARMENT.trim().slice(0,60))&&s.fragmentShader.includes('anatomyHeight')&&s.vertexShader.includes('vRest=aRest'));
  assert.equal(s.uniforms.uGear.value,GEAR_CODE.singlet);
+});
+
+// BRAIN-003 (owner 2026-12-30): grapplers strike enough on their feet to defend themselves, still below every striker.
+test('BRAIN-003 pure grapplers throw a cross and a hook on their feet and strike less often than every striker',()=>{
+ const grapplers=['bjj','wrestler','chinstrap'],strikers=['boxer','undercut','muay-thai','kickboxer','classic'];
+ for(const g of grapplers){const b=STYLE_BRAINS[g];assert.ok(b.output>=.5,g+' output');const all=Object.values(b.strikes).flat().map(([s])=>s);assert.ok(all.includes('cross')&&all.some(s=>/Hook/.test(s)),g+' has no cross or hook');for(const s of strikers)assert.ok(b.output<STYLE_BRAINS[s].output,g+' strikes as often as '+s);}
 });

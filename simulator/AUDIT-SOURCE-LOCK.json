@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "d713a8fcbb19b3fe902e4b9c663b756c1f40bc33",
+  "registerBlob": "5e36666c173d7b5d6c13ef4ce9f5bc4e30232dae",
   "files": [
     {
       "path": "academy.ts",
@@ -132,7 +132,7 @@
     },
     {
       "path": "browser-test.mjs",
-      "blob": "3906b8f1f9f7ca531cb5fe9553a4509678a70df4",
+      "blob": "adfcf0b69250f42e91f4a76c7d53aabe49729209",
       "features": [
         "A10",
         "Q01",
@@ -436,7 +436,7 @@
     },
     {
       "path": "fighter-brain.ts",
-      "blob": "ad3f0ee2fc7a12542adfeef0776ed7982c97ddb2",
+      "blob": "d9e3d3c50a668a5bfbdddefb18b9dcd455d5b434",
       "features": [
         "A09",
         "A10"
@@ -572,7 +572,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "8d193ad7acee15292ab2f42a71ea6733fd51ef4d",
+      "blob": "34a2d8091e9057208ff66e398852acf1c61e6451",
       "features": [
         "A09",
         "A10",
@@ -612,7 +612,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "1fa5692b00f85a74e3c97fcbc588ffeafdd9e508",
+      "blob": "da4067156d7337c1c740e0a7084cc096e5e30760",
       "features": [
         "A03",
         "A05",
@@ -739,6 +739,27 @@
       ]
     },
     {
+      "path": "outfit-record.mjs",
+      "blob": "4b26f0a72765e33a8c582cae47e250890a5f0ee4",
+      "features": [
+        "V20"
+      ]
+    },
+    {
+      "path": "outfit-shader.ts",
+      "blob": "0e3f150c22c087e96b7fcd79579d97460c49a215",
+      "features": [
+        "V20"
+      ]
+    },
+    {
+      "path": "outfit-sheet.py",
+      "blob": "1d73dfa330fef431421818517366e30004dbd4eb",
+      "features": [
+        "V20"
+      ]
+    },
+    {
       "path": "package.json",
       "blob": "472197eeeeb89741ca43ee89f9f6cda64d2253a6",
       "features": [
@@ -814,7 +835,7 @@
     },
     {
       "path": "roster-anatomy.ts",
-      "blob": "0b08e060087759319e64bad11a381595260d23bf",
+      "blob": "82ea9468396cc984ebcfadb387ac4648776d4218",
       "features": [
         "V01",
         "V03",
@@ -872,7 +893,7 @@
     },
     {
       "path": "skeleton/drive.ts",
-      "blob": "f62ae65629f5983fbe502db3387ea941c0b5c506",
+      "blob": "87e6ec2d6452bd7dcda158e0696ea49e4c36eacf",
       "features": [
         "A10",
         "V15"
@@ -915,7 +936,7 @@
     },
     {
       "path": "skeleton/rig.ts",
-      "blob": "cfdf3212ae083a355a33aba020a7bc233d5e8d2a",
+      "blob": "cf5f3d7593b4b27875818c438d74248405bcb067",
       "features": [
         "V15"
       ]

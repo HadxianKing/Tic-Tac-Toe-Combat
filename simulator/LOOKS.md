@@ -110,3 +110,14 @@ The switch is a small pill (the white dot and the word Team) in the card's top r
 
 ## LOOK-014 Team 1 green, Team 2 red (owner 2026-12-30)
 The left column in Customize (your team, Team 1) is green and the right column (Team 2) is red. The life bars and Team switches follow, so each team has one colour everywhere. Without Teams, your bar stays red and the others green.
+
+## LOOK-015 Outfits drawn per pixel (owner 2026-12-30)
+Why it looked poor: gear was painted on the body's 13,630 corner points, so every edge followed the triangles, straps thinner than a triangle broke up, and skin showed through under the shorts shell. Now `outfit-shader.ts` holds one garment program (GARMENT) in a shared subset of GLSL and JavaScript. The shader runs it for every pixel from the rest-pose position (`aRest`), bone zones (`aZone`, `aZone2`) and kind (`aKind`: body, shorts); these are built once per source mesh and shared by every fighter. The CPU runs the same program to bake the corner colours, which tests read. Sleeves, spats, arm bands and wraps are cut by position along the limb (shoulder to elbow, elbow to wrist, hip to knee), not by bone weights. The body under the shorts takes the shorts colour so nothing shows through.
+
+Unreal port: the same outfits should become their own meshes with texture maps; until then, reproduce GARMENT as a material function on the body using the rest position stored in a UV channel, with the same thresholds.
+
+## LOOK-016 Muscle definition (owner 2026-12-30)
+A shallow height field (`anatomyHeight`, 31 shapes, a few millimetres deep) on the rest-pose body bends the light for chest, abs, obliques, serratus, shoulders, spine, lats, shoulder blades, quads and calves. Grooves sit slightly in shadow. The silhouette never changes, so nobody gets bulky. Unreal port: bake a real normal map from a sculpt instead.
+
+## LOOK-017 Materials and sharpness (owner 2026-12-30)
+Fabric is rough with a fine weave that fades with distance, gloves are shinier leather, shoe soles rubber, and skin gets soft tone variation, pores and a warm rim at its edges in place of subsurface scattering. Matches of four or fewer fighters render at up to twice the screen's pixel density; bigger crowds stay at 1.5.
