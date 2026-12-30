@@ -13,7 +13,7 @@ try{
   const {width,height,...rest}=vp;const page=await browser.newPage({viewport:{width,height},...rest});
   errors=[];page.on('pageerror',e=>errors.push(e.message));current=page;page.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource/.test(m.text()))errors.push('console: '+m.text());});
   const clock=label==='phone'?14:10;
-  await page.goto('http://127.0.0.1:4173/?diagnostics=1&clock='+clock);
+  await page.goto('http://127.0.0.1:4173/?diagnostics=1&clock='+clock+(label==='phone'?'&countdown=1':''));
   const ready=()=>page.waitForFunction(()=>window.__TTTC_STATE__?.()?.ready,{},{timeout:120000});await ready();
   const set=async(id,value)=>{await page.locator('#'+id).evaluate((e,v)=>{e.value=v;e.dispatchEvent(new Event('change'));},value);};
   if(label==='phone'){await set('gameMode','watch');await ready();await set('blueSkin','all');}
@@ -21,7 +21,9 @@ try{
   await page.waitForFunction(()=>{const s=window.__TTTC_STATE__();return s.ready&&s.metrics.remainingSeconds!==null&&s.metrics.count>=(document.querySelector('#blueSkin').value==='all'?11:4);},{},{timeout:120000});
   await set('speed','4');
   const clockText=await page.locator('#matchClock').textContent();if(clockText!=='0:'+String(clock).padStart(2,'0'))fail(label+' clock shows '+clockText);
-  await page.locator('#play').click();await page.waitForTimeout(2500);
+  if(label==='phone'){/* STAT-008: Watch starts by itself after 3, 2, 1 */await page.waitForFunction(()=>document.querySelector('#matchCount')?.dataset.step==='2',{},{timeout:30000});await page.locator('#stage').screenshot({path:out+'/phone-countdown.png'});log.push('phone-countdown');await page.waitForFunction(()=>window.__TTTC_STATE__().playing,{},{timeout:30000});const sim=await page.evaluate(()=>window.__TTTC_STATE__().metrics.ticks);facts.countdown={startedBySelf:true,ticksWhenStarted:sim};}
+  else await page.locator('#play').click();
+  await page.waitForTimeout(2500);
   await page.locator('#stage').screenshot({path:out+'/'+label+'-clock-running.png'});log.push(label+'-clock-running');
   await page.waitForFunction(()=>document.querySelector('#statsPanel')?.open,{},{timeout:240000});await page.waitForTimeout(300);
   const first=await page.evaluate(()=>({rows:document.querySelectorAll('#statsPanel .statsRow:not(.head)').length,title:document.querySelector('#statsTitle').textContent,sub:document.querySelector('#statsPanel .statsSub').textContent,playing:window.__TTTC_STATE__().playing,count:window.__TTTC_STATE__().metrics.count}));

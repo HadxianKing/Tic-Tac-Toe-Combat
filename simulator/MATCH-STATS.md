@@ -6,6 +6,7 @@ Asked by King, 2026-12-30: every match gets a 5 minute clock (the longest a matc
 
 - **Clock** at the top of the stage counting down from 5:00 (yellow in the last 30 s). It runs on match time, so it stops while paused and speeds up with the 2x / 4x speed setting.
 - **End of match**: the clock reaches 0:00, or every fighter but one (or one team) has lost all their lives. The game pauses and the stats screen opens.
+- **3, 2, 1** (STAT-008, King 2026-12-30): after every reset, mode change or new match a big 3, 2, 1, Fight! counts in on the stage and the match then starts by itself, so Watch no longer waits for the player to move. The clock starts when the count ends. Moving, a fight button or Play during the count starts at once; Pause stops it. Diagnostics pages (tests) count only with `&countdown=1`.
 - **Stats screen** (`stats-screen.ts`): title says who won (a fighter, a team, or a draw) and how the match ended. One row per fighter: place, name and style, lives remaining, knockouts (KOs), revives and how long they lasted. Sort by Place, Knockouts, Survived, Landed or Ground control. Tap a row for the details.
 - **Teams** (STAT-007, King 2026-12-30: "The status should also support teams"): with Teams ticked, a card per team sits above the fighter list, winner first: fighters still in, lives left, knockouts, revives, strikes landed / thrown, damage dealt and taken, takedowns, ground control, defenses and the team's top fighter (most knockouts, then damage). A "By team" sort groups the fighters, and each row carries its team colour. The All matches tally counts a team win for every fighter on the winning team.
 - **Details**: knockouts, finishes (last lives taken), times knocked down, revives, survived; punches, kicks, knees and elbows landed / thrown; strikes blocked; accuracy; damage dealt and taken; takedowns; ground reversals; ground control (time on top), mount or back control time, time underneath, clinch time; defenses that worked / tried; referee hits; who took the last life.
@@ -23,7 +24,7 @@ Asked by King, 2026-12-30: every match gets a 5 minute clock (the longest a matc
 
 - `match-stats.ts` (engine-free): `MatchStats` collects per-fighter numbers, `report()` builds the ranked rows, `addToTally` / `tallyRows` keep the tally and the edges. `MATCH_SECONDS = 300`.
 - `crowd.ts`: hooks in `knockDown`, the get-up, `startGround` / mat return, the strike contact loop, `finishDefense` and once per tick (strikes started, ground top/bottom, clinch, eliminations). `matchStats()` returns the report.
-- `main.ts`: every match is created with `duration: 300` (diagnostics only: `?diagnostics&clock=N`); `matchEnd()` pauses and opens the stats screen once per match; Play after a finished match loads the next.
+- `main.ts`: `matchCountIn()` runs the 3, 2, 1 after each load; every match is created with `duration: 300` (diagnostics only: `?diagnostics&clock=N`); `matchEnd()` pauses and opens the stats screen once per match; Play after a finished match loads the next.
 - Unreal port: `match-stats.ts` has no engine dependencies and maps one to one to a C++ struct per fighter plus the same ranking and tally functions.
 
 ## Checks

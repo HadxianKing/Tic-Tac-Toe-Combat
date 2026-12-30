@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "b850f389772a6d56c877d8bae5dd808127d2d6e9",
+  "registerBlob": "9f84330e1c706cf32376538c5934cb6244f16c7d",
   "files": [
     {
       "path": "academy.ts",
@@ -606,7 +606,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "e7a731af48da8034e83fd55444700db37a927a04",
+      "blob": "c692000ee78580245fb74d195af4cb7e2a4bde67",
       "features": [
         "A03",
         "A05",
@@ -931,14 +931,14 @@
     },
     {
       "path": "stats-record.mjs",
-      "blob": "967c7cb48da652bc5b89cf2c41fd9c46d5df3324",
+      "blob": "c473a1bc55482622f19c930d092a34322f1c1b81",
       "features": [
         "M11"
       ]
     },
     {
       "path": "stats-screen.ts",
-      "blob": "7b317435db6fc214992bc8a7f012b1ccbf83e498",
+      "blob": "61b77256ac67c676ca901348d69734e5b52d7b77",
       "features": [
         "M11"
       ]

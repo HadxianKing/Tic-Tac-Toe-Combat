@@ -4,6 +4,8 @@
 import {clock,addToTally,emptyTally,tallyRows,teamRows,type MatchReport,type StatRow,type Tally} from './match-stats';
 const TALLY_KEY='tttc-match-tally-v1',AUTO_KEY='tttc-match-autorun',AUTO_SECONDS=10;
 const CSS=`#matchClock{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;font:700 20px/1 system-ui,sans-serif;color:#fff;background:#0b141dcc;border:1px solid #61758a;border-radius:10px;padding:5px 11px;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+#matchCount{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;pointer-events:none;font:800 min(28vw,150px)/1 system-ui,sans-serif;color:#fff;text-shadow:0 4px 18px #000c}
+#matchCount.go{color:#79e5a1;font-size:min(16vw,90px)}
 #matchClock.low{color:#ffd16a;border-color:#ffd16a}
 #statsPanel{color:#eaf0f5;background:#141e29;border:1px solid #61758a;border-radius:14px;width:min(96vw,760px);max-width:96vw;max-height:92dvh;padding:0;overflow:auto;overscroll-behavior:contain}
 #statsPanel::backdrop{background:#000b}
@@ -47,6 +49,8 @@ function saveTally(t:Tally){try{localStorage.setItem(TALLY_KEY,JSON.stringify(t)
 export function createStatsScreen(view:HTMLElement,opts:StatsScreenOptions){
  if(!document.getElementById('statsScreenCss')){const s=el('style',{id:'statsScreenCss'});s.textContent=CSS;document.head.append(s);}
  const clockEl=el('div',{id:'matchClock',role:'timer','aria-label':'Match clock'},'5:00');view.append(clockEl);
+ const countEl=el('div',{id:'matchCount',role:'status','aria-live':'assertive'});countEl.hidden=true;view.append(countEl);let countTimer=0;
+ const stopCount=()=>{if(countTimer)clearTimeout(countTimer);countTimer=0;countEl.hidden=true;countEl.textContent='';delete countEl.dataset.step;};
  const panel=el('dialog',{id:'statsPanel','aria-labelledby':'statsTitle'}) as HTMLDialogElement;document.body.append(panel);
  let tally=loadTally(),report:MatchReport|null=null,names:string[]=[],sort:Sort='place',tab:'match'|'tally'='match',open=new Set<number>(),timer=0,left=0;
  let auto=false;try{auto=localStorage.getItem(AUTO_KEY)==='1';}catch{}
@@ -83,6 +87,10 @@ export function createStatsScreen(view:HTMLElement,opts:StatsScreenOptions){
   /** Shows the end of a match; names are the fighters by index. Adds a finished match to the tally once. */
   show(r:MatchReport,fighterNames:string[],matchId:string){opts.trace?.('panel-show',{end:r.end,auto});report=r;names=fighterNames;open=new Set();sort='place';tab='match';if(r.end!=='running'){tally=addToTally(tally,r,matchId);saveTally(tally);}render();if(!panel.open)panel.showModal();opts.trace?.('panel-open',{open:panel.open});if(auto&&r.end!=='running')countdown();},
   close(){stopCountdown();if(panel.open)panel.close();},
+  /** STAT-008 (owner 2026-12-30): 3, 2, 1 before every match, then the match starts by itself. */
+  countIn(go:()=>void){stopCount();const steps=['3','2','1','Fight!'];let k=0;const show=()=>{countEl.hidden=false;countEl.textContent=steps[k];countEl.dataset.step=steps[k];countEl.classList.toggle('go',k===steps.length-1);opts.trace?.('count',{step:steps[k]});countTimer=window.setTimeout(()=>{k++;if(k<steps.length-1)show();else if(k===steps.length-1){show();go();}else stopCount();},k===steps.length-1?700:1000);};show();},
+  cancelCount(){if(countTimer&&countEl.dataset.step!=='Fight!')stopCount();},
+  get counting(){return !!countTimer&&countEl.dataset.step!=='Fight!';},
   get open(){return panel.open;},
   get auto(){return auto;},
   tally:()=>tally,
