@@ -79,7 +79,9 @@ uniform float uGear,uWrapOn,uShoeOn;uniform vec3 uShorts,uKit,uTrim,uAccent,uSpa
 varying vec4 vRest;varying vec4 vZone;varying vec4 vZone2;varying vec3 vKind;varying vec3 vBase;
 float gCloth,gLeather,gRubber,gMuscle;
 float along(vec3 q,vec3 a,vec3 b){vec3 d=b-a;return dot(q-a,d)/dot(d,d);}
-float sm(float a,float b,float v){float f=fwidth(v);return smoothstep(a-f,b+f,v);}
+float gAA;
+// Edges widen by one pixel's worth of body height, worked out once per pixel, so they stay smooth far away.
+float sm(float a,float b,float v){return smoothstep(a-gAA,b+gAA,v);}
 #define scl(a,k) ((a)*(k))
 float hash3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float vnoise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -89,42 +91,44 @@ float vnoise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
 // LOOK-016 (owner 2026-12-30): realistic athletic definition drawn as a shallow height field on the
 // rest-pose body: chest, abs, obliques, shoulders, back, quads and calves. Millimetre depths, so the
 // silhouette never changes and nothing gets bulky; the light picks out the shapes.
-const int MUSCLES=31;
-const vec4 MUSCLE[62]=vec4[](
- vec4(0.075,1.36,0.15,0.00448),vec4(0.055,0.035,0.03,0.),
- vec4(0.075,1.315,0.15,-0.00252),vec4(0.06,0.006,0.04,0.),
- vec4(0,1.36,0.14,-0.00196),vec4(0.007,0.05,0.05,0.),
- vec4(0,1.18,0.15,-0.0021),vec4(0.005,0.12,0.05,0.),
- vec4(0.04,1.275,0.145,-0.00154),vec4(0.04,0.0045,0.04,0.),
- vec4(0.04,1.22,0.145,-0.00154),vec4(0.04,0.0045,0.04,0.),
- vec4(0.04,1.165,0.145,-0.0014),vec4(0.04,0.0045,0.04,0.),
- vec4(0.035,1.247,0.145,0.00154),vec4(0.028,0.022,0.03,0.),
- vec4(0.035,1.192,0.145,0.00154),vec4(0.028,0.022,0.03,0.),
- vec4(0.035,1.137,0.145,0.0014),vec4(0.028,0.022,0.03,0.),
- vec4(0.035,1.09,0.145,0.00112),vec4(0.028,0.02,0.03,0.),
- vec4(0.075,1.18,0.13,-0.00154),vec4(0.006,0.11,0.05,0.),
- vec4(0.115,1.17,0.09,0.00196),vec4(0.03,0.07,0.05,0.),
- vec4(0.13,1.3,0.08,0.00098),vec4(0.012,0.008,0.03,0.),
- vec4(0.132,1.27,0.08,0.00098),vec4(0.012,0.008,0.03,0.),
- vec4(0.134,1.24,0.08,0.00084),vec4(0.012,0.008,0.03,0.),
- vec4(0.18,1.42,0.02,0.00252),vec4(0.05,0.05,0.06,0.),
- vec4(0.14,1.4,0.1,-0.00154),vec4(0.008,0.04,0.04,0.),
- vec4(0,1.2,-0.07,-0.0028),vec4(0.008,0.22,0.04,0.),
- vec4(0.028,1.15,-0.065,0.00252),vec4(0.018,0.12,0.03,0.),
- vec4(0.11,1.27,-0.06,0.00224),vec4(0.05,0.1,0.04,0.),
- vec4(0.09,1.4,-0.07,0.00196),vec4(0.045,0.035,0.03,0.),
- vec4(0.08,1.355,-0.07,-0.00126),vec4(0.05,0.006,0.03,0.),
- vec4(0.05,1.43,-0.07,0.0014),vec4(0.04,0.05,0.03,0.),
- vec4(0.185,0.7,0.06,0.00252),vec4(0.03,0.12,0.05,0.),
- vec4(0.135,0.72,0.11,0.00196),vec4(0.025,0.12,0.03,0.),
- vec4(0.123,0.57,0.07,0.00308),vec4(0.025,0.04,0.04,0.),
- vec4(0.165,0.72,0.1,-0.0014),vec4(0.005,0.12,0.04,0.),
- vec4(0.135,0.7,-0.04,0.00154),vec4(0.04,0.12,0.03,0.),
- vec4(0.14,0.38,-0.04,0.00364),vec4(0.025,0.06,0.03,0.),
- vec4(0.18,0.39,-0.035,0.00252),vec4(0.025,0.055,0.03,0.));
-float anatomyHeight(vec3 p){vec3 q=vec3(abs(p.x),p.y,p.z);float h=0.;
- for(int i=0;i<MUSCLES;i++){vec4 c=MUSCLE[2*i],r=MUSCLE[2*i+1];vec3 d=(q-c.xyz)/r.xyz;float e=dot(d,d);if(e<6.)h+=c.w*exp(-e);}
- return h;}
+const vec4 MUSCLE[64]=vec4[](
+ vec4(0.075,1.36,0.15,0.00448),vec4(0.055,0.035,0.03,0),
+ vec4(0.075,1.315,0.15,-0.00252),vec4(0.06,0.006,0.04,0),
+ vec4(0,1.36,0.14,-0.00196),vec4(0.007,0.05,0.05,0),
+ vec4(0,1.18,0.15,-0.0021),vec4(0.005,0.12,0.05,0),
+ vec4(0.04,1.275,0.145,-0.00154),vec4(0.04,0.0045,0.04,0),
+ vec4(0.04,1.22,0.145,-0.00154),vec4(0.04,0.0045,0.04,0),
+ vec4(0.04,1.165,0.145,-0.0014),vec4(0.04,0.0045,0.04,0),
+ vec4(0.035,1.247,0.145,0.00154),vec4(0.028,0.022,0.03,0),
+ vec4(0.035,1.192,0.145,0.00154),vec4(0.028,0.022,0.03,0),
+ vec4(0.035,1.137,0.145,0.0014),vec4(0.028,0.022,0.03,0),
+ vec4(0.035,1.09,0.145,0.00112),vec4(0.028,0.02,0.03,0),
+ vec4(0.075,1.18,0.13,-0.00154),vec4(0.006,0.11,0.05,0),
+ vec4(0.115,1.17,0.09,0.00196),vec4(0.03,0.07,0.05,0),
+ vec4(0.13,1.3,0.08,0.00098),vec4(0.012,0.008,0.03,0),
+ vec4(0.132,1.27,0.08,0.00098),vec4(0.012,0.008,0.03,0),
+ vec4(0.134,1.24,0.08,0.00084),vec4(0.012,0.008,0.03,0),
+ vec4(0.18,1.42,0.02,0.00252),vec4(0.05,0.05,0.06,0),
+ vec4(0.14,1.4,0.1,-0.00154),vec4(0.008,0.04,0.04,0),
+ vec4(0.18,1.42,0.02,0.00252),vec4(0.05,0.05,0.06,0),
+ vec4(0,1.2,-0.07,-0.0028),vec4(0.008,0.22,0.04,0),
+ vec4(0.028,1.15,-0.065,0.00252),vec4(0.018,0.12,0.03,0),
+ vec4(0.11,1.27,-0.06,0.00224),vec4(0.05,0.1,0.04,0),
+ vec4(0.09,1.4,-0.07,0.00196),vec4(0.045,0.035,0.03,0),
+ vec4(0.08,1.355,-0.07,-0.00126),vec4(0.05,0.006,0.03,0),
+ vec4(0.05,1.43,-0.07,0.0014),vec4(0.04,0.05,0.03,0),
+ vec4(0.185,0.7,0.06,0.00252),vec4(0.03,0.12,0.05,0),
+ vec4(0.135,0.72,0.11,0.00196),vec4(0.025,0.12,0.03,0),
+ vec4(0.123,0.57,0.07,0.00308),vec4(0.025,0.04,0.04,0),
+ vec4(0.165,0.72,0.1,-0.0014),vec4(0.005,0.12,0.04,0),
+ vec4(0.135,0.7,-0.04,0.00154),vec4(0.04,0.12,0.03,0),
+ vec4(0.14,0.38,-0.04,0.00364),vec4(0.025,0.06,0.03,0),
+ vec4(0.18,0.39,-0.035,0.00252),vec4(0.025,0.055,0.03,0));
+float muscleSum(vec3 q,int a,int b){float h=0.;for(int i=a;i<b;i++){vec4 c=MUSCLE[2*i],r=MUSCLE[2*i+1];vec3 d=(q-c.xyz)/r.xyz;float e=dot(d,d);if(e<6.)h+=c.w*exp(-e);}return h;}
+// Only the shapes on the pixel's side of the body are summed: front torso, back torso or legs.
+float anatomyHeight(vec3 p){vec3 q=vec3(abs(p.x),p.y,p.z);
+ if(q.y<.95)return muscleSum(q,25,32);
+ return q.z>.0?muscleSum(q,0,18):muscleSum(q,18,25);}
 float detailHeight(){
  // Fine fabric weave and soft skin texture, faded out once a pixel is wider than the pattern.
  // Only the noise a pixel needs is worked out, and the muscle height comes from outfitColor.
@@ -143,7 +147,7 @@ vec3 outfitNormal(vec3 n,float faceDirection){
  return normalize(abs(det)*n-grad);
 }
 vec3 outfitColor(){
- vec3 c=vBase;float x=vRest.x,y=vRest.y,z=vRest.z,ax=abs(x),nx=vRest.w;
+ vec3 c=vBase;float x=vRest.x,y=vRest.y,z=vRest.z,ax=abs(x),nx=vRest.w;gAA=fwidth(y);
  float w1=vZone.x,w2=vZone.y,w5=vZone.z,w6=vZone.w,w7=vZone2.x,w4=vZone2.y,hand=vZone2.z,w3=vZone2.w;
  float kb=vKind.x,ks=vKind.y,kd=vKind.z;float cloth=0.,leather=0.,rubber=0.;
  vec3 q=vec3(ax,y,z);float ta=along(q,${v3(JOINTS.S)},${v3(JOINTS.E)}),tf=along(q,${v3(JOINTS.E)},${v3(JOINTS.W)}),tl=along(q,${v3(JOINTS.H)},${v3(JOINTS.K)});
@@ -153,9 +157,11 @@ vec3 outfitColor(){
  // Woven fabric reads slightly darker in its grooves; skin gets soft tone variation.
  float weave=sin((p.x+p.z)*2100.)*sin(p.y*2100.)*.5+.5;
  c*=1.-.07*cloth*fade*(1.-weave);
- if(cloth+leather<.99)c*=1.+(1.-cloth-leather)*(vnoise(p*38.)-.5)*.09;
+ if(cloth+leather<.99)c*=1.+(1.-cloth-leather)*(sin(p.x*41.+p.z*23.)*sin(p.y*37.+p.x*19.))*.045;
  // Grooves between muscles sit slightly in shadow.
- gMuscle=0.;if(kb>.01&&y>.25&&y<1.5){gMuscle=anatomyHeight(p)*kb;float m=gMuscle;c*=1.-clamp(-m/.002,0.,1.)*.22*(1.-.5*cloth)+clamp(m/.003,0.,1.)*.03;}
+ gMuscle=0.;float px=fwidth(y);
+ // Muscle shapes are millimetres deep, so they are skipped once a pixel covers more than about 8 mm.
+ if(kb>.01&&y>.25&&y<1.5&&px<.008){gMuscle=anatomyHeight(p)*kb*(1.-smoothstep(.004,.008,px));float m=gMuscle;c*=1.-clamp(-m/.002,0.,1.)*.22*(1.-.5*cloth)+clamp(m/.003,0.,1.)*.03;}
  return c;
 }
 `;
@@ -164,7 +170,7 @@ export type OutfitAttributes={rest:T.BufferAttribute,zone:T.BufferAttribute,zone
 export function outfitMaterial(p:OutfitParams){
  const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.83,metalness:0});
  const u={uGear:{value:p.gear},uWrapOn:{value:p.wraps?1:0},uShoeOn:{value:p.shoes?1:0},uShorts:{value:p.shorts.clone()},uKit:{value:p.kit.clone()},uTrim:{value:p.trim.clone()},uAccent:{value:p.accent.clone()},uSpats:{value:p.spats.clone()},uGlove:{value:p.glove.clone()},uWraps:{value:(p.wraps??new T.Color()).clone()},uShoes:{value:(p.shoes??new T.Color()).clone()},uSole:{value:p.sole.clone()}};
- m.userData.outfit=u;m.customProgramCacheKey=()=>'tttc-outfit-v2';
+ m.userData.outfit=u;m.customProgramCacheKey=()=>'tttc-outfit-v3';
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,u);
   s.vertexShader='attribute vec4 aRest;attribute vec4 aZone;attribute vec4 aZone2;attribute vec3 aKind;attribute vec3 aBase;varying vec4 vRest;varying vec4 vZone;varying vec4 vZone2;varying vec3 vKind;varying vec3 vBase;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRest=aRest;vZone=aZone;vZone2=aZone2;vKind=aKind;vBase=aBase;');
