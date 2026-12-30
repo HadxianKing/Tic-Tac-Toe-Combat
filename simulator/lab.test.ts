@@ -1455,9 +1455,11 @@ test('GRD-001 every ground strike lands on the target at its peak, top and botto
    const top=who==='top'?grapplePose(base,A,F,stage,true,'cannon',1,hand,P[1],0,adv,side,elbow):P[0],bot=who==='bottom'?grapplePose(base,A,F,stage,false,'cannon',1,hand,P[0],0,adv,side,elbow):P[1];
    const h=adv==='knee-on-belly'&&who==='bottom'?(side===1?'right':'left'):hand?'right':'left';
    settlePair(top,bot,F,who==='top'?[h+'Arm']:[],who==='bottom'?[h+'Arm']:[]);
-   const me:any=who==='top'?top:bot,op:any=who==='top'?bot:top,part=adv==='knee-on-belly'&&who==='bottom'?'abdomen':who==='top'&&(stage===0||stage===1)?'chest':'head';
+   const me:any=who==='top'?top:bot,op:any=who==='top'?bot:top,part=adv==='knee-on-belly'&&who==='bottom'?'abdomen':!elbow&&who==='top'&&(stage===0||stage===1)?'chest':'head';
    const at=elbow?end(me,h+'Forearm',-.13):me[h+'Glove'].p,shoulder=end(me,h+'UpperArm',-.21),contact=strikeContact(op,part as any,shoulder,.05),gap=at.distanceTo(contact);
    const allow=who==='top'?.08:elbow?.10:.16;/* underneath he is lying or pinned, so a little short of a full reach is allowed */
+   // ELB-HOOK-001: an elbow lands with the arm folded (90 degrees or tighter) and the point of the elbow leading, not the fist.
+   if(elbow){const E=end(me,h+'UpperArm',.175),S0=end(me,h+'UpperArm',-.175),fist=me[h+'Glove'].p,bend=Math.acos(S0.clone().sub(E).normalize().dot(fist.clone().sub(E).normalize()))*180/Math.PI;if(bend>100)bad.push(`${stage}/${adv}/${side}/${who}/${hand?'rear':'lead'} elbow arm too open: ${bend.toFixed(0)} degrees`);if(fist.distanceTo(contact)<E.distanceTo(contact))bad.push(`${stage}/${adv}/${side}/${who}/${hand?'rear':'lead'} elbow lands fist first`);}
    if(gap>allow)bad.push(`${stage}/${adv}/${side}/${who}/${hand?'rear':'lead'}${elbow?' elbow':''} ends ${(gap*100).toFixed(0)} cm off the ${part}`);}
   assert.deepEqual(bad,[]);
  }finally{l.dispose();}

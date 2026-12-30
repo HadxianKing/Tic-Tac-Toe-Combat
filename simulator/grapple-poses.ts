@@ -76,6 +76,12 @@ export function grapplePose(base:BodyPose,anchor:T.Vector3,forward:T.Vector3,sta
  }
  // GRP-015: a mounted elbow bends the top fighter down from the hips toward the face.
  if(elbow&&top&&strike>0&&stage===4){const q=new T.Quaternion().setFromAxisAngle(pitchAxis,.66*Math.min(1,strike)),pv=p.pelvis.p.clone();for(const n of Object.keys(p))if(!/Thigh|Shin|Foot|pelvis/i.test(n)){p[n].p.sub(pv).applyQuaternion(q).add(pv);p[n].q.premultiply(q);}}
+ // ELB-HOOK-001: the shoulders turn into an elbow. They wind back a little as the elbow lifts, then
+ // turn through toward the target as it lands (about 17 degrees each way of the start).
+ if(elbow&&strike>0&&target&&c){const hs=hand===1?'right':'left',t=Math.min(1,strike),pv=p.pelvis.p.clone(),sh=p[hs+'UpperArm'].p.clone(),C=strikeContact(target,strikePart(),sh,.045);
+  const turn=(ang:number)=>new T.Quaternion().setFromAxisAngle(U,ang),toward=[1,-1].map(sg=>sh.clone().sub(pv).applyQuaternion(turn(sg*.3)).add(pv).distanceTo(C)),sg=toward[0]<toward[1]?1:-1;
+  const ang=sg*(t<.45?-.15*(t/.45):-.15+.45*((t-.45)/.55));const q=turn(ang);
+  for(const n of Object.keys(p))if(!/Thigh|Shin|Foot|pelvis/i.test(n)){p[n].p.sub(pv).applyQuaternion(q).add(pv);p[n].q.premultiply(q);}}
  // GRD-001 (owner review 2026-12-30): a ground strike that can't reach leans the striker's upper
  // body in from the hips, up to about 35 degrees on top and 20 underneath, so the fist or elbow lands.
  if(strike>0&&target&&c){const hs=hand===1?'right':'left',L=RIG_LENGTHS[engine],ua=p[hs+'UpperArm'],fa=p[hs+'Forearm'];
@@ -88,7 +94,7 @@ export function grapplePose(base:BodyPose,anchor:T.Vector3,forward:T.Vector3,sta
   if(need>0){const pv=p.pelvis.p.clone(),v=sh.clone().sub(pv),want=contact.clone().sub(pv),ax=new T.Vector3().crossVectors(v,want);
    if(ax.lengthSq()>1e-8){ax.normalize();const full=v.angleTo(want),ang=Math.min(full,need/Math.max(.2,v.length()),top?.62:elbow&&!kneeBelly?.45/* GND-DMG-001: from underneath an elbow is a short crunch up into the top fighter (pinned under knee on belly there is no room, so that position keeps punches) */:kneeBelly?0:stage===4?.24:.35)/* pinned under knee on belly he can't sit up; under mount only a little */*Math.min(1,strike);const q=new T.Quaternion().setFromAxisAngle(ax,ang);
     for(const n of Object.keys(p))if(!/Thigh|Shin|Foot|pelvis/i.test(n)){p[n].p.sub(pv).applyQuaternion(q).add(pv);p[n].q.premultiply(q);}}}}
- function strikePart():'head'|'chest'|'abdomen'{return kneeBelly&&!top?'abdomen':stage===0&&top||stage===1&&top?'chest':'head';}/* turtle: the top fighter punches the ribs, his arm can't reach round to the tucked head */
+ function strikePart():'head'|'chest'|'abdomen'{return kneeBelly&&!top?'abdomen':!elbow&&(stage===0&&top||stage===1&&top)?'chest':'head';}/* ELB-HOOK-001: elbows go to the face *//* turtle: the top fighter punches the ribs, his arm can't reach round to the tucked head */
  for(let j=0;j<2;j++){
   const s=j===0?'left':'right',sign=j===0?-1:1;
   const [a,b,e,th,sh,ft]=c?['UpperArm','Forearm','Glove','Thigh','Shin','Foot'].map(n=>s+n):[' upper arm',' forearm',' hand',' thigh',' shin',' foot'].map(n=>s+n);
@@ -116,16 +122,19 @@ export function grapplePose(base:BodyPose,anchor:T.Vector3,forward:T.Vector3,sta
   // GRP-016: a strike lands on the surface of the head or chest, not at its centre inside it.
   const landing=(at:T.Vector3,r:number)=>at.clone().add(shoulder.clone().sub(at).normalize().multiplyScalar(r));
   let goal=kneeBelly&&top?(j===kb?W(...KBP.stomachHand):W(...KBP.readyHand)):HG?(top?(j===tj?W(...HGP.topUnderhook):W(...HGP.topPost)):(j===tj?W(...HGP.botFrame):W(...HGP.botUnderhook))):stage===4?top?point(.42,.45,sign*.28):fp(MBP.shield[0],MBP.shield[1],sign*MBP.shield[2])/* owner 2026-12-29: a two-glove high guard under knee on belly too *//* each glove on its own side of the face (owner review 2026-12-29: one hand crossed the face) *//* GRP-022: under mount the hands come up as a shield in front of the face */:stage===5?top?point(.14,.55,sign*.07):point(.22,.60,sign*.11):top?(stage===2?point(OKP.hand[0],OKP.hand[1],sign*OKP.hand[2]):point(stage===0?.17:stage>=2?.18:.13,stage===0?.40:stage===1?.55:.98,sign*(stage>=2?.05:.18))):stage===1?point(.43+(crawlPhase?Math.sin(crawlPhase+j*Math.PI)*.13:0),.10,sign*.26):stage===0?point(.06,.46,sign*.24):stage===3?point(.24,1.0,sign*.11):point(.22,.72,sign*.10);
-  if(strike>0&&j===hand)goal.lerp(target?strikeContact(target,strikePart(),shoulder,.055):top?point(.45,stage===0?.42:stage===1?.59:stage===2?.95:1.42,0):point(-.24,stage===0?.57:.95,0),strike);if(strike>0&&j===hand&&top)goal.y+=Math.sin(Math.PI*strike)*.20;if(strike>0&&j===hand&&target&&!elbow)goal.addScaledVector(Rl,sign*Math.sin(Math.PI*Math.min(1,strike))*.14);/* GRD-002: punches travel a hooking arc out and round, then land on the target */
+  if(strike>0&&j===hand&&!(elbow&&target))goal.lerp(target?strikeContact(target,strikePart(),shoulder,.055):top?point(.45,stage===0?.42:stage===1?.59:stage===2?.95:1.42,0):point(-.24,stage===0?.57:.95,0),strike);if(strike>0&&j===hand&&top&&!elbow)goal.y+=Math.sin(Math.PI*strike)*.20;if(strike>0&&j===hand&&target&&!elbow)goal.addScaledVector(Rl,sign*Math.sin(Math.PI*Math.min(1,strike))*.14);/* GRD-002: punches travel a hooking arc out and round, then land on the target */
   let armHint=stage===4&&!top&&!(strike>0&&j===hand)?F.clone().negate().addScaledVector(U,.35).addScaledVector(Rl,sign*.3):Rl.clone().multiplyScalar(sign).addScaledVector(U,-.3);
-  // GRP-015: a mounted elbow folds the fist back by the head and drives the elbow down at the face.
-  /* GND-DMG-001 (owner 2026-12-30): elbows are the second row in every ground position, from on top or underneath; from underneath the elbow drives at the spot that position's strikes land on */if(elbow&&strike>0&&j===hand&&target){const face=top?target.head.p.clone().addScaledVector(U,.13):strikeContact(target,strikePart(),shoulder,.05),reach=face.clone().sub(shoulder),drive=shoulder.clone().add(reach.setLength(Math.min(.345,reach.length()))),fist=drive.clone().add(shoulder.clone().sub(drive).normalize().multiplyScalar(.22)).addScaledVector(U,.10).addScaledVector(Rl,sign*.06),w=Math.min(1,strike*1.3);goal.lerp(fist,w);armHint=drive.clone().sub(shoulder).normalize().lerp(armHint,1-w).normalize();}/* GRP-014: ground strikes arc over the body, not through it */
-  // BOT-ELB-001 (owner review 2026-12-30): from underneath the elbow itself lands. The upper arm points
-  // straight at the spot, the elbow ends on it when it is within an upper arm's reach (after the crunch
-  // up), and the forearm folds back past the ear, so the elbow, not the fist, makes the contact.
-  if(elbow&&!top&&strike>0&&j===hand&&target){const c=strikeContact(target,strikePart(),shoulder,.045),dir=c.clone().sub(shoulder),d=dir.length();dir.normalize();
-   const w=Math.min(1,strike*1.3),E=shoulder.clone().addScaledVector(dir,Math.min(d,l[0]-.005)),back=shoulder.clone().sub(E).normalize().multiplyScalar(.8).addScaledVector(Rl,sign*.35).addScaledVector(U,.25).normalize(),fist=E.clone().addScaledVector(back,l[1]-.01);
-   goal.lerp(fist,w);armHint=dir.clone().lerp(armHint,1-w).normalize();}
+  // ELB-HOOK-001 (owner review 2026-12-30, reference photos): every ground elbow is thrown like a hook.
+  // The elbow lifts out and up (chamber), then turns round and in with the shoulders, and the point of
+  // the elbow lands on the face with the arm folded about 90 degrees or tighter and the forearm running
+  // across the chest. The fist never reaches out first, so the arm is never straight.
+  if(elbow&&strike>0&&j===hand&&target){const t=Math.min(1,strike),out=Rl.clone().multiplyScalar(sign),across=out.clone().negate(),C=strikeContact(target,strikePart(),shoulder,.045),dir=C.clone().sub(shoulder),d=dir.length();dir.normalize();
+   const L0=l[0]-.005,L1=l[1]-.01,Ech=shoulder.clone().addScaledVector(out.clone().multiplyScalar(.75).addScaledVector(U,.55).addScaledVector(dir,.25).normalize(),L0),Eland=shoulder.clone().addScaledVector(dir,Math.min(d,L0));
+   const fore=(E:T.Vector3,k:number)=>E.clone().addScaledVector(across.clone().multiplyScalar(.55+.25*k).addScaledVector(shoulder.clone().sub(E).normalize(),.6-.05*k).addScaledVector(U,.15).normalize(),L1);
+   let E:T.Vector3,fist:T.Vector3;const rest=goal.clone();
+   if(t<.45){const u=t/.45;E=shoulder.clone().addScaledVector(Ech.clone().sub(shoulder).normalize(),L0);fist=rest.clone().lerp(fore(Ech,0),u);}
+   else{const u=(t-.45)/.55,ease=u*u*(3-2*u);E=shoulder.clone().addScaledVector(Ech.clone().sub(shoulder).normalize().lerp(Eland.clone().sub(shoulder).normalize(),ease).normalize(),Math.min(L0,Ech.distanceTo(shoulder)*(1-ease)+Eland.distanceTo(shoulder)*ease));fist=fore(E,ease);}
+   goal.copy(fist);armHint=E.clone().sub(shoulder.clone().lerp(fist,.5)).normalize();}
   limb(a,b,e,shoulder,goal,l[0],l[1],armHint);
  }
  for(const v of Object.values(p))v.p.y=Math.max(.05,v.p.y);

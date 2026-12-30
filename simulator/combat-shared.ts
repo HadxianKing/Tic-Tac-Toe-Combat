@@ -292,7 +292,10 @@ export function armStrikeTrajectory(strike:string,j:number,w:number,progress:num
           const phase=T.MathUtils.clamp(progress,0,1),arc=(.5-phase)*.52;
           const sweep=apex.clone().addScaledVector(lateral,sign*arc);sweep.y=apex.y;
           const direction=sweep.sub(shoulder).normalize();elbow.lerp(shoulder.clone().addScaledVector(direction,.35),w);elbow.sub(shoulder).setLength(.35).add(shoulder);
-          const folded=shoulder.clone().sub(elbow).addScaledVector(lateral,-sign*.18).add(new T.Vector3(0,.015,0)).normalize();
+          // ELB-HOOK-002 (owner review 2026-12-30): the forearm folds across the chest at about 45 degrees,
+          // the fist toward the opposite shoulder, so the arm lands bent about 70 degrees with the point of
+          // the elbow leading (it folded straight back along the upper arm, which read as a straight arm).
+          const folded=shoulder.clone().sub(elbow).normalize().multiplyScalar(.6).addScaledVector(lateral,-sign*.8).add(new T.Vector3(0,.05,0)).normalize();
           end.copy(elbow).addScaledVector(folded,.31);
           // Limit the folded wrist to the anatomical audit floor; do not collapse it into the shoulder.
           const reachToWrist=end.clone().sub(shoulder);if(reachToWrist.length()<.145){end.copy(shoulder).add(reachToWrist.lengthSq()>1e-8?reachToWrist.setLength(.145):up.clone().multiplyScalar(-.145));elbow=solve2BoneIK(shoulder,end,.35,.31,elbow.clone().sub(shoulder));}
