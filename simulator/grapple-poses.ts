@@ -64,6 +64,7 @@ export function grapplePose(base:BodyPose,anchor:T.Vector3,forward:T.Vector3,sta
  const pitch=HG?(top?HGP.topPitch:HGP.botPitch):kneeBelly&&top?KBP.pitch:top?[.85,.78,.40,.08,.36,-.12][stage]:[-1.36,1.30,.22,.04,-1.48,-.28][stage];
  const localF=kneeBelly&&top?R.clone().multiplyScalar(-side).addScaledVector(F,KBP.faceHead).normalize():((stage===0||stage===4)&&!top)?F.clone().negate():F;
  const oldF=new T.Vector3(c?1:0,0,c?0:1).applyQuaternion(base.pelvis.q).setY(0).normalize();
+ const leadLeft=base.leftFoot&&base.rightFoot?base.leftFoot.p.clone().sub(base.rightFoot.p).dot(oldF)>=0:true;
  // The body's own side axis: a fighter turned to face back along F has its
  // left and right on the opposite world sides (GRP-001).
  const Rl=new T.Vector3(-localF.z,0,localF.x),mirror=kneeBelly&&top?1:Math.sign(Rl.dot(R))||1,pitchAxis=new T.Vector3().crossVectors(U,localF).normalize();
@@ -118,7 +119,10 @@ export function grapplePose(base:BodyPose,anchor:T.Vector3,forward:T.Vector3,sta
   // ceiling, each foot lying along its shin with the toes pointing back.
   if(HG&&top){const knee=new T.Vector3(0,-l[2]/2,0).applyQuaternion(p[th].q).add(p[th].p),toe=p[ft].p.clone().sub(knee).setY(0);if(toe.lengthSq()>1e-6){toe.normalize();p[ft].q.premultiply(new T.Quaternion().setFromUnitVectors(localF,toe)).premultiply(new T.Quaternion().setFromAxisAngle(toe,Math.PI));}}
   if(kneeBelly&&top){const pk=new T.Vector3(0,-l[2]/2,0).applyQuaternion(p[th].q).add(p[th].p),toe=j===kb?bellyDir!.clone().setY(0).normalize():pk.sub(legStart).setY(0).normalize()/* owner 2026-12-29: posted foot flat, toes the way the knee points */;p[ft].q.premultiply(new T.Quaternion().setFromUnitVectors(localF,toe));if(j===kb)p[ft].q.premultiply(new T.Quaternion().setFromAxisAngle(toe,Math.PI));/* owner 2026-12-29: belly-side foot laces down */}
-  const shoulder=p[a].p.clone().add(p[a].p.clone().sub(p[b].p).normalize().multiplyScalar(l[0]/2));
+  // GUARD-001: the ground arms hang from where the standing guard's arm line pointed. The stance guard
+  // now re-solves the arms, so that point is kept in the chest's own frame: lead and rear side as the
+  // vendor idle guard put it, measured to within 5 mm across both engines and stances.
+  const leadArm=a.startsWith('left')===leadLeft,shoulder=p.chest.p.clone().add(new T.Vector3(leadArm?-.045:-.048,leadArm?-.053:-.100,(a.startsWith('left')?-1:1)*(leadArm?.251:.207)).applyQuaternion(p.chest.q));
   // GRP-016: a strike lands on the surface of the head or chest, not at its centre inside it.
   const landing=(at:T.Vector3,r:number)=>at.clone().add(shoulder.clone().sub(at).normalize().multiplyScalar(r));
   let goal=kneeBelly&&top?(j===kb?W(...KBP.stomachHand):W(...KBP.readyHand)):HG?(top?(j===tj?W(...HGP.topUnderhook):W(...HGP.topPost)):(j===tj?W(...HGP.botFrame):W(...HGP.botUnderhook))):stage===4?top?point(.42,.45,sign*.28):fp(MBP.shield[0],MBP.shield[1],sign*MBP.shield[2])/* owner 2026-12-29: a two-glove high guard under knee on belly too *//* each glove on its own side of the face (owner review 2026-12-29: one hand crossed the face) *//* GRP-022: under mount the hands come up as a shield in front of the face */:stage===5?top?point(.14,.55,sign*.07):point(.22,.60,sign*.11):top?(stage===2?point(OKP.hand[0],OKP.hand[1],sign*OKP.hand[2]):point(stage===0?.17:stage>=2?.18:.13,stage===0?.40:stage===1?.55:.98,sign*(stage>=2?.05:.18))):stage===1?point(.43+(crawlPhase?Math.sin(crawlPhase+j*Math.PI)*.13:0),.10,sign*.26):stage===0?point(.06,.46,sign*.24):stage===3?point(.24,1.0,sign*.11):point(.22,.72,sign*.10);

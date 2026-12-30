@@ -27,7 +27,7 @@ import {Grapple,type AdvancedGround,type GrappleIntent} from './grapple';
 import {grapplePose,blendPose} from './grapple-poses';
 import {profileFor,choice} from './profiles';
 import {Actions,contextualStrike,type Action,type Strike,type Gesture} from './actions';
-import {attackDrive,strikeContactRadius,strikeContactSpec,applyLegStrikePose,nearestLegTarget,strikeSideIndex,armStrikeTrajectory,handStrikeTarget,applyLegCheckPose,applyHandStrikeTorsoPose,alignLeadStance} from './combat-shared';
+import {attackDrive,strikeContactRadius,strikeContactSpec,applyLegStrikePose,nearestLegTarget,strikeSideIndex,armStrikeTrajectory,handStrikeTarget,applyLegCheckPose,applyHandStrikeTorsoPose,alignLeadStance,placeStanceGuard} from './combat-shared';
 const YUKA = (Y as any).Vehicle ? Y : (Y as any).default;
 export const DT=1/120;
 export const clamp=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
@@ -113,6 +113,8 @@ export async function createLab(engine:'cannon'|'rapier',scene=new T.Scene(),siz
     if(!p||f.limp||f.ragdollMode!=='HYBRID'||f.getUpTimer>0||(f.state==='STRIKING'&&!['JAB','CROSS'].includes(f.strikeType))||f.jumpState!=='GROUNDED'||f.isRocked){gaitStates[i].suspended=true;return;}
     if(gaitStates[i].suspended)initGait(i);
     alignLeadStance(p,f.stanceTransition);
+    // GUARD-001: the stance guard covers the face down the middle, not where the trunk turn carried it.
+    if(!f.isEmoting&&!f.isBlocking){const leadSide=f.stanceTransition<.5?'left':'right',rearSide=leadSide==='left'?'right':'left';placeStanceGuard(p,f.facingAngle,f.stanceTransition,{skip:f.state==='STRIKING'?[f.strikeType==='JAB'?leadSide:rearSide]:[],time:f.idleTimer??0});}
     if(i===0&&level>0){for(const n of ['pelvis','abdomen','chest','neck','head','leftUpperArm','rightUpperArm','leftForearm','rightForearm','leftGlove','rightGlove'])p[n].p.y-=level;}
     applyCannonGait(p,gaitStates[i],rootPoint(i),rootRotation(i),f.rootVelocity,fixed);
   }

@@ -250,6 +250,34 @@ export function alignLeadStance(p:BodyPose,stanceTransition:number){
  p.head.q.copy(gaze);p.neck.q.slerp(neck,.65);
 }
 
+// GUARD-001 (owner review 2026-12-30): alignLeadStance turns the trunk about 46 degrees to blade
+// the stance, and the vendor's idle guard (each hand straight ahead of its own shoulder) turned with
+// it, so from the front both hands sat to the fighter's rear side: the lead hand in front of the
+// opposite cheek and the rear hand outside the rear shoulder. In the plain stance the guard is placed
+// against the head and the facing instead: the lead glove in front of the face just inside the lead
+// side, the rear glove at the rear jaw, elbows down. Offsets are metres from the head centre.
+export const STANCE_GUARD={lead:{fwd:.34,side:.11,up:-.18},rear:{fwd:.20,side:.04,up:-.16}};
+export function placeStanceGuard(p:BodyPose,facing:number,stanceTransition:number,opts:{skip?:string[],time?:number,weight?:number}={}){
+ const weight=T.MathUtils.clamp(opts.weight??1,0,1);if(weight<=0)return;
+ const up=new T.Vector3(0,1,0),F=new T.Vector3(1,0,0).applyAxisAngle(up,facing),R=new T.Vector3().crossVectors(F,up).normalize();
+ const leftLead=1-T.MathUtils.clamp(stanceTransition,0,1),pump=Math.sin((opts.time??0)*3)*.016;
+ for(const side of ['left','right']){
+  if(opts.skip?.includes(side)||!p[side+'UpperArm']||!p[side+'Forearm']||!p[side+'Glove'])continue;
+  const lead=side==='left'?leftLead:1-leftLead,sign=side==='left'?-1:1,g=STANCE_GUARD;
+  const fwd=T.MathUtils.lerp(g.rear.fwd,g.lead.fwd,lead)+pump*lead,lat=T.MathUtils.lerp(g.rear.side,g.lead.side,lead),lift=T.MathUtils.lerp(g.rear.up,g.lead.up,lead);
+  const u=p[side+'UpperArm'],shoulder=u.p.clone().add(new T.Vector3(0,.175,0).applyQuaternion(u.q));
+  const goal=p.head.p.clone().addScaledVector(F,fwd).addScaledVector(R,sign*lat).addScaledVector(up,lift);
+  goal.lerp(p[side+'Glove'].p,1-weight);const v=goal.clone().sub(shoulder);if(v.length()>.64)goal.copy(shoulder).add(v.setLength(.64));
+  const elbow=solve2BoneIK(shoulder,goal,.35,.31,R.clone().multiplyScalar(sign*.20).addScaledVector(up,-.94).addScaledVector(F,.10));
+  const oldFore=p[side+'Forearm'].q.clone();
+  p[side+'UpperArm']={p:shoulder.clone().lerp(elbow,.5),q:safeLimbQuat(shoulder,elbow,F,up)};
+  p[side+'Forearm']={p:elbow.clone().lerp(goal,.5),q:safeLimbQuat(elbow,goal,F,up)};
+  // The glove turns with its forearm, so the wrist keeps the bend it had.
+  const turn=p[side+'Forearm'].q.clone().multiply(oldFore.invert());
+  p[side+'Glove']={p:goal.clone(),q:turn.multiply(p[side+'Glove'].q.clone()).normalize()};
+ }
+}
+
 export function applyHandStrikeTorsoPose(p:BodyPose,strike:string|null,j:0|1,w:number,dir:T.Vector3,tied=false){
  const up=new T.Vector3(0,1,0),axis=new T.Vector3().crossVectors(up,dir).normalize(),sign=j===0?-1:1;
  const active=!!strike&&w>1e-6,hook=!!strike&&/Hook$|Extended$|Overhand|Elbow/.test(strike),body=!!strike&&/BodyPunch|BodyHook/.test(strike);
