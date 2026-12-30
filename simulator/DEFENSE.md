@@ -92,9 +92,15 @@ fighters' own styles, the mode sets the guard level instead (`MODE_GUARD` in def
 
 - Guard gesture (DEF-010, 2026-12-30, replaces the DEF-008 rule): while standing free, the guard is
   measured from `awayScreen()` in main.ts, the screen direction that moves the player straight away
-  from the locked-on opponent given the camera. 25 to 62 degrees either side of it guards; within
-  25 degrees of straight away the fighter just backs off; everything else keeps the screen stick, so
-  the lower diagonals still guard. Unreal: compute away from the target's screen position.
+  from the locked-on opponent given the camera. Anything within 62 degrees of it guards, straight away
+  included (owner 2026-12-30); everything else keeps the screen stick, so the lower diagonals still
+  guard. Unreal: compute away from the target's screen position.
+- Speed (MOVE-010, 2026-12-30): the guard no longer slows the player (it was 45% speed). Backing away
+  runs at 90% of walking forward (`retreatScale` in actions.ts, 1 - 0.1 x how far the stick points away
+  from the opponent). Measured in the crowd engine: forward 2.66 m/s, straight back 2.39, back at 45
+  degrees with the guard 2.47; before, straight back 2.66 and back at 45 with the guard 1.20. AI chase
+  speeds unchanged: Hunt and Pressure 1.81 m/s, style brains (Fight nearest) about 2.7 to 2.8 m/s.
+  Unreal: same scale on the player's stick velocity, and drop any guard slowdown.
 - Earlier rule (DEF-008, 2026-12-28): the two lower diagonals and, while standing free, the upper
   diagonal away from the opponent (`standingGesture` in actions.ts, stick ratio .7 to 1.9 so near
   straight up stays 'up'). Pulling straight away only backs off. Unreal: same rule in the input map.
