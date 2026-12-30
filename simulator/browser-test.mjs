@@ -195,11 +195,11 @@ try{
     a late cancel is tried again from a fresh reset, up to four times. */
  {let checked=false;for(let attempt=0;attempt<4&&!checked;attempt++){
   if(attempt){await page.locator('#load').click();await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!window.__TTTC_STATE__().metrics.action.close);}
-  await page.evaluate(()=>{const t=window.__TTTC_PRESS__={};addEventListener('pointerdown',()=>{t.down??=performance.now();},{capture:true});addEventListener('pointercancel',()=>{t.cancel??=performance.now();},{capture:true});});
+  await page.evaluate(()=>{const t=window.__TTTC_PRESS__={};for(const k of ['pointerdown','pointercancel','pointerup','lostpointercapture','touchstart','touchcancel'])addEventListener(k,()=>{t[k]??=performance.now();},{capture:true});t.start=performance.now();});
   const b=await page.locator('#jab').boundingBox(),before=(await state()).metrics.action.count;
   await ht.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2,id:13}]});
   await ht.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
-  await page.waitForTimeout(350);const t=await page.evaluate(()=>window.__TTTC_PRESS__),a=(await state()).metrics.action;
+  await page.waitForTimeout(350);const t=await page.evaluate(()=>window.__TTTC_PRESS__),a=(await state()).metrics.action;console.log('cancel check try '+attempt+': '+JSON.stringify(Object.fromEntries(Object.entries(t).map(([k,v])=>[k,Math.round(v-t.start)])))+' strikes '+(a.count-before));t.down=t.pointerdown;t.cancel=t.pointercancel??t.lostpointercapture;
   if(t.down!==undefined&&t.cancel!==undefined&&t.cancel-t.down<200){assert.equal(a.count,before,'a cancelled press threw a strike: '+JSON.stringify(a));checked=true;}
   else await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch===null);}
   assert.ok(checked,'the cancel reached the page within 200 ms of the press at least once in four tries');}
