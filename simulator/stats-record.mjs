@@ -7,11 +7,11 @@ const out='avatar-evidence/stats-record';await fs.mkdir(out,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
 const log=[],facts={};
 const fail=m=>{throw new Error(m);};
-let current=null;const dump=async why=>{if(!current)return;try{await current.screenshot({path:out+'/failure.png'});const s=await current.evaluate(()=>{const st=window.__TTTC_STATE__?.();return {status:document.querySelector('#status')?.textContent,clock:document.querySelector('#matchClock')?.textContent,panelOpen:document.querySelector('#statsPanel')?.open,playing:st?.playing,ready:st?.ready,remaining:st?.metrics?.remainingSeconds,ticks:st?.metrics?.ticks,done:st?.metrics?.match?.done,count:st?.metrics?.count,speed:document.querySelector('#speed')?.value,trace:window.__TTTC_STATS_LOG__??null};});await fs.writeFile(out+'/failure.json',JSON.stringify({why:String(why),state:s,log},null,1));console.log('Failure state: '+JSON.stringify(s));}catch(e){console.log('dump failed '+e);}};
+let current=null;let errors=[];const dump=async why=>{if(!current)return;try{await current.screenshot({path:out+'/failure.png'});const s=await current.evaluate(()=>{const st=window.__TTTC_STATE__?.();return {status:document.querySelector('#status')?.textContent,clock:document.querySelector('#matchClock')?.textContent,panelOpen:document.querySelector('#statsPanel')?.open,playing:st?.playing,ready:st?.ready,remaining:st?.metrics?.remainingSeconds,ticks:st?.metrics?.ticks,done:st?.metrics?.match?.done,count:st?.metrics?.count,speed:document.querySelector('#speed')?.value,trace:window.__TTTC_STATS_LOG__??null};});s.errors=errors;await fs.writeFile(out+'/failure.json',JSON.stringify({why:String(why),state:s,log},null,1));console.log('Failure state: '+JSON.stringify(s));}catch(e){console.log('dump failed '+e);}};
 try{
  for(const [label,vp] of [['phone',{width:390,height:844,isMobile:true,hasTouch:true,deviceScaleFactor:2}],['desktop',{width:1280,height:900}]]){
   const {width,height,...rest}=vp;const page=await browser.newPage({viewport:{width,height},...rest});
-  const errors=[];page.on('pageerror',e=>errors.push(e.message));current=page;page.on('console',m=>{if(m.type()==='error')errors.push('console: '+m.text());});
+  errors=[];page.on('pageerror',e=>errors.push(e.message));current=page;page.on('console',m=>{if(m.type()==='error')errors.push('console: '+m.text());});
   const clock=label==='phone'?14:10;
   await page.goto('http://127.0.0.1:4173/?diagnostics=1&clock='+clock);
   const ready=()=>page.waitForFunction(()=>window.__TTTC_STATE__?.()?.ready,{},{timeout:120000});await ready();
