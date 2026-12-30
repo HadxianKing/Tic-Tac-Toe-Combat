@@ -46,6 +46,17 @@ try{
   facts[label].errors=errors;if(errors.length)fail(label+' page errors: '+errors.join(' | '));
   await page.close();
  }
+ {/* STAT-012: Play 1 v 2, the player loses every life, the fight goes on with Skip to results; tapping it ends the match there. */
+  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});errors=[];page.on('pageerror',e=>errors.push(e.message));current=page;
+  await page.goto('http://127.0.0.1:4173/?diagnostics=1&clock=120');await page.waitForFunction(()=>window.__TTTC_STATE__?.()?.ready,{},{timeout:120000});
+  await page.locator('#speed').evaluate(e=>{e.value='4';e.dispatchEvent(new Event('change'));});await page.locator('#play').click();
+  await page.waitForFunction(()=>{const s=window.__TTTC_STATE__();if(s.metrics.match.eliminated[0])return true;window.__TTTC_KNOCK_PLAYER__();return false;},{},{timeout:150000,polling:500});
+  await page.waitForFunction(()=>!document.querySelector('#skipResults').hidden,{},{timeout:20000});await page.waitForTimeout(1500);
+  const going=await page.evaluate(()=>({done:window.__TTTC_STATE__().metrics.match.done,playing:window.__TTTC_STATE__().playing,ticks:window.__TTTC_STATE__().metrics.ticks}));if(going.done||!going.playing)fail('the fight stopped after the player was out');
+  await page.locator('#stage').screenshot({path:out+'/play-out-skip-button.png'});log.push('play-out-skip-button');
+  await page.locator('#skipResults').click();await page.waitForFunction(()=>document.querySelector('#statsPanel')?.open,{},{timeout:20000});
+  const sub=await page.locator('#statsPanel .statsSub').textContent();if(!/skipped to the results/.test(sub))fail('skip subtitle: '+sub);
+  await page.screenshot({path:out+'/play-skipped-stats.png'});log.push('play-skipped-stats');facts.skip={going,sub,errors:errors.slice()};if(errors.length)fail('skip page errors: '+errors.join(' | '));await page.close();}
  await fs.writeFile(out+'/facts.json',JSON.stringify(facts,null,1));
  console.log('Stats recording saved: '+log.join(', '));
 }catch(e){await dump(e);throw e;}finally{await browser.close();}
