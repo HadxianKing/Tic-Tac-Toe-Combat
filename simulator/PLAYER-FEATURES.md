@@ -100,7 +100,7 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-86 | Clinch | A fighter who keeps asking for the takedown pulls an arm's-length clinch in close, so 1 v 1 computer fights reach the ground | lab:GAI-001/CLN-005 |
 | PF-87 | Fight | Every opponent choice works for every computer fighter at every fighter count, Teams on or off; only Fight nearest and MMA use each skin's own style | lab:MODE-001/002 every mode at every fighter count; lab:GUIDE-001 |
 | PF-88 | Fight | The Defensive / evasive opponent mixes pulling away with defending the takedown in the clinch | lab:EVA-001 |
-| PF-89 | Setup | Teams starts unticked; with Teams on each fighter's foot ring shows the team number, and team 1 bars are red, team 2 green | ui:matchTeams; lab:TEAM-001/002 |
+| PF-89 | Setup | Teams starts ticked; with Teams on each fighter's foot ring shows the team number, and team 1 bars are red, team 2 green | ui:matchTeams; lab:TEAM-001/002 |
 | PF-90 | Setup | An arrow beside Opponent opens every choice, each with its own arrow that explains what that opponent will try | ui:aiInfo; ui:aiGuide; lab:GUIDE-001 every Opponent choice explains itself |
 | PF-91 | Defense | Boxers and counter strikers defend most often, wrestlers seldom (they take a shot instead) | lab:DEF-009 boxers and counter strikers defend more often than wrestlers |
 | PF-97 | Fight | Clinch attacker drives the opponent around the cage in spells and strikes in between; the Opponent menu runs Passive, Defensive / evasive, Grappler, Ground and pound, Clinch attacker, Approach + strike, Pressure test, Characters Default style, Get the referee | lab:CLN-006; lab:GUIDE-002 |
@@ -128,6 +128,8 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-132 | Match | All matches tally: every finished match on the device adds up by fighter style (wins, win rate, knockouts per match, how long it lasts) and names what each style does better than the field; a box runs the next match by itself 10 s after each one, and Play after a finished match starts the next; 2x and 4x speed | lab:STAT-004 tally across matches by style; manual:stats-record.mjs back-to-back run |
 | PF-142 | Setup | The Fighters list and Customize scroll with a finger on any button, right away | browser:LOOK-010 a finger on a button in the Fighters list can scroll it |
 | PF-143 | Setup | The Fighters button and Customize only say whether Teams is ticked; the fight mode comes from the Opponent menu | browser:LOOK-011 Customize says only whether Teams is ticked |
+| PF-148 | Setup | With Teams on, each Customize card has a red or green Team switch at its top right; tapping it slides the fighter to the other team with their number and fighter kept, and the match uses the new sizes (a 3 v 3 can become 1 v 5) | lab:LOOK-012; browser:Team switch |
+| PF-149 | Setup | Teams starts ticked | ui:matchTeams; lab:TEAM-001/002 |
 
 ## Retired on purpose
 
