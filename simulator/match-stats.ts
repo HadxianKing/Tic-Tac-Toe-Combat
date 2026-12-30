@@ -85,3 +85,13 @@ export function tallyRows(t:Tally):TallyRow[]{
   return {style,matches:s.matches,wins:s.wins,winRate:s.wins/s.matches,knockoutsPerMatch:s.knockouts/s.matches,survivedPerMatch:s.survived/s.matches,edges};})
   .sort((a,b)=>b.winRate-a.winRate||b.wins-a.wins||b.knockoutsPerMatch-a.knockoutsPerMatch||a.style.localeCompare(b.style));
 }
+
+// STAT-007 (owner 2026-12-30): with Teams on, the stats screen also adds the numbers up by team.
+export type TeamRow={team:number,winner:boolean,fighters:number,stillIn:number,livesRemaining:number|null,knockouts:number,finishes:number,revives:number,strikesLanded:number,strikesThrown:number,damageDealt:number,damageTaken:number,takedowns:number,groundTop:number,defenses:number,survived:number,best:number|null};
+export function teamRows(r:MatchReport):TeamRow[]{
+ if(!r.teams)return [];const teams=[...new Set(r.rows.map(x=>x.team).filter((t):t is number=>t!==null))].sort((a,b)=>a-b);
+ return teams.map(team=>{const m=r.rows.filter(x=>x.team===team),sum=(f:(x:StatRow)=>number)=>m.reduce((a,x)=>a+f(x),0);
+  const best=m.slice().sort((a,b)=>b.knockouts-a.knockouts||b.damageDealt-a.damageDealt||a.fighter-b.fighter)[0];
+  return {team,winner:r.winnerTeam===team,fighters:m.length,stillIn:m.filter(x=>!x.eliminated).length,livesRemaining:r.lives?sum(x=>x.livesRemaining??0):null,knockouts:sum(x=>x.knockouts),finishes:sum(x=>x.finishes),revives:sum(x=>x.revives),strikesLanded:sum(x=>x.strikesLanded),strikesThrown:sum(x=>x.strikesThrown),damageDealt:sum(x=>x.damageDealt),damageTaken:sum(x=>x.damageTaken),takedowns:sum(x=>x.takedowns),groundTop:sum(x=>x.groundTop),defenses:sum(x=>x.defenses),survived:sum(x=>x.survived),best:best&&(best.knockouts>0||best.damageDealt>0)?best.fighter:null};})
+  .sort((a,b)=>Number(b.winner)-Number(a.winner)||b.stillIn-a.stillIn||(b.livesRemaining??0)-(a.livesRemaining??0)||b.knockouts-a.knockouts||a.team-b.team);
+}

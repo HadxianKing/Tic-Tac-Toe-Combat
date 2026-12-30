@@ -1,7 +1,7 @@
 // STAT-003..005 (owner 2026-12-30): the match clock on the stage, the stats screen at the end of a
 // match (main numbers for everyone, tap a fighter for the details), and the tally across matches
 // with back-to-back running. Builds its own elements so the page markup stays as it is.
-import {clock,addToTally,emptyTally,tallyRows,type MatchReport,type StatRow,type Tally} from './match-stats';
+import {clock,addToTally,emptyTally,tallyRows,teamRows,type MatchReport,type StatRow,type Tally} from './match-stats';
 const TALLY_KEY='tttc-match-tally-v1',AUTO_KEY='tttc-match-autorun',AUTO_SECONDS=10;
 const CSS=`#matchClock{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;font:700 20px/1 system-ui,sans-serif;color:#fff;background:#0b141dcc;border:1px solid #61758a;border-radius:10px;padding:5px 11px;letter-spacing:.5px;font-variant-numeric:tabular-nums}
 #matchClock.low{color:#ffd16a;border-color:#ffd16a}
@@ -29,10 +29,15 @@ const CSS=`#matchClock{position:absolute;top:8px;left:50%;transform:translateX(-
 #statsPanel .tallyRow.head{background:none;color:#9fb0c1;font-size:11px;text-transform:uppercase;padding:2px 8px}
 #statsPanel .tallyRow .n{text-align:center;font-variant-numeric:tabular-nums}
 #statsPanel .tallyRow small{display:block;color:#9fb0c1;font-size:12px;white-space:normal}
+#statsPanel .teamTotals{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:2px 0 8px}
+#statsPanel .teamCard{background:#1a2734;border:1px solid #2c3b4b;border-radius:10px;padding:8px 10px;font-size:13px}
+#statsPanel .teamCard.team0{border-left:5px solid #ff615a}#statsPanel .teamCard.team1{border-left:5px solid #7bd7a3}#statsPanel .teamCard.win{border-color:#ffd16a}
+#statsPanel .teamCard strong{display:block;font-size:15px;margin-bottom:4px}#statsPanel .teamCard small{display:block;color:#b7c5d3;margin-top:4px}
+#statsPanel .teamGrid span{display:flex;justify-content:space-between;gap:6px;padding:2px 0;border-bottom:1px solid #22303e}#statsPanel .teamGrid b{font-variant-numeric:tabular-nums}
 #statsPanel .statsNote{margin:6px 12px 12px;color:#b7c5d3;font-size:13px}
 #statsPanel .autoRun{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px}
 #statsPanel .autoRun input{width:20px;height:20px}`;
-type Sort='place'|'knockouts'|'survived'|'landed'|'ground';
+type Sort='place'|'team'|'knockouts'|'survived'|'landed'|'ground';
 const SORTS:[Sort,string][]=[['place','Place'],['knockouts','Knockouts'],['survived','Survived'],['landed','Landed'],['ground','Ground control']];
 export type StatsScreenOptions={next:()=>void|Promise<void>,styleLabel:(style:string)=>string};
 function el<K extends keyof HTMLElementTagNameMap>(tag:K,attrs:Record<string,string>={},text?:string){const e=document.createElement(tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(text!==undefined)e.textContent=text;return e;}
@@ -47,7 +52,7 @@ export function createStatsScreen(view:HTMLElement,opts:StatsScreenOptions){
  let auto=false;try{auto=localStorage.getItem(AUTO_KEY)==='1';}catch{}
  const stopCountdown=()=>{if(timer)clearInterval(timer);timer=0;};
  panel.addEventListener('close',stopCountdown);
- const sorted=(rows:StatRow[])=>sort==='place'?rows:rows.slice().sort((a,b)=>(sort==='knockouts'?b.knockouts-a.knockouts:sort==='survived'?b.survived-a.survived:sort==='landed'?b.strikesLanded-a.strikesLanded:b.groundTop-a.groundTop)||a.place-b.place);
+ const sorted=(rows:StatRow[])=>sort==='place'?rows:sort==='team'?rows.slice().sort((a,b)=>(a.team??0)-(b.team??0)||a.place-b.place):rows.slice().sort((a,b)=>(sort==='knockouts'?b.knockouts-a.knockouts:sort==='survived'?b.survived-a.survived:sort==='landed'?b.strikesLanded-a.strikesLanded:b.groundTop-a.groundTop)||a.place-b.place);
  function detail(r:StatRow){const d=el('div',{class:'statsDetail','data-detail':String(r.fighter)});const add=(k:string,v:string)=>{const s=el('span');s.append(el('em',{},k),el('b',{},v));d.append(s);};
   const tl=(k:keyof StatRow['thrown'])=>r.landed[k]+' / '+r.thrown[k];
   add('Lives remaining',r.livesRemaining===null?'Practice':String(r.livesRemaining));add('Knockouts',String(r.knockouts));add('Finishes (last life)',String(r.finishes));add('Knocked down',String(r.knockedDown));add('Revives (got back up)',String(r.revives));add('Survived',secs(r.survived)+(r.eliminated?' · out':''));
@@ -62,7 +67,7 @@ export function createStatsScreen(view:HTMLElement,opts:StatsScreenOptions){
   const actions=el('div',{class:'statsActions'}),next=el('button',{type:'button',class:'primary',id:'statsNext'},timer?'Next match in '+left+' s':'Next match'),close=el('button',{type:'button',id:'statsClose'},'Close');next.onclick=()=>{panel.close();void opts.next();};close.onclick=()=>panel.close();actions.append(next,close);head.append(actions);
   const ar=el('label',{class:'autoRun'}),box=el('input',{type:'checkbox',id:'statsAutoRun'}) as HTMLInputElement;box.checked=auto;box.onchange=()=>{auto=box.checked;try{localStorage.setItem(AUTO_KEY,auto?'1':'0');}catch{}if(auto&&report?.end!=='running')countdown();else{stopCountdown();render();}};ar.append(box,el('span',{},'Run the next match by itself, '+AUTO_SECONDS+' s after each match'));head.append(ar);
   panel.append(head);
-  if(tab==='match'){const sortBar=el('div',{class:'statsSort'});for(const [k,label] of SORTS){const b=el('button',{type:'button','data-sort':k,class:sort===k?'on':''},label);b.onclick=()=>{sort=k;render();};sortBar.append(b);}const wrap=el('div',{class:'statsList'});wrap.append(sortBar);
+  if(tab==='match'){const sortBar=el('div',{class:'statsSort'});for(const [k,label] of (r.teams?[['place','Place'],['team','By team'],...SORTS.slice(1)] as [Sort,string][]:SORTS)){const b=el('button',{type:'button','data-sort':k,class:sort===k?'on':''},label);b.onclick=()=>{sort=k;render();};sortBar.append(b);}const wrap=el('div',{class:'statsList'});if(r.teams){const box=el('div',{class:'teamTotals'});for(const t of teamRows(r)){const card=el('div',{class:'teamCard team'+t.team+(t.winner?' win':''),'data-team':String(t.team)});card.append(el('strong',{},(t.winner?'★ ':'')+'Team '+(t.team+1)+(t.winner?' wins':'')));const g=el('div',{class:'teamGrid'});const add=(k:string,v:string)=>{const s=el('span');s.append(el('em',{},k),el('b',{},v));g.append(s);};add('Still in',t.stillIn+' / '+t.fighters);add('Lives left',t.livesRemaining===null?'–':String(t.livesRemaining));add('Knockouts',String(t.knockouts));add('Revives',String(t.revives));add('Landed',t.strikesLanded+' / '+t.strikesThrown);add('Damage dealt',String(Math.round(t.damageDealt)));add('Damage taken',String(Math.round(t.damageTaken)));add('Takedowns',String(t.takedowns));add('Ground control',secs(t.groundTop));add('Defenses',String(t.defenses));card.append(g);if(t.best!==null)card.append(el('small',{},'Top fighter: '+(names[t.best]??'Fighter '+(t.best+1))));box.append(card);}wrap.append(box);}wrap.append(sortBar);
    const h=el('div',{class:'statsRow head'});for(const t of ['#','Fighter','Lives','KOs','Revive','Alive'])h.append(el('span',{class:t==='Fighter'?'who':'n'},t));wrap.append(h);
    for(const row of sorted(r.rows)){const b=el('button',{type:'button',class:'statsRow'+(row.winner?' win':'')+(row.eliminated?' out':'')+(row.team!==null?' team'+row.team:''),'data-fighter':String(row.fighter),'aria-expanded':String(open.has(row.fighter))});const who=el('span',{class:'who'});who.append(document.createTextNode((row.winner?'★ ':'')+(names[row.fighter]??'Fighter '+(row.fighter+1))),el('small',{},opts.styleLabel(row.style)+(row.team!==null?' · Team '+(row.team+1):'')+(row.eliminated?' · out at '+secs(row.survived):'')));
     b.append(el('span',{class:'n'},String(row.place)),who,el('span',{class:'n'},row.livesRemaining===null?'–':String(row.livesRemaining)),el('span',{class:'n'},String(row.knockouts)),el('span',{class:'n'},String(row.revives)),el('span',{class:'n'},secs(row.survived)));

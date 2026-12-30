@@ -4328,8 +4328,8 @@
     "stats-record.mjs",
     "MATCH-STATS.md"
    ],
-   "acceptance": "Every match ends at 5:00 of match time, or sooner when one fighter or one team is left; the stats screen then shows every fighter by name with place, lives remaining, knockouts, revives and time survived, sortable, with details a tap away (strikes thrown and landed by kind, accuracy, damage, takedowns, reversals, ground control, clinch, defenses); the All matches tally adds every finished match by style with wins, win rate and what each style does better; the next match can run by itself after each one.",
-   "verification": "lab STAT-001..005; stats-record.mjs stills (STAT-006) pending owner review",
+   "acceptance": "Every match ends at 5:00 of match time, or sooner when one fighter or one team is left; the stats screen then shows every fighter by name with place, lives remaining, knockouts, revives and time survived, sortable, with details a tap away (strikes thrown and landed by kind, accuracy, damage, takedowns, reversals, ground control, clinch, defenses); the All matches tally adds every finished match by style with wins, win rate and what each style does better; the next match can run by itself after each one. With Teams ticked the screen also totals each team (still in, lives, knockouts, damage, takedowns, ground control, defenses, top fighter) and can sort fighters by team.",
+   "verification": "lab STAT-001..005, STAT-007; stats-record.mjs stills (STAT-006) pending owner review",
    "evidence": "King 2026-12-30 (match clock and stats thread); MATCH-STATS.md",
    "modeEvidence": {
     "duel-1v1": "not certified",
@@ -5027,7 +5027,8 @@
    "STAT-002 stats count strikes thrown and landed by kind, damage, revives, takedowns, ground control, reversals, clinch and defenses",
    "STAT-003 crowd match on a short clock ends by time and reports every fighter",
    "STAT-004 tally across matches by style shows who keeps winning and what they do better",
-   "STAT-005 team match: the winning team is marked and ranked first"
+   "STAT-005 team match: the winning team is marked and ranked first",
+   "STAT-007 team match stats add up by team: still in, lives, knockouts, damage and the top fighter"
   ],
   "assetTestNames": [
    "all 17 registered CC0 clips match source manifest and contain humanoid animation"

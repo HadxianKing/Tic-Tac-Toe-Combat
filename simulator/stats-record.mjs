@@ -1,4 +1,5 @@
-// STAT-006 review: plays the stats branch in headless Chrome at phone and desktop size on a short
+// STAT-006 review: plays the stats branch in headless Chrome at phone size (Watch, All skins) and desktop size
+// (2 v 2 Teams, STAT-007 team totals) on a short
 // diagnostics clock (?clock=), and saves stills of the match clock, the stats screen at the end of a
 // match, a fighter's details, the tally across matches and a back-to-back run. Never deploys anything.
 import {chromium} from 'playwright-core';import fs from 'node:fs/promises';
@@ -15,7 +16,7 @@ try{
   const ready=()=>page.waitForFunction(()=>window.__TTTC_STATE__?.()?.ready,{},{timeout:120000});await ready();
   const set=async(id,value)=>{await page.locator('#'+id).evaluate((e,v)=>{e.value=v;e.dispatchEvent(new Event('change'));},value);};
   if(label==='phone'){await set('gameMode','watch');await ready();await set('blueSkin','all');}
-  else{await set('crowdCount','3');}
+  else{await set('crowdCount','3');await ready();await page.locator('#matchTeams').evaluate(e=>{e.checked=true;e.dispatchEvent(new Event('change'));});await ready();}
   await page.waitForFunction(()=>{const s=window.__TTTC_STATE__();return s.ready&&s.metrics.remainingSeconds!==null&&s.metrics.count>=(document.querySelector('#blueSkin').value==='all'?11:4);},{},{timeout:120000});
   await set('speed','4');
   const clockText=await page.locator('#matchClock').textContent();if(clockText!=='0:'+String(clock).padStart(2,'0'))fail(label+' clock shows '+clockText);
@@ -23,6 +24,7 @@ try{
   await page.locator('#stage').screenshot({path:out+'/'+label+'-clock-running.png'});log.push(label+'-clock-running');
   await page.waitForFunction(()=>document.querySelector('#statsPanel')?.open,{},{timeout:240000});await page.waitForTimeout(300);
   const first=await page.evaluate(()=>({rows:document.querySelectorAll('#statsPanel .statsRow:not(.head)').length,title:document.querySelector('#statsTitle').textContent,sub:document.querySelector('#statsPanel .statsSub').textContent,playing:window.__TTTC_STATE__().playing,count:window.__TTTC_STATE__().metrics.count}));
+  first.teamCards=await page.locator('#statsPanel .teamCard').count();if(label==='desktop'&&first.teamCards!==2)fail('desktop team match shows '+first.teamCards+' team cards');if(label==='phone'&&first.teamCards!==0)fail('free-for-all shows team cards');
   if(first.rows!==first.count)fail(label+': '+first.rows+' rows for '+first.count+' fighters');if(first.playing)fail(label+': still playing after the match ended');
   facts[label]={first};
   await page.screenshot({path:out+'/'+label+'-stats-screen.png'});log.push(label+'-stats-screen');
