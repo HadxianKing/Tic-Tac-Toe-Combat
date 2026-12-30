@@ -121,3 +121,6 @@ A shallow height field (`anatomyHeight`, 31 shapes, a few millimetres deep) on t
 
 ## LOOK-017 Materials and sharpness (owner 2026-12-30)
 Fabric is rough with a fine weave that fades with distance, gloves are shinier leather, shoe soles rubber, and skin gets soft tone variation, pores and a warm rim at its edges in place of subsurface scattering. The screen's pixel density stays capped at 1.5: rendering small matches at 2 slowed frames enough in the browser test that a cancelled touch on a strike button still threw the strike.
+
+## LOOK-018 Held strikes after a slow frame (2026-12-30)
+A strike button held for 220 ms throws the held strike. The hold timer now fires the strike on the next frame, after any lift or cancel that was waiting behind a slow frame, so a cancelled touch never throws it. The richer fighter shading made frames slower in the software-rendered browser test, which exposed this race. Unreal port: decide the hold in the game tick after input, not in a separate timer.
