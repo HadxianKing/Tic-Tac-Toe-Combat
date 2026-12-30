@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "d713a8fcbb19b3fe902e4b9c663b756c1f40bc33",
+  "registerBlob": "5250898dc88e0f019ce7c6b1bde183987e0971ce",
   "files": [
     {
       "path": "academy.ts",
@@ -436,7 +436,7 @@
     },
     {
       "path": "fighter-brain.ts",
-      "blob": "ad3f0ee2fc7a12542adfeef0776ed7982c97ddb2",
+      "blob": "d9e3d3c50a668a5bfbdddefb18b9dcd455d5b434",
       "features": [
         "A09",
         "A10"
@@ -572,7 +572,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "8d193ad7acee15292ab2f42a71ea6733fd51ef4d",
+      "blob": "d52054d1faa43627769540798b08c2c723e3cfbf",
       "features": [
         "A09",
         "A10",

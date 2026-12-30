@@ -63,17 +63,17 @@ export const STYLE_BRAINS:Record<string,StyleBrain>={
   clinch:[['break',6],['elbow',1],['knee',1]],counterStrikes:[['leadHook',3],['cross',3],['rearUppercut',1]]},
  // BJJ: poor striking, enters behind a jab to clinch or takedown, happy on the ground (the ground
  // brain sweeps, gets up or climbs to mount and the back from its profile).
- bjj:{prefer:'clinch',tie:.75,shoot:.55,counter:.15,exit:.15,combo:2,output:.35,recover:.25,
-  strikes:{outside:[['jab',1]],kicking:[['jab',2],['leadLowKick',1]],boxing:[['jab',3],['cross',1]],pocket:[['leadHook',1],['leadKnee',1]]},
+ /* BRAIN-003 (owner 2026-12-30): grapplers strike enough on their feet to defend themselves, still below every striker */bjj:{prefer:'clinch',tie:.75,shoot:.55,counter:.15,exit:.15,combo:2,output:.50,recover:.25,
+  strikes:{outside:[['jab',1]],kicking:[['jab',2],['cross',1],['leadLowKick',1]],boxing:[['jab',3],['cross',2],['leadHook',1]],pocket:[['leadHook',2],['rearHook',1],['leadKnee',1]]},
   clinch:[['shoot',5],['drive',2],['knee',1]],counterStrikes:[['jab',1]]},
  // Wrestling: punches to hide the level change, shoots double / single, chains to a body lock,
  // pins on the cage; on top it holds down and hits (ground brain).
- wrestler:{prefer:'clinch',tie:.85,shoot:.85,counter:.20,exit:.10,combo:2,output:.40,recover:.20,
-  strikes:{outside:[['jab',1]],kicking:[['jab',2],['cross',1]],boxing:[['jab',2],['cross',2],['leadBodyPunch',1]],pocket:[['leadHook',1],['rearUppercut',1]]},
+ /* BRAIN-003 */wrestler:{prefer:'clinch',tie:.85,shoot:.85,counter:.20,exit:.10,combo:2,output:.50,recover:.20,
+  strikes:{outside:[['jab',1]],kicking:[['jab',2],['cross',1]],boxing:[['jab',2],['cross',2],['leadHook',1],['leadBodyPunch',1]],pocket:[['leadHook',2],['rearHook',1],['rearUppercut',1]]},
   clinch:[['shoot',6],['drive',3],['punch',1]],counterStrikes:[['cross',1]]},
  // Control grappler: clinch first, cage control, takedowns from the body lock.
- chinstrap:{prefer:'clinch',tie:.85,shoot:.70,counter:.20,exit:.15,combo:2,output:.40,recover:.25,
-  strikes:{outside:[['jab',1]],kicking:[['jab',2],['leadLowKick',1]],boxing:[['jab',2],['cross',1],['leadBodyPunch',1]],pocket:[['leadKnee',1],['leadHook',1]]},
+ /* BRAIN-003 */chinstrap:{prefer:'clinch',tie:.85,shoot:.70,counter:.20,exit:.15,combo:2,output:.50,recover:.25,
+  strikes:{outside:[['jab',1]],kicking:[['jab',2],['cross',1],['leadLowKick',1]],boxing:[['jab',2],['cross',2],['leadHook',1],['leadBodyPunch',1]],pocket:[['leadKnee',1],['leadHook',2],['rearHook',1]]},
   clinch:[['drive',4],['shoot',4],['knee',3],['punch',1]],clinchOutput:.75/* BRAIN-002: the control grappler knees more from the body lock */,counterStrikes:[['cross',1]]},
  // Mixed counter grappler: counters strikes and shoots under them when the opponent commits.
  mustache:{prefer:'boxing',tie:.45,shoot:.50,counter:.55,exit:.45,combo:2,output:.45,recover:.30,
