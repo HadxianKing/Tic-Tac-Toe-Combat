@@ -130,6 +130,8 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-143 | Setup | The Fighters button and Customize only say whether Teams is ticked; the fight mode comes from the Opponent menu | browser:LOOK-011 Customize says only whether Teams is ticked |
 | PF-148 | Setup | With Teams on, each Customize card has a red or green Team switch at its top right; tapping it slides the fighter to the other team with their number and fighter kept, and the match uses the new sizes (a 3 v 3 can become 1 v 5) | lab:LOOK-012; browser:Team switch |
 | PF-149 | Setup | Teams starts ticked | ui:matchTeams; lab:TEAM-001/002 |
+| PF-150 | Grappling | Every ground punch and elbow lands on the head or body at its peak, top and bottom, leaning in from the hips where the striker can't reach and travelling a hooking arc | lab:GRD-001 every ground strike lands on the target at its peak, top and bottom, punches and elbows |
+| PF-151 | Grappling | Every ground strike button does damage in each position where the striker may strike, including the knee on belly lead from the bottom | lab:GRD-004 every ground strike button does damage in every position where the striker may strike |
 
 ## Retired on purpose
 

@@ -2,6 +2,7 @@ import {RIG_LENGTHS} from './rig-schema';
 import * as T from 'three';
 import {blendPose,type BodyPose} from './recovery';
 import {limitJoints} from './joint-limits';
+import {strikeContact} from './body-volumes';
 import {solve2BoneIK,safeLimbQuat} from './vendor/rfc/src/fighter/kinematics/LimbKinematics.js';
 const U=new T.Vector3(0,1,0);
 const clone=(p:BodyPose):BodyPose=>Object.fromEntries(Object.entries(p).map(([n,v])=>[n,{p:v.p.clone(),q:v.q.clone()}]));
@@ -75,6 +76,15 @@ export function grapplePose(base:BodyPose,anchor:T.Vector3,forward:T.Vector3,sta
  }
  // GRP-015: a mounted elbow bends the top fighter down from the hips toward the face.
  if(elbow&&top&&strike>0&&stage===4){const q=new T.Quaternion().setFromAxisAngle(pitchAxis,.66*Math.min(1,strike)),pv=p.pelvis.p.clone();for(const n of Object.keys(p))if(!/Thigh|Shin|Foot|pelvis/i.test(n)){p[n].p.sub(pv).applyQuaternion(q).add(pv);p[n].q.premultiply(q);}}
+ // GRD-001 (owner review 2026-12-30): a ground strike that can't reach leans the striker's upper
+ // body in from the hips, up to about 35 degrees on top and 20 underneath, so the fist or elbow lands.
+ if(strike>0&&target&&c){const hs=hand===1?'right':'left',L=RIG_LENGTHS[engine],ua=p[hs+'UpperArm'],fa=p[hs+'Forearm'];
+  const sh=ua.p.clone().add(ua.p.clone().sub(fa.p).normalize().multiplyScalar(L[0]/2)),contact=strikeContact(target,strikePart(),sh,elbow?.05:.055);
+  const need=sh.distanceTo(contact)-(elbow?L[0]-.02:L[0]+L[1]-.04);
+  if(need>0){const pv=p.pelvis.p.clone(),v=sh.clone().sub(pv),want=contact.clone().sub(pv),ax=new T.Vector3().crossVectors(v,want);
+   if(ax.lengthSq()>1e-8){ax.normalize();const full=v.angleTo(want),ang=Math.min(full,need/Math.max(.2,v.length()),top?.62:kneeBelly?0:stage===4?.24:.35)/* pinned under knee on belly he can't sit up; under mount only a little */*Math.min(1,strike);const q=new T.Quaternion().setFromAxisAngle(ax,ang);
+    for(const n of Object.keys(p))if(!/Thigh|Shin|Foot|pelvis/i.test(n)){p[n].p.sub(pv).applyQuaternion(q).add(pv);p[n].q.premultiply(q);}}}}
+ function strikePart():'head'|'chest'|'abdomen'{return kneeBelly&&!top?'abdomen':stage===0&&top||stage===1&&top?'chest':'head';}/* turtle: the top fighter punches the ribs, his arm can't reach round to the tucked head */
  for(let j=0;j<2;j++){
   const s=j===0?'left':'right',sign=j===0?-1:1;
   const [a,b,e,th,sh,ft]=c?['UpperArm','Forearm','Glove','Thigh','Shin','Foot'].map(n=>s+n):[' upper arm',' forearm',' hand',' thigh',' shin',' foot'].map(n=>s+n);
@@ -102,7 +112,7 @@ export function grapplePose(base:BodyPose,anchor:T.Vector3,forward:T.Vector3,sta
   // GRP-016: a strike lands on the surface of the head or chest, not at its centre inside it.
   const landing=(at:T.Vector3,r:number)=>at.clone().add(shoulder.clone().sub(at).normalize().multiplyScalar(r));
   let goal=kneeBelly&&top?(j===kb?W(...KBP.stomachHand):W(...KBP.readyHand)):HG?(top?(j===tj?W(...HGP.topUnderhook):W(...HGP.topPost)):(j===tj?W(...HGP.botFrame):W(...HGP.botUnderhook))):stage===4?top?point(.42,.45,sign*.28):fp(MBP.shield[0],MBP.shield[1],sign*MBP.shield[2])/* owner 2026-12-29: a two-glove high guard under knee on belly too *//* each glove on its own side of the face (owner review 2026-12-29: one hand crossed the face) *//* GRP-022: under mount the hands come up as a shield in front of the face */:stage===5?top?point(.14,.55,sign*.07):point(.22,.60,sign*.11):top?(stage===2?point(OKP.hand[0],OKP.hand[1],sign*OKP.hand[2]):point(stage===0?.17:stage>=2?.18:.13,stage===0?.40:stage===1?.55:.98,sign*(stage>=2?.05:.18))):stage===1?point(.43+(crawlPhase?Math.sin(crawlPhase+j*Math.PI)*.13:0),.10,sign*.26):stage===0?point(.06,.46,sign*.24):stage===3?point(.24,1.0,sign*.11):point(.22,.72,sign*.10);
-  if(strike>0&&j===hand)goal.lerp(target?(kneeBelly&&!top?landing(target.chest.p.clone().addScaledVector(U,-.05),.17):landing(stage===0&&top?target.chest.p:target.head.p,stage===0&&top?.17:.13)):top?point(.45,stage===0?.42:stage===1?.59:stage===2?.95:1.42,0):point(-.24,stage===0?.57:.95,0),strike);if(strike>0&&j===hand&&top)goal.y+=Math.sin(Math.PI*strike)*.20;
+  if(strike>0&&j===hand)goal.lerp(target?strikeContact(target,strikePart(),shoulder,.055):top?point(.45,stage===0?.42:stage===1?.59:stage===2?.95:1.42,0):point(-.24,stage===0?.57:.95,0),strike);if(strike>0&&j===hand&&top)goal.y+=Math.sin(Math.PI*strike)*.20;if(strike>0&&j===hand&&target&&!elbow)goal.addScaledVector(Rl,sign*Math.sin(Math.PI*Math.min(1,strike))*.14);/* GRD-002: punches travel a hooking arc out and round, then land on the target */
   let armHint=stage===4&&!top&&!(strike>0&&j===hand)?F.clone().negate().addScaledVector(U,.35).addScaledVector(Rl,sign*.3):Rl.clone().multiplyScalar(sign).addScaledVector(U,-.3);
   // GRP-015: a mounted elbow folds the fist back by the head and drives the elbow down at the face.
   if(elbow&&top&&strike>0&&j===hand&&target){const face=target.head.p.clone().addScaledVector(U,.13),reach=face.clone().sub(shoulder),drive=shoulder.clone().add(reach.setLength(Math.min(.345,reach.length()))),fist=drive.clone().add(shoulder.clone().sub(drive).normalize().multiplyScalar(.22)).addScaledVector(U,.10).addScaledVector(Rl,sign*.06),w=Math.min(1,strike*1.3);goal.lerp(fist,w);armHint=drive.clone().sub(shoulder).normalize().lerp(armHint,1-w).normalize();}/* GRP-014: ground strikes arc over the body, not through it */
