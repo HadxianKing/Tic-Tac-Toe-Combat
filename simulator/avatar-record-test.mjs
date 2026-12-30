@@ -13,7 +13,7 @@ try{
    assert.equal(await page.locator('#crowdCount').inputValue(),'2');
    assert.equal(await page.locator('#matchTeams').isChecked(),true/* LOOK-013 (owner 12-30): Teams starts ticked */);
    const initial=await page.evaluate(()=>window.__TTTC_STATE__().metrics);
-   assert.equal(initial.count,3);assert.equal(initial.match.teams,null);
+   assert.equal(initial.count,3);assert.deepEqual(initial.match.teams,[0,1,1]);
    assert.equal(await page.locator('#avatarScope').inputValue(),'roster');
    await page.waitForFunction(()=>document.querySelector('#avatarLiveStatus')?.dataset.avatarIdentity==='Model A · Hadxian');
    assert.equal(await page.locator('#avatarLiveStatus').getAttribute('data-model-hash'),'cbf638c189544ca9ad05bc383521606e1c5562bd70830336bd777f40e744f59d');
