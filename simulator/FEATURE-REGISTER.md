@@ -106,7 +106,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 |---|---|---|---|---|---|
 | G01 | Half guard entry, mount or knee-on-belly, turtle | I | I | P0 | Supported position choices only; same state, duration and physical pose. |
 | G02 | One-knee, rear lock, turtle return, back control | P | P | P0 | Escape/advance graph and pair animation; preserve mount→turtle. |
-| G03 | Ground strike eligibility, damage/hold tradeoff | P | P | P0 | Top attack interrupts holding; ground kick restrictions and bottom turtle; actual contact. GND-DMG-001 (owner 2026-12-30): ground punches do 60% of standing damage on top or underneath (mount and knee on belly keep 85%), ground elbows full standing damage; the second row of buttons throws lead and rear elbows in every ground position (was mount only, so it repeated the punches); the elbow pose and a slightly wider elbow contact (.13) make top elbows land in every position and bottom elbows from half guard; computer fighters mix punches and elbows the same way. |
+| G03 | Ground strike eligibility, damage/hold tradeoff | P | P | P0 | Top attack interrupts holding; ground kick restrictions and bottom turtle; actual contact. GND-DMG-001 (owner 2026-12-30): ground punches do 60% of standing damage on top or underneath (mount and knee on belly keep 85%), ground elbows full standing damage; the second row of buttons throws lead and rear elbows in every ground position (was mount only, so it repeated the punches); with GRD-001's lean-in, the elbow pose in every position, a short crunch up for bottom elbows and a slightly wider ground elbow contact (.13), elbows land in every position except pinned under knee on belly, which keeps punches on both rows; computer fighters mix punches and elbows the same way. |
 | G04 | Passive paired no reset, resisting stalemate reset | P | P | P0 | Latest owner override; actual 10s opposing control, progress/damage resets, no passive referee. |
 | G05 | Up escape, contested rise, wall assist, scoot and rotation | P | P | P0 | Compare wall direction and speed ratio, no impossible shortcuts. |
 | G06 | Down-away cover / down-toward hold | P | P | P1 | Provisional reduced damage; side-relative, position-specific visual/physical block. |
@@ -324,7 +324,7 @@ These identifiers are present in source, not proof of actual contact, animation,
 - Duel-only local imports: `./vendor/rfc/src/ai/FighterAI.js`, `./vendor/stick-steel/lib/rig/physics`.
 - Crowd-only local imports: `./celebrations`, `./core`, `./defense-brain`, `./defense-pose`, `./fighter-brain`, `./ground-ai`, `./looks`, `./match-stats`, `./referee-blast`, `./roster`, `./skeleton/humanoid`, `./stance-brain`.
 - Duel named functions (50): boundedInput, relativeInput, seekInput, createLab, setSkin, setVisualStyle, rootRotation, rootPoint, initGait, gaitFeet, cannonGait, cameraBodyPoints, bodyPoints, cameraFocus, fighterEye, footPositions, sync, handPositions, targetPair, attackState, sideIndex, toward, kickGoal, cannonClinch, cannonPush, rapierHands, bodyAt, strikeSample, fall, capturePose, applyRise, recover, advanceRise, checkPose, impact, sequenceTargetValid, sequenceStrike, action, beginGround, finishGround, refereeGround, startRefBreak, stepRefBreak, groundStep, step, release, perturb, pose, metrics, dispose.
-- Crowd named functions (34): crowdRoster, nearestTarget, bound, createCrowd, finishDefense, startVictory, knockDown, unlink, link, direction, resetStrikeContacts, gripAllows, begin, startGround, rearEntry, sequenceTargetValid, beginSequence, endSequence, sequenceStrike, action, poseStrike, step, knockdownPose, sync, faceBars, metrics, setVisualStyle, setSkin, cameraBodyPoints, bodyPoints, cameraFocus, fighterEye, dispose, fadeOfficial.
+- Crowd named functions (35): crowdRoster, nearestTarget, bound, createCrowd, finishDefense, startVictory, knockDown, unlink, link, direction, resetStrikeContacts, gripAllows, begin, startGround, rearEntry, sequenceTargetValid, beginSequence, endSequence, sequenceStrike, action, groundStrikeArm, poseStrike, step, knockdownPose, sync, faceBars, metrics, setVisualStyle, setSkin, cameraBodyPoints, bodyPoints, cameraFocus, fighterEye, dispose, fadeOfficial.
 
 ### Per-mode acceptance matrix
 
@@ -341,7 +341,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (242 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (244 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -540,6 +540,8 @@ Source-derived literal-name extraction (242 simulator literals, 1 asset literals
 - MAT-001/VOL-004 grappling skin stays above the mat and a third fighter stays out of the pair
 - CLN-004 clinch stick side follows the live camera with a small dead band
 - CLN-004 a mostly sideways stick in a clinch pulls straight away instead of circling
+- GRD-001 every ground strike lands on the target at its peak, top and bottom, punches and elbows
+- GRD-004 every ground strike button does damage in every position where the striker may strike
 - JNT-001 no knee bends backward and no ankle twists the wrong way in any ground position
 - GRP-024 placement rules from the owner review: knee on belly, mount high guard and the half guard leg cross, both sides, you on top and underneath
 - RBL-001..004 rear body lock: the stick walks him around, letting go pushes off with no clinch, a punch from the back lets go and lands for double damage, up from the back pushes off too, his escape turns into the clinch

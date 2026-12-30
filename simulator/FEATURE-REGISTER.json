@@ -1823,7 +1823,7 @@
     "grapple-poses.ts",
     "main.ts"
    ],
-   "acceptance": "Top attack interrupts holding; ground kick restrictions and bottom turtle; actual contact. GND-DMG-001 (owner 2026-12-30): ground punches do 60% of standing damage on top or underneath (mount and knee on belly keep 85%), ground elbows full standing damage; the second row of buttons throws lead and rear elbows in every ground position (was mount only, so it repeated the punches); the elbow pose and a slightly wider elbow contact (.13) make top elbows land in every position and bottom elbows from half guard; computer fighters mix punches and elbows the same way.",
+   "acceptance": "Top attack interrupts holding; ground kick restrictions and bottom turtle; actual contact. GND-DMG-001 (owner 2026-12-30): ground punches do 60% of standing damage on top or underneath (mount and knee on belly keep 85%), ground elbows full standing damage; the second row of buttons throws lead and rear elbows in every ground position (was mount only, so it repeated the punches); with GRD-001's lean-in, the elbow pose in every position, a short crunch up for bottom elbows and a slightly wider ground elbow contact (.13), elbows land in every position except pinned under knee on belly, which keeps punches on both rows; computer fighters mix punches and elbows the same way.",
    "verification": "Open for complete acceptance GND-DMG-001: every top position and bottom half guard, punch 12 (17 in mount and knee on belly) and elbow 20 on a 20-damage strike. Headless 60 Watch / All skins / Large cage Default style matches: ground knockdowns by the top fighter rose from 6 to about 17 per 20 matches.",
    "evidence": "GRAPPLE-ACADEMY-ROADMAP; issue #2 comments 7615722398/7616039313/7646918991; Dec 12 owner follow-up; lab.test.ts GND-DMG-001; owner message 2026-12-30 (ground damage and elbow buttons)",
    "modeEvidence": {
@@ -4069,7 +4069,8 @@
     "2026-12-29 owner review round 6: knee on belly shin had reached over and down the far side (bellyShin pointed away) and the posted foot toes pointed toward the feet; the shin now folds back to the top's own side and the posted foot opens toward the head. Mount guard hands had been placed with the world sign so one crossed the face; now each on its own side over the face (high guard, elbows tucked). Half guard legs rebuilt to the owner's own description with explicit knee targets. Camera aim ignores body sway under 8 cm (CAM-005). Rear body lock: back fighter letting go or stepping back pushes off, punch from the back lets go and doubles damage (RBL-003/004). New placement test GRP-024: the overlap checker only measures parts inside each other, it cannot tell a limb on the wrong side or a foot pointing the wrong way.",
     "2026-12-29 owner review: half guard top fighter kneels laces down (feet rolled soles up along the shin) and the inside leg bends about 90 degrees with the ankle under and outside toward his own body; GRP-024 checks both. Mid-transition lift raised to 18 cm.",
     "2026-12-29 owner review: half guard top hips off to one side over the bottom's inside leg and inside knee about 105 degrees; knee on belly chest turned toward the head with the hips back and wider so the posted knee bends forward, belly-side foot laces down; joint-limits.ts (JNT-001/002) rejects backward knees and twisted or folded ankles in every ground position and clamps ankles into range.",
-    "2026-12-29 owner review (reference photo): knee on belly posted leg comes forward with the foot flat on the mat and the knee up (KBP.postFoot, postKnee, foot toes along the knee), and the bottom fighter holds the mount two-glove high guard; JNT-001 checks both."
+    "2026-12-29 owner review (reference photo): knee on belly posted leg comes forward with the foot flat on the mat and the knee up (KBP.postFoot, postKnee, foot toes along the knee), and the bottom fighter holds the mount two-glove high guard; JNT-001 checks both.",
+    "2026-12-30 owner review: every ground punch and elbow lands. GRD-001 aims at the exact surface of the head, chest or belly (strikeContact), punches travel a hooking arc, and a striker who cannot reach leans in from the hips (up to about 35 degrees on top, less underneath, none pinned under knee on belly); GRD-003 lets a landing strike hold its line so the defender's guard gives way; GRD-004 reads the ground hit from the hand the pose throws (the knee on belly lead from the bottom never connected before)."
    ]
   },
   {
@@ -4784,6 +4785,7 @@
    "endSequence",
    "sequenceStrike",
    "action",
+   "groundStrikeArm",
    "poseStrike",
    "step",
    "knockdownPose",
@@ -4997,6 +4999,8 @@
    "MAT-001/VOL-004 grappling skin stays above the mat and a third fighter stays out of the pair",
    "CLN-004 clinch stick side follows the live camera with a small dead band",
    "CLN-004 a mostly sideways stick in a clinch pulls straight away instead of circling",
+   "GRD-001 every ground strike lands on the target at its peak, top and bottom, punches and elbows",
+   "GRD-004 every ground strike button does damage in every position where the striker may strike",
    "JNT-001 no knee bends backward and no ankle twists the wrong way in any ground position",
    "GRP-024 placement rules from the owner review: knee on belly, mount high guard and the half guard leg cross, both sides, you on top and underneath",
    "RBL-001..004 rear body lock: the stick walks him around, letting go pushes off with no clinch, a punch from the back lets go and lands for double damage, up from the back pushes off too, his escape turns into the clinch",

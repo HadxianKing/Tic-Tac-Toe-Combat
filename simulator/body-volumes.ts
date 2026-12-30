@@ -81,11 +81,12 @@ function pushPoint(point:T.Vector3,r:number,bodies:BodyPose[],limbs=true,margin=
 }
 // VOL-002: move a fighter's hands, elbows, knees and feet out of the other fighter's
 // torso and head (and his own), re-solving each limb so its bones keep their length.
-export function settleLimbs(a:BodyPose,others:BodyPose[],forward:T.Vector3){
+export function settleLimbs(a:BodyPose,others:BodyPose[],forward:T.Vector3,keep:string[]=[]){
  const up=new T.Vector3(0,1,0),F=forward.clone().setY(0).normalize();let fixes=0;
  const own=[a];
  for(const s of ['left','right']){
   for(const [u,l,e,len] of [['UpperArm','Forearm','Glove',[L.UpperArm,L.Forearm]],['Thigh','Shin','Foot',[L.Thigh,L.Shin]]] as [string,string,string,number[]][]){
+   if(keep.includes(s+(u==='UpperArm'?'Arm':'Leg')))continue; // GRD-003: a landing strike holds its line; the defender's limbs give way
    const U=a[s+u],D=a[s+l],E=a[s+e];if(!U||!D||!E)continue;
    const start=U.p.clone().add(new T.Vector3(0,len[0],0).applyQuaternion(U.q)),mid=U.p.clone().add(new T.Vector3(0,-len[0],0).applyQuaternion(U.q));
    const arm=u==='UpperArm',end=arm?E.p.clone():D.p.clone().add(new T.Vector3(0,-len[1],0).applyQuaternion(D.q)),endOld=end.clone(),midOld=mid.clone();
@@ -108,7 +109,7 @@ export function settleLimbs(a:BodyPose,others:BodyPose[],forward:T.Vector3){
 }
 // Both fighters of a pair: settle each against the other, twice, so a fix on one
 // side cannot push the other side back in.
-export function settlePair(a:BodyPose,b:BodyPose,forward:T.Vector3){let n=0;for(let k=0;k<6;k++){n+=settleLimbs(a,[b],forward);n+=settleLimbs(b,[a],forward.clone().negate());}return n;}
+export function settlePair(a:BodyPose,b:BodyPose,forward:T.Vector3,keepA:string[]=[],keepB:string[]=[]){let n=0;for(let k=0;k<6;k++){n+=settleLimbs(a,[b],forward,keepA);n+=settleLimbs(b,[a],forward.clone().negate(),keepB);}return n;}
 // CAGE-001: a ground pair never passes through the fence. If any body part of either
 // fighter sits past `cap` from the cage centre, slide both fighters (and their anchor)
 // straight back toward the centre by the overshoot. Returns how far it moved them.
@@ -120,3 +121,11 @@ export function keepInsideCage(poses:BodyPose[],anchor:T.Vector3,cap:number){
  // a second pass catches a part on the far side after the slide
  return worst+keepInsideCage(poses,anchor,cap);
 }
+
+// GRD-001: where a strike lands. From the striker's shoulder toward the target part, the first
+// point where a glove (or elbow) of radius r just touches the part's surface.
+export function strikeContact(target:BodyPose,part:'head'|'chest'|'abdomen',from:T.Vector3,r:number){
+ const e=BODY_ELLIPSOIDS[part],c=world(target,part,e.c);let lo=0,hi=1;const at=(t:number)=>c.clone().lerp(from,t);
+ if(ellipsoidDepth(target,part,at(1),r).depth>0)return at(1);
+ for(let i=0;i<24;i++){const m=(lo+hi)/2;if(ellipsoidDepth(target,part,at(m),r).depth>0)lo=m;else hi=m;}
+ return at(hi);}
