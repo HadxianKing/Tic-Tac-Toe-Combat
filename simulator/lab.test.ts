@@ -939,6 +939,26 @@ test('KP-HK-001 pinned Hadxian and Vanguard native joint and toe alignment in li
  }finally{if(priorSelf===undefined)delete globals.self;else globals.self=priorSelf;if(priorBitmap===undefined)delete globals.createImageBitmap;else globals.createImageBitmap=priorBitmap;}
 });
 
+// GUARD-001 (owner review 2026-12-30): seen from the opponent, the stance guard covers the face
+// down the middle: the lead glove just inside the lead side, the rear glove at the rear jaw, both
+// inside the shoulders and at face height, in both stances and both arena sizes.
+test('GUARD-001 stance guard covers the face down the middle, each hand on its own side',()=>{
+ for(const count of [1,2])for(const southpaw of [false,true]){
+  const l=createCrowd(new T.Scene(),count,'classic','classic',['classic'],'idle');
+  try{
+   const f=l.avatarFighters()[0];if(southpaw){f.stance='SOUTHPAW';f.stanceTransition=1;}
+   for(let i=0;i<40;i++)l.step();
+   const p=l.rigPose()!,F=new T.Vector3(1,0,0).applyAxisAngle(new T.Vector3(0,1,0),f.facingAngle),R=new T.Vector3().crossVectors(F,new T.Vector3(0,1,0)).normalize();
+   const socket=(side:string)=>p[side+'UpperArm'].p.clone().add(new T.Vector3(0,.175,0).applyQuaternion(p[side+'UpperArm'].q));
+   const mid=socket('left').add(socket('right')).multiplyScalar(.5),half=Math.abs(socket('right').sub(socket('left')).dot(R))/2;
+   const lead=southpaw?'right':'left',rear=southpaw?'left':'right',out=(side:string)=>(side==='left'?-1:1)*p[side+'Glove'].p.clone().sub(mid).dot(R);
+   const tag=`${count} v ${count} ${southpaw?'southpaw':'orthodox'}`;
+   for(const side of [lead,rear]){const x=out(side),y=p[side+'Glove'].p.y-p.head.p.y;
+    assert.ok(x>.02&&x<half,`${tag}: ${side} glove on its own side, inside the shoulder: ${(x*100).toFixed(0)} cm out of ${(half*100).toFixed(0)}`);
+    assert.ok(y>-.26&&y<.02,`${tag}: ${side} glove at face height: ${(y*100).toFixed(0)} cm from the head`);}
+   assert.ok(p[lead+'Glove'].p.clone().sub(mid).dot(F)>p[rear+'Glove'].p.clone().sub(mid).dot(F)+.08,`${tag}: lead glove ahead of the rear glove`);
+  }finally{l.dispose();}}
+});
 test('KP-GUARD-001 standing lead foot, hip, shoulder and glove project forward together, and jab extends from the lead side',async()=>{
  for(const kind of ['legacy','crowd1','crowd2'] as const)for(const southpaw of (kind==='legacy'?[false]:[false,true])){
   const reach:Record<string,number>={};
