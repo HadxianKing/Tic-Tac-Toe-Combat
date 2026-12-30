@@ -151,6 +151,7 @@ try{
  await page.waitForFunction(()=>!window.__TTTC_STATE__().metrics.recovering[1]&&!document.querySelector('#jab').disabled,{},{timeout:20000});
  await page.locator('#stop').click();
  await page.locator('#load').click();await page.waitForFunction(()=>window.__TTTC_STATE__().ready);
+ /* CAGE-001: a two-fighter match starts in the small cage; walking 4.4 m away needs the medium cage */await page.selectOption('#arenaSize','medium');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.arenaRadius===3.5,{},{timeout:30000});
  await page.selectOption('#ai','idle');await page.locator('#play').click();/* the retreat opponent mode was removed (owner 2026-12-28): walk away from a passive opponent */
  const wideTouch=await page.context().newCDPSession(page),wideBox=await page.locator('#joystick').boundingBox(),wideBase=(await state()).cameraDistance;
  await wideTouch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:wideBox.x+wideBox.width*.08,y:wideBox.y+wideBox.height*.5,id:9}]});
