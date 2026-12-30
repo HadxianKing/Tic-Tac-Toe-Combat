@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "f7c74f63a67f43f0fd5f5c5d3587dff2a7737526",
+  "registerBlob": "98edf70c3c0586be0bcb7e98b795924b93203e04",
   "files": [
     {
       "path": "academy.ts",
@@ -323,7 +323,7 @@
     },
     {
       "path": "crowd.ts",
-      "blob": "ffe0b3184b22c68f5daf6721ab146d508716d2d8",
+      "blob": "7047a343f269918d97c09a4381f2b498d9348db1",
       "features": [
         "A01",
         "A02",
@@ -567,7 +567,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "2b7c8bc7dcfba6d72ad1e1ee33aec31468ec1e7b",
+      "blob": "e2c1062ebbee1e67d88e22189fbb549d5f6549eb",
       "features": [
         "A09",
         "A10",
@@ -718,7 +718,7 @@
     },
     {
       "path": "opponent-guide.ts",
-      "blob": "b8daa12ece11d55862b5b9bbb01c4de07999176a",
+      "blob": "40ec71a2ce041613e3987e6f17572ff3adb9d779",
       "features": [
         "A09",
         "A10"
