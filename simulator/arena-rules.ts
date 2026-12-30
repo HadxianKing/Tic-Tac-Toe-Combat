@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {teamAssignments,type Slot} from './roster';
+import {slotTeams,type Slot} from './roster';
 export type ArenaSize='small'|'medium'|'large';
 export const arenaRadius=(size:ArenaSize)=>size==='small'?2.65:size==='large'?5.15:3.5;
 export type MatchFormat='solo'|'melee'|'teams';
@@ -9,7 +9,7 @@ export class ArenaMatch {
  readonly knockdowns:number[];readonly scored:number[];readonly eliminated:boolean[];readonly teams?:number[];readonly lives:number;done=false;winner:number|null=null;/* STAT-009: why the match ended early: the player ran out of lives in Play mode */playerOut=false;
  constructor(readonly count:number,options:ArenaOptions={}){
   this.lives=options.lives??0;this.knockdowns=Array(count).fill(0);this.scored=Array(count).fill(0);this.eliminated=Array(count).fill(false);
-  if(options.teams)this.teams=teamAssignments(count);
+  if(options.teams)this.teams=slotTeams(count,options.roster);
  }
  down(i:number,attacker:number){this.downMany([i],attacker);}
  downMany(ids:number[],attacker:number){if(this.done)return;for(const i of new Set(ids)){if(this.eliminated[i])continue;this.knockdowns[i]++;if(attacker>=0&&attacker!==i)this.scored[attacker]++;if(this.lives&&this.knockdowns[i]>=this.lives)this.eliminated[i]=true;}

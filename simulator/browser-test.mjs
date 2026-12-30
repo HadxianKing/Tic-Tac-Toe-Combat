@@ -318,6 +318,22 @@ try{
  await page.locator('#countPicker').click();await page.waitForFunction(()=>document.querySelector('#countPanel').open);await page.getByRole('button',{name:'2 v 2 · 4 · customize',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#rosterPanel').open);
  {const f=await page.locator('#rosterFormat').textContent();assert.ok(/Teams (on|off)/.test(f)&&!/free-for-all|solo/i.test(f),f);}
  await page.locator('#closeRoster').click();await page.waitForFunction(()=>!document.querySelector('#rosterPanel').open&&window.__TTTC_STATE__().ready,{},{timeout:60000});
+ // LOOK-012 with Teams on, the Team switch moves a fighter to the other team and the match uses the new sizes: in a 3 v 3, moving fighters 3 and 5 makes it 1 v 5.
+ await page.locator('#matchTeams').evaluate(e=>{e.checked=true;e.dispatchEvent(new Event('change'))});await page.waitForFunction(()=>window.__TTTC_STATE__().ready,{},{timeout:60000});
+ await page.locator('#countPicker').click();await page.waitForFunction(()=>document.querySelector('#countPanel').open);await page.getByRole('button',{name:'3 v 3 · 6 · customize',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#rosterPanel').open&&document.querySelectorAll('.rosterCard').length===6);
+ assert.equal(await page.locator('.rosterCard[data-slot="0"] .teamSwitch').count(),0,'You have no switch');
+ const pickBefore=await page.locator('.rosterCard[data-slot="2"] select').first().inputValue();
+ await page.locator('.rosterCard[data-slot="2"] .teamSwitch').click();await page.locator('.rosterCard[data-slot="4"] .teamSwitch').click();
+ {const cols=await page.evaluate(()=>[...document.querySelectorAll('.rosterSide')].map(c=>[...c.querySelectorAll('.rosterCard')].map(r=>Number(r.dataset.slot))));assert.deepEqual(cols[0],[0],'only You on Team 1');assert.deepEqual(cols[1].slice().sort(),[1,2,3,4,5]);
+  assert.match(await page.locator('#rosterFormat').textContent(),/^1 v 5 · /);assert.equal(await page.locator('.rosterCard[data-slot="2"] select').first().inputValue(),pickBefore,'the fighter keeps its pick');
+  assert.equal(await page.locator('.rosterCard[data-slot="2"] .rosterName').textContent().then(t=>t.startsWith('Fighter 3 · Team 2')),true,'the fighter keeps its number');}
+ await page.locator('#applyRoster').click();await page.waitForFunction(()=>{const m=window.__TTTC_STATE__().metrics;return window.__TTTC_STATE__().ready&&m.count===6&&JSON.stringify(m.match?.teams)==='[0,1,1,1,1,1]';},{},{timeout:90000});
+ assert.match(await page.locator('#countPicker').textContent(),/^1 v 5 · 6 · Teams/);
+ await page.locator('#countPicker').click();await page.waitForFunction(()=>document.querySelector('#countPanel').open);await page.getByRole('button',{name:'3 v 3 · 6 · customize',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#rosterPanel').open);
+ await page.locator('.rosterCard[data-slot="2"] .teamSwitch').click();await page.locator('.rosterCard[data-slot="4"] .teamSwitch').click();assert.match(await page.locator('#rosterFormat').textContent(),/^3 v 3 · /);
+ await page.locator('#applyRoster').click();await page.waitForFunction(()=>{const m=window.__TTTC_STATE__().metrics;return window.__TTTC_STATE__().ready&&JSON.stringify(m.match?.teams)==='[0,1,0,1,0,1]';},{},{timeout:90000});
+ await page.locator('#matchTeams').evaluate(e=>{e.checked=false;e.dispatchEvent(new Event('change'))});await page.waitForFunction(()=>window.__TTTC_STATE__().ready,{},{timeout:60000});
+ console.log('Team switch: 3 v 3 became 1 v 5 and back');
  // LOOK-009 the Fighters list scrolls right away: while it is open the game behind it is not stepped, and a 21 fighter lineup's bodies attach over several frames.
  await page.locator('#countPicker').click();await page.waitForFunction(()=>document.querySelector('#countPanel').open);
  {const t=await page.evaluate(()=>new Promise(r=>{const p=document.querySelector('#countPanel');const t0=performance.now();p.scrollTop=400;requestAnimationFrame(()=>requestAnimationFrame(()=>r({ms:performance.now()-t0,top:p.scrollTop})));}));assert.ok(t.top>0,'list scrolls');assert.ok(t.ms<1000,'no long freeze '+JSON.stringify(t));}
