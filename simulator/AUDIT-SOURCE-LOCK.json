@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "cd88fbc8147cb1e48dfd32d84d2d1160eea9cf36",
+  "registerBlob": "dbfea574d7ff45944bd7df806a72331036bfd405",
   "files": [
     {
       "path": "academy.ts",
@@ -488,7 +488,7 @@
     },
     {
       "path": "grapple.ts",
-      "blob": "3bea8118d2c4ee0e07734d25501a2bf3fef5ea45",
+      "blob": "39da47cea20c96b84f09faa952a6ae846e7d6dfa",
       "features": [
         "A11",
         "G01",
@@ -569,7 +569,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "a7a77befc6b57e6ff8eea75683ed952cbcd855e8",
+      "blob": "a8a060cebc6c23a60c9da35f014bc0e7e090d04f",
       "features": [
         "A09",
         "A10",

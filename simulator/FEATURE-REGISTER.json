@@ -1823,8 +1823,8 @@
     "grapple-poses.ts",
     "main.ts"
    ],
-   "acceptance": "Top attack interrupts holding; ground kick restrictions and bottom turtle; actual contact. GND-DMG-001 (owner 2026-12-30): ground punches do 60% of standing damage on top or underneath (mount and knee on belly keep 85%), ground elbows full standing damage; the second row of buttons throws lead and rear elbows in every ground position (was mount only, so it repeated the punches); with GRD-001's lean-in, the elbow pose in every position, a short crunch up for bottom elbows and a slightly wider ground elbow contact (.13), elbows land in every position except pinned under knee on belly, which keeps punches on both rows; computer fighters mix punches and elbows the same way.",
-   "verification": "Open for complete acceptance GND-DMG-001: every top position and bottom half guard, punch 12 (17 in mount and knee on belly) and elbow 20 on a 20-damage strike. Headless 60 Watch / All skins / Large cage Default style matches: ground knockdowns by the top fighter rose from 6 to about 17 per 20 matches.",
+   "acceptance": "Top attack interrupts holding; ground kick restrictions and bottom turtle; actual contact. GND-DMG-001 (owner 2026-12-30): ground punches do 60% of standing damage on top or underneath (mount and knee on belly keep 85%), ground elbows full standing damage; the second row of buttons throws lead and rear elbows in every ground position (was mount only, so it repeated the punches); with GRD-001's lean-in, the elbow pose in every position, a short crunch up for bottom elbows and a slightly wider ground elbow contact (.13), elbows land in every position except pinned under knee on belly, which keeps punches on both rows; computer fighters mix punches and elbows the same way. GND-DMG-002 (owner 2026-12-30): strikes from on top on the ground do their full standing damage (punches and elbows, every position; the bottom fighter covering up still softens them), strikes from underneath 60% (punches and elbows).",
+   "verification": "Open for complete acceptance GND-DMG-002: every top position and bottom half guard and mount, a 20-damage strike does 20 from on top and 12 from underneath. Headless 60 Watch / All skins / Large cage Default style matches: ground knockdowns by the top fighter rose from 6 to about 17 per 20 matches.",
    "evidence": "GRAPPLE-ACADEMY-ROADMAP; issue #2 comments 7615722398/7616039313/7646918991; Dec 12 owner follow-up; lab.test.ts GND-DMG-001; owner message 2026-12-30 (ground damage and elbow buttons)",
    "modeEvidence": {
     "duel-1v1": "not certified",
@@ -4882,7 +4882,7 @@
    "referee toggle preserves duel state in both engines",
    "clearance at the fence chooses a legal lateral or inward path",
    "watch arena computer controls the central fighter without user button input",
-   "landed ground strikes create escape openings only with bottom rise; mount is strongest",
+   "landed ground strikes create escape openings only with bottom rise; top strikes do full damage",
    "grip targets are finite and distinct and live grip switch resets takedown",
    "new tap hold and directional attack bindings",
    "toughness expands health without reducing actual strike damage",
@@ -4917,7 +4917,7 @@
    "relative and screen triggers cannot silently shadow each other",
    "slow capture is allowed but runtime-speed confirmation rejects an expired first edge",
    "passive paired ground never triggers referee; resisting neutral stalemate does",
-   "GND-DMG-001 ground punches do 60% and elbows full damage, and the second row throws elbows that land in every top position",
+   "GND-DMG-002 ground strikes do full damage from on top and 60% from underneath, and the second row throws elbows that land",
    "ground cover and hold reduce top damage without triggering rise, turtle protection weaker",
    "occupied grip holder trades hand strikes for knees, voluntary exit modifiers distinct",
    "down intent preserves brief initial rotation, then recloses until released; feedback uses actual shot",

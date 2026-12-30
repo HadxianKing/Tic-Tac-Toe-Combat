@@ -106,7 +106,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 |---|---|---|---|---|---|
 | G01 | Half guard entry, mount or knee-on-belly, turtle | I | I | P0 | Supported position choices only; same state, duration and physical pose. |
 | G02 | One-knee, rear lock, turtle return, back control | P | P | P0 | Escape/advance graph and pair animation; preserve mount→turtle. |
-| G03 | Ground strike eligibility, damage/hold tradeoff | P | P | P0 | Top attack interrupts holding; ground kick restrictions and bottom turtle; actual contact. GND-DMG-001 (owner 2026-12-30): ground punches do 60% of standing damage on top or underneath (mount and knee on belly keep 85%), ground elbows full standing damage; the second row of buttons throws lead and rear elbows in every ground position (was mount only, so it repeated the punches); with GRD-001's lean-in, the elbow pose in every position, a short crunch up for bottom elbows and a slightly wider ground elbow contact (.13), elbows land in every position except pinned under knee on belly, which keeps punches on both rows; computer fighters mix punches and elbows the same way. |
+| G03 | Ground strike eligibility, damage/hold tradeoff | P | P | P0 | Top attack interrupts holding; ground kick restrictions and bottom turtle; actual contact. GND-DMG-001 (owner 2026-12-30): ground punches do 60% of standing damage on top or underneath (mount and knee on belly keep 85%), ground elbows full standing damage; the second row of buttons throws lead and rear elbows in every ground position (was mount only, so it repeated the punches); with GRD-001's lean-in, the elbow pose in every position, a short crunch up for bottom elbows and a slightly wider ground elbow contact (.13), elbows land in every position except pinned under knee on belly, which keeps punches on both rows; computer fighters mix punches and elbows the same way. GND-DMG-002 (owner 2026-12-30): strikes from on top on the ground do their full standing damage (punches and elbows, every position; the bottom fighter covering up still softens them), strikes from underneath 60% (punches and elbows). |
 | G04 | Passive paired no reset, resisting stalemate reset | P | P | P0 | Latest owner override; actual 10s opposing control, progress/damage resets, no passive referee. |
 | G05 | Up escape, contested rise, wall assist, scoot and rotation | P | P | P0 | Compare wall direction and speed ratio, no impossible shortcuts. |
 | G06 | Down-away cover / down-toward hold | P | P | P1 | Provisional reduced damage; side-relative, position-specific visual/physical block. |
@@ -423,7 +423,7 @@ Source-derived literal-name extraction (244 simulator literals, 1 asset literals
 - referee toggle preserves duel state in both engines
 - clearance at the fence chooses a legal lateral or inward path
 - watch arena computer controls the central fighter without user button input
-- landed ground strikes create escape openings only with bottom rise; mount is strongest
+- landed ground strikes create escape openings only with bottom rise; top strikes do full damage
 - grip targets are finite and distinct and live grip switch resets takedown
 - new tap hold and directional attack bindings
 - toughness expands health without reducing actual strike damage
@@ -458,7 +458,7 @@ Source-derived literal-name extraction (244 simulator literals, 1 asset literals
 - relative and screen triggers cannot silently shadow each other
 - slow capture is allowed but runtime-speed confirmation rejects an expired first edge
 - passive paired ground never triggers referee; resisting neutral stalemate does
-- GND-DMG-001 ground punches do 60% and elbows full damage, and the second row throws elbows that land in every top position
+- GND-DMG-002 ground strikes do full damage from on top and 60% from underneath, and the second row throws elbows that land
 - ground cover and hold reduce top damage without triggering rise, turtle protection weaker
 - occupied grip holder trades hand strikes for knees, voluntary exit modifiers distinct
 - down intent preserves brief initial rotation, then recloses until released; feedback uses actual shot
