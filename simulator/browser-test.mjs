@@ -322,6 +322,8 @@ try{
  await page.locator('#matchTeams').evaluate(e=>{e.checked=true;e.dispatchEvent(new Event('change'))});await page.waitForFunction(()=>window.__TTTC_STATE__().ready,{},{timeout:60000});
  await page.locator('#countPicker').click();await page.waitForFunction(()=>document.querySelector('#countPanel').open);await page.getByRole('button',{name:'3 v 3 · 6 · customize',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#rosterPanel').open&&document.querySelectorAll('.rosterCard').length===6);
  assert.equal(await page.locator('.rosterCard[data-slot="0"] .teamSwitch').count(),0,'You have no switch');
+ {const g=await page.evaluate(()=>{const c=document.querySelector('.rosterCard[data-slot="1"]'),w=c.querySelector('.teamSwitch').getBoundingClientRect(),r=c.getBoundingClientRect(),n=c.querySelector('.rosterName'),range=document.createRange();range.selectNodeContents(n);const t=range.getBoundingClientRect();return {w:w.width,left:w.left,right:w.right,cardRight:r.right,cardWidth:r.width,textRight:t.right};});
+  assert.ok(g.w<=110,'Team switch is a small pill '+JSON.stringify(g));assert.ok(g.cardRight-g.right<=12,'pill sits in the top right corner');assert.ok(g.textRight<=g.left+1,'the card heading is not covered '+JSON.stringify(g));}
  const pickBefore=await page.locator('.rosterCard[data-slot="2"] select').first().inputValue();
  await page.locator('.rosterCard[data-slot="2"] .teamSwitch').click();await page.locator('.rosterCard[data-slot="4"] .teamSwitch').click();
  {const cols=await page.evaluate(()=>[...document.querySelectorAll('.rosterSide')].map(c=>[...c.querySelectorAll('.rosterCard')].map(r=>Number(r.dataset.slot))));assert.deepEqual(cols[0],[0],'only You on Team 1');assert.deepEqual(cols[1].slice().sort(),[1,2,3,4,5]);
