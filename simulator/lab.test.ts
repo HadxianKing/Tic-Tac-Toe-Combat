@@ -1667,13 +1667,56 @@ test('DEF-007 opponent modes that override the style set their own guard level; 
 });
 test('DEF-008 the upper diagonal away from the opponent defends while standing; straight up and the upper diagonal toward keep their jobs',async()=>{
  const {standingGesture,stickGesture,attackGesture}=await import('./actions');
- for(const toward of [1,-1]){
-  assert.equal(standingGesture(-toward*.7,-.7,toward),'guard','up-back 45 degrees guards');
-  assert.equal(standingGesture(toward*.7,-.7,toward),'neutral','up-forward stays movement');assert.equal(attackGesture(toward*.7,-.7,toward),'upForward','up-forward still picks upward attacks');
-  assert.equal(standingGesture(0,-.9,toward),'up','straight up still circles');assert.equal(standingGesture(-toward*.4,-.8,toward),'up','near straight up stays up');
-  assert.equal(standingGesture(-toward*.6,.6,toward),'guard','lower diagonals still guard');assert.equal(standingGesture(-toward*.9,0,toward),'neutral','straight back still walks away');}
+ for(const toward of [1,-1]){const away={x:-toward,z:0};
+  assert.equal(standingGesture(-toward*.7,-.7,away),'guard','up-back 45 degrees guards');
+  assert.equal(standingGesture(toward*.7,-.7,away),'neutral','up-forward stays movement');assert.equal(attackGesture(toward*.7,-.7,toward),'upForward','up-forward still picks upward attacks');
+  assert.equal(standingGesture(0,-.9,away),'up','straight up still circles');assert.equal(standingGesture(-toward*.4,-.8,away),'up','near straight up stays up');
+  assert.equal(standingGesture(-toward*.6,.6,away),'guard','lower diagonals still guard');assert.equal(standingGesture(toward*.6,.6,away),'neutral','lower diagonal toward steps around, like the upper diagonal toward (MOVE-011)');assert.equal(standingGesture(-toward*.9,0,away),'guard','straight back defends too (owner 2026-12-30)');}
  assert.equal(stickGesture(-.7,-.7),'neutral','clinch and ground keep the old stick');
- const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{l.step({x:-.7,z:-.7},'idle',.6,standingGesture(-.7,-.7,1));assert.ok(l.metrics().guarding);}finally{l.dispose();}
+ const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{l.step({x:-.7,z:-.7},'idle',.6,standingGesture(-.7,-.7,{x:-1,z:0}));assert.ok(l.metrics().guarding);}finally{l.dispose();}
+});
+test('DEF-010 the guard follows the opponent and the camera: straight away and 45 degrees either side defend, wherever away points',async()=>{
+ const {standingGesture}=await import('./actions');
+ for(let deg=0;deg<360;deg+=15){const r=deg*Math.PI/180,away={x:Math.cos(r),z:Math.sin(r)},at=(off:number)=>{const q=r+off*Math.PI/180;return standingGesture(.9*Math.cos(q),.9*Math.sin(q),away);};
+  assert.equal(at(45),'guard',deg+': away + 45 guards');assert.equal(at(-45),'guard',deg+': away - 45 guards');assert.equal(at(0),'guard',deg+': straight away guards too');{const q=r+100*Math.PI/180,g=stickGesture(.9*Math.cos(q),.9*Math.sin(q));assert.equal(at(100),g==='guard'?'neutral':g,deg+': well off the away line keeps the screen stick, but never blocks');}}
+ assert.equal(standingGesture(0,-.9,{x:0,z:-1}),'guard','opponent below: pushing to 12 backs away and defends, no upward attack');
+ assert.equal(standingGesture(-.64,-.64,{x:0,z:-1}),'guard','opponent below: 10:30 backs away with a block');assert.equal(standingGesture(.64,-.64,{x:0,z:-1}),'guard','opponent below: 1:30 backs away and pulls up');
+ assert.equal(standingGesture(0,.9,{x:0,z:-1}),'down','opponent below: pushing toward him keeps the screen stick');
+});
+// MOVE-010 (owner 2026-12-30): backing away runs at 90% of walking forward, with no guard slowdown.
+test('MOVE-010 backing away runs at 90% of forward speed, guarding or not; sideways and forward are full speed',async()=>{
+ const {retreatScale,BACK_SPEED}=await import('./actions');
+ assert.equal(BACK_SPEED,.9);assert.equal(retreatScale({x:-1,z:0},{x:1,z:0}),.9);assert.equal(retreatScale({x:1,z:0},{x:1,z:0}),1);assert.equal(retreatScale({x:0,z:1},{x:1,z:0}),1);
+ const speed=(dir:(t:T.Vector3)=>T.Vector3,gesture:any,px:number,ox:number)=>{const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{(l as any).debugPlace(0,{x:px,z:0},0);(l as any).debugPlace(1,{x:ox,z:0},Math.PI);const v:number[]=[];
+  for(let n=0;n<60*1.4;n++){const p=l.position(0).clone(),t=l.position(1).clone().sub(p).setY(0).normalize(),d=dir(t);l.step({x:d.x,z:d.z},'idle',.6,gesture);const q=l.position(0);if(n>=12&&Math.hypot(p.x,p.z)<2.9&&p.distanceTo(l.position(1))>1.1)v.push(Math.hypot(q.x-p.x,q.z-p.z)*60);}
+  assert.ok(v.length>20,'enough open-floor samples '+v.length);return v.reduce((a,b)=>a+b,0)/v.length;}finally{l.dispose();}};
+ const up=new T.Vector3(0,1,0),fwd=speed(t=>t,'neutral',-2.8,2.8),back=speed(t=>t.clone().negate(),'guard',2.0,3.2),diag=speed(t=>t.clone().negate().applyAxisAngle(up,Math.PI/4),'guard',1.2,2.4);
+ assert.ok(Math.abs(back/fwd-.9)<.04,JSON.stringify({fwd,back}));assert.ok(diag/fwd>.88&&diag/fwd<.97,'backing at 45 with the guard is not slowed to a crawl '+JSON.stringify({fwd,diag}));
+});
+// MOVE-011 (owner 2026-12-30): 5 o'clock steps around the opponent the way 2 o'clock does, mirrored, with no block.
+test('MOVE-011 the lower diagonal toward the opponent moves like the upper one, mirrored, at full speed and with no block',async()=>{
+ const {standingGesture}=await import('./actions');const away={x:-1,z:0};
+ assert.equal(standingGesture(.7,.7,away),'neutral');assert.equal(standingGesture(.7,-.7,away),'neutral');assert.equal(standingGesture(.9,0,away),'neutral','3 o\'clock walks straight in');
+ const run=(z:number)=>{const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{(l as any).debugPlace(0,{x:-1.2,z:0},0);(l as any).debugPlace(1,{x:1.2,z:0},Math.PI);let swept=0,prev:number|null=null;const g0=l.position(0).distanceTo(l.position(1));
+  for(let k=0;k<30;k++){const p=l.position(0),o=l.position(1),t=o.clone().sub(p).setY(0).normalize(),side=new T.Vector3(-t.z,0,t.x),dir=t.clone().multiplyScalar(.7).addScaledVector(side,z*.7);const st=standingGesture(dir.x,dir.z,{x:-t.x,z:-t.z});l.step({x:dir.x,z:dir.z},'idle',.6,st);const a=Math.atan2(p.z-o.z,p.x-o.x);if(prev!==null)swept+=Math.atan2(Math.sin(a-prev),Math.cos(a-prev));prev=a;assert.equal(l.metrics().guarding,false);}
+  return {closed:g0-l.position(0).distanceTo(l.position(1)),swept};}finally{l.dispose();}};
+ const up=run(-1),down=run(1);assert.ok(up.closed>.2&&Math.abs(up.closed-down.closed)<.12,JSON.stringify({up,down}));assert.ok(Math.abs(up.swept)>.15&&Math.sign(up.swept)===-Math.sign(down.swept)&&Math.abs(Math.abs(up.swept)-Math.abs(down.swept))<.1,JSON.stringify({up,down}));
+});
+// MOVE-012 (owner 2026-12-30): an invisible stance range; outside it fighters move faster.
+test('MOVE-012 fighters move up to 35% faster outside the stance range and carefully inside it',async()=>{
+ const {rangeSpeed,STANCE_RANGE,OPEN_RANGE,OPEN_SPEED}=await import('./actions');
+ assert.equal(rangeSpeed(1.2),1);assert.equal(rangeSpeed(STANCE_RANGE),1);assert.equal(rangeSpeed(OPEN_RANGE),OPEN_SPEED);assert.equal(rangeSpeed(9),OPEN_SPEED);assert.ok(rangeSpeed(2.4)>1&&rangeSpeed(2.4)<OPEN_SPEED);
+ const speed=(px:number,ox:number)=>{const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{(l as any).debugPlace(0,{x:px,z:0},0);(l as any).debugPlace(1,{x:ox,z:0},Math.PI);const v:number[]=[];
+  for(let n=0;n<24;n++){const p=l.position(0).clone();l.step({x:0,z:1},'idle',.6,'neutral');const q=l.position(0);if(n>=8)v.push(Math.hypot(q.x-p.x,q.z-p.z));}return v.reduce((a,b)=>a+b,0)/v.length;}finally{l.dispose();}};
+ const far=speed(-2.0,2.0),near=speed(-.8,.8);assert.ok(far/near>1.25&&far/near<1.45,JSON.stringify({far,near}));
+});
+test('CAM-006 the follow camera keeps the heads below the top band and the feet inside the bottom edge',async()=>{
+ const {frameAim,FRAME_VERTICAL,CAM_TOP,CAM_BOTTOM}=await import('./camera');
+ const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{for(let k=0;k<6;k++)l.step({x:0,z:0},'idle',.6,'neutral');const pts=l.bodyPoints();
+  for(const aspect of [.55,1.0,2.2])for(const az of [0,.8,2.4]){const direction=new T.Vector3(Math.sin(az),.23,Math.cos(az)).normalize(),f=combatFrame(pts,aspect,48,direction,.17,FRAME_VERTICAL),aim=frameAim(f.center,direction,48,f.distance),c=new T.PerspectiveCamera(48,aspect,.05,50);
+   c.position.copy(aim).addScaledVector(direction,f.distance);c.lookAt(aim);c.updateMatrixWorld();const ys=pts.map((p:T.Vector3)=>p.clone().project(c).y);
+   assert.ok(Math.max(...ys)<=CAM_TOP+.02,'heads under the top band '+JSON.stringify({aspect,az,top:Math.max(...ys)}));assert.ok(Math.min(...ys)>=-CAM_BOTTOM-.02,'feet inside the bottom '+JSON.stringify({aspect,az,bottom:Math.min(...ys)}));}
+ }finally{l.dispose();}
 });
 test('LOOK-005 three lives is the default and Teams sits at the top of the Fighters list',()=>{
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');

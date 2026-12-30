@@ -43,7 +43,7 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-21 | Controls | Hold a punch for the long-extension version (stiff jab, stiff cross); leaping attacks on the forward diagonal | lab:held straight punches reuse long-extension types; lab:upwards and forward diagonal select leaping attacks |
 | PF-22 | Controls | Range assist: a slightly long jab or cross steps in and lands | lab:AIM-001 |
 | PF-23 | Controls | Close range turns punches into elbows and kicks into knees, in and out of the clinch | lab:automatic range switches elbow and knee actions; lab:close clinch buttons map to elbows |
-| PF-24 | Controls | Guard on the two lower diagonals and the upper diagonal away from the opponent, with real blocking | lab:straight up and down allow opposing circle movement; lab:AUD-S10 guard requires swept geometric interception; lab:DEF-008 the upper diagonal away from the opponent defends |
+| PF-24 | Controls | Guard follows the opponent and the camera: pushing straight away from the locked-on opponent, or 45 degrees either side of it, guards, and the lower diagonals still guard, with real blocking | lab:straight up and down allow opposing circle movement; lab:AUD-S10 guard requires swept geometric interception; lab:DEF-008 the upper diagonal away from the opponent defends; lab:DEF-010 the guard follows the opponent and the camera; browser:DEF-010 |
 | PF-25 | Controls | Game controller support with remappable buttons | ui:padPanel; ui:padReset; lab:controller edges, deadzone |
 | PF-26 | Clinch | Clinch entry, push off, framing and release, with grips (collar tie, double collar, underhooks, crossface and more) | lab:action sequence queue and clinch enter / exit; lab:release is conditional; lab:grip targets are finite |
 | PF-27 | Clinch | Clinch knees and elbows land real damage; clinch turns and fence pressure | lab:Cannon active clinch cycles opposing punches; lab:Cannon unilateral clinch turn |
@@ -137,6 +137,10 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-151 | Grappling | Every ground strike button does damage in each position where the striker may strike, including the knee on belly lead from the bottom | lab:GRD-004 every ground strike button does damage in every position where the striker may strike |
 | PF-161 | Grappling | From underneath, punches reach fully when the top fighter is in range and elbows land with the elbow itself in half guard and on one knee | lab:GRD-001 every ground strike lands on the target at its peak, top and bottom, punches and elbows |
 | PF-162 | Striking | Elbows are thrown like a hook on the ground, standing and in the clinch: the elbow lifts out, turns in with the shoulders and lands point first with the arm folded and the forearm across the chest | lab:GRD-001 every ground strike lands on the target at its peak, top and bottom, punches and elbows |
+| PF-173 | Controls | Backing away runs at 90% of walking forward, guarding or not, so you can back off and cut angles; sideways and forward are full speed | lab:MOVE-010 backing away runs at 90% of forward speed |
+| PF-174 | Controls | The lower diagonal toward the opponent (5 o'clock with him at 3) steps around him the way the upper diagonal does, mirrored, with no block | lab:MOVE-011 the lower diagonal toward the opponent moves like the upper one |
+| PF-175 | Controls | Outside striking range fighters move up to 35% faster; inside the invisible stance range they move carefully in their stance | lab:MOVE-012 fighters move up to 35% faster outside the stance range |
+| PF-176 | Camera | The follow cameras keep the tops of the fighters' heads clear of the timer and camera buttons, with less mat under the feet | lab:CAM-006 the follow camera keeps the heads below the top band |
 
 ## Retired on purpose
 
