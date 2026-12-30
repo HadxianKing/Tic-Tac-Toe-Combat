@@ -1718,6 +1718,23 @@ test('CAM-006 the follow camera keeps the heads below the top band and the feet 
    assert.ok(Math.max(...ys)<=CAM_TOP+.02,'heads under the top band '+JSON.stringify({aspect,az,top:Math.max(...ys)}));assert.ok(Math.min(...ys)>=-CAM_BOTTOM-.02,'feet inside the bottom '+JSON.stringify({aspect,az,bottom:Math.min(...ys)}));}
  }finally{l.dispose();}
 });
+// CAM-007 (owner 2026-12-30): the close camera in a crowd is calm: it holds its heading, turns slowly, eases out.
+test('CAM-007 the close camera in a crowd holds its heading through small changes, turns slowly and eases out',async()=>{
+ const {calmYaw,calmZoom,CALM_DEAD,CALM_TURN}=await import('./camera');
+ const held={goal:null as number|null};let yaw=0;for(let k=0;k<120;k++)yaw=calmYaw(yaw,.6,1/60,held);assert.equal(yaw,0,'a lock-on switch 34 degrees off does not move the camera');
+ for(let k=0;k<60;k++){const before=yaw;yaw=calmYaw(yaw,2.0,1/60,held);assert.ok(Math.abs(yaw-before)<=CALM_TURN/60+1e-9,'never faster than the calm turn');}
+ assert.ok(yaw>0&&yaw<.6,'a big change turns, slowly: '+yaw);for(let k=0;k<60*12;k++)yaw=calmYaw(yaw,2.0,1/60,held);assert.ok(Math.abs(yaw-2)<.02,'and gets there');assert.ok(CALM_DEAD>.8);
+ let d=4;d=calmZoom(d,8,1/60);assert.ok(d>4&&d<4.2,'zoom out eases: '+d);assert.equal(calmZoom(8,4,1/60),8,'zooming in is left to the usual easing');
+ const l=createCrowd(new T.Scene(),5,'all','classic',SKINS.map(s=>s.id),'idle');try{for(let k=0;k<4;k++)l.step({x:0,z:0},'idle',.6,'neutral');const now=l.cameraFocus().target;
+  const other=[1,2,3,4,5].find(i=>i!==now&&l.position(i).distanceTo(l.position(0))<l.position(now).distanceTo(l.position(0))+.9&&l.position(i).distanceTo(l.position(0))<3.2);
+  if(other!==undefined)assert.equal(l.cameraFocus(other).target,other,'keeps the opponent it already shows while he is close');
+  assert.equal(l.cameraFocus(null).target,now);
+ }finally{l.dispose();}
+});
+test('CAM-008 Fixed (close) is the default camera',()=>{
+ const html=readFileSync(new URL('./index.html',import.meta.url),'utf8'),main=readFileSync(new URL('./main.ts',import.meta.url),'utf8');
+ assert.match(html,/<option value="fixed" selected>Fixed \(close\)<\/option>/);assert.match(main,/mode:CameraMode='fixed'/);
+});
 test('LOOK-005 three lives is the default and Teams sits at the top of the Fighters list',()=>{
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
  const lives=/<select id="matchLives">(.*?)<\/select>/s.exec(html)![1];assert.match(lives,/<option value="3" selected>3 lives<\/option>/);assert.doesNotMatch(lives,/value="0" selected/);

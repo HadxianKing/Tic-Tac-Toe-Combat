@@ -141,6 +141,8 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-174 | Controls | The lower diagonal toward the opponent (5 o'clock with him at 3) steps around him the way the upper diagonal does, mirrored, with no block | lab:MOVE-011 the lower diagonal toward the opponent moves like the upper one |
 | PF-175 | Controls | Outside striking range fighters move up to 35% faster; inside the invisible stance range they move carefully in their stance | lab:MOVE-012 fighters move up to 35% faster outside the stance range |
 | PF-176 | Camera | The follow cameras keep the tops of the fighters' heads clear of the timer and camera buttons, with less mat under the feet | lab:CAM-006 the follow camera keeps the heads below the top band |
+| PF-177 | Camera | Fixed (close) is the default camera | ui:camera; lab:CAM-008 Fixed (close) is the default camera |
+| PF-178 | Camera | In a crowd the close camera holds its heading through lock-on switches, turns slowly, keeps the opponent it shows while he is close, and eases out after a knockdown | lab:CAM-007 the close camera in a crowd holds its heading |
 
 ## Retired on purpose
 

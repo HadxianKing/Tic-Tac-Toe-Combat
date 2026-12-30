@@ -58,6 +58,16 @@ export function trackingYaw(current:number,goal:number,dt:number,mode:'arcade'|'
  return current+T.MathUtils.clamp(step,-limit*d,limit*d);
 }
 
+/** CAM-007 (owner 2026-12-30): the close camera in a crowd turns slowly and rarely. It holds its heading until the
+ * side-on goal has moved more than CALM_DEAD away from the heading it is holding, then eases toward the new goal at no
+ * more than CALM_TURN radians a second. `held` carries the heading being held between frames. */
+export const CALM_DEAD=50*Math.PI/180,CALM_TURN=.5;
+export function calmYaw(current:number,goal:number,dt:number,held:{goal:number|null}){
+ if(held.goal===null)held.goal=current;if(Math.abs(angleDelta(held.goal,goal))>CALM_DEAD)held.goal=goal;
+ const d=Math.max(0,dt),step=angleDelta(current,held.goal)*(1-Math.exp(-1.2*d));return current+T.MathUtils.clamp(step,-CALM_TURN*d,CALM_TURN*d);}
+/** CAM-007: in a crowd, and while the player is down, the close camera eases out instead of jumping out. */
+export function calmZoom(current:number,required:number,dt:number){return current>=required?current:current+(required-current)*(1-Math.exp(-1.6*Math.max(0,dt)));}
+
 // Fit projected body bounds rather than a bounding sphere. Retains full-body framing
 // while reducing wasted horizontal space when the fighters are close.
 export function combatFrame(points:T.Vector3[],aspect:number,fov:number,direction:T.Vector3,margin=.22,vertical=.90){

@@ -60,6 +60,14 @@ try{
       note(`phone DEF-010 camera ${az} offset ${off}: guard`);if(az===90&&off===45)await page.screenshot({path:`${out}/phone-def010-guard.png`});}
      finally{await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}await page.waitForTimeout(250);}}}finally{await touch.detach();}}
    note(size+' errors: '+(errors.join(' | ')||'none'));
+   // CAM-007: on the phone, the close camera in a six-fighter fight turns slowly and never swings.
+   if(size==='phone'){await page.evaluate(()=>{const d=document.getElementById('statsPanel');if(d?.open)d.close();});await page.selectOption('#crowdCount','5',{force:true});
+    await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready&&window.__TTTC_STATE__().metrics.count===6,{},{timeout:90000});await page.selectOption('#ai','hunt',{force:true});await page.selectOption('#camera','fixed',{force:true});
+    if(!(await page.evaluate(()=>window.__TTTC_STATE__().playing)))await page.evaluate(()=>document.getElementById('play').click());await page.waitForTimeout(1500);
+    let prev=await page.evaluate(()=>window.__TTTC_STATE__().azimuth),worst=0,turned=0,targets=new Set();const t0=Date.now();
+    while(Date.now()-t0<12000){await page.waitForTimeout(100);const s=await page.evaluate(()=>{const t=window.__TTTC_STATE__();return {az:t.azimuth,target:t.metrics.playerTarget};});const d=Math.abs(Math.atan2(Math.sin(s.az-prev),Math.cos(s.az-prev)));worst=Math.max(worst,d/0.1);turned+=d;prev=s.az;targets.add(s.target);}
+    await page.screenshot({path:`${out}/phone-crowd-fixed-camera.png`});note(`phone crowd fixed camera: lock-on targets ${targets.size}, fastest turn ${(worst*180/Math.PI).toFixed(0)} deg/s, total turn ${(turned*180/Math.PI).toFixed(0)} deg in 12 s`);
+    if(worst>0.75)throw new Error('the crowd camera swung at '+(worst*180/Math.PI).toFixed(0)+' deg/s');}
   }finally{await context.close();}
  }
 }finally{await browser.close();await fs.writeFile(out+'/log.txt',log.join('\n')+'\n');}
