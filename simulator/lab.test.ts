@@ -1632,7 +1632,7 @@ test('LOOK-001 each opponent is dressed for his style with his own skin, hair, b
  const crowd=Array.from({length:12},(_,k)=>skinById(lookId('wrestler',1000+k)));for(const key of ['skin','hair','style','beard','shorts'] as const)assert.ok(new Set(crowd.map(c=>c[key])).size>=3,'wrestlers vary in '+key);
  const original=native(scene).geometry.getAttribute('position'),signatures=new Set<string>();
  for(const [k,l] of looks.entries()){
-  const v=deriveRosterAnatomy(source,l,k+1),m=native(v.root),g=m.geometry,p=g.getAttribute('position'),color=g.getAttribute('color');
+  const v=deriveRosterAnatomy(source,l,k+1),m=native(v.root),g=m.geometry,p=g.getAttribute('position'),color=bakeOutfit(m);
   assert.ok(Array.from(color.array).every(Number.isFinite)&&Array.from(p.array).every(Number.isFinite));assert.equal(v.root.userData.rosterAppearance.gear,l.gear);
   signatures.add(Array.from(color.array).reduce((sum,c,j)=>sum+c*(1+j%11),0).toFixed(5));
   // Face shape moves only the head, a few millimetres at most, and never the eyes or the body.
@@ -1991,7 +1991,7 @@ test('BRAIN-002 Muay Thai throws knees and elbows in the clinch more than any ot
  const mt=rate('muay-thai');for(const s of Object.keys(STYLE_BRAINS))if(s!=='muay-thai')assert.ok(mt>rate(s),'Muay Thai '+mt+' vs '+s+' '+rate(s));assert.ok(mt>.5,'Muay Thai clinch strike rate '+mt);
 });
 // LOOK-015 (owner 2026-12-30): outfits are drawn from one garment program, per pixel in the shader and per corner on the CPU.
-import {garmentAt,GEAR_CODE,GARMENT,outfitMaterial} from './outfit-shader';
+import {garmentAt,GEAR_CODE,GARMENT,outfitMaterial,bakeOutfit} from './outfit-shader';
 test('LOOK-015 garments cover cleanly: straps reach the shoulder, nothing shows skin under the shorts, sleeves end round the arm',()=>{
  const col=(h:number)=>{const c=new T.Color(h);return [c.r,c.g,c.b];};
  const p={gear:GEAR_CODE.singlet,shorts:new T.Color(0x2e6b3a),kit:new T.Color(0xffffff),trim:new T.Color(0x111111),accent:new T.Color(0x88aa88),spats:new T.Color(0x222222),glove:new T.Color(0x222222),wraps:null,shoes:null,sole:new T.Color(0x111111)};

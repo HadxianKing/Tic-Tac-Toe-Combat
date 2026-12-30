@@ -190,10 +190,12 @@ try{
  }
  /* A press at close range fires at once by design (no long press there), so the cancel check starts from a fresh reset at range: the two extended strikes above can carry the fighters into close range. */
  await page.locator('#load').click();await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!window.__TTTC_STATE__().metrics.action.close);
+ /* If this check fails, its message carries the input events and the longest frame around the press. */
+ await page.evaluate(()=>{const w=window;w.__ev=[];w.__gap=0;let last=performance.now();const tick=()=>{const n=performance.now();w.__gap=Math.max(w.__gap,n-last);last=n;if(w.__ev)requestAnimationFrame(tick);};requestAnimationFrame(tick);for(const t of ['pointerdown','pointercancel','pointerup','lostpointercapture','touchstart','touchcancel'])window.addEventListener(t,e=>w.__ev?.push(t+'@'+Math.round(performance.now())),true);});
  const b=await page.locator('#jab').boundingBox(),before=(await state()).metrics.action.count;
  await ht.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2,id:13}]});
  await ht.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
- await page.waitForTimeout(350);{const a=(await state()).metrics.action;assert.equal(a.count,before,'a cancelled press threw a strike: '+JSON.stringify(a));}
+ await page.waitForTimeout(350);{const a=(await state()).metrics.action;const dbg=await page.evaluate(()=>{const w=window,r={events:w.__ev,longestFrameMs:Math.round(w.__gap)};w.__ev=null;return r;});assert.equal(a.count,before,'a cancelled press threw a strike: '+JSON.stringify(a)+' '+JSON.stringify(dbg));}
  await page.locator('#jab').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch==='jab');await ht.detach();await page.locator('#stop').click();
  // Mobile ground-control sequence: down in close clinch, hold then release.
  await page.locator('#load').click();await page.waitForFunction(()=>window.__TTTC_STATE__().ready);
