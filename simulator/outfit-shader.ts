@@ -162,14 +162,16 @@ export type OutfitAttributes={rest:T.BufferAttribute,zone:T.BufferAttribute,zone
 export function outfitMaterial(p:OutfitParams){
  const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.83,metalness:0});
  const u={uGear:{value:p.gear},uWrapOn:{value:p.wraps?1:0},uShoeOn:{value:p.shoes?1:0},uShorts:{value:p.shorts.clone()},uKit:{value:p.kit.clone()},uTrim:{value:p.trim.clone()},uAccent:{value:p.accent.clone()},uSpats:{value:p.spats.clone()},uGlove:{value:p.glove.clone()},uWraps:{value:(p.wraps??new T.Color()).clone()},uShoes:{value:(p.shoes??new T.Color()).clone()},uSole:{value:p.sole.clone()}};
- m.userData.outfit=u;m.customProgramCacheKey=()=>'tttc-outfit-v1';
+ m.userData.outfit=u;m.customProgramCacheKey=()=>'tttc-outfit-v2';
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,u);
   s.vertexShader='attribute vec4 aRest;attribute vec4 aZone;attribute vec4 aZone2;attribute vec3 aKind;attribute vec3 aBase;varying vec4 vRest;varying vec4 vZone;varying vec4 vZone2;varying vec3 vKind;varying vec3 vBase;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRest=aRest;vZone=aZone;vZone2=aZone2;vKind=aKind;vBase=aBase;');
   s.fragmentShader=s.fragmentShader.replace('void main() {',FRAG_HEAD+'\nvoid main() {')
    .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=outfitColor();')
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(mix(.6,.93,gCloth),.4,gLeather),.72,gRubber);')
-   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=outfitNormal(normal,faceDirection);');
+   .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=outfitNormal(normal,faceDirection);')
+   // Skin lets light through at its edges: a soft warm rim stands in for subsurface scattering.
+   .replace('#include <opaque_fragment>','{float skinM=(1.-gCloth)*(1.-gLeather)*(1.-gRubber)*(1.-vKind.y);float fres=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);outgoingLight+=diffuseColor.rgb*vec3(1.,.42,.32)*fres*.14*skinM;}\n#include <opaque_fragment>');
  };
  return m;
 }
