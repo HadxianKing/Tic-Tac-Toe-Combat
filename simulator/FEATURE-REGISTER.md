@@ -27,7 +27,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 | M08 | Actual online multiplayer rooms and matchmaking | O | O | P1 | Server authoritative, private codes, public match, reconnect/latency/anti-cheat, identity, moderation. |
 | M09 | Classic, realistic, Fight Lab, Academy product tracks | P | P | P1 | Shared engine, no separate mechanical fork; adjustable lab rules and product navigation. |
 | M10 | Original TTTC conceptual board / push-pull philosophy | O | O | P3 | Historical owner concept above techniques; board/game variants exploratory, not mandatory redesign. |
-| M11 | 3, 2, 1 match start, 5 minute match clock, end-of-match stats screen and the tally across matches | N | I | P1 | Every match ends at 5:00 of match time, or sooner when one fighter or one team is left; the stats screen then shows every fighter by name with place, lives remaining, knockouts, revives and time survived, sortable, with details a tap away (strikes thrown and landed by kind, accuracy, damage, takedowns, reversals, ground control, clinch, defenses); the All matches tally adds every finished match by style with wins, win rate and what each style does better; the next match can run by itself after each one. With Teams ticked the screen also totals each team (still in, lives, knockouts, damage, takedowns, ground control, defenses, top fighter) and can sort fighters by team. Every match starts with a 3, 2, 1 count and runs by itself (Watch included); the clock starts when the count ends. |
+| M11 | 3, 2, 1 match start, 5 minute match clock, end-of-match stats screen and the tally across matches | N | I | P1 | Every match ends at 5:00 of match time, or sooner when one fighter or one team is left; the stats screen then shows every fighter by name with place, lives remaining, knockouts, revives and time survived, sortable, with details a tap away (strikes thrown and landed by kind, accuracy, damage, takedowns, reversals, ground control, clinch, defenses); the All matches tally adds every finished match by style with wins, win rate and what each style does better; the next match can run by itself after each one. With Teams ticked the screen also totals each team (still in, lives, knockouts, damage, takedowns, ground control, defenses, top fighter) and can sort fighters by team. Every match starts with a 3, 2, 1 count and runs by itself (Watch included); the clock starts when the count ends. In Play mode the match also ends when the player has lost every life. |
 
 ## Controls
 
@@ -341,7 +341,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (236 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (237 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -579,4 +579,5 @@ Source-derived literal-name extraction (236 simulator literals, 1 asset literals
 - STAT-004 tally across matches by style shows who keeps winning and what they do better
 - STAT-005 team match: the winning team is marked and ranked first
 - STAT-007 team match stats add up by team: still in, lives, knockouts, damage and the top fighter
+- STAT-009 in Play mode the match ends with stats when the player runs out of lives, even with two opponents still up; Watch plays on
 - all 17 registered CC0 clips match source manifest and contain humanoid animation

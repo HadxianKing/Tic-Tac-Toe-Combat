@@ -16,13 +16,13 @@ export type FighterLine={
  defenses:number,defenseTries:number,
  eliminatedAt:number|null,eliminatedBy:number|null,lastAttacker:number,
 };
-export type MatchEnd='time'|'lives'|'running';
+export type MatchEnd='time'|'lives'|'player'|'running';
 export type StatRow=FighterLine&{
  place:number,winner:boolean,livesRemaining:number|null,knockouts:number,finishes:number,
  survived:number,strikesThrown:number,strikesLanded:number,accuracy:number,eliminated:boolean,
 };
 export type MatchReport={end:MatchEnd,seconds:number,limit:number,lives:number,teams:boolean,winner:number|null,winnerTeam:number|null,rows:StatRow[]};
-export type MatchSnapshot={lives:number,done:boolean,winner:number|null,teams:number[]|null,eliminated:boolean[],knockdowns:number[],scored:number[]};
+export type MatchSnapshot={playerOut?:boolean,lives:number,done:boolean,winner:number|null,teams:number[]|null,eliminated:boolean[],knockdowns:number[],scored:number[]};
 export class MatchStats {
  readonly lines:FighterLine[];private seen:number[];private tops=new Map<string,number>();
  constructor(n:number,styles:string[]=[],teams:number[]|null=null){
@@ -43,7 +43,7 @@ export class MatchStats {
  eliminations(eliminated:boolean[],now:number){eliminated.forEach((e,i)=>{const l=this.lines[i];if(e&&l.eliminatedAt===null){l.eliminatedAt=now;l.eliminatedBy=l.lastAttacker>=0?l.lastAttacker:null;}});}
  report(m:MatchSnapshot,now:number,limit=MATCH_SECONDS):MatchReport{
   this.eliminations(m.eliminated,now);
-  const end:MatchEnd=!m.done?'running':limit>0&&now>=limit-1e-6?'time':'lives';
+  const end:MatchEnd=!m.done?'running':limit>0&&now>=limit-1e-6?'time':m.playerOut?'player':'lives';
   const finishes=this.lines.map(()=>0);for(const l of this.lines)if(l.eliminatedBy!==null)finishes[l.eliminatedBy]++;
   const winnerTeam=m.teams&&m.done?m.winner:null,winner=!m.teams&&m.done?m.winner:null;
   const rows:StatRow[]=this.lines.map((l,i)=>{const thrown=Object.values(l.thrown).reduce((a,b)=>a+b,0),landed=Object.values(l.landed).reduce((a,b)=>a+b,0);
