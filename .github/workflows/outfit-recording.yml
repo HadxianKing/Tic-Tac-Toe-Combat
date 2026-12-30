@@ -1,0 +1,80 @@
+name: Outfit quality before and after
+# LOOK-015 review: records every style's outfit front and back in the Customize preview at
+# phone size, for the base build (before) and this branch (after), and saves side by side
+# sheets to evidence/outfit-recording. It never deploys anything and never touches the live game.
+on:
+  push:
+    branches: ['looks/outfit-quality']
+    paths: ['.github/workflows/outfit-recording.yml', 'simulator/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: outfit-recording
+  cancel-in-progress: true
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    defaults:
+      run:
+        working-directory: simulator
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Checkout the base build for the before pictures
+        uses: actions/checkout@v4
+        with:
+          ref: f50600dae67093c0c4e69b377583056bcfa67088
+          path: before
+          persist-credentials: false
+      - name: Checkout pinned original game asset source
+        uses: actions/checkout@v4
+        with:
+          ref: dbaa0ebaaac11e283286da0e687c0ab2ba3b2274
+          path: vanguard-source
+          persist-credentials: false
+          sparse-checkout: character-library/characters/vanguard/models
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install numpy scipy scikit-image vtk trimesh pillow
+      - name: Build after
+        run: |
+          python build-avatar001.py
+          npm install --ignore-scripts --no-audit --no-fund
+          npm run build -- --base=./
+        env:
+          TTTC_VANGUARD_GLB: ${{ github.workspace }}/vanguard-source/character-library/characters/vanguard/models/fighter.glb
+      - name: Build before
+        working-directory: before/simulator
+        run: |
+          python build-avatar001.py
+          npm install --ignore-scripts --no-audit --no-fund
+          npm run build -- --base=./
+        env:
+          TTTC_VANGUARD_GLB: ${{ github.workspace }}/vanguard-source/character-library/characters/vanguard/models/fighter.glb
+      - name: Record before and after
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          npm run preview -- --port 4173 >/tmp/after.log 2>&1 &
+          (cd ../before/simulator && npm run preview -- --port 4174 >/tmp/before.log 2>&1 &)
+          for i in $(seq 1 40); do curl -fsS http://127.0.0.1:4173/ >/dev/null && curl -fsS http://127.0.0.1:4174/ >/dev/null && break; sleep 1; done
+          OUT=avatar-evidence/outfit/before PORT=4174 node outfit-record.mjs
+          OUT=avatar-evidence/outfit/after PORT=4173 node outfit-record.mjs
+          python outfit-sheet.py avatar-evidence/outfit/before avatar-evidence/outfit/after avatar-evidence/outfit/sheets
+      - name: Save to the evidence branch
+        run: |
+          src="$(pwd)/avatar-evidence/outfit"
+          cd "$RUNNER_TEMP"
+          git init -q evidence && cd evidence
+          git checkout -q -b evidence/outfit-recording
+          cp -a "$src"/. .
+          printf 'Recorded from %s (%s), before = %s\n' "$GITHUB_SHA" "$(date -u +%FT%TZ)" "f50600dae67093c0c4e69b377583056bcfa67088" > SOURCE.txt
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Outfit before and after for $GITHUB_SHA"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" evidence/outfit-recording
