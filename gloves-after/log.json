@@ -1,0 +1,15 @@
+{
+ "log": [
+  "teams-you-front",
+  "teams-you-side",
+  "teams-green-front",
+  "teams-green-side",
+  "teams-red-front",
+  "teams-red-side",
+  "solo-you-front",
+  "solo-you-side",
+  "solo-opponent-front",
+  "solo-opponent-side"
+ ],
+ "errors": []
+}
