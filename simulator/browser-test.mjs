@@ -296,6 +296,15 @@ try{
  {const k=(await state()).metrics.skins.slice(1);assert.equal(new Set(k).size,20,'twenty different fighters');assert.equal(new Set(k.map(id=>id.split(':')[1])).size,10,'every style');}
  await page.locator('#countPicker').click();await page.waitForFunction(()=>document.querySelector('#countPanel').open);await page.getByRole('button',{name:'All skins · random opponents',exact:true}).click();await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.count>=11,{},{timeout:90000});
  {const k=(await state()).metrics.skins.slice(1);assert.ok(k.every(id=>id.startsWith('look:')),'All skins gives each fighter its own look');assert.ok(new Set(k.map(id=>id.split(':')[1])).size>=10,'All skins draws every style');}
+ // LOOK-008 Customize columns: odd-numbered fighters left (You are 1), even right, and the You card keeps its normal size.
+ await page.locator('#countPicker').click();await page.waitForFunction(()=>document.querySelector('#countPanel').open);await page.getByRole('button',{name:'10 v 11 · 21 · customize',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#rosterPanel').open&&document.querySelectorAll('.rosterCard').length===21);
+ {const cols=await page.evaluate(()=>[...document.querySelectorAll('.rosterSide')].map(c=>[...c.querySelectorAll('.rosterCard')].map(r=>Number(r.dataset.slot))));assert.ok(cols[0].every(i=>i%2===0)&&cols[0].length===11,'odd numbers left');assert.ok(cols[1].every(i=>i%2===1)&&cols[1].length===10,'even numbers right');
+  const h=await page.evaluate(()=>{const c=[...document.querySelectorAll('.rosterCard')];return [c.find(x=>x.dataset.slot==='0').getBoundingClientRect().height,c.find(x=>x.dataset.slot==='2').getBoundingClientRect().height];});assert.ok(h[0]<h[1]*1.3,'You card not stretched '+JSON.stringify(h));}
+ await page.locator('#closeRoster').click();await page.waitForFunction(()=>!document.querySelector('#rosterPanel').open&&window.__TTTC_STATE__().ready,{},{timeout:90000});
+ // LOOK-009 the Fighters list scrolls right away: while it is open the game behind it is not stepped, and a 21 fighter lineup's bodies attach over several frames.
+ await page.locator('#countPicker').click();await page.waitForFunction(()=>document.querySelector('#countPanel').open);
+ {const t=await page.evaluate(()=>new Promise(r=>{const p=document.querySelector('#countPanel');const t0=performance.now();p.scrollTop=400;requestAnimationFrame(()=>requestAnimationFrame(()=>r({ms:performance.now()-t0,top:p.scrollTop})));}));assert.ok(t.top>0,'list scrolls');assert.ok(t.ms<1000,'no long freeze '+JSON.stringify(t));}
+ await page.locator('#closeCount').click();
  console.log('Fighters sheet: per-size Customize, card tap selects the fighter, random lineup passed.');
  console.log('Browser acceptance: two simultaneous touch pointers, movement during jab, elbow buttons, portrait/landscape, both engines, framing, Arcade/Cinematic/fixed/orbit and side-lock controls; four-direction joystick no-scroll checks passed.');
 }finally{await browser.close();}

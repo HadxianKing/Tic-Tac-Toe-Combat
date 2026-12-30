@@ -66,3 +66,15 @@ colours and Balanced MMA behaviour.
   back to Random mix. All skins now draws every style once, each with its own look,
   and one style picked in the Opponent menu for a crowd gives that style with a
   different look per fighter (one opponent still gets the exact preset).
+
+## Customize columns (LOOK-008, King 2026-12-30)
+- Free-for-all: left column "Fighters 1, 3, 5…" (You are 1), right column "Fighters 2, 4, 6…".
+  Cards keep their own height (the You card no longer stretches down the column).
+- Teams ticked: left Team 1 red (odd numbers), right Team 2 green (even numbers). With an
+  odd fighter count the last fighter joins Team 2, as the match already does.
+
+## Fighters list freeze (LOOK-009, King 2026-12-30)
+- While the Fighters list or Customize is open the game behind it is not stepped or drawn.
+- A new lineup builds each fighter's look and attaches its body within about 12 ms per
+  frame, instead of all at once, and the shared garment topology is worked out once
+  instead of for every fighter. A 21 fighter match no longer blocks the page while it loads.

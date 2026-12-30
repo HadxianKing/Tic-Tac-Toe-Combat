@@ -45,6 +45,7 @@ function beardBlend(a:Appearance,x:number,y:number,z:number){
   default:return 0;
  }
 }
+const topologyCache=new WeakMap<T.BufferGeometry,{triangles:Uint32Array,shortsMask:Uint8Array}>();
 export function deriveRosterAnatomy(source:Source,a:Appearance,slot:number):Source{
  const root=clone(source.root);let mesh:T.SkinnedMesh|undefined;root.traverse(o=>{if(o instanceof T.SkinnedMesh)mesh=o;});
  if(!mesh)throw Error('Shared anatomical skin missing');
@@ -57,6 +58,9 @@ export function deriveRosterAnatomy(source:Source,a:Appearance,slot:number):Sour
   const typed=attribute.array.slice(0,ANATOMY_BODY_VERTICES*attribute.itemSize);
   geometry.setAttribute(name,new T.BufferAttribute(typed,attribute.itemSize,attribute.normalized));
  }
+ // LOOK-009: the garment and loc topology is the same for every fighter, so it is worked out once per source mesh.
+ let topo=topologyCache.get(original);
+ if(!topo){
  const triangles:number[]=[],shortsMask=new Uint8Array(ANATOMY_BODY_VERTICES);
  // The garment is its own topological component. Locate it by a white
  // garment vertex within the known shorts elevation, then flood adjacency.
@@ -66,7 +70,10 @@ export function deriveRosterAnatomy(source:Source,a:Appearance,slot:number):Sour
  const seed=Array.from({length:ANATOMY_BODY_VERTICES},(_,i)=>i).find(i=>pos.getY(i)>.65&&pos.getY(i)<1.075&&colors.getX(i)>.75&&colors.getY(i)>.75);if(seed===undefined)throw Error('Shorts region missing');
  const cloth=find(seed);for(let i=0;i<shortsMask.length;i++)shortsMask[i]=find(i)===cloth?1:0;
  if(shortsMask.reduce((a,b)=>a+b,0)!==763||triangles.length>=index.count)throw Error('Unexpected shorts or loc topology');
- geometry.setIndex(triangles);
+ topo={triangles:new Uint32Array(triangles),shortsMask};topologyCache.set(original,topo);
+ }
+ const shortsMask=topo.shortsMask;
+ geometry.setIndex(new T.BufferAttribute(topo.triangles,1));
  const output=geometry.getAttribute('color'),positions=geometry.getAttribute('position'),skin=new T.Color(a.skin),hair=new T.Color(a.hair),shorts=new T.Color(a.id==='classic'?(slot===0?0xb74b45:0x457bb7):a.shorts);
  const trim=new T.Color(0x171c22),accent=shorts.clone().lerp(new T.Color(0xdce1e3),.63);
  const c=new T.Color(),t=new T.Color(),joints=original.getAttribute('skinIndex'),weights=original.getAttribute('skinWeight'),handBone=mesh.skeleton.bones.map(b=>/^(wrist|finger|thumb|index|middle|ring|pinky|hand)/i.test(b.name)),lip=new T.Color(0x543028);

@@ -114,6 +114,8 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-113 | Grappling | Limbs move like a human body: no knee bends backward and no ankle twists off its shin or folds its laces against the calf in any ground position, either side, either fighter | lab:JNT-001 no knee bends backward and no ankle twists the wrong way in any ground position |
 | PF-120 | Setup | Fighters picked in Customize for one size never copy into other sizes; All skins puts every style in, each fighter with its own look | browser:LOOK-007 every fighter looked the same in a 10 v 11 |
 | PF-114 | Clinch | In clinch range a green radar ring spreads from the joystick centre to its edge, and a steady ring shows in a clinch; while it shows, a quick tap anywhere on the joystick works like a tap on the knob | ui:clinchRadar; browser:CLN-007 |
+| PF-125 | Setup | Customize lists odd-numbered fighters on the left (You are 1) and even-numbered on the right, each card its normal size; with Teams ticked the columns are Team 1 red and Team 2 green | browser:LOOK-008 Customize columns |
+| PF-126 | Setup | The Fighters list and Customize scroll right away: the game behind them pauses while they are open, and a big lineup builds a few fighters per frame instead of freezing the page | browser:LOOK-009 the Fighters list scrolls right away |
 
 ## Retired on purpose
 
