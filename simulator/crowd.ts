@@ -217,13 +217,17 @@ export function createCrowd(scene:T.Scene,count:number,skin:string,playerSkin:st
  function setSkin(i:number,id:string){if(i!==0)return;/* roster changes require reset to preserve shared mesh configuration */}
  function cameraBodyPoints(i:number,includeEliminated=false){return !includeEliminated&&match.eliminated[i]?[]:Object.values((down[i]>0?knockdownPose(i):fighters[i].currentPoseTarget)??{}).map((p:any)=>p.p.clone());}
  function bodyPoints(){return fighters.flatMap((_,i)=>cameraBodyPoints(i));}
- function cameraFocus(){
+ function cameraFocus(prefer?:number|null){
   // Explicit referee targeting (chaos mode) is a visible lock too; keep
   // the spectator camera independent of the fighter-eye camera.
   if(ref&&(playerRefTarget||refAim[0]||refGrapple?.fighter===0))return {target:-1,player:pos(0),opponent:ref.position.clone(),points:[...cameraBodyPoints(0,true),...official.points()]};
   const pair=ground.get(0),paired=pair?.ids.find(i=>i!==0),valid=(i:number)=>Number.isInteger(i)&&i>0&&i<n&&!match.eliminated[i]&&(!match.teams||match.teams[i]!==match.teams[0]);
   const preferred=paired??(ties[0]>=0?ties[0]:sequenceTargetValid()?sequenceTarget!:playerTarget);
-  const target=valid(preferred)?preferred: fighters.map((_,i)=>i).filter(valid).sort((a,b)=>pos(a).distanceToSquared(pos(0))-pos(b).distanceToSquared(pos(0)))[0]??null;
+  let target=valid(preferred)?preferred: fighters.map((_,i)=>i).filter(valid).sort((a,b)=>pos(a).distanceToSquared(pos(0))-pos(b).distanceToSquared(pos(0)))[0]??null;
+  /* CAM-007 (owner 2026-12-30): in a crowd the camera keeps showing the opponent it already shows while he is still close and
+     not much farther than the newly nearest one, so the view does not swing on every lock-on switch. A clinch, the ground
+     or a strike sequence always shows its own partner. */
+  if(prefer!=null&&prefer!==target&&valid(prefer)&&target!==null&&paired===undefined&&ties[0]<0&&!sequenceTargetValid()){const dp=pos(prefer).distanceTo(pos(0)),dn=pos(target).distanceTo(pos(0));if(dp<3.2&&dp<dn+.9)target=prefer;}
   return {target,player:pos(0),opponent:target===null?null:pos(target),points:[...cameraBodyPoints(0,true),...(target===null?[]:cameraBodyPoints(target))]};
  }
  function fighterEye(){const head=fighters[0].headMesh,g=ground.get(0),other=g?g.ids.find(id=>id!==0):undefined;return {position:head.getWorldPosition(new T.Vector3()),rotation:head.getWorldQuaternion(new T.Quaternion()),fallback:pos(other??playerTarget).sub(pos(0)).setY(0),target:other===undefined?undefined:fighters[other].chestMesh.getWorldPosition(new T.Vector3()),avoid:other===undefined?undefined:([['pelvisMesh',.22],['abdomenMesh',.20],['chestMesh',.22],['headMesh',.16],['leftThighMesh',.12],['rightThighMesh',.12]] as [string,number][]).filter(([k])=>(fighters[other] as any)[k]).map(([k,r])=>({p:(fighters[other] as any)[k].getWorldPosition(new T.Vector3()),r}))};}

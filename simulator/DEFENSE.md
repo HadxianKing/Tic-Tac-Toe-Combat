@@ -115,6 +115,11 @@ fighters' own styles, the mode sets the guard level instead (`MODE_GUARD` in def
   Unreal: same scales on stick velocity and the AI's free velocity.
 - Camera (CAM-006, 2026-12-30): follow cameras fit the fighters between 90% below the middle and 62%
   above it (`frameAim` in camera.ts), so heads clear the timer and camera buttons.
+- Camera (CAM-007/008, 2026-12-30): Fixed (close) is the default camera. With more than two fighters it
+  holds its heading until the side-on goal moves more than 50 degrees, turns at no more than 0.5 rad/s
+  (`calmYaw`), keeps the opponent it shows while he is within 3.2 m and no more than 0.9 m farther
+  than the nearest (`cameraFocus(prefer)` in crowd.ts), and eases out (`calmZoom`) in a crowd and
+  while the player is down. One on one it turns and zooms as before. Unreal: same rules on the close camera.
 - Earlier rule (DEF-008, 2026-12-28): the two lower diagonals and, while standing free, the upper
   diagonal away from the opponent (`standingGesture` in actions.ts, stick ratio .7 to 1.9 so near
   straight up stays 'up'). Pulling straight away only backs off. Unreal: same rule in the input map.

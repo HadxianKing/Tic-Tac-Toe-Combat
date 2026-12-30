@@ -26,7 +26,7 @@ import {ADVANCED_GROUND,groundLabels,type AdvancedGround} from './grapple';
 import {CELEBRATIONS,celebrationNames,warmCelebrations,type Celebration} from './celebrations';
 import {COMBO_BUTTONS,COMBO_STEPS,GestureHistory,validateCombo,planComboStep,comboName,DEFAULT_SEQUENCE,triggerText,sameTrigger,overlappingTrigger,validDirections,type Combo,type ComboStep,type ComboButton,type Sector} from './combinations';
 import {LOADOUT_BUTTONS,LOADOUT_MODES,defaultLoadout,cleanLoadout,customStrike,unassignedBinding,type FighterPreset,type Loadout} from './loadouts';
-import {combatFrame,combatAzimuth,cameraDirection,screenMovement,combatMovement,groundScreenMovement,followGoal,trackingYaw,sideForView,clinchSideForView,fighterEyeView,firstPersonFov,type CameraMode,frameAim,FRAME_VERTICAL} from './camera';
+import {combatFrame,combatAzimuth,cameraDirection,screenMovement,combatMovement,groundScreenMovement,followGoal,trackingYaw,sideForView,clinchSideForView,fighterEyeView,firstPersonFov,type CameraMode,frameAim,FRAME_VERTICAL,calmYaw,calmZoom} from './camera';
 const $=(id:string)=>document.getElementById(id) as any;
 const avatarOverlay=new AvatarOverlay($('avatarStatus'));
 const compareRequested=new URLSearchParams(location.search).get('models')==='compare';
@@ -59,7 +59,7 @@ const controls=new OrbitControls(camera,renderer.domElement);controls.target.set
 scene.add(new T.HemisphereLight(0xffffff,0x657584,2.2));const light=new T.DirectionalLight(0xffffff,2);light.position.set(3,5,4);scene.add(light);
 const arena=createArena(scene),audienceReaction=new AudienceReaction(),arenaAudio=new ArenaAudio();let audienceEnergy=0,audienceKind='ambient',audienceTime=performance.now();
 
-let orbit=false,mode:CameraMode='arcade',azimuth=0,lockSides=true,lockedSide:1|-1=1,anchor=0,followDistance=0,fixedTarget:number|null=null;
+let orbit=false,mode:CameraMode='fixed',calmHeld:{goal:number|null}={goal:null},azimuth=0,lockSides=true,lockedSide:1|-1=1,anchor=0,followDistance=0,fixedTarget:number|null=null;
 const eyeMode=(m:CameraMode)=>m==='firstperson'||m==='referee';
 function cameraProjection(){const nextFov=mode==='firstperson'?firstPersonFov(camera.aspect):48,near=mode==='firstperson'?.035:.05;if(camera.fov!==nextFov||camera.near!==near){camera.fov=nextFov;camera.near=near;camera.updateProjectionMatrix();}}
 function visibleAzimuth(){return Math.atan2(camera.position.x-controls.target.x,camera.position.z-controls.target.z);}
@@ -90,13 +90,13 @@ function fitCamera(dt=0,snap=false){
  cameraProjection();
  if(mode==='firstperson'){const head=lab.fighterEye?.();if(head){const view=fighterEyeView(head);camera.position.copy(view.eye);controls.target.copy(view.focus);camera.up.set(0,1,0);camera.lookAt(view.focus);camera.updateMatrixWorld();return;}}
  if(mode==='referee'){const view=lab.refereeCamera?.();if(view){const focus=view.focus.clone();focus.y=lab.isGround?.()?.62:1.0;const eye=view.position.clone();eye.y=1.72;const d=eye.clone().sub(focus).setY(0);if(d.length()<1.15){if(d.length()<.01)d.set(0,0,1);eye.copy(focus).addScaledVector(d.normalize(),1.15);eye.y=1.72;}{const dir=eye.clone().sub(focus).setY(0),pts=(lab.bodyPoints?.()??[]).filter((p:T.Vector3)=>p.distanceTo(focus)<2.6);let dist=Math.max(1.15,dir.length());if(dir.lengthSq()<1e-6)dir.set(0,0,1);dir.normalize();const ar=arenaRadius(($('arenaSize') as HTMLSelectElement).value as ArenaSize)-.35,fx=focus.x,fz=focus.z,fd=fx*dir.x+fz*dir.z,inside=-fd+Math.sqrt(Math.max(0,fd*fd-(fx*fx+fz*fz)+ar*ar)),cap=Math.max(1.15,Math.min(3.4,inside));/* CAM-003: stay inside the cage, so the cage wires never cross the view. */for(let k=0;k<28;k++){camera.position.copy(focus).addScaledVector(dir,dist);camera.position.y=1.72;camera.lookAt(focus);camera.updateMatrixWorld();if(pts.every((p:T.Vector3)=>{const v=p.clone().project(camera);return Math.abs(v.x)<.9&&Math.abs(v.y)<.86&&v.z<1;})||dist>=cap)break;dist=Math.min(cap,dist+.15);}eye.copy(camera.position);}camera.position.copy(eye);controls.target.copy(focus);camera.lookAt(focus);camera.updateMatrixWorld();return;}}
- const fixed=mode==='fixed',focus=fixed?lab.cameraFocus?.():null;
+ const fixed=mode==='fixed',crowdView=fixed&&lab.crowd&&lab.fighterCount>2,calm=fixed&&!snap&&(crowdView||!!lab.isDown?.(0)),focus=fixed?lab.cameraFocus?.(crowdView?fixedTarget:null):null;
  const a=focus?.player??lab.position(0),b=focus?(focus.opponent??a):lab.position(1),gap=Math.hypot(a.x-b.x,a.z-b.z);
  const pair=combatAzimuth(a,b,azimuth);
  if(fixed&&(snap||fixedTarget!==focus?.target)){lockedSide=sideForView(pair,azimuth);fixedTarget=focus?.target??null;}
  const wide=lab.crowd&&lab.fighterCount>2&&!fixed;
  const target=wide?0:followGoal(pair,mode==='cinematic'?'cinematic':'arcade',fixed||lockSides,lockedSide,anchor);
- azimuth=snap?target:trackingYaw(azimuth,target,dt,fixed?'cinematic':mode==='cinematic'?'cinematic':'arcade');
+ if(snap||!crowdView)calmHeld.goal=null;azimuth=snap?target:crowdView?calmYaw(azimuth,target,dt,calmHeld):trackingYaw(azimuth,target,dt,fixed?'cinematic':mode==='cinematic'?'cinematic':'arcade');
  const cinematic=mode==='cinematic';
  const elevation=wide?.95:(cinematic?.36:.23)+.55*T.MathUtils.smoothstep(gap,2.4,6.5);
  const direction=new T.Vector3(Math.sin(azimuth),elevation,Math.cos(azimuth)).normalize();
@@ -106,8 +106,8 @@ function fitCamera(dt=0,snap=false){
  // CAM-005 (owner review 2026-12-29): the fighters' breathing sway must not rock the camera.
  // The aim point ignores moves under 8 cm and eases toward bigger ones; zoom still widens at
  // once for a real gap but ignores a sway of a few percent, and eases back in slowly.
- if(snap||!camCenter)camCenter=f.center.clone();else{const d=f.center.clone().sub(camCenter),len=d.length(),dead=.08;if(len>dead)camCenter.addScaledVector(d.setLength(len-dead),1-Math.exp(-5*dt));}
- followDistance=snap||followDistance<required*.96?required:Math.abs(required-followDistance)<required*.04?followDistance:required+(followDistance-required)*Math.exp(-(cinematic?1.5:3)*dt);
+ if(snap||!camCenter)camCenter=f.center.clone();else{const d=f.center.clone().sub(camCenter),len=d.length(),dead=.08;if(len>dead)camCenter.addScaledVector(d.setLength(len-dead),1-Math.exp(-(calm?2:5)*dt));}
+ followDistance=calm&&followDistance>0&&followDistance<required?calmZoom(followDistance,required,dt):snap||followDistance<required*.96?required:Math.abs(required-followDistance)<required*.04?followDistance:required+(followDistance-required)*Math.exp(-(cinematic?1.5:3)*dt);
  const aim=wide?camCenter.clone():frameAim(camCenter,direction,camera.fov,followDistance);
  controls.target.copy(aim);camera.position.copy(aim).add(direction.multiplyScalar(followDistance));camera.lookAt(aim);controls.update();
 }
