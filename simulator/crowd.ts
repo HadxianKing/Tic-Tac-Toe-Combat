@@ -38,8 +38,9 @@ import {recoveryFrames,recoveryPose,recoveryStage,GET_UP_DURATION,type BodyPose}
 export type CrowdMode='idle'|'hunt'|'nearest'|'defensive'|'pressure'|TrainingMode;
 export const CROWD_MAX=MAX_FIGHTERS-1;
 export function crowdRoster(count:number,skin:string,available:string[]=SKINS.map(s=>s.id)){const n=Math.max(1,Math.min(CROWD_MAX,Math.floor(count)||1)),pool=available.filter(s=>s!=='all');return Array.from({length:n},(_,i)=>skin==='all'?pool[i%pool.length]??'classic':skin);}
-export function nearestTarget(i:number,positions:T.Vector3[],alive:boolean[],mode:CrowdMode,teams?:number[]){
- if(!alive[i])return -1;if(i!==0&&mode!=='nearest'&&!teams)return alive[0]?0:-1;
+export function nearestTarget(i:number,positions:T.Vector3[],alive:boolean[],_mode:CrowdMode,teams?:number[]){
+ /* FFA-001 (owner 2026-12-30): every Opponent mode is a free-for-all unless Teams is on: each computer fighter goes for the nearest opponent, not only the player. To have them all come after the player, tick Teams (the player is alone on the smaller team in a 1 v 2). */
+ if(!alive[i])return -1;
  let best=-1,d=Infinity;positions.forEach((p,j)=>{if(eligibleEnemy(i,j,alive,teams)){const dist=p.distanceToSquared(positions[i]);if(dist<d){d=dist;best=j;}}});return best;
 }
 const RBL_WALK=.44;
