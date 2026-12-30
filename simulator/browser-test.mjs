@@ -190,19 +190,16 @@ try{
  }
  /* A press at close range fires at once by design (no long press there), so the cancel check starts from a fresh reset at range: the two extended strikes above can carry the fighters into close range. */
  await page.locator('#load').click();await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!window.__TTTC_STATE__().metrics.action.close);
- /* A press held past the 220 ms long press throws the held strike by design. The test sends the cancel as a second message,
-    and on a busy machine it can reach the page after 220 ms, so the page's own times say whether the cancel came in time;
-    a late cancel is tried again from a fresh reset, up to four times. */
- {let checked=false;for(let attempt=0;attempt<4&&!checked;attempt++){
-  if(attempt){await page.locator('#load').click();await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!window.__TTTC_STATE__().metrics.action.close);}
-  await page.evaluate(()=>{const t=window.__TTTC_PRESS__={};for(const k of ['pointerdown','pointercancel','pointerup','lostpointercapture','touchstart','touchcancel'])addEventListener(k,()=>{t[k]??=performance.now();},{capture:true});t.start=performance.now();});
-  const b=await page.locator('#jab').boundingBox(),before=(await state()).metrics.action.count;
-  await ht.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2,id:13}]});
-  await ht.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
-  await page.waitForTimeout(350);const t=await page.evaluate(()=>window.__TTTC_PRESS__),a=(await state()).metrics.action;console.log('cancel check try '+attempt+': '+JSON.stringify(Object.fromEntries(Object.entries(t).map(([k,v])=>[k,Math.round(v-t.start)])))+' strikes '+(a.count-before));t.down=t.pointerdown;t.cancel=t.pointercancel??t.lostpointercapture;
-  if(t.down!==undefined&&t.cancel!==undefined&&t.cancel-t.down<200){assert.equal(a.count,before,'a cancelled press threw a strike: '+JSON.stringify(a));checked=true;}
-  else await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch===null);}
-  assert.ok(checked,'the cancel reached the page within 200 ms of the press at least once in four tries');}
+ /* A press held past the 220 ms long press throws the held strike by design. Sent through the browser's test channel,
+    the cancel reaches the page 170 ms or more after the press on the build machines, which races that 220 ms, so the
+    press and its cancel are sent inside the page, one straight after the other, as a phone delivers a cancelled touch. */
+ {const held=(await state()).metrics.action.count;// the same in-page press, held, does throw the held strike, so the events reach the button
+  await page.evaluate(()=>{const b=document.getElementById('jab'),o={pointerId:78,pointerType:'touch',button:0,isPrimary:true,bubbles:true,cancelable:true};b.dispatchEvent(new PointerEvent('pointerdown',o));setTimeout(()=>b.dispatchEvent(new PointerEvent('pointerup',o)),400);});
+  await page.waitForFunction(n=>window.__TTTC_STATE__().metrics.action.count===n+1,held,{timeout:5000});await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch===null);
+  await page.locator('#load').click();await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!window.__TTTC_STATE__().metrics.action.close);}
+ {const before=(await state()).metrics.action.count;
+  await page.evaluate(()=>{const b=document.getElementById('jab'),o={pointerId:77,pointerType:'touch',button:0,isPrimary:true,bubbles:true,cancelable:true};b.dispatchEvent(new PointerEvent('pointerdown',o));b.dispatchEvent(new PointerEvent('pointercancel',o));});
+  await page.waitForTimeout(350);const a=(await state()).metrics.action;assert.equal(a.count,before,'a cancelled press threw a strike: '+JSON.stringify(a));}
  await page.locator('#jab').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch==='jab');await ht.detach();await page.locator('#stop').click();
  // Mobile ground-control sequence: down in close clinch, hold then release.
  await page.locator('#load').click();await page.waitForFunction(()=>window.__TTTC_STATE__().ready);
