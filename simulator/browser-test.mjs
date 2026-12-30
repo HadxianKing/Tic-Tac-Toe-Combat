@@ -89,6 +89,11 @@ try{
   await page.locator('#lockSides').check();assert.equal((await state()).lockSides,true);
   await page.selectOption('#camera','fixed');assert.equal((await state()).cameraMode,'fixed');assert.ok(await page.locator('#lockSides').isDisabled());
   await page.selectOption('#camera','orbit');assert.equal((await state()).cameraMode,'orbit');
+  // DEF-010: with the camera orbited to several angles, 45 degrees either side of straight away from the opponent guards, straight away backs off.
+  {const touch=await page.context().newCDPSession(page);try{for(const az of [90,0,45,160]){await page.evaluate(a=>window.__TTTC_VIEW__(a,3,1.3),az);await page.waitForTimeout(150);
+   for(const [off,want] of [[45,'guard'],[-45,'guard'],[0,'neutral']]){const s=await state(),a=s.awayScreen,q=Math.atan2(a.z,a.x)+off*Math.PI/180,r=await page.locator('#joystick').boundingBox();
+    await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width*(.5+Math.cos(q)*.40),y:r.y+r.height*(.5+Math.sin(q)*.40),id:91}]});
+    try{await page.waitForFunction(w=>window.__TTTC_STATE__().gesture===w,want,{timeout:3000});if(want==='guard')await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.guarding===true,{},{timeout:3000});}finally{await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}await page.waitForFunction(()=>window.__TTTC_STATE__().input.z===0&&window.__TTTC_STATE__().input.x===0);}}}finally{await touch.detach();}}
   await page.selectOption('#camera','arcade');assert.equal((await state()).cameraMode,'arcade');
   await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>window.__TTTC_STATE__().orientation==='portrait');
   // Make settings scrollable, then drag the joystick beyond its hit area in all four directions.

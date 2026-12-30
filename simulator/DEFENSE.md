@@ -90,7 +90,12 @@ fighters' own styles, the mode sets the guard level instead (`MODE_GUARD` in def
 
 ## Open
 
-- Guard gesture (DEF-008, 2026-12-28): the two lower diagonals and, while standing free, the upper
+- Guard gesture (DEF-010, 2026-12-30, replaces the DEF-008 rule): while standing free, the guard is
+  measured from `awayScreen()` in main.ts, the screen direction that moves the player straight away
+  from the locked-on opponent given the camera. 25 to 62 degrees either side of it guards; within
+  25 degrees of straight away the fighter just backs off; everything else keeps the screen stick, so
+  the lower diagonals still guard. Unreal: compute away from the target's screen position.
+- Earlier rule (DEF-008, 2026-12-28): the two lower diagonals and, while standing free, the upper
   diagonal away from the opponent (`standingGesture` in actions.ts, stick ratio .7 to 1.9 so near
   straight up stays 'up'). Pulling straight away only backs off. Unreal: same rule in the input map.
 - No counter window after a parry yet. Duel engine (core.ts) is not wired, since matches run on

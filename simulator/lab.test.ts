@@ -1665,13 +1665,21 @@ test('DEF-007 opponent modes that override the style set their own guard level; 
 });
 test('DEF-008 the upper diagonal away from the opponent defends while standing; straight up and the upper diagonal toward keep their jobs',async()=>{
  const {standingGesture,stickGesture,attackGesture}=await import('./actions');
- for(const toward of [1,-1]){
-  assert.equal(standingGesture(-toward*.7,-.7,toward),'guard','up-back 45 degrees guards');
-  assert.equal(standingGesture(toward*.7,-.7,toward),'neutral','up-forward stays movement');assert.equal(attackGesture(toward*.7,-.7,toward),'upForward','up-forward still picks upward attacks');
-  assert.equal(standingGesture(0,-.9,toward),'up','straight up still circles');assert.equal(standingGesture(-toward*.4,-.8,toward),'up','near straight up stays up');
-  assert.equal(standingGesture(-toward*.6,.6,toward),'guard','lower diagonals still guard');assert.equal(standingGesture(-toward*.9,0,toward),'neutral','straight back still walks away');}
+ for(const toward of [1,-1]){const away={x:-toward,z:0};
+  assert.equal(standingGesture(-toward*.7,-.7,away),'guard','up-back 45 degrees guards');
+  assert.equal(standingGesture(toward*.7,-.7,away),'neutral','up-forward stays movement');assert.equal(attackGesture(toward*.7,-.7,toward),'upForward','up-forward still picks upward attacks');
+  assert.equal(standingGesture(0,-.9,away),'up','straight up still circles');assert.equal(standingGesture(-toward*.4,-.8,away),'up','near straight up stays up');
+  assert.equal(standingGesture(-toward*.6,.6,away),'guard','lower diagonals still guard');assert.equal(standingGesture(toward*.6,.6,away),'guard','lower diagonal toward still guards');assert.equal(standingGesture(-toward*.9,0,away),'neutral','straight back still walks away');}
  assert.equal(stickGesture(-.7,-.7),'neutral','clinch and ground keep the old stick');
- const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{l.step({x:-.7,z:-.7},'idle',.6,standingGesture(-.7,-.7,1));assert.ok(l.metrics().guarding);}finally{l.dispose();}
+ const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{l.step({x:-.7,z:-.7},'idle',.6,standingGesture(-.7,-.7,{x:-1,z:0}));assert.ok(l.metrics().guarding);}finally{l.dispose();}
+});
+test('DEF-010 the guard follows the opponent and the camera: 45 degrees either side of straight away defends, wherever away points',async()=>{
+ const {standingGesture}=await import('./actions');
+ for(let deg=0;deg<360;deg+=15){const r=deg*Math.PI/180,away={x:Math.cos(r),z:Math.sin(r)},at=(off:number)=>{const q=r+off*Math.PI/180;return standingGesture(.9*Math.cos(q),.9*Math.sin(q),away);};
+  assert.equal(at(45),'guard',deg+': away + 45 guards');assert.equal(at(-45),'guard',deg+': away - 45 guards');assert.equal(at(0),'neutral',deg+': straight away backs off');}
+ assert.equal(standingGesture(0,-.9,{x:0,z:-1}),'neutral','opponent below: pushing to 12 backs away, no upward attack');
+ assert.equal(standingGesture(-.64,-.64,{x:0,z:-1}),'guard','opponent below: 10:30 backs away with a block');assert.equal(standingGesture(.64,-.64,{x:0,z:-1}),'guard','opponent below: 1:30 backs away and pulls up');
+ assert.equal(standingGesture(0,.9,{x:0,z:-1}),'down','opponent below: pushing toward him keeps the screen stick');
 });
 test('LOOK-005 three lives is the default and Teams sits at the top of the Fighters list',()=>{
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
