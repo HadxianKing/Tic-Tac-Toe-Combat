@@ -1450,14 +1450,14 @@ test('GRD-001 every ground strike lands on the target at its peak, top and botto
   for(let k=0;k<40;k++)l.step();const base=l.rigPose(),F=new T.Vector3(1,0,0),A=new T.Vector3(1,0,0),bad:string[]=[];
   const end=(p:any,seg:string,h:number)=>new T.Vector3(0,-h,0).applyQuaternion(p[seg].q).add(p[seg].p);
   for(const stage of [0,1,2,4,5])for(const adv of (stage===4?['mount','knee-on-belly']:['mount']) as ('mount'|'knee-on-belly')[])for(const side of [1,-1] as const)for(const who of ['top','bottom'])for(const hand of [0,1])for(const elbow of [false,true]){
-   if(who==='bottom'&&(stage===1||stage===5))continue;if(elbow&&!(stage===4&&adv==='mount'&&who==='top'))continue;
+   if(who==='bottom'&&(stage===1||stage===5))continue;if(elbow&&!(stage===4&&adv==='mount'&&who==='top'||who==='bottom'&&(stage===0||stage===2)))continue;/* BOT-ELB-001: elbows from underneath in half guard and on one knee, where the top fighter is within an upper arm's reach */
    const P=[0,1].map(t=>grapplePose(base,A,F,stage,t===0,'cannon',0,0,undefined,0,adv,side));
-   const top=who==='top'?grapplePose(base,A,F,stage,true,'cannon',1,hand,P[1],0,adv,side,elbow):P[0],bot=who==='bottom'?grapplePose(base,A,F,stage,false,'cannon',1,hand,P[0],0,adv,side):P[1];
+   const top=who==='top'?grapplePose(base,A,F,stage,true,'cannon',1,hand,P[1],0,adv,side,elbow):P[0],bot=who==='bottom'?grapplePose(base,A,F,stage,false,'cannon',1,hand,P[0],0,adv,side,elbow):P[1];
    const h=adv==='knee-on-belly'&&who==='bottom'?(side===1?'right':'left'):hand?'right':'left';
    settlePair(top,bot,F,who==='top'?[h+'Arm']:[],who==='bottom'?[h+'Arm']:[]);
    const me:any=who==='top'?top:bot,op:any=who==='top'?bot:top,part=adv==='knee-on-belly'&&who==='bottom'?'abdomen':who==='top'&&(stage===0||stage===1)?'chest':'head';
    const at=elbow?end(me,h+'Forearm',-.13):me[h+'Glove'].p,shoulder=end(me,h+'UpperArm',-.21),contact=strikeContact(op,part as any,shoulder,.05),gap=at.distanceTo(contact);
-   const allow=who==='top'?.08:.16;/* underneath he is lying or pinned, so a little short of a full reach is allowed */
+   const allow=who==='top'?.08:elbow?.10:.16;/* underneath he is lying or pinned, so a little short of a full reach is allowed */
    if(gap>allow)bad.push(`${stage}/${adv}/${side}/${who}/${hand?'rear':'lead'}${elbow?' elbow':''} ends ${(gap*100).toFixed(0)} cm off the ${part}`);}
   assert.deepEqual(bad,[]);
  }finally{l.dispose();}
