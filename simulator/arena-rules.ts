@@ -3,10 +3,10 @@ import {teamAssignments,type Slot} from './roster';
 export type ArenaSize='small'|'medium'|'large';
 export const arenaRadius=(size:ArenaSize)=>size==='small'?2.65:size==='large'?5.15:3.5;
 export type MatchFormat='solo'|'melee'|'teams';
-export type ArenaOptions={size?:ArenaSize,lives?:number,teams?:boolean,referee?:boolean,arcadeReferee?:boolean,watch?:boolean,roster?:Slot[],toughness?:number[],refHunt?:boolean,duration?:number,/* GAI-001 */groundSeed?:number,groundAI?:'fixed'|'varied'};
+export type ArenaOptions={size?:ArenaSize,lives?:number,teams?:boolean,referee?:boolean,arcadeReferee?:boolean,watch?:boolean,roster?:Slot[],toughness?:number[],refHunt?:boolean,duration?:number,/* GAI-001 */groundSeed?:number,/* STAT-011: the winner celebrates before the match freezes */celebrate?:boolean,groundAI?:'fixed'|'varied'};
 export function eligibleEnemy(i:number,j:number,live:boolean[],teams?:number[]){return i!==j&&!!live[j]&&(!teams||teams[i]!==teams[j]);}
 export class ArenaMatch {
- readonly knockdowns:number[];readonly scored:number[];readonly eliminated:boolean[];readonly teams?:number[];readonly lives:number;done=false;winner:number|null=null;
+ readonly knockdowns:number[];readonly scored:number[];readonly eliminated:boolean[];readonly teams?:number[];readonly lives:number;done=false;winner:number|null=null;/* STAT-009: why the match ended early: the player ran out of lives in Play mode */playerOut=false;
  constructor(readonly count:number,options:ArenaOptions={}){
   this.lives=options.lives??0;this.knockdowns=Array(count).fill(0);this.scored=Array(count).fill(0);this.eliminated=Array(count).fill(false);
   if(options.teams)this.teams=teamAssignments(count);
@@ -17,8 +17,10 @@ export class ArenaMatch {
   if(this.lives&&this.teams&&new Set(alive.map(i=>this.teams![i])).size<=1){this.done=true;this.winner=alive.length?this.teams[alive[0]]:null;}
   else if(this.lives&&!this.teams&&alive.length<=1){this.done=true;this.winner=alive[0]??null;}
  }
+ /** STAT-009 (owner 2026-12-30): in Play mode the match ends when the player has lost every life; the rest are ranked as at the end of time. */
+ finishPlayerOut(){if(this.done)return;this.finishByTime();this.playerOut=true;}
  finishByTime(){if(this.done)return;this.done=true;const scores=this.teams?[0,1].map(team=>({id:team,lives:this.knockdowns.reduce((s,k,i)=>s+(this.teams![i]===team?Math.max(0,this.lives-k):0),0),scored:this.scored.reduce((s,k,i)=>s+(this.teams![i]===team?k:0),0)})):this.knockdowns.map((k,i)=>({id:i,lives:Math.max(0,this.lives-k),scored:this.scored[i]}));scores.sort((a,b)=>b.lives-a.lives||b.scored-a.scored);this.winner=scores[1]&&scores[0].lives===scores[1].lives&&scores[0].scored===scores[1].scored?null:scores[0]?.id??null;}
- snapshot(){return {lives:this.lives,done:this.done,winner:this.winner,teams:this.teams??null,eliminated:this.eliminated.slice(),knockdowns:this.knockdowns.slice(),scored:this.scored.slice(),standings:this.knockdowns.map((k,i)=>({fighter:i,livesRemaining:this.lives?Math.max(0,this.lives-k):null,knockdowns:k,scored:this.scored[i],eliminated:this.eliminated[i]})).sort((a,b)=>Number(a.eliminated)-Number(b.eliminated)||a.knockdowns-b.knockdowns||b.scored-a.scored||a.fighter-b.fighter)};}
+ snapshot(){return {lives:this.lives,done:this.done,winner:this.winner,playerOut:this.playerOut,teams:this.teams??null,eliminated:this.eliminated.slice(),knockdowns:this.knockdowns.slice(),scored:this.scored.slice(),standings:this.knockdowns.map((k,i)=>({fighter:i,livesRemaining:this.lives?Math.max(0,this.lives-k):null,knockdowns:k,scored:this.scored[i],eliminated:this.eliminated[i]})).sort((a,b)=>Number(a.eliminated)-Number(b.eliminated)||a.knockdowns-b.knockdowns||b.scored-a.scored||a.fighter-b.fighter)};}
 }
 // Referee serves one queued downed fighter at a time. Clearance is applied
 // only once the official has arrived, not instantly on a distant knockout.
