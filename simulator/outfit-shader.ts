@@ -10,6 +10,10 @@ export type OutfitParams={gear:number,shorts:T.Color,kit:T.Color,trim:T.Color,ac
 // Inputs: c (base colour), x y z (rest position), ax=|x|, nx (rest normal x), w1 torso, w2 upper arm,
 // w3 forearm, w4 wrist, w5 thigh, w6 shin, w7 foot, hand, kb (body below the head), ks (shorts), kd (dark shorts trim).
 // Outputs: c, cloth (fabric), leather (gloves), rubber (shoe soles).
+// Rest-pose joints (left side; x is mirrored): shoulder, elbow, wrist, hip and knee, for edges that run round a limb.
+export const JOINTS={S:[.195,1.454,.022],E:[.369,1.255,.020],W:[.514,1.113,.232],H:[.114,.971,-.004],K:[.158,.551,.032]};
+const along=(q:number[],a:number[],b:number[])=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]];return ((q[0]-a[0])*d[0]+(q[1]-a[1])*d[1]+(q[2]-a[2])*d[2])/(d[0]*d[0]+d[1]*d[1]+d[2]*d[2]);};
+const v3=(a:number[])=>'vec3('+a.join(',')+')';
 export const GARMENT=`
 float side=sm(.62,.95,abs(nx))*sm(0.,.02,nx*sign(x));
 if(ks>.5){
@@ -25,7 +29,7 @@ if(ks>.5){
  }
  c=scl(c,.91+.09*sm(-.10,.12,z));cloth=1.;
 }else if(kb>.01){
- float under=sm(.69,.72,y)*(1.-sm(1.035,1.06,y))*sm(.3,.5,w1+w5)*kb;
+ float under=sm(.64,.655,y)*(1.-sm(1.075,1.09,y))*sm(.3,.5,w1+w5)*kb;
  c=mix(c,scl(uShorts,.85),under);
  float on=0.;
  if(uGear==5.){
@@ -34,7 +38,7 @@ if(ks>.5){
   on=sm(.25,.45,w1)*max(body,strap)*kb;
   c=mix(c,uShorts,on);c=mix(c,uKit,on*side*.8*(1.-sm(1.37,1.39,y)));
  }else if(uGear==6.){
-  on=sm(.35,.6,max(w1*(1.-sm(1.49,1.51,y)),w2))*kb;
+  on=sm(.35,.6,w1*(1.-sm(1.49,1.51,y))+(w2+w3)*(1.-sm(.80,.86,ta)))*kb;
   c=mix(c,uShorts,on);c=mix(c,uKit,on*side*.75);
  }else if(uGear==2.){
   on=w1*sm(1.035,1.045,y)*(1.-sm(1.125,1.135,y))*.95*kb;c=mix(c,uKit,on);
@@ -42,16 +46,16 @@ if(ks>.5){
   on=sm(.35,.6,w5+w6)*sm(.075,.085,y)*kb;float cuff=1.-sm(.115,.125,y);
   c=mix(c,uShorts,on);c=mix(c,uKit,on*max(cuff,side*.8));
  }else if(uGear==1.){
-  on=sm(.35,.6,w5)*sm(.475,.49,y)*kb;
-  c=mix(c,uSpats,on);c=mix(c,uKit,on*(1.-sm(.495,.505,y))*.6);
+  on=sm(.35,.6,w5+w6)*(1.-sm(1.12,1.16,tl))*kb;
+  c=mix(c,uSpats,on);c=mix(c,uKit,on*sm(1.05,1.09,tl)*.6);
  }
  if(uGear==3.&&uWrapOn>.5){
   float ank=sm(.35,.6,w6+w7)*sm(.045,.06,y)*(1.-sm(.145,.16,y))*.9*kb;c=mix(c,uWraps,ank);
-  float arm=sm(.4,.6,w2)*sm(1.30,1.31,y)*(1.-sm(1.335,1.345,y))*.9*kb;c=mix(c,uKit,arm);
+  float arm=sm(.4,.6,w2+w3)*sm(.30,.32,ta)*(1.-sm(.40,.42,ta))*.9*kb;c=mix(c,uKit,arm);
   on=max(on,max(ank,arm));
  }
  if(uShoeOn>.5){float foot=sm(.35,.6,w7+w6)*(1.-sm(.15,.17,y))*kb;c=mix(c,uShoes,foot);c=mix(c,uSole,foot*(1.-sm(.012,.02,y)));rubber=foot;}
- if(uWrapOn>.5){float wr=sm(.4,.7,w4)*.85*kb;c=mix(c,uWraps,wr);on=max(on,wr);}
+ if(uWrapOn>.5){float wr=sm(.4,.7,w3+w4+hand)*sm(.58,.62,tf)*(1.-sm(1.02,1.06,tf))*.85*kb;c=mix(c,uWraps,wr);on=max(on,wr);}
  cloth=max(on,under);
  if(y<1.42&&ax>.30){float gl=sm(.20,.85,hand)*.93*kb;c=mix(c,uGlove,gl);leather=gl;}
 }
@@ -60,19 +64,21 @@ type V=number[];
 const mix=(a:V|number,b:V|number,t:number):any=>typeof a==='number'?a+((b as number)-a)*t:(a as V).map((v,i)=>v+((b as V)[i]-v)*t);
 const sm=(a:number,b:number,x:number)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
 const scl=(a:V,k:number)=>a.map(v=>v*k);
-const ARGS=['c','x','y','z','ax','nx','w1','w2','w3','w4','w5','w6','w7','hand','kb','ks','kd','uGear','uShorts','uKit','uTrim','uAccent','uSpats','uGlove','uWraps','uWrapOn','uShoes','uShoeOn','uSole'];
+const ARGS=['c','x','y','z','ax','nx','ta','tf','tl','w1','w2','w3','w4','w5','w6','w7','hand','kb','ks','kd','uGear','uShorts','uKit','uTrim','uAccent','uSpats','uGlove','uWraps','uWrapOn','uShoes','uShoeOn','uSole'];
 // eslint-disable-next-line @typescript-eslint/no-implied-eval
 const garmentJs=new Function('sm','mix','scl','max','abs','sign',...ARGS,'let cloth=0,leather=0,rubber=0;'+GARMENT.replace(/\bfloat /g,'let ')+';return [c,cloth,leather,rubber];') as (...a:unknown[])=>[V,number,number,number];
 const rgb=(c:T.Color|null)=>c?[c.r,c.g,c.b]:[0,0,0];
 /** CPU run of GARMENT for one corner point: the baked colour and the fabric mask. */
 export function garmentAt(p:OutfitParams,base:V,rest:V,zone:V,kind:V){
  const [x,y,z,nx]=rest,[w1,w2,w5,w6]=zone.slice(0,4),[w7,w4,hand,w3]=zone.slice(4,8),[kb,ks,kd]=kind;
- return garmentJs(sm,mix,scl,Math.max,Math.abs,Math.sign,base,x,y,z,Math.abs(x),nx,w1,w2,w3,w4,w5,w6,w7,hand,kb,ks,kd,p.gear,rgb(p.shorts),rgb(p.kit),rgb(p.trim),rgb(p.accent),rgb(p.spats),rgb(p.glove),rgb(p.wraps),p.wraps?1:0,rgb(p.shoes),p.shoes?1:0,rgb(p.sole));
+ const q=[Math.abs(x),y,z];
+ return garmentJs(sm,mix,scl,Math.max,Math.abs,Math.sign,base,x,y,z,Math.abs(x),nx,along(q,JOINTS.S,JOINTS.E),along(q,JOINTS.E,JOINTS.W),along(q,JOINTS.H,JOINTS.K),w1,w2,w3,w4,w5,w6,w7,hand,kb,ks,kd,p.gear,rgb(p.shorts),rgb(p.kit),rgb(p.trim),rgb(p.accent),rgb(p.spats),rgb(p.glove),rgb(p.wraps),p.wraps?1:0,rgb(p.shoes),p.shoes?1:0,rgb(p.sole));
 }
 const FRAG_HEAD=`
 uniform float uGear,uWrapOn,uShoeOn;uniform vec3 uShorts,uKit,uTrim,uAccent,uSpats,uGlove,uWraps,uShoes,uSole;
 varying vec4 vRest;varying vec4 vZone;varying vec4 vZone2;varying vec3 vKind;varying vec3 vBase;
 float gCloth,gLeather,gRubber,gMuscle;
+float along(vec3 q,vec3 a,vec3 b){vec3 d=b-a;return dot(q-a,d)/dot(d,d);}
 float sm(float a,float b,float v){float f=fwidth(v);return smoothstep(a-f,b+f,v);}
 #define scl(a,k) ((a)*(k))
 float hash3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
@@ -85,37 +91,37 @@ float vnoise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
 // silhouette never changes and nothing gets bulky; the light picks out the shapes.
 const int MUSCLES=31;
 const vec4 MUSCLE[62]=vec4[](
- vec4(0.075,1.36,0.15,0.0032),vec4(0.055,0.035,0.03,0.),
- vec4(0.075,1.315,0.15,-0.0018),vec4(0.06,0.006,0.04,0.),
- vec4(0,1.36,0.14,-0.0014),vec4(0.007,0.05,0.05,0.),
- vec4(0,1.18,0.15,-0.0015),vec4(0.005,0.12,0.05,0.),
- vec4(0.04,1.275,0.145,-0.0011),vec4(0.04,0.0045,0.04,0.),
- vec4(0.04,1.22,0.145,-0.0011),vec4(0.04,0.0045,0.04,0.),
- vec4(0.04,1.165,0.145,-0.001),vec4(0.04,0.0045,0.04,0.),
- vec4(0.035,1.247,0.145,0.0011),vec4(0.028,0.022,0.03,0.),
- vec4(0.035,1.192,0.145,0.0011),vec4(0.028,0.022,0.03,0.),
- vec4(0.035,1.137,0.145,0.001),vec4(0.028,0.022,0.03,0.),
- vec4(0.035,1.09,0.145,0.0008),vec4(0.028,0.02,0.03,0.),
- vec4(0.075,1.18,0.13,-0.0011),vec4(0.006,0.11,0.05,0.),
- vec4(0.115,1.17,0.09,0.0014),vec4(0.03,0.07,0.05,0.),
- vec4(0.13,1.3,0.08,0.0007),vec4(0.012,0.008,0.03,0.),
- vec4(0.132,1.27,0.08,0.0007),vec4(0.012,0.008,0.03,0.),
- vec4(0.134,1.24,0.08,0.0006),vec4(0.012,0.008,0.03,0.),
- vec4(0.18,1.42,0.02,0.0018),vec4(0.05,0.05,0.06,0.),
- vec4(0.14,1.4,0.1,-0.0011),vec4(0.008,0.04,0.04,0.),
- vec4(0,1.2,-0.07,-0.002),vec4(0.008,0.22,0.04,0.),
- vec4(0.028,1.15,-0.065,0.0018),vec4(0.018,0.12,0.03,0.),
- vec4(0.11,1.27,-0.06,0.0016),vec4(0.05,0.1,0.04,0.),
- vec4(0.09,1.4,-0.07,0.0014),vec4(0.045,0.035,0.03,0.),
- vec4(0.08,1.355,-0.07,-0.0009),vec4(0.05,0.006,0.03,0.),
- vec4(0.05,1.43,-0.07,0.001),vec4(0.04,0.05,0.03,0.),
- vec4(0.185,0.7,0.06,0.0018),vec4(0.03,0.12,0.05,0.),
- vec4(0.135,0.72,0.11,0.0014),vec4(0.025,0.12,0.03,0.),
- vec4(0.123,0.57,0.07,0.0022),vec4(0.025,0.04,0.04,0.),
- vec4(0.165,0.72,0.1,-0.001),vec4(0.005,0.12,0.04,0.),
- vec4(0.135,0.7,-0.04,0.0011),vec4(0.04,0.12,0.03,0.),
- vec4(0.14,0.38,-0.04,0.0026),vec4(0.025,0.06,0.03,0.),
- vec4(0.18,0.39,-0.035,0.0018),vec4(0.025,0.055,0.03,0.));
+ vec4(0.075,1.36,0.15,0.00448),vec4(0.055,0.035,0.03,0.),
+ vec4(0.075,1.315,0.15,-0.00252),vec4(0.06,0.006,0.04,0.),
+ vec4(0,1.36,0.14,-0.00196),vec4(0.007,0.05,0.05,0.),
+ vec4(0,1.18,0.15,-0.0021),vec4(0.005,0.12,0.05,0.),
+ vec4(0.04,1.275,0.145,-0.00154),vec4(0.04,0.0045,0.04,0.),
+ vec4(0.04,1.22,0.145,-0.00154),vec4(0.04,0.0045,0.04,0.),
+ vec4(0.04,1.165,0.145,-0.0014),vec4(0.04,0.0045,0.04,0.),
+ vec4(0.035,1.247,0.145,0.00154),vec4(0.028,0.022,0.03,0.),
+ vec4(0.035,1.192,0.145,0.00154),vec4(0.028,0.022,0.03,0.),
+ vec4(0.035,1.137,0.145,0.0014),vec4(0.028,0.022,0.03,0.),
+ vec4(0.035,1.09,0.145,0.00112),vec4(0.028,0.02,0.03,0.),
+ vec4(0.075,1.18,0.13,-0.00154),vec4(0.006,0.11,0.05,0.),
+ vec4(0.115,1.17,0.09,0.00196),vec4(0.03,0.07,0.05,0.),
+ vec4(0.13,1.3,0.08,0.00098),vec4(0.012,0.008,0.03,0.),
+ vec4(0.132,1.27,0.08,0.00098),vec4(0.012,0.008,0.03,0.),
+ vec4(0.134,1.24,0.08,0.00084),vec4(0.012,0.008,0.03,0.),
+ vec4(0.18,1.42,0.02,0.00252),vec4(0.05,0.05,0.06,0.),
+ vec4(0.14,1.4,0.1,-0.00154),vec4(0.008,0.04,0.04,0.),
+ vec4(0,1.2,-0.07,-0.0028),vec4(0.008,0.22,0.04,0.),
+ vec4(0.028,1.15,-0.065,0.00252),vec4(0.018,0.12,0.03,0.),
+ vec4(0.11,1.27,-0.06,0.00224),vec4(0.05,0.1,0.04,0.),
+ vec4(0.09,1.4,-0.07,0.00196),vec4(0.045,0.035,0.03,0.),
+ vec4(0.08,1.355,-0.07,-0.00126),vec4(0.05,0.006,0.03,0.),
+ vec4(0.05,1.43,-0.07,0.0014),vec4(0.04,0.05,0.03,0.),
+ vec4(0.185,0.7,0.06,0.00252),vec4(0.03,0.12,0.05,0.),
+ vec4(0.135,0.72,0.11,0.00196),vec4(0.025,0.12,0.03,0.),
+ vec4(0.123,0.57,0.07,0.00308),vec4(0.025,0.04,0.04,0.),
+ vec4(0.165,0.72,0.1,-0.0014),vec4(0.005,0.12,0.04,0.),
+ vec4(0.135,0.7,-0.04,0.00154),vec4(0.04,0.12,0.03,0.),
+ vec4(0.14,0.38,-0.04,0.00364),vec4(0.025,0.06,0.03,0.),
+ vec4(0.18,0.39,-0.035,0.00252),vec4(0.025,0.055,0.03,0.));
 float anatomyHeight(vec3 p){vec3 q=vec3(abs(p.x),p.y,p.z);float h=0.;
  for(int i=0;i<MUSCLES;i++){vec4 c=MUSCLE[2*i],r=MUSCLE[2*i+1];vec3 d=(q-c.xyz)/r.xyz;float e=dot(d,d);if(e<9.)h+=c.w*exp(-e);}
  return h;}
@@ -138,6 +144,7 @@ vec3 outfitColor(){
  vec3 c=vBase;float x=vRest.x,y=vRest.y,z=vRest.z,ax=abs(x),nx=vRest.w;
  float w1=vZone.x,w2=vZone.y,w5=vZone.z,w6=vZone.w,w7=vZone2.x,w4=vZone2.y,hand=vZone2.z,w3=vZone2.w;
  float kb=vKind.x,ks=vKind.y,kd=vKind.z;float cloth=0.,leather=0.,rubber=0.;
+ vec3 q=vec3(ax,y,z);float ta=along(q,${v3(JOINTS.S)},${v3(JOINTS.E)}),tf=along(q,${v3(JOINTS.E)},${v3(JOINTS.W)}),tl=along(q,${v3(JOINTS.H)},${v3(JOINTS.K)});
  ${GARMENT}
  gCloth=cloth;gLeather=leather;gRubber=rubber;
  vec3 p=vRest.xyz;float fade=1.-smoothstep(.0012,.005,fwidth(p.y));
@@ -146,7 +153,7 @@ vec3 outfitColor(){
  c*=1.-.07*cloth*fade*(1.-weave);
  c*=1.+(1.-cloth-leather)*(vnoise(p*38.)-.5)*.09;
  // Grooves between muscles sit slightly in shadow.
- if(kb>.01){float m=anatomyHeight(p)*kb;c*=1.-clamp(-m/.0016,0.,1.)*.16*(1.-.5*cloth)+clamp(m/.003,0.,1.)*.03;}
+ if(kb>.01){float m=anatomyHeight(p)*kb;c*=1.-clamp(-m/.002,0.,1.)*.22*(1.-.5*cloth)+clamp(m/.003,0.,1.)*.03;}
  return c;
 }
 `;
