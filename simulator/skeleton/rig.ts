@@ -33,6 +33,7 @@ export function alignFrames(dirA:T.Vector3,refA:T.Vector3,dirB:T.Vector3,refB:T.
  return new T.Quaternion().setFromRotationMatrix(b.multiply(a.transpose()));
 }
 
+const fingerLength=(d:JointDef)=>/(Index|Middle|Ring|Little)Proximal$/.test(d.name)?1.15:/ThumbMetacarpal$/.test(d.name)?1.25:/ThumbProximal$/.test(d.name)?.75:1;
 export class HumanoidRig{
  readonly joints:Joint[]=[];
  readonly index=new Map<string,number>();
@@ -90,10 +91,17 @@ export class HumanoidRig{
     // r*I + (k-r) * axis axis^T
     const a=axis;return new T.Matrix3().set(r+(k-r)*a.x*a.x,(k-r)*a.x*a.y,(k-r)*a.x*a.z,(k-r)*a.y*a.x,r+(k-r)*a.y*a.y,(k-r)*a.y*a.z,(k-r)*a.z*a.x,(k-r)*a.z*a.y,r+(k-r)*a.z*a.z);
    }
-   if(proportions==='likeness')return new T.Matrix3();
+   // FIST-002 (owner review 2026-12-30: the thumbs looked too big, the fingers small): measured against
+   // adult hand proportions (palm about 10.5 cm, middle proximal phalanx about 4.5 cm, thumb metacarpal
+   // about 4.5 cm, thumb proximal phalanx about 3.2 cm), the finger proximal phalanges were 15% short and
+   // the thumb's proximal phalanx 30% long while its metacarpal was 25% short. Lengths change along each
+   // bone only, so the fingers keep their thickness.
+   const fl=fingerLength(d);let lengthen:T.Matrix3|null=null;
+   if(fl!==1){const ci=defs.findIndex(x=>x.parent===d.name);if(ci>=0){const a=nativeRest[ci].clone().sub(nativeRest[i]).normalize(),k=fl;lengthen=new T.Matrix3().set(1+(k-1)*a.x*a.x,(k-1)*a.x*a.y,(k-1)*a.x*a.z,(k-1)*a.y*a.x,1+(k-1)*a.y*a.y,(k-1)*a.y*a.z,(k-1)*a.z*a.x,(k-1)*a.z*a.y,1+(k-1)*a.z*a.z);}}
+   if(proportions==='likeness')return lengthen??new T.Matrix3();
    if(d.side&&(d.limit==='wrist'||/thumb|index|middle|ring|little/i.test(d.name))){
     const f=this.handFrames[d.side],basis=new T.Matrix3().set(f.x.x,f.y.x,f.z.x,f.x.y,f.y.y,f.z.y,f.x.z,f.y.z,f.z.z);
-    return basis.clone().multiply(new T.Matrix3().set(.94,0,0,0,.85,0,0,0,.94)).multiply(basis.clone().transpose());
+    const m=basis.clone().multiply(new T.Matrix3().set(.94,0,0,0,.85,0,0,0,.94)).multiply(basis.clone().transpose());return lengthen?lengthen.multiply(m):m;
    }
    if(d.limit==='ankle'||/Toe|toe/.test(d.name))return new T.Matrix3().set(.82,0,0,0,.90,0,0,0,.90);
    return new T.Matrix3();
