@@ -4310,6 +4310,41 @@
     "physical-mobile": "not certified"
    },
    "reviewNotes": []
+  },
+  {
+   "id": "M11",
+   "domain": "Modes",
+   "title": "5 minute match clock, end-of-match stats screen and the tally across matches",
+   "duel": "N",
+   "crowd": "I",
+   "priority": "P1",
+   "files": [
+    "match-stats.ts",
+    "stats-screen.ts",
+    "crowd.ts",
+    "main.ts",
+    "arena-rules.ts",
+    "index.html",
+    "stats-record.mjs",
+    "MATCH-STATS.md"
+   ],
+   "acceptance": "Every match ends at 5:00 of match time, or sooner when one fighter or one team is left; the stats screen then shows every fighter by name with place, lives remaining, knockouts, revives and time survived, sortable, with details a tap away (strikes thrown and landed by kind, accuracy, damage, takedowns, reversals, ground control, clinch, defenses); the All matches tally adds every finished match by style with wins, win rate and what each style does better; the next match can run by itself after each one.",
+   "verification": "lab STAT-001..005; stats-record.mjs stills (STAT-006) pending owner review",
+   "evidence": "King 2026-12-30 (match clock and stats thread); MATCH-STATS.md",
+   "modeEvidence": {
+    "duel-1v1": "not certified",
+    "crowd-1v1": "not certified",
+    "crowd-1v2": "not certified",
+    "teams-3v3": "not certified",
+    "teams-10v10": "not certified",
+    "crowd-1v20": "not certified",
+    "watch": "not certified",
+    "lives/chaos": "not certified",
+    "training": "not certified",
+    "avatar001": "not certified",
+    "rapier-diagnostic": "not certified",
+    "physical-mobile": "not certified"
+   }
   }
  ],
  "sourceCatalog": {
@@ -4622,6 +4657,8 @@
     "id": "speed",
     "staticOptions": [
      "1",
+     "2",
+     "4",
      ".5",
      ".25"
     ]
@@ -4663,6 +4700,7 @@
    "./fighter-brain",
    "./ground-ai",
    "./looks",
+   "./match-stats",
    "./referee-blast",
    "./roster",
    "./skeleton/humanoid",
@@ -4984,7 +5022,12 @@
    "STANCE-002 computer fighters switch stance when it suits them, switch hitters more than grapplers, never mid-exchange",
    "MENU-001 a grip picked from the knob menu on the ground is kept for the next clinch",
    "REV-001 every ground position has a reversal; GU-001 a fighter left alone on the mat gets up after the usual 10 s",
-   "GAI-002 grapplers mix reversals with getting up from the bottom"
+   "GAI-002 grapplers mix reversals with getting up from the bottom",
+   "STAT-001 every match lasts at most 5 minutes and ends sooner when the lives run out",
+   "STAT-002 stats count strikes thrown and landed by kind, damage, revives, takedowns, ground control, reversals, clinch and defenses",
+   "STAT-003 crowd match on a short clock ends by time and reports every fighter",
+   "STAT-004 tally across matches by style shows who keeps winning and what they do better",
+   "STAT-005 team match: the winning team is marked and ranked first"
   ],
   "assetTestNames": [
    "all 17 registered CC0 clips match source manifest and contain humanoid animation"

@@ -1,0 +1,30 @@
+# Match clock, stats screen and tally (STAT-001..006)
+
+Asked by King, 2026-12-30: every match gets a 5 minute clock (the longest a match can last) and ends sooner when the lives run out; then a stats screen pops up with each fighter by name, main stats up front and details a tap away; it has to work for big matches (21 fighters) and for running All skins matches back to back to see which fighter keeps winning and why.
+
+## What the player sees
+
+- **Clock** at the top of the stage counting down from 5:00 (yellow in the last 30 s). It runs on match time, so it stops while paused and speeds up with the 2x / 4x speed setting.
+- **End of match**: the clock reaches 0:00, or every fighter but one (or one team) has lost all their lives. The game pauses and the stats screen opens.
+- **Stats screen** (`stats-screen.ts`): title says who won (a fighter, a team, or a draw) and how the match ended. One row per fighter: place, name and style, lives remaining, knockouts (KOs), revives and how long they lasted. Sort by Place, Knockouts, Survived, Landed or Ground control. Tap a row for the details.
+- **Details**: knockouts, finishes (last lives taken), times knocked down, revives, survived; punches, kicks, knees and elbows landed / thrown; strikes blocked; accuracy; damage dealt and taken; takedowns; ground reversals; ground control (time on top), mount or back control time, time underneath, clinch time; defenses that worked / tried; referee hits; who took the last life.
+- **All matches** tab: the tally of every finished match on this device by fighter style (looks change each match, the style does not): wins, win %, knockouts per match, average time alive, and what that style does more than the field average (by more than 12%): knockouts, strikes landed, accuracy, damage, takedowns, ground control, defense, taking less damage, staying alive. "Reset the tally" clears it.
+- **Back to back**: "Run the next match by itself" starts a new match 10 s after each stats screen (the choice is remembered). With Watch mode, All skins (or 10 v 11) and 4x speed, the fighters keep fighting on their own and the tally builds up.
+
+## Definitions
+
+- Knockout: you dropped an opponent to zero health; it costs them a life (the existing `ArenaMatch.scored`). A referee shockwave credits the fighter who knocked the referee down, as before.
+- Revive: a knocked-down fighter got back up (every knockdown that was not their last life).
+- Survived: match time until the fighter lost their last life, or the whole match.
+- Place: winner (or winning team) first, then fighters still in, then by time survived, lives left, knockouts and damage dealt.
+
+## Code
+
+- `match-stats.ts` (engine-free): `MatchStats` collects per-fighter numbers, `report()` builds the ranked rows, `addToTally` / `tallyRows` keep the tally and the edges. `MATCH_SECONDS = 300`.
+- `crowd.ts`: hooks in `knockDown`, the get-up, `startGround` / mat return, the strike contact loop, `finishDefense` and once per tick (strikes started, ground top/bottom, clinch, eliminations). `matchStats()` returns the report.
+- `main.ts`: every match is created with `duration: 300` (diagnostics only: `?diagnostics&clock=N`); `matchEnd()` pauses and opens the stats screen once per match; Play after a finished match loads the next.
+- Unreal port: `match-stats.ts` has no engine dependencies and maps one to one to a C++ struct per fighter plus the same ranking and tally functions.
+
+## Checks
+
+Lab STAT-001..005; `stats-record.mjs` (workflow `stats-recording.yml`, evidence branch `evidence/stats-recording`) plays Watch / All skins at phone size and a 2 v 2 at desktop size on a short clock and saves the clock, the stats screen, a fighter's details, the tally and a back-to-back run.

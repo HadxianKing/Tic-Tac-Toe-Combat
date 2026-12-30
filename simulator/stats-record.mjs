@@ -1,0 +1,46 @@
+// STAT-006 review: plays the stats branch in headless Chrome at phone and desktop size on a short
+// diagnostics clock (?clock=), and saves stills of the match clock, the stats screen at the end of a
+// match, a fighter's details, the tally across matches and a back-to-back run. Never deploys anything.
+import {chromium} from 'playwright-core';import fs from 'node:fs/promises';
+const out='avatar-evidence/stats-record';await fs.mkdir(out,{recursive:true});
+const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+const log=[],facts={};
+const fail=m=>{throw new Error(m);};
+try{
+ for(const [label,vp] of [['phone',{width:390,height:844,isMobile:true,hasTouch:true,deviceScaleFactor:2}],['desktop',{width:1280,height:900}]]){
+  const {width,height,...rest}=vp;const page=await browser.newPage({viewport:{width,height},...rest});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const clock=label==='phone'?14:10;
+  await page.goto('http://127.0.0.1:4173/?diagnostics=1&clock='+clock);
+  const ready=()=>page.waitForFunction(()=>window.__TTTC_STATE__?.()?.ready,{},{timeout:120000});await ready();
+  const set=async(id,value)=>{await page.locator('#'+id).evaluate((e,v)=>{e.value=v;e.dispatchEvent(new Event('change'));},value);};
+  if(label==='phone'){await set('gameMode','watch');await ready();await set('blueSkin','all');}
+  else{await set('crowdCount','3');}
+  await page.waitForFunction(()=>{const s=window.__TTTC_STATE__();return s.ready&&s.metrics.remainingSeconds!==null&&s.metrics.count>=(document.querySelector('#blueSkin').value==='all'?11:4);},{},{timeout:120000});
+  await set('speed','4');
+  const clockText=await page.locator('#matchClock').textContent();if(clockText!=='0:'+String(clock).padStart(2,'0'))fail(label+' clock shows '+clockText);
+  await page.locator('#play').click();await page.waitForTimeout(2500);
+  await page.locator('#stage').screenshot({path:out+'/'+label+'-clock-running.png'});log.push(label+'-clock-running');
+  await page.waitForFunction(()=>document.querySelector('#statsPanel')?.open,{},{timeout:240000});await page.waitForTimeout(300);
+  const first=await page.evaluate(()=>({rows:document.querySelectorAll('#statsPanel .statsRow:not(.head)').length,title:document.querySelector('#statsTitle').textContent,sub:document.querySelector('#statsPanel .statsSub').textContent,playing:window.__TTTC_STATE__().playing,count:window.__TTTC_STATE__().metrics.count}));
+  if(first.rows!==first.count)fail(label+': '+first.rows+' rows for '+first.count+' fighters');if(first.playing)fail(label+': still playing after the match ended');
+  facts[label]={first};
+  await page.screenshot({path:out+'/'+label+'-stats-screen.png'});log.push(label+'-stats-screen');
+  await page.locator('#statsPanel .statsRow:not(.head)').first().click();await page.waitForSelector('#statsPanel .statsDetail');await page.screenshot({path:out+'/'+label+'-stats-detail.png'});log.push(label+'-stats-detail');
+  await page.locator('#statsPanel [data-sort="knockouts"]').click();await page.waitForTimeout(150);await page.screenshot({path:out+'/'+label+'-stats-by-knockouts.png'});log.push(label+'-stats-by-knockouts');
+  await page.locator('#statsPanel [data-tab="tally"]').click();await page.waitForTimeout(150);await page.screenshot({path:out+'/'+label+'-tally.png'});log.push(label+'-tally');
+  // Back to back: tick the box, the next match starts by itself after the countdown and ends with a second stats screen.
+  await page.locator('#statsAutoRun').check();
+  await page.waitForFunction(()=>!document.querySelector('#statsPanel').open&&window.__TTTC_STATE__().playing,{},{timeout:60000});
+  await page.waitForFunction(()=>document.querySelector('#statsPanel')?.open,{},{timeout:240000});
+  await page.locator('#statsPanel [data-tab="tally"]').click();await page.waitForTimeout(150);
+  const tally=await page.evaluate(()=>JSON.parse(localStorage.getItem('tttc-match-tally-v1')||'{}'));if(tally.matches!==2)fail(label+': tally has '+tally.matches+' matches');
+  facts[label].tally=tally;
+  await page.screenshot({path:out+'/'+label+'-tally-after-two.png'});log.push(label+'-tally-after-two');
+  await page.locator('#statsAutoRun').uncheck();await page.locator('#statsClose').click();
+  facts[label].errors=errors;if(errors.length)fail(label+' page errors: '+errors.join(' | '));
+  await page.close();
+ }
+ await fs.writeFile(out+'/facts.json',JSON.stringify(facts,null,1));
+ console.log('Stats recording saved: '+log.join(', '));
+}finally{await browser.close();}

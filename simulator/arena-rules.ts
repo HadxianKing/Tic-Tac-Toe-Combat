@@ -18,7 +18,7 @@ export class ArenaMatch {
   else if(this.lives&&!this.teams&&alive.length<=1){this.done=true;this.winner=alive[0]??null;}
  }
  finishByTime(){if(this.done)return;this.done=true;const scores=this.teams?[0,1].map(team=>({id:team,lives:this.knockdowns.reduce((s,k,i)=>s+(this.teams![i]===team?Math.max(0,this.lives-k):0),0),scored:this.scored.reduce((s,k,i)=>s+(this.teams![i]===team?k:0),0)})):this.knockdowns.map((k,i)=>({id:i,lives:Math.max(0,this.lives-k),scored:this.scored[i]}));scores.sort((a,b)=>b.lives-a.lives||b.scored-a.scored);this.winner=scores[1]&&scores[0].lives===scores[1].lives&&scores[0].scored===scores[1].scored?null:scores[0]?.id??null;}
- snapshot(){return {lives:this.lives,done:this.done,winner:this.winner,teams:this.teams??null,eliminated:this.eliminated.slice(),standings:this.knockdowns.map((k,i)=>({fighter:i,livesRemaining:this.lives?Math.max(0,this.lives-k):null,knockdowns:k,scored:this.scored[i],eliminated:this.eliminated[i]})).sort((a,b)=>Number(a.eliminated)-Number(b.eliminated)||a.knockdowns-b.knockdowns||b.scored-a.scored||a.fighter-b.fighter)};}
+ snapshot(){return {lives:this.lives,done:this.done,winner:this.winner,teams:this.teams??null,eliminated:this.eliminated.slice(),knockdowns:this.knockdowns.slice(),scored:this.scored.slice(),standings:this.knockdowns.map((k,i)=>({fighter:i,livesRemaining:this.lives?Math.max(0,this.lives-k):null,knockdowns:k,scored:this.scored[i],eliminated:this.eliminated[i]})).sort((a,b)=>Number(a.eliminated)-Number(b.eliminated)||a.knockdowns-b.knockdowns||b.scored-a.scored||a.fighter-b.fighter)};}
 }
 // Referee serves one queued downed fighter at a time. Clearance is applied
 // only once the official has arrived, not instantly on a distant knockout.
