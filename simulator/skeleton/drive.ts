@@ -55,9 +55,14 @@ const HALF={upperArm:.175,forearm:.155,thigh:.21,shin:.20};
 const COMBAT_SOCKET=new T.Vector3(.01,.06,.21);
 // Degrees: [metacarpal, proximal, intermediate, distal] for the four fingers,
 // [base flex, base abduction, proximal, distal] for the thumb.
-export const HAND_SHAPES:Record<HandShape,{finger:[number,number,number,number],thumb:[number,number,number,number],spread:number}>={
- fist:{finger:[6,85,100,65],thumb:[30,30,50,40],spread:0},
- guard:{finger:[4,70,88,52],thumb:[22,24,38,28],spread:0},
+// FIST-001 (owner review 2026-12-30): a fighter's fist is closed and square. The fingers curl tight
+// so the first phalanges make a flat front for contact, and the thumb folds across the front of the
+// index and middle fingers (base turned in and twisted, tip resting on their middle phalanges, about
+// 8 mm away), never sticking up like a thumbs-up. Found by a search over the thumb's joint range.
+// The fifth thumb number is the base twist.
+export const HAND_SHAPES:Record<HandShape,{finger:[number,number,number,number],thumb:[number,number,number,number,number?],spread:number}>={
+ fist:{finger:[6,88,100,68],thumb:[-45,40,30,8,-30],spread:0},
+ guard:{finger:[5,84,96,64],thumb:[-40,38,28,8,-26],spread:0},/* FIST-001: the guard is a closed fist too */
  relaxed:{finger:[2,28,38,22],thumb:[8,12,14,10],spread:2},
  open:{finger:[0,4,4,2],thumb:[0,8,2,0],spread:4},
  grip:{finger:[4,48,62,38],thumb:[26,36,22,16],spread:1},
@@ -173,7 +178,7 @@ export function applyHandShape(rig:HumanoidRig,side:'left'|'right',shape:HandSha
   rig.setAngles(j(f+'Intermediate'),(s.finger[2]*D-rig.joints[j(f+'Intermediate')].bind)*w);
   rig.setAngles(j(f+'Distal'),(s.finger[3]*D-rig.joints[j(f+'Distal')].bind)*w);
  }
- rig.setAngles(j('thumbMetacarpal'),s.thumb[0]*D*w,s.thumb[1]*D*w);
+ rig.setAngles(j('thumbMetacarpal'),s.thumb[0]*D*w,s.thumb[1]*D*w,(s.thumb[4]??0)*(side==='left'?-1:1)*D*w);/* the twist axis runs the other way on the left hand */
  rig.setAngles(j('thumbProximal'),(s.thumb[2]*D-rig.joints[j('thumbProximal')].bind)*w);
  rig.setAngles(j('thumbDistal'),(s.thumb[3]*D-rig.joints[j('thumbDistal')].bind)*w);
 }
