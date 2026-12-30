@@ -36,10 +36,10 @@ if(ks>.5){
   float strap=sm(.062,.07,ax)*(1.-sm(.112,.12,ax))*(1.-sm(1.495,1.51,y));
   float body=(1.-sm(1.385,1.40,y))*(1.-sm(.14,.155,ax)*sm(1.28,1.30,y));
   on=sm(.25,.45,w1)*max(body,strap)*kb;
-  c=mix(c,uShorts,on);c=mix(c,uKit,on*side*.8*(1.-sm(1.37,1.39,y)));
+  c=mix(c,uShorts,on);
  }else if(uGear==6.){
   on=sm(.35,.6,w1*(1.-sm(1.49,1.51,y))+(w2+w3)*(1.-sm(.80,.86,ta)))*kb;
-  c=mix(c,uShorts,on);c=mix(c,uKit,on*side*.75);
+  c=mix(c,uShorts,on);c=mix(c,uKit,on*side*.75*sm(.6,.8,w1));
  }else if(uGear==2.){
   on=w1*sm(1.035,1.045,y)*(1.-sm(1.125,1.135,y))*.95*kb;c=mix(c,uKit,on);
  }else if(uGear==4.){
