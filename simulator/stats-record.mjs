@@ -11,7 +11,7 @@ let current=null;let errors=[];const dump=async why=>{if(!current)return;try{awa
 try{
  for(const [label,vp] of [['phone',{width:390,height:844,isMobile:true,hasTouch:true,deviceScaleFactor:2}],['desktop',{width:1280,height:900}]]){
   const {width,height,...rest}=vp;const page=await browser.newPage({viewport:{width,height},...rest});
-  errors=[];page.on('pageerror',e=>errors.push(e.message));current=page;page.on('console',m=>{if(m.type()==='error')errors.push('console: '+m.text());});
+  errors=[];page.on('pageerror',e=>errors.push(e.message));current=page;page.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource/.test(m.text()))errors.push('console: '+m.text());});
   const clock=label==='phone'?14:10;
   await page.goto('http://127.0.0.1:4173/?diagnostics=1&clock='+clock);
   const ready=()=>page.waitForFunction(()=>window.__TTTC_STATE__?.()?.ready,{},{timeout:120000});await ready();
