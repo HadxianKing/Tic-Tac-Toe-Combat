@@ -8,7 +8,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/us
 const log=[],errors=[];
 try{
  const page=await browser.newPage({viewport:{width:430,height:932},isMobile:true,hasTouch:true,deviceScaleFactor:3});
- page.on('pageerror',e=>errors.push(e.message));
+ page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(/Shader Error|WebGLProgram|VALIDATE_STATUS/.test(m.text()))errors.push('shader: '+m.text().slice(0,1500));});
  await page.goto('http://127.0.0.1:'+port+'/?diagnostics=1');
  await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready,{},{timeout:120000});
  await page.locator('#countPicker').click();await page.waitForFunction(()=>document.querySelector('#countPanel').open);
@@ -25,5 +25,6 @@ try{
   await page.locator('#rosterZoom').click();
  }
  await fs.writeFile(out+'/log.json',JSON.stringify({log,errors},null,1));
+ if(errors.some(e=>e.startsWith('shader')))throw Error('outfit shader failed: '+errors.join(' | '));
  console.log('Outfit recording saved to '+out+': '+log.length+' views'+(errors.length?' · page errors: '+errors.join(' | '):''));
 }finally{await browser.close();}

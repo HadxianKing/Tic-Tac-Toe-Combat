@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
 import {skinById,type Appearance} from './skins';
+import {GEAR_CODE,garmentAt,outfitMaterial,type OutfitAttributes,type OutfitParams} from './outfit-shader';
 import type {LocalCalibration} from './vanguard-local';
 
 // Pinned Model A asset: body/shorts/eyes are vertices 0..13629, then
@@ -45,7 +46,7 @@ function beardBlend(a:Appearance,x:number,y:number,z:number){
   default:return 0;
  }
 }
-const topologyCache=new WeakMap<T.BufferGeometry,{triangles:Uint32Array,shortsMask:Uint8Array}>();
+const topologyCache=new WeakMap<T.BufferGeometry,{triangles:Uint32Array,shortsMask:Uint8Array,outfit?:OutfitAttributes}>();
 export function deriveRosterAnatomy(source:Source,a:Appearance,slot:number):Source{
  const root=clone(source.root);let mesh:T.SkinnedMesh|undefined;root.traverse(o=>{if(o instanceof T.SkinnedMesh)mesh=o;});
  if(!mesh)throw Error('Shared anatomical skin missing');
@@ -73,28 +74,41 @@ export function deriveRosterAnatomy(source:Source,a:Appearance,slot:number):Sour
  topo={triangles:new Uint32Array(triangles),shortsMask};topologyCache.set(original,topo);
  }
  const shortsMask=topo.shortsMask;
+ const joints=original.getAttribute('skinIndex'),weights=original.getAttribute('skinWeight');
+ // LOOK-001: which part of the body each skin bone carries, for gear painting.
+ const REGIONS:[number,RegExp][]=[[1,/^(spine|breast|pelvis|clavicle|shoulder|root|neck)/i],[2,/^upperarm/i],[3,/^lowerarm01/i],[4,/^lowerarm02/i],[5,/^upperleg/i],[6,/^lowerleg/i],[7,/^(foot|toe)/i]];
+ const region=mesh.skeleton.bones.map(b=>REGIONS.find(([,re])=>re.test(b.name))?.[0]??0),handBone=mesh.skeleton.bones.map(b=>/^(wrist|finger|thumb|index|middle|ring|pinky|hand)/i.test(b.name));
+ // LOOK-015: rest position, bone zones and kind are the same for every fighter, so the outfit
+ // shader's inputs are built once per source mesh and shared by every fighter's geometry.
+ if(!topo.outfit){
+  const N=ANATOMY_BODY_VERTICES,rest=new Float32Array(N*4),zone=new Float32Array(N*4),zone2=new Float32Array(N*4),kind=new Float32Array(N*3),w=new Float32Array(8);
+  for(let i=0;i<N;i++){
+   const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),r=colors.getX(i),g=colors.getY(i),b=colors.getZ(i);
+   rest.set([x,y,z,normals.getX(i)],i*4);
+   w.fill(0);let hand=0;for(let k=0;k<4;k++){const j=joints.getComponent(i,k),wt=weights.getComponent(i,k);w[region[j]]+=wt;if(handBone[j])hand+=wt;}
+   zone.set([w[1],w[2],w[5],w[6]],i*4);zone2.set([w[7],w[4],hand,w[3]],i*4);
+   const skinSurface=r>.19&&r<.4&&g>.065&&g<.22&&b>.025&&b<.12,below=y<1.56;
+   // Every corner below the head is body or garment: no original paint shows through as skin patches.
+   const ks=shortsMask[i]||(below&&!skinSurface)?1:0;
+   kind.set([below&&!ks?1:0,ks,r<.1?1:0],i*3);
+  }
+  topo.outfit={rest:new T.BufferAttribute(rest,4),zone:new T.BufferAttribute(zone,4),zone2:new T.BufferAttribute(zone2,4),kind:new T.BufferAttribute(kind,3)};
+ }
+ const outfit=topo.outfit;
  geometry.setIndex(new T.BufferAttribute(topo.triangles,1));
  const output=geometry.getAttribute('color'),positions=geometry.getAttribute('position'),skin=new T.Color(a.skin),hair=new T.Color(a.hair),shorts=new T.Color(a.id==='classic'?(slot===0?0xb74b45:0x457bb7):a.shorts);
  const trim=new T.Color(0x171c22),accent=shorts.clone().lerp(new T.Color(0xdce1e3),.63);
- const c=new T.Color(),t=new T.Color(),joints=original.getAttribute('skinIndex'),weights=original.getAttribute('skinWeight'),handBone=mesh.skeleton.bones.map(b=>/^(wrist|finger|thumb|index|middle|ring|pinky|hand)/i.test(b.name)),lip=new T.Color(0x543028);
- // LOOK-001: which part of the body each skin bone carries, for gear painting.
- const REGIONS:[number,RegExp][]=[[1,/^(spine|breast|pelvis|clavicle|shoulder|root|neck)/i],[2,/^upperarm/i],[3,/^lowerarm01/i],[4,/^lowerarm02/i],[5,/^upperleg/i],[6,/^lowerleg/i],[7,/^(foot|toe)/i]];
- const region=mesh.skeleton.bones.map(b=>REGIONS.find(([,re])=>re.test(b.name))?.[0]??0),eyeBone=mesh.skeleton.bones.map(b=>/^eye[LR]?$/i.test(b.name));
- const gear=a.gear??'mma',kit=new T.Color(a.gear?a.trim??0xe9e5dc:0x171c22),glove=new T.Color(a.glove??0x20252d),wraps=a.wraps===undefined?null:new T.Color(a.wraps),shoes=a.shoes===undefined?null:new T.Color(a.shoes),sole=new T.Color(0x1a1c20),spats=shorts.clone().multiplyScalar(.45),iris=new T.Color(a.eye??0x2a1a10),w=new Float32Array(8);
+ const c=new T.Color(),t=new T.Color(),lip=new T.Color(0x543028);
+ const eyeBone=mesh.skeleton.bones.map(b=>/^eye[LR]?$/i.test(b.name));
+ const gear=a.gear??'mma',kit=new T.Color(a.gear?a.trim??0xe9e5dc:0x171c22),glove=new T.Color(a.glove??0x20252d),wraps=a.wraps===undefined?null:new T.Color(a.wraps),shoes=a.shoes===undefined?null:new T.Color(a.shoes),sole=new T.Color(0x1a1c20),spats=shorts.clone().multiplyScalar(.45),iris=new T.Color(a.eye??0x2a1a10);
+ const params:OutfitParams={gear:GEAR_CODE[gear]??0,shorts,kit,trim,accent,spats,glove,wraps,shoes,sole};
+ const base=new Float32Array(ANATOMY_BODY_VERTICES*3),oRest=outfit.rest.array,oZone=outfit.zone.array,oZone2=outfit.zone2.array,oKind=outfit.kind.array;
  for(let i=0;i<ANATOMY_BODY_VERTICES;i++){
   const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),r=colors.getX(i),g=colors.getY(i),b=colors.getZ(i);
   c.setRGB(r,g,b);
-  if(shortsMask[i]){
-   const dark=r<.1,side=smooth(.115,.166,Math.abs(x)),hem=1-smooth(.666,.718,y),waist=smooth(1.011,1.065,y);
-   if(gear==='boxing'||gear==='thai'){
-    // Trunks: a wide contrast waistband and a side stripe in the trim colour.
-    const band=smooth(gear==='thai'?.975:.995,gear==='thai'?1.02:1.04,y),stripe=smooth(.80,.93,Math.abs(normals.getX(i)))*smooth(.15,.17,Math.abs(x));
-    c.copy(shorts).lerp(kit,Math.max(band*.92,stripe*.85)).lerp(trim,Math.max(hem*.35,dark?.6:0));
-   }else if(gear==='singlet'||gear==='kick-pants'){
-    // One piece with the singlet or the pants: same colour, trim only at the waist.
-    c.copy(shorts).lerp(kit,gear==='kick-pants'?waist*.9:0).lerp(trim,Math.max(hem*.45,dark&&gear==='kick-pants'?.6:0));
-   }else c.copy(shorts).lerp(accent,side*.78).lerp(gear==='rashguard'?kit:trim,Math.max(hem*.75,waist*.86,dark?.78:0));
-   c.multiplyScalar(.91+.09*smooth(-.10,.12,z));
+  if(oKind[i*3+1]){
+   // LOOK-015: shorts and garment corners start in the shorts colour; GARMENT adds the trim.
+   c.copy(shorts);
   }else{
    // Eyes and pupils are separate components; keep their original colors, but give
    // each eye a dark iris round its tiny native pupil so it reads from the camera (FACE-001).
@@ -102,7 +116,7 @@ export function deriveRosterAnatomy(source:Source,a:Appearance,slot:number):Sour
    // Eyes and pupils are separate components; keep their original colors.
    const facePaint=y>1.548&&y<1.686&&z>.065&&r<.08;
    const skinSurface=r>.19&&r<.4&&g>.065&&g<.22&&b>.025&&b<.12;
-   if(skinSurface||facePaint){
+   if(skinSurface||facePaint||oKind[i*3]){
     c.copy(skin).multiplyScalar(skinSurface?T.MathUtils.clamp(r/.28,.75,1.25):.92);
     // Bare skin/short-beard colors are independent of the original locs.
     const beard=beardBlend(a,x,y,z);
@@ -118,43 +132,15 @@ export function deriveRosterAnatomy(source:Source,a:Appearance,slot:number):Sour
     if(z>.12&&y>1.649&&y<1.669&&ax<.031)c.lerp(lip,.55*(1-smooth(.022,.031,ax)));
     const blend=hairBlend(a.style,y,z,x);
     if(blend>0){c.lerp(hair,blend);const depth=hairDepth(a.style,y)*blend*blend;positions.setXYZ(i,x+normals.getX(i)*depth,y+normals.getY(i)*depth,z+normals.getZ(i)*depth);}
-    // LOOK-001: style gear painted on the skin below the head.
-    if(skinSurface&&y<1.56){
-     w.fill(0);for(let k=0;k<4;k++)w[region[joints.getComponent(i,k)]]+=weights.getComponent(i,k);
-     const nx=normals.getX(i),side=smooth(.80,.92,Math.abs(nx))*(Math.sign(nx)===Math.sign(x)?1:0);
-     if(gear==='singlet'){
-      // Body of the singlet below the chest line, cut round the armholes, plus two straps.
-      const strap=smooth(.062,.07,ax)*(1-smooth(.112,.12,ax))*(1-smooth(1.50,1.52,y));
-      const body=(1-smooth(1.385,1.40,y))*(1-smooth(.14,.155,ax)*smooth(1.28,1.30,y));
-      const on=smooth(.25,.45,w[1])*Math.max(body,strap);
-      c.lerp(shorts,on).lerp(kit,on*side*.8*(1-smooth(1.37,1.39,y)));
-     }else if(gear==='rashguard'){
-      const on=smooth(.35,.6,Math.max(w[1]*(1-smooth(1.49,1.51,y)),w[2]));
-      c.lerp(shorts,on).lerp(kit,on*side*.75);
-     }else if(gear==='boxing'){
-      // High-waisted trunks: the band climbs above the shorts.
-      c.lerp(kit,w[1]*smooth(1.035,1.045,y)*(1-smooth(1.125,1.135,y))*.95);
-     }else if(gear==='kick-pants'){
-      const on=smooth(.35,.6,w[5]+w[6])*smooth(.075,.085,y),cuff=1-smooth(.115,.125,y);
-      c.lerp(shorts,on).lerp(kit,on*Math.max(cuff,side*.8));
-     }else if(gear==='spats'){
-      const on=smooth(.35,.6,w[5])*smooth(.475,.49,y);
-      c.lerp(spats,on).lerp(kit,on*(1-smooth(.495,.505,y))*.6);
-     }
-     if(gear==='thai'&&wraps){
-      // Ankle wraps and a band round each upper arm.
-      c.lerp(wraps,smooth(.35,.6,w[6]+w[7])*smooth(.045,.06,y)*(1-smooth(.145,.16,y))*.9);
-      c.lerp(kit,smooth(.4,.6,w[2])*smooth(1.30,1.31,y)*(1-smooth(1.335,1.345,y))*.9);
-     }
-     if(shoes){const foot=smooth(.35,.6,w[7]+w[6])*(1-smooth(.15,.17,y));c.lerp(shoes,foot).lerp(sole,foot*(1-smooth(.012,.02,y)));}
-     if(wraps)c.lerp(wraps,smooth(.4,.7,w[4])*.85);
-    }
-    // Subtle MMA glove treatment on native hands, no new hit geometry.
-    if(y<1.42&&Math.abs(x)>.30&&skinSurface){let hand=0;for(let k=0;k<4;k++)if(handBone[joints.getComponent(i,k)])hand+=weights.getComponent(i,k);c.lerp(glove,smooth(.20,.85,hand)*.93);}
+    // LOOK-001 gear and the gloves are drawn by the outfit shader (LOOK-015) from GARMENT.
    }
   }
-  output.setXYZW(i,c.r,c.g,c.b,1);
+  base[i*3]=c.r;base[i*3+1]=c.g;base[i*3+2]=c.b;
+  // The corner colour is GARMENT run on the CPU: what tests read and the fallback when the shader is off.
+  const [g2]=garmentAt(params,[c.r,c.g,c.b],[oRest[i*4],oRest[i*4+1],oRest[i*4+2],oRest[i*4+3]],[oZone[i*4],oZone[i*4+1],oZone[i*4+2],oZone[i*4+3],oZone2[i*4],oZone2[i*4+1],oZone2[i*4+2],oZone2[i*4+3]],[oKind[i*3],oKind[i*3+1],oKind[i*3+2]]);
+  output.setXYZW(i,g2[0],g2[1],g2[2],1);
  }
+ geometry.setAttribute('aRest',outfit.rest);geometry.setAttribute('aZone',outfit.zone);geometry.setAttribute('aZone2',outfit.zone2);geometry.setAttribute('aKind',outfit.kind);geometry.setAttribute('aBase',new T.BufferAttribute(base,3));
  // LOOK-001 face shape: small smooth offsets by position, so seams never open; eyes stay put.
  if(a.face){const f=a.face;for(let i=0;i<ANATOMY_BODY_VERTICES;i++){
   const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);if(y<1.54||y>1.76||z<-.03)continue;
@@ -169,7 +155,7 @@ export function deriveRosterAnatomy(source:Source,a:Appearance,slot:number):Sour
   if(dx||dy||dz)positions.setXYZ(i,positions.getX(i)+dx,positions.getY(i)+dy,positions.getZ(i)+dz);
  }}
  positions.needsUpdate=true;output.needsUpdate=true;geometry.computeBoundingBox();geometry.computeBoundingSphere();
- mesh.geometry=geometry;mesh.material=new T.MeshStandardMaterial({vertexColors:true,roughness:.83,metalness:0});
+ mesh.geometry=geometry;mesh.material=outfitMaterial(params);
  mesh.name='TTTC shared anatomical body · '+a.id;mesh.castShadow=true;
  root.updateMatrixWorld(true);
  if(a.style==='SAMURAI_TOPKNOT'){
