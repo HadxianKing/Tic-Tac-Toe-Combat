@@ -39,7 +39,7 @@ const CSS=`#matchClock{position:absolute;top:8px;left:50%;transform:translateX(-
 #statsPanel .autoRun input{width:20px;height:20px}`;
 type Sort='place'|'team'|'knockouts'|'survived'|'landed'|'ground';
 const SORTS:[Sort,string][]=[['place','Place'],['knockouts','Knockouts'],['survived','Survived'],['landed','Landed'],['ground','Ground control']];
-export type StatsScreenOptions={next:()=>void|Promise<void>,styleLabel:(style:string)=>string};
+export type StatsScreenOptions={next:()=>void|Promise<void>,styleLabel:(style:string)=>string,trace?:(ev:string,extra?:any)=>void};
 function el<K extends keyof HTMLElementTagNameMap>(tag:K,attrs:Record<string,string>={},text?:string){const e=document.createElement(tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(text!==undefined)e.textContent=text;return e;}
 const secs=(s:number)=>clock(s);
 export function loadTally():Tally{try{const raw=localStorage.getItem(TALLY_KEY);if(raw){const t=JSON.parse(raw);if(t&&typeof t.matches==='number'&&t.styles)return t;}}catch{}return emptyTally();}
@@ -77,11 +77,11 @@ export function createStatsScreen(view:HTMLElement,opts:StatsScreenOptions){
     for(const t of rows){const d=el('div',{class:'tallyRow','data-style':t.style}),name=el('span');name.append(document.createTextNode(opts.styleLabel(t.style)),el('small',{},t.matches+' matches · lasts '+secs(t.survivedPerMatch)+' on average'+(t.edges.length?' · better than the field at '+t.edges.join(', '):'')));d.append(name,el('span',{class:'n'},String(t.wins)),el('span',{class:'n'},Math.round(t.winRate*100)+'%'),el('span',{class:'n'},t.knockoutsPerMatch.toFixed(1)));panel.append(d);}}
    panel.append(el('p',{class:'statsNote'},'Counts every finished match on this device, by fighter style, since the last reset. Watch mode with All skins and the next match running by itself lets them fight on their own.'));const reset=el('button',{type:'button',id:'statsResetTally',style:'margin:0 12px 14px'},'Reset the tally');reset.onclick=()=>{if(!confirm('Clear the tally of all matches?'))return;tally=emptyTally();saveTally(tally);render();};panel.append(reset);}
  }
- function countdown(){stopCountdown();left=AUTO_SECONDS;timer=window.setInterval(()=>{left--;if(left<=0){stopCountdown();if(panel.open)panel.close();void opts.next();return;}const b=panel.querySelector('#statsNext');if(b)b.textContent='Next match in '+left+' s';},1000);render();}
+ function countdown(){stopCountdown();left=AUTO_SECONDS;opts.trace?.('countdown');timer=window.setInterval(()=>{left--;if(left<=0){stopCountdown();opts.trace?.('countdown-fire',{open:panel.open});if(panel.open)panel.close();void opts.next();return;}const b=panel.querySelector('#statsNext');if(b)b.textContent='Next match in '+left+' s';},1000);render();}
  return {
   setClock(remaining:number|null,limit:number){clockEl.hidden=remaining===null;if(remaining!==null){clockEl.textContent=clock(remaining);clockEl.classList.toggle('low',remaining<=30&&limit>0);}},
   /** Shows the end of a match; names are the fighters by index. Adds a finished match to the tally once. */
-  show(r:MatchReport,fighterNames:string[],matchId:string){report=r;names=fighterNames;open=new Set();sort='place';tab='match';if(r.end!=='running'){tally=addToTally(tally,r,matchId);saveTally(tally);}render();if(!panel.open)panel.showModal();if(auto&&r.end!=='running')countdown();},
+  show(r:MatchReport,fighterNames:string[],matchId:string){opts.trace?.('panel-show',{end:r.end,auto});report=r;names=fighterNames;open=new Set();sort='place';tab='match';if(r.end!=='running'){tally=addToTally(tally,r,matchId);saveTally(tally);}render();if(!panel.open)panel.showModal();opts.trace?.('panel-open',{open:panel.open});if(auto&&r.end!=='running')countdown();},
   close(){stopCountdown();if(panel.open)panel.close();},
   get open(){return panel.open;},
   get auto(){return auto;},
