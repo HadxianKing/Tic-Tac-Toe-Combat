@@ -1,7 +1,7 @@
 // Behavioral tendencies, NOT attribute or damage bonuses. Generic appearances
 // without a named sport are assigned provisional fictional archetypes.
 /* GAI-002: bottomGame says how a grappler fights off his back: 'guard' (BJJ) sweeps from the guard positions, 'scramble' (wrestling) switches and stands up from turtle, one knee and the rear body lock. */
-/* GAI-004 (owner 2026-12-30): poundOnTop marks the grappling styles that keep the strikes coming once they are on top: they hit while they pin (every 1.3 to 1.8 s), not only in a strike plan, so their strikes come under 2 s apart and the fighter underneath never starts getting life back. */
+/* GAI-004 (owner 2026-12-30): poundOnTop marks the grappling styles that keep the strikes coming once they are on top: they hit while they pin (every 1.5 to 1.9 s), not only in a strike plan, so their strikes come under 2 s apart and the fighter underneath never starts getting life back. */
 export type Profile={label:string,clinch:number,shot:number,strike:number,range:number,body:number,guard:number,groundStrike:number,exit:number,bottomGame?:'guard'|'scramble',poundOnTop?:boolean};
 // DEF-009 (owner 2026-12-28): guard is how often a fighter defends a strike. Boxers and counter strikers
 // defend more (.70, .75); wrestlers less (.35), since they would rather take a shot to close the distance.
