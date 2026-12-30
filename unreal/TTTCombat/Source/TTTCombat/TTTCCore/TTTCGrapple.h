@@ -15,6 +15,7 @@ extern const char* const GROUND_STAGES[6];
 constexpr double TAKEDOWN_SECONDS = 1, ESCAPE_SECONDS = .85, IDLE_RESET_SECONDS = GrappleTiming::contestedReset,
 	CONTESTED_ESCAPE_SECONDS = 2, RETURN_ESCAPE_WINDOW = .5, REGRESS_SECONDS = .6;
 double groundTopScale(int stage);
+constexpr double GROUND_STRIKE_SCALE = .6;  // strikes thrown up from underneath
 
 struct GrappleSnapshot {
 	double regress; bool active; int top, bottom; std::string stage; int side; std::string advanced;
@@ -27,7 +28,7 @@ public:
 	static uint32_t seed;  // GRP-013 seeded side picker, shared like the web static
 	AdvancedGround advanced = AdvancedGround::Mount;
 	int side = 1; double regress = 0;
-	int top = -1, stage = -1; double progress = 0, sweep = 0; std::array<double, 2> shot{0, 0}; double quiet = 0;
+	int top = -1, stage = -1; double progress = 0, sweep = 0, alone = 0; std::array<double, 2> shot{0, 0}; double quiet = 0;
 	std::string last = "Ready"; int lastStage = -1; double transition = 0, cooldown = 0, passive = 0, contested = 0;
 	bool hitOpening = false; GroundDefense defense = GroundDefense::None;
 

@@ -12,10 +12,21 @@ Stick stickVector(double x, double y, double dead) {
 	return {x / n * scale, y / n * scale};
 }
 
-std::string standingGesture(double x, double z, double towardSign) {
-	const std::string g = stickGesture(x, z);
-	if (g == "neutral" && z < -.38 && x * towardSign < -.28 && std::abs(x / z) >= .7 && std::abs(x / z) < 1.9) return "guard";
-	return g;
+std::string standingGesture(double x, double z, double awayX, double awayZ) {
+	const std::string g = stickGesture(x, z); const double n = jsHypot({x, z}), a = jsHypot({awayX, awayZ});
+	if (n < .38 || a < 1e-6) return g;
+	const double deg = js::acos(std::max(-1.0, std::min(1.0, (x * awayX + z * awayZ) / (n * a)))) * 180 / kPi;
+	if (deg <= GUARD_BAND_MAX) return "guard";
+	return g == "guard" ? "neutral" : g;
+}
+double rangeSpeed(double gap) {
+	if (!std::isfinite(gap)) return 1;
+	const double t = std::max(0.0, std::min(1.0, (gap - STANCE_RANGE) / (OPEN_RANGE - STANCE_RANGE)));
+	return 1 + (OPEN_SPEED - 1) * t * t * (3 - 2 * t);
+}
+double retreatScale(double vx, double vz, double tx, double tz) {
+	const double n = jsHypot({vx, vz}), t = jsHypot({tx, tz}); if (n < 1e-6 || t < 1e-6) return 1;
+	const double back = std::max(0.0, -(vx * tx + vz * tz) / (n * t)); return 1 - (1 - BACK_SPEED) * back;
 }
 std::string stickGesture(double x, double z) {
 	if (z > .38 && std::abs(x) > .28 && std::abs(x) / z > .48 && std::abs(x) / z < 1.9) return "guard";

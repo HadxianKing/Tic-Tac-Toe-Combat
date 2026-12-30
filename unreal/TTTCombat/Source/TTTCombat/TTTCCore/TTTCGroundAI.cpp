@@ -26,7 +26,13 @@ std::vector<GroundPlan> groundPlans(const Profile& profile, const GroundContext&
 	const double grap = (profile.shot + profile.clinch) / 2, strk = ctx.forceStrike ? 1 : profile.groundStrike, exit = profile.exit;
 	const bool s = ctx.allowStrike && ctx.canStrike; std::vector<GroundPlan> plans;
 	if (ctx.role == "bottom") {
-		const double rise = .9 + exit * 1.2, stall = .55 + (1 - exit) * .35, sweep = ctx.sweepOk ? .45 + grap * 1.1 : 0, strike = s ? .25 + strk * 1.0 : 0;
+		// GAI-002: BJJ sweeps hardest from the guard positions; a wrestler switches from turtle, one knee and the rear body lock and stands up everywhere.
+		const bool guardSpot = ctx.stage == "half-guard" || ctx.stage == "knee-on-belly" || ctx.stage == "mount" || ctx.stage == "back-control";
+		const bool scrambleSpot = ctx.stage == "turtle" || ctx.stage == "one-knee" || ctx.stage == "rear-body-lock";
+		const double bottomGame = profile.bottomGame == "guard" ? (guardSpot ? 1.6 : .6) : profile.bottomGame == "scramble" ? (scrambleSpot ? 1.6 : .4) : 0;
+		const double rise = (.9 + exit * 1.2) * (profile.bottomGame == "scramble" ? 1.25 : 1), stall = .55 + (1 - exit) * .35,
+			sweep = ctx.sweepOk ? (.45 + grap * 1.1) * (1 + bottomGame) : 0, strike = s ? .25 + strk * 1.0 : 0;
+		if (sweep != 0 && bottomGame > 0) { plans.push_back({{"sweep", "rise"}, sweep * .25 * bottomGame}); plans.push_back({{"rise", "sweep", "rise"}, sweep * .15 * bottomGame}); }
 		plans.push_back({{"rise"}, rise}); plans.push_back({{"stall"}, stall * .8}); plans.push_back({{"cover"}, stall * .6});
 		if (ctx.stage == "half-guard" || ctx.stage == "knee-on-belly" || ctx.stage == "mount") { plans.push_back({{"hold"}, .35 + grap * .4}); plans.push_back({{"hold", "sweep"}, sweep * .5}); }
 		if (sweep != 0) { plans.push_back({{"sweep"}, sweep}); plans.push_back({{"rise", "sweep"}, sweep * .45}); plans.push_back({{"stall", "sweep"}, sweep * .35}); }
@@ -70,9 +76,11 @@ GroundChoice GroundBrain::step(double dt, const Profile& profile, const GroundCo
 	elapsed += dt; std::string t = current.tactic;
 	if (t == "strike" && !(ctx.allowStrike && ctx.canStrike)) t = ctx.role == "top" ? "pin" : "rise";
 	if (t == "sweep" && !ctx.sweepOk) t = "rise";
-	GroundChoice c; c.tactic = t;
+	// GAI-004/005: a grappler on top strikes at one steady pace, and keeps hitting while it pins from mount, knee on belly, back control or one knee.
+	const bool pound = profile.poundOnTop && ctx.role == "top" && (t == "strike" || (t == "pin" && ctx.stage != "half-guard" && ctx.stage != "turtle" && ctx.stage != "rear-body-lock")) && ctx.allowStrike && ctx.canStrike;
+	GroundChoice c; c.tactic = t; c.pound = pound;
 	c.down = t == "pin" || t == "sweep" || (t == "strike" && ctx.role == "top");
-	c.up = t == "rise" || t == "standUp"; c.strike = t == "strike";
+	c.up = t == "rise" || t == "standUp"; c.strike = t == "strike" || pound;
 	c.groundDefense = t == "hold" ? GroundDefense::Hold : t == "cover" ? GroundDefense::Cover : GroundDefense::None;
 	c.advance = advance;
 	return c;

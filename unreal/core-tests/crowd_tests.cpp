@@ -1,3 +1,4 @@
+#include <cmath>
 // crowd.ts (TTTCCrowd), the live game's fight engine: whole matches replayed tick by
 // tick from runs recorded headless from the web code (unreal/tools/golden-crowd.mts).
 // Debugging: CROWD_ALL=1 lists up to 80 differences instead of stopping at the first;
@@ -51,7 +52,7 @@ TEST("golden: whole matches of the live game's fight engine replay tick for tick
 		if (op == "S") {
 			r.scenario = r.s(); const int count = r.i(); const std::string mode = r.s(); r.i();
 			CrowdOptions o; const std::string size = r.s(); o.size = size == "small" ? ArenaSize::Small : size == "large" ? ArenaSize::Large : ArenaSize::Medium;
-			o.lives = r.i(); o.teams = r.i() == 1; o.referee = r.i() == 1; o.arcadeReferee = r.i() == 1; o.watch = r.i() == 1; o.refHunt = r.i() == 1; o.duration = r.d();
+			o.lives = r.i(); o.teams = r.i() == 1; o.referee = r.i() == 1; o.arcadeReferee = r.i() == 1; o.watch = r.i() == 1; o.refHunt = r.i() == 1; o.duration = r.d(); o.celebrate = r.i() == 1;
 			for (int k = 0; k <= count; k++) { CrowdSlot sl; sl.skin = r.s(); sl.toughness = r.d(); o.roster.push_back(sl); o.toughness.push_back(sl.toughness); }
 			Grapple::seed = 0x2f6b3c1d;
 			C = std::make_unique<Crowd>(count, o.roster[1].skin, o.roster[0].skin, SKINS, mode, o); scenarios++;
@@ -80,7 +81,10 @@ TEST("golden: whole matches of the live game's fight engine replay tick for tick
 				// The camera's body points are a set: the web lists them in each pose object's key order.
 				std::vector<Vec3> pts = C->bodyPoints(); r.same(static_cast<int>(pts.size()), r.i(), "body points tick " + t);
 				std::vector<Vec3> want(pts.size()); for (Vec3& w : want) { const double x = r.d(), y = r.d(); w = Vec3(x, y, r.d()); }
-				auto less = [](const Vec3& a, const Vec3& b) { return a.x != b.x ? a.x < b.x : a.y != b.y ? a.y < b.y : a.z < b.z; };
+				// Sort on values rounded to 1e-8, so a mirrored pair whose x and y tie (a symmetric celebration) sorts the same way
+				// on both sides even though the recorded trace rounds to 12 digits.
+				auto key = [](double v) { return std::llround(v * 1e8); };
+				auto less = [&](const Vec3& a, const Vec3& b) { return key(a.x) != key(b.x) ? key(a.x) < key(b.x) : key(a.y) != key(b.y) ? key(a.y) < key(b.y) : a.z < b.z; };
 				std::sort(pts.begin(), pts.end(), less); std::sort(want.begin(), want.end(), less);
 				for (size_t k = 0; k < pts.size(); k++) { r.near(pts[k].x, want[k].x, "body point tick " + t); r.near(pts[k].y, want[k].y, "body point tick " + t); r.near(pts[k].z, want[k].z, "body point tick " + t); }
 				poses++;
@@ -90,5 +94,5 @@ TEST("golden: whole matches of the live game's fight engine replay tick for tick
 	}
 	for (const auto& f : failures) std::fprintf(stderr, "     %s\n", f.c_str());
 	CHECK(failures.empty());
-	CHECK(scenarios == 12 && ticks == 7000 && poses == 700);
+	CHECK(scenarios == 14 && ticks == 9000 && poses == 900);
 }

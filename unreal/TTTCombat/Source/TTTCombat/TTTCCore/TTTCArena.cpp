@@ -13,8 +13,15 @@ bool eligibleEnemy(int i, int j, const std::vector<bool>& live, const std::vecto
 	return i != j && j < (int)live.size() && live[j] && (!teams || (*teams)[i] != (*teams)[j]);
 }
 
-ArenaMatch::ArenaMatch(int c, int l, bool t) : count(c), lives(l), knockdowns(c, 0), scored(c, 0), eliminated(c, false) {
-	if (t) teams = teamAssignments(c);
+std::vector<int> slotTeams(int n, const std::vector<int>* slots) {
+	const std::vector<int> base = teamAssignments(n);
+	if (!slots || static_cast<int>(slots->size()) != n) return base;
+	std::vector<int> t(n); for (int i = 0; i < n; i++) t[i] = i == 0 ? 0 : (*slots)[i] == 0 || (*slots)[i] == 1 ? (*slots)[i] : base[i];
+	std::set<int> u(t.begin(), t.end()); return u.size() < 2 ? base : t;
+}
+
+ArenaMatch::ArenaMatch(int c, int l, bool t, const std::vector<int>& slotTeam) : count(c), lives(l), knockdowns(c, 0), scored(c, 0), eliminated(c, false) {
+	if (t) teams = slotTeams(c, slotTeam.empty() ? nullptr : &slotTeam);
 }
 
 void ArenaMatch::downMany(const std::vector<int>& ids, int attacker) {

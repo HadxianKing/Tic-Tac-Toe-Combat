@@ -54,7 +54,9 @@
    "body": 0.3,
    "guard": 0.55,
    "groundStrike": 0.22,
-   "exit": 0.15
+   "exit": 0.15,
+   "bottomGame": "guard",
+   "poundOnTop": true
   },
   "wrestler": {
    "label": "Wrestling / entry and control",
@@ -65,7 +67,9 @@
    "body": 0.22,
    "guard": 0.35,
    "groundStrike": 0,
-   "exit": 0.06
+   "exit": 0.06,
+   "bottomGame": "scramble",
+   "poundOnTop": true
   },
   "topknot": {
    "label": "Counter striker",
@@ -98,7 +102,9 @@
    "body": 0.35,
    "guard": 0.55,
    "groundStrike": 0.28,
-   "exit": 0.1
+   "exit": 0.1,
+   "bottomGame": "scramble",
+   "poundOnTop": true
   },
   "mustache": {
    "label": "Mixed counter grappler",
@@ -109,7 +115,8 @@
    "body": 0.45,
    "guard": 0.5,
    "groundStrike": 0.4,
-   "exit": 0.4
+   "exit": 0.4,
+   "poundOnTop": true
   }
  }
 }

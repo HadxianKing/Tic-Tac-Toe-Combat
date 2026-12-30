@@ -10,8 +10,15 @@ struct Stick { double x = 0, z = 0; };
 Stick stickVector(double x, double y, double dead = .10);
 // "neutral", "up", "down", "guard", "upForward"
 std::string stickGesture(double x, double z);
-// DEF-008: standing free, the upper diagonal away from the opponent also defends (towardSign: +1 when the opponent is to screen right).
-std::string standingGesture(double x, double z, double towardSign);
+// DEF-010: while standing free the guard follows the opponent and the camera. away is the screen
+// direction (x right, z down) straight away from the opponent; pushing within 62 degrees of it guards.
+// MOVE-011: the lower diagonal toward the opponent steps around him instead of guarding.
+constexpr double GUARD_BAND_MAX = 62;
+std::string standingGesture(double x, double z, double awayX, double awayZ);
+// MOVE-010: backing away runs at 90% of forward. MOVE-012: faster outside the stance range.
+constexpr double BACK_SPEED = .9, STANCE_RANGE = 2.0, OPEN_RANGE = 2.8, OPEN_SPEED = 1.35;
+double rangeSpeed(double gap);
+double retreatScale(double vx, double vz, double towardX, double towardZ);
 std::string attackGesture(double x, double z, double towardSign);
 // action: "jab", "cross", "leadHook", "rearHook", "leadKick", "rearKick"
 std::string contextualStrike(const std::string& action, bool close, bool clinch, const std::string& gesture = "neutral", bool held = false);

@@ -35,6 +35,8 @@ const SC:Scenario[]=[
  {name:'crowd-arcade',count:2,mode:'nearest',ticks:600,roster:['classic','mustache','bjj'],options:{size:'medium',referee:true,arcadeReferee:true,refHunt:true,lives:3,duration:300},player:'aggressive'},
  {name:'duel-celebrate',count:1,mode:'nearest',ticks:900,roster:['classic','kickboxer'],options:{size:'small'},player:'still'},
  {name:'crowd-celebrate',count:2,mode:'nearest',ticks:900,roster:['classic','wrestler','muay-thai'],options:{size:'small'},player:'still'},
+ {name:'duel-victory',count:1,mode:'nearest',ticks:900,roster:['classic','boxer'],options:{size:'small',lives:1,celebrate:true},player:'aggressive'},
+ {name:'crowd-player-out',count:2,mode:'hunt',ticks:1100,roster:['classic','muay-thai','kickboxer'],options:{size:'small',lives:1,celebrate:true},player:'still'},
  {name:'crowd-teams-watch',count:3,mode:'nearest',ticks:500,roster:['classic','boxer','wrestler','muay-thai'],options:{size:'large',teams:true,watch:true,lives:1},player:'still'},
 ];
 const L:string[]=[];
@@ -43,7 +45,7 @@ for(const sc of SC){
  const roster=sc.roster.map((skin,i)=>({skin,toughness:i===0?1:pick([.6,1,1.5])}));
  const options={...sc.options,roster,toughness:roster.map(r=>r.toughness)};
  const lab:any=createCrowd(new T.Scene(),sc.count,sc.roster[1],sc.roster[0],SKINS,sc.mode as any,options);
- L.push(['S',sc.name,sc.count,sc.mode,sc.ticks,options.size,options.lives??0,options.teams?1:0,options.referee?1:0,options.arcadeReferee?1:0,options.watch?1:0,options.refHunt?1:0,options.duration??0,roster.map(r=>r.skin+' '+exact(r.toughness)).join(' ')].join(' '));
+ L.push(['S',sc.name,sc.count,sc.mode,sc.ticks,options.size,options.lives??0,options.teams?1:0,options.referee?1:0,options.arcadeReferee?1:0,options.watch?1:0,options.refHunt?1:0,options.duration??0,options.celebrate?1:0,roster.map(r=>r.skin+' '+exact(r.toughness)).join(' ')].join(' '));
  let stick={x:0,z:0},gesture='neutral',hold=0;
  for(let k=0;k<sc.ticks;k++){
   const m=lab.metrics(),me=new T.Vector3(...m.positions[0]),them=new T.Vector3(...m.positions[m.playerTarget]??m.positions[1]),to=them.clone().sub(me).setY(0);const d=to.length();to.normalize();

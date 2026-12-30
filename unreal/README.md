@@ -29,12 +29,17 @@ top); the tests below then show any part of the Unreal port that no longer match
 Most scripts need the motion files, so run them with the hooks, from `simulator/`:
 `node --import tsx --import ../unreal/tools/node-hooks.mjs ../unreal/tools/<script>.mts`.
 
-Last brought in step on Dec 29, 2026 with web commit b6a1393 (southpaw stance and the
-knob menu) and the Dec 28 changes before it: style fighter brains, the ground brain, the
-joystick and AI defense with guard numbers, Clinch attacker, rear body lock walking,
-random lineups and looks, 3 lives, and the knockdown, mat and camera fixes. Visual-only
-pieces (team ring numbers, referee fade, painted looks, menus) wait until the game can be
-played on a Mac.
+Last brought in step on Dec 30, 2026 with web commit f50600d: ground strike damage (full
+on top, 60% underneath), punches and hooking elbows in every ground position, grappler and
+Muay Thai pace, the guard angle that follows the opponent and the camera, 90% back-up
+speed, 5 o'clock circling, faster movement outside striking range, free-for-all and team
+switching, ground reversals and getting up when left alone, the owner's ground placements
+and joint limits, letting go from the back with a double-damage punch, the 5 minute clock,
+the winner's celebration, watching on after you are out, and the match stats. Visual-only
+pieces and screens (team colours and ring numbers, referee fade, painted looks, the knob
+menu, the Fighters sheet and Customize, the opponent guide, the stats screen, the match
+clock and 3-2-1 start, the clinch radar ring, the Skip to results button) wait until the
+game can be played on a Mac.
 
 ## Check the rules on any computer
 

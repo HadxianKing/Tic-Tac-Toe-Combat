@@ -17,7 +17,7 @@ TEST("grapple contested takedown, interrupted hold, all four escape stages and i
 		CHECK_EQ(g.position(), std::string(expected));
 	}
 	CHECK(!g.active());
-	Grapple h; h.updateStanding(3, true, {gi(), gi(true)}); CHECK_EQ(h.top, 1); CHECK_EQ(h.damageScale(0), .22); CHECK_EQ(h.damageScale(1), .45);
+	Grapple h; h.updateStanding(3, true, {gi(), gi(true)}); CHECK_EQ(h.top, 1); CHECK_EQ(h.damageScale(0), .6); CHECK_EQ(h.damageScale(1), 1.0);
 	h.updateGround(10, {gi(), gi(true)}, false); CHECK(h.active());
 }
 
@@ -78,14 +78,14 @@ TEST("mount and back control escape to turtle, rear lock can return to turtle") 
 	for (int n = 0; n < 60; n++) g.updateGround(1.0 / 60, {gi(true), gi()}, false); CHECK_EQ(g.position(), "turtle");
 }
 
-TEST("landed ground strikes create escape openings only with bottom rise; mount is strongest") {
-	Grapple g; g.forceTakedown(0); CHECK_EQ(g.damageScale(0), .45); g.noteBottomHit();
+TEST("landed ground strikes create escape openings only with bottom rise; top strikes do full damage") {
+	Grapple g; g.forceTakedown(0); CHECK_EQ(g.damageScale(0), 1.0); CHECK_EQ(g.damageScale(1), .6); g.noteBottomHit();
 	g.updateGround(.45, {gi(true), gi()}, true); CHECK_EQ(g.position(), "half-guard");
-	g.updateGround(.01, {gi(true), gi(false, true)}, false); CHECK_EQ(g.position(), "turtle"); CHECK_EQ(g.damageScale(0), .30);
+	g.updateGround(.01, {gi(true), gi(false, true)}, false); CHECK_EQ(g.position(), "turtle"); CHECK_EQ(g.damageScale(0), 1.0);
 	g.noteBottomHit(); g.updateGround(.45, {gi(true), gi(false, true)}, true); CHECK_EQ(g.position(), "one-knee");
 	g.noteBottomHit(); g.updateGround(.45, {gi(true), gi(false, true)}, true); CHECK_EQ(g.position(), "rear-body-lock");
 	g.noteBottomHit(); CHECK(g.updateGround(.45, {gi(true), gi(false, true)}, true)); CHECK(!g.active());
-	Grapple h; h.forceTakedown(0); h.updateGround(1, {gi(true), gi()}, false); CHECK_EQ(h.damageScale(0), .85);
+	Grapple h; h.forceTakedown(0); h.updateGround(1, {gi(true), gi()}, false); CHECK_EQ(h.damageScale(0), 1.0);
 }
 
 TEST("mixed rosters ... player is on smaller team (team split part)") {
@@ -120,7 +120,7 @@ TEST("passive paired ground never triggers referee; resisting neutral stalemate 
 
 TEST("ground cover and hold reduce top damage without triggering rise, turtle protection weaker") {
 	Grapple g; g.forceTakedown(0); IntentFlags cover = gi(); cover.groundDefense = GroundDefense::Cover;
-	g.updateGround(.1, {gi(), cover}, false); CHECK_NEAR(g.damageScale(0), .45 * .65, 1e-8); CHECK_EQ(g.progress, 0.0);
+	g.updateGround(.1, {gi(), cover}, false); CHECK_NEAR(g.damageScale(0), .65, 1e-8); CHECK_EQ(g.progress, 0.0);
 	CHECK(groundDefenseIntent("guard", .5, "half-guard") == GroundDefense::Hold); CHECK(groundDefenseIntent("down", -.5, "half-guard") == GroundDefense::None);
 	CHECK(groundDefenseFactor(GroundDefense::Cover, "turtle") > groundDefenseFactor(GroundDefense::Cover, "half-guard"));
 }
@@ -144,14 +144,17 @@ TEST("AUD-G07 reversal pilot takes two uninterrupted seconds despite top strikes
 	CHECK_EQ(g.top, 1); CHECK_EQ(g.position(), "half-guard"); CHECK_EQ(g.sweep, 0.0); CHECK_EQ(g.transition, 0.0);
 }
 
-TEST("AUD-G08 reversal landings use existing positions; mount does not fake full guard") {
+TEST("AUD-G08 reversal landings use existing positions; the mount upa passes the guard to half guard") {
 	struct C { int stage; AdvancedGround adv; const char* landing; };
 	for (C c : {C{1, AdvancedGround::Mount, "turtle"}, C{4, AdvancedGround::KneeOnBelly, "half-guard"}, C{5, AdvancedGround::Mount, "half-guard"}}) {
 		Grapple g; g.setAdvanced(c.adv); g.forceTakedown(0); g.stage = c.stage; g.transition = 1;
 		for (int n = 0; n < 60; n++) g.updateGround(1.0 / 30, {gi(true), gi(true)}, true);
 		CHECK_EQ(g.top, 1); CHECK_EQ(g.position(), std::string(c.landing));
 	}
-	Grapple m; m.forceTakedown(0); m.stage = 4; m.transition = 1; CHECK_EQ(m.sweepLanding(), -1);
+	// REV-001 (owner 2026-12-29): the mount upa lands in the guard and passes to half guard.
+	Grapple m; m.setAdvanced(AdvancedGround::Mount); m.forceTakedown(0); m.stage = 4; m.transition = 1; CHECK_EQ(m.sweepLanding(), 0);
+	for (int n = 0; n < 60; n++) m.updateGround(1.0 / 30, {gi(true), gi(true)}, true);
+	CHECK_EQ(m.top, 1); CHECK_EQ(m.position(), "half-guard"); CHECK(m.last.find("guard") != std::string::npos);
 }
 
 TEST("screen movement and follow camera at cardinal angles") {

@@ -25,8 +25,11 @@ std::vector<Overlap> overlaps(const BodyPose& a, const BodyPose& b, double tol =
 struct MatDepth { double depth; std::string part; };
 MatDepth matDepth(const BodyPose& a, double floor = 0);
 std::vector<Overlap> selfOverlaps(const BodyPose& a, double tol = .025);
-int settleLimbs(BodyPose& a, const std::vector<const BodyPose*>& others, const Vec3& forward);
-int settlePair(BodyPose& a, BodyPose& b, const Vec3& forward);
+// keep: limbs ("leftArm", "rightLeg") that hold their line, as a landing strike does (GRD-003).
+int settleLimbs(BodyPose& a, const std::vector<const BodyPose*>& others, const Vec3& forward, const std::vector<std::string>& keep = {});
+int settlePair(BodyPose& a, BodyPose& b, const Vec3& forward, const std::vector<std::string>& keepA = {}, const std::vector<std::string>& keepB = {});
+// GRD-001: where a strike lands: from `from` toward the part ("head", "chest", "abdomen"), the first point where a ball of radius r touches its surface.
+Vec3 strikeContact(const BodyPose& target, const std::string& part, const Vec3& from, double r);
 double keepInsideCage(std::vector<BodyPose*>& poses, Vec3& anchor, double cap);
 
 } // namespace tttc

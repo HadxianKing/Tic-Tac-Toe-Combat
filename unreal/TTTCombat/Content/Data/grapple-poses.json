@@ -1,31 +1,52 @@
 {
  "source": "simulator/ at the commit this file was exported from",
  "HGP": {
-  "topH": 0.43,
+  "topH": 0.5,
   "topX": 0.28,
+  "topZ": 0.16,
   "topPitch": 1.42,
   "botH": 0.17,
   "botX": 0.34,
   "botPitch": -1.52,
   "topTrappedFoot": [
-   -0.36,
+   -0.1,
    0.07,
-   -0.2
+   0.38
+  ],
+  "topTrappedKnee": [
+   -0.03,
+   0.07,
+   0
   ],
   "topFreeFoot": [
-   0.02,
+   -0.16,
    0.07,
-   0.34
+   0.56
+  ],
+  "topFreeKnee": [
+   0.3,
+   0.08,
+   0.46
   ],
   "botTrapFoot": [
-   -0.3,
-   0.1,
-   -0.34
+   -0.28,
+   0.13,
+   0.05
+  ],
+  "botTrapKnee": [
+   0.02,
+   0.32,
+   0.1
   ],
   "botLockFoot": [
-   -0.2,
-   0.24,
-   -0.4
+   -0.25,
+   0.07,
+   -0.35
+  ],
+  "botLockKnee": [
+   0.05,
+   0.36,
+   -0.42
   ],
   "topUnderhook": [
    0.86,
@@ -39,8 +60,8 @@
   ],
   "botFrame": [
    0.74,
-   0.52,
-   0.06
+   0.56,
+   0.28
   ],
   "botUnderhook": [
    0.58,
@@ -49,19 +70,20 @@
   ]
  },
  "KBP": {
-  "hipH": 0.58,
-  "hipX": 0.26,
-  "hipZ": 0.34,
+  "faceHead": 0.75,
+  "hipH": 0.64,
+  "hipX": 0.16,
+  "hipZ": 0.42,
   "pitch": 0.1,
   "bellyKnee": [
    0.28,
-   0.31,
+   0.4,
    0.02
   ],
   "bellyShin": [
-   -0.5,
-   -0.32,
-   -1
+   -0.2,
+   -0.72,
+   0.66
   ],
   "bellyKneeFoot": [
    0,
@@ -69,9 +91,19 @@
    -0.26
   ],
   "postFoot": [
-   0.14,
+   0.6,
    0.07,
-   0.76
+   0.8
+  ],
+  "postKnee": [
+   0.55,
+   0.55,
+   0.7
+  ],
+  "postToe": [
+   0.85,
+   0,
+   0.4
   ],
   "stomachHand": [
    0.36,
@@ -84,9 +116,9 @@
    0.3
   ],
   "botFrame": [
-   0.36,
-   0.47,
-   0.04
+   0.74,
+   0.56,
+   0.28
   ],
   "botGuard": [
    0.64,
@@ -101,9 +133,9 @@
  },
  "MBP": {
   "shield": [
-   0.7,
-   0.6,
-   0.13
+   0.66,
+   0.47,
+   0.1
   ]
  },
  "OKP": {

@@ -54,11 +54,17 @@ std::optional<CameraPose> CameraRig::fit(double dt, bool snap, const CameraInput
 	double elevation = wide ? .95 : (cinematic ? .36 : .23) + .55 * smoothstep(gap, 2.4, 6.5);
 	Vec3 direction = Vec3(js::sin(azimuth), elevation, js::cos(azimuth)).normalized();
 	double padding = .17 + .13 * smoothstep(gap, .8, 2.6);
-	Frame f = combatFrame(in.bodyPoints, aspect, out.fov, direction, padding);
+	// CAM-006: heads clear the top band.
+	Frame f = combatFrame(in.bodyPoints, aspect, out.fov, direction, padding, wide ? .90 : FRAME_VERTICAL);
 	double required = f.distance * (cinematic ? 1.06 : 1);
-	// Zoom outward immediately to protect framing; ease inward to reduce camera pumping.
-	followDistance = snap || followDistance < required ? required : required + (followDistance - required) * std::exp(-(cinematic ? 2.5 : 9) * dt);
-	out.focus = f.center; out.eye = f.center + direction * followDistance; return out;
+	// CAM-005: the aim point ignores moves under 8 cm and eases toward bigger ones; zoom widens at once for a real gap
+	// but ignores a sway of a few percent, and eases back in slowly.
+	if (snap || !camCenter) camCenter = f.center;
+	else { const Vec3 d = f.center - *camCenter; const double len = d.length(), dead = .08; if (len > dead) *camCenter += d.withLength(len - dead) * (1 - std::exp(-5 * dt)); }
+	followDistance = snap || followDistance < required * .96 ? required : std::abs(required - followDistance) < required * .04 ? followDistance
+		: required + (followDistance - required) * std::exp(-(cinematic ? 1.5 : 3) * dt);
+	const Vec3 aim = wide ? *camCenter : frameAim(*camCenter, direction, out.fov, followDistance);
+	out.focus = aim; out.eye = aim + direction * followDistance; return out;
 }
 
 } // namespace tttc

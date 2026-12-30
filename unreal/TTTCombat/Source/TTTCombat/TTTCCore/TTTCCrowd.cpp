@@ -9,6 +9,8 @@ namespace tttc {
 namespace {
 constexpr int MAX_FIGHTERS = 21, CROWD_MAX = MAX_FIGHTERS - 1;
 constexpr double GRIP_SWITCH_COOLDOWN = .8, STANCE_LIFT = .07, RBL_WALK = .44;
+// GND-DMG-001: a ground elbow lands with the point of the elbow and the forearm behind it.
+constexpr double GROUND_ELBOW_RADIUS = .13;
 const Vec3 UP(0, 1, 0);
 bool has(const std::string& s, const char* w) { return s.find(w) != std::string::npos; }
 bool hasI(const std::string& s, const char* w) {
@@ -47,8 +49,9 @@ std::vector<std::string> crowdRoster(int count, const std::string& skin, const s
 	return out;
 }
 int nearestTarget(int i, const std::vector<Vec3>& positions, const std::vector<bool>& live, const std::string& mode, const std::vector<int>* teams) {
+	// FFA-001: every Opponent mode is a free-for-all unless Teams is on: each computer fighter goes for the nearest opponent.
+	(void)mode;
 	if (!live[i]) return -1;
-	if (i != 0 && mode != "nearest" && !teams) return live[0] ? 0 : -1;
 	int best = -1; double d = INFINITY;
 	for (size_t j = 0; j < positions.size(); j++) if (eligibleEnemy(i, static_cast<int>(j), live, teams)) { const double dist = positions[j].distanceToSquared(positions[i]); if (dist < d) { d = dist; best = static_cast<int>(j); } }
 	return best;
@@ -61,6 +64,10 @@ std::vector<std::shared_ptr<Crowd::GroundPair>> Crowd::GroundMap::pairs() const 
 }
 
 namespace {
+std::vector<int> rosterTeams(int count, const CrowdOptions& o) {
+	std::vector<int> t; if (static_cast<int>(o.roster.size()) == count + 1) for (const auto& s : o.roster) t.push_back(s.team);
+	return t;
+}
 std::vector<std::string> rosterIds(int count, const std::string& skin, const std::string& playerSkin, const std::vector<std::string>& available, const CrowdOptions& o) {
 	if (static_cast<int>(o.roster.size()) == count + 1) { std::vector<std::string> v; for (const auto& s : o.roster) v.push_back(s.skin); return v; }
 	std::vector<std::string> v = {playerSkin}; for (const auto& s : crowdRoster(count, skin, available)) v.push_back(s); return v;
@@ -68,7 +75,7 @@ std::vector<std::string> rosterIds(int count, const std::string& skin, const std
 }
 
 Crowd::Crowd(int count, const std::string& skin, const std::string& playerSkin, const std::vector<std::string>& available, const std::string& initialMode, const CrowdOptions& o)
-	: mode(initialMode), match(static_cast<int>(rosterIds(count, skin, playerSkin, available, o).size()), o.lives, o.teams),
+	: mode(initialMode), match(static_cast<int>(rosterIds(count, skin, playerSkin, available, o).size()), o.lives, o.teams, rosterTeams(count, o)),
 	  gripBook(static_cast<int>(rosterIds(count, skin, playerSkin, available, o).size())), shock(static_cast<int>(rosterIds(count, skin, playerSkin, available, o).size())),
 	  limit(arenaRadius(o.size)), options(o) {
 	ids = rosterIds(count, skin, playerSkin, available, o); n = static_cast<int>(ids.size());
@@ -125,6 +132,8 @@ Crowd::Crowd(int count, const std::string& skin, const std::string& playerSkin, 
 	for (int i = 0; i < n; i++) brains2.emplace_back(brainFor(baseStyle(ids[i])), groundRng.fork());
 	brainOut.assign(n, std::nullopt); struckAt.assign(n, -1);
 	for (int i = 0; i < n; i++) shots.push_back(ShotPlan{"shoot", 0, groundRng.fork()});
+	{ std::vector<std::string> styles; for (const auto& id : ids) styles.push_back(baseStyle(id)); stats = MatchStats(n, styles, match.teams ? &*match.teams : nullptr); }
+	celebrateLen.assign(n, 1.1); releaseBonus.assign(n, -1);
 	preferredStance.assign(n, "ORTHODOX"); appliedStance.assign(n, "ORTHODOX"); stanceBrains.assign(n, StanceBrain()); cleanHitTimes.assign(n, {}); stanceSwitches.assign(n, 0);
 }
 
@@ -139,6 +148,7 @@ const std::string& Crowd::shotPlan(int i, double now) {
 }
 void Crowd::finishDefense(int j, DefensePlan& p) {
 	if (p.outcome == "pending") p.outcome = "avoided";
+	stats.defense(j, p.outcome != "landed");
 	defenseOutcomes[j][p.kind + (p.success ? "" : "-fail") + ":" + p.outcome]++;
 	defenseEvents.push_back({j, p.attacker, p.strike, p.kind, p.label, p.success, p.read, p.outcome});
 	if (defenseEvents.size() > 12) defenseEvents.erase(defenseEvents.begin());
@@ -148,6 +158,33 @@ void Crowd::finishDefense(int j, DefensePlan& p) {
 		const std::string name = strikeLabel(p.strike);
 		last = std::string(j == 0 ? "Player" : "Opponent " + std::to_string(j)) + " " + (!p.combo.empty() ? lower(p.combo) + " \xC2\xB7" : verb) + " " + lower(name.empty() ? p.strike : name);
 	}
+}
+// GRD-004: the hand a ground strike is thrown with, matching grapplePose: rear strikes with the right, the rest with the
+// left; under knee on belly the near arm is pinned, so the far hand throws.
+std::string Crowd::groundStrikeArm(const GroundPair& pair, int k, const std::string& punch) const {
+	int h = punch.rfind("rear", 0) == 0 ? 1 : 0;
+	if (pair.state.stage == 4 && pair.state.advanced == AdvancedGround::KneeOnBelly && k != pair.state.top) h = pair.state.side == 1 ? 1 : 0;
+	return h ? "right" : "left";
+}
+MatchSnapshot Crowd::snapshotForStats() const {
+	MatchSnapshot m; m.playerOut = match.playerOut; m.lives = match.lives; m.done = match.done; m.winner = match.winner; m.teams = match.teams;
+	m.eliminated = match.eliminated; m.knockdowns = match.knockdowns; m.scored = match.scored; return m;
+}
+void Crowd::startVictory() {
+	if (!options.celebrate || skipped || !match.winner) return;
+	const double now = ticks * fixed; std::vector<int> winners;
+	for (int i = 0; i < n; i++) if (!match.eliminated[i] && (match.teams ? (*match.teams)[i] == *match.winner : i == *match.winner)) winners.push_back(i);
+	if (winners.empty()) return;
+	mode = "idle";
+	for (int i = 0; i < n; i++) { unlink(i); actions[i].punch.clear(); actions[i].queued.clear(); fighters[i].move(0, 0); roam[i].until = 0; refAim[i] = false; targets[i] = -1; }
+	for (int w : winners) {
+		if (down[w] > 0) continue;
+		const auto& list = chosenCelebrations[w];
+		activeCelebration[w] = list[static_cast<size_t>(std::floor(choice(ticks, w + 977) * list.size())) % list.size()];
+		celebrateLen[w] = VICTORY_SECONDS; roam[w] = {now + VICTORY_SECONDS, now + VICTORY_SECONDS, -1, Vec3()};
+	}
+	victoryLeft = VICTORY_SECONDS + .4;
+	last = (match.teams ? "Team " + std::to_string(*match.winner + 1) : std::string(*match.winner == 0 ? "Player" : "Opponent " + std::to_string(*match.winner))) + " wins";
 }
 // Attackers commit to where the head was when the strike started; a slip or roll does not pull the punch along with it.
 Vec3 Crowd::aimAt(int j, int i, const std::string& name, const BodyPose& target) const {
@@ -184,7 +221,7 @@ std::vector<bool> Crowd::alive() const { std::vector<bool> v(n); for (int i = 0;
 
 void Crowd::knockDown(int j, int i, double now, bool score) {
 	if (down[j] > 0 || match.eliminated[j]) return;
-	koCount[j]++; shock.cancel(j); initialRefRush[j] = false; crawlUntil[j] = 0; if (refGrapple && refGrapple->fighter == j) refGrapple.reset();
+	koCount[j]++; stats.knockdown(j, i); shock.cancel(j); initialRefRush[j] = false; crawlUntil[j] = 0; if (refGrapple && refGrapple->fighter == j) refGrapple.reset();
 	gripReady[j] = j == 0 ? 0 : now + 10; recent[j] = now;
 	if (score) match.down(j, i);
 	down[j] = match.eliminated[j] ? INFINITY : 2 + GET_UP_DURATION;
@@ -230,7 +267,7 @@ bool Crowd::begin(int i, const std::string& s) {
 }
 
 void Crowd::startGround(int i, int j, bool rear) {
-	if (!rear) arenaTakedowns++;
+	if (!rear) { arenaTakedowns++; stats.takedown(i); }
 	groundTally.pairs++; for (int id : {i, j}) brains.insert_or_assign(id, GroundBrain(groundRng.fork()));
 	auto pair = std::make_shared<GroundPair>();
 	pair->state.setAdvanced(i == 0 ? preferredGround : AdvancedGround::KneeOnBelly);
@@ -275,10 +312,14 @@ void Crowd::action(const std::string& a, const std::string& g, bool held, const 
 		if (pair->breaking) return;
 		const int idx = pair->index(0);
 		// RBL-001: holding the back in the rear body lock, a tap of the clinch knob lets go of the waist and turns into the close standing clinch.
-		if (a == "clinch" && pair->state.stage == 3 && idx == pair->state.top) { pair->release = true; last = "Turning into the close clinch"; return; }
+		if (a == "clinch" && pair->state.stage == 3 && idx == pair->state.top) { pair->release = true; last = "Pushing off"; return; }
+		// RBL-004: from the back, a punch button lets go and throws that punch; it lands for double damage.
+		if ((a == "jab" || a == "cross" || a == "leadHook" || a == "rearHook") && pair->state.stage == 3 && idx == pair->state.top) { pair->release = true; pair->releaseStrike = a; last = "Let go and strike"; return; }
 		if (a == "clinch" || a == "leadKick" || a == "rearKick" || !pair->state.canStrike(idx)) return;
-		const bool mounted = pair->state.stage == 4 && pair->state.advanced == AdvancedGround::Mount && idx == pair->state.top;
-		const std::string s = mounted && a == "leadHook" ? "leadElbow" : mounted && a == "rearHook" ? "rearElbow" : a == "jab" || a == "leadHook" ? "leadHook" : "rearHook";
+		// GND-DMG-001: on the ground the first row throws punches and the second row elbows, in every position
+		// (pinned under knee on belly there is no room for an elbow).
+		const bool elbowRoom = idx == pair->state.top || !(pair->state.stage == 4 && pair->state.advanced == AdvancedGround::KneeOnBelly);
+		const std::string s = elbowRoom && a == "leadHook" ? "leadElbow" : elbowRoom && a == "rearHook" ? "rearElbow" : a == "jab" || a == "leadHook" ? "leadHook" : "rearHook";
 		if (actions[0].punch.empty()) begin(0, s); else if (pair->state.stage == 4 && idx == pair->state.top) actions[0].requestStrike(s);
 		return;
 	}
@@ -368,10 +409,27 @@ void Crowd::poseStrike(int i, int j) {
 }
 
 void Crowd::step(Stick input, const std::string& gesture) {
-	if (match.done) return;
+	// STAT-011: when a match ends with a winner, everyone stops and the winner celebrates before the match freezes.
+	if (match.done) { if (endedAt < 0) { endedAt = ticks * fixed; startVictory(); } if (victoryLeft <= 0) return; victoryLeft -= fixed; }
 	grappleFeedback = GrappleFeedback(); ticks++; gripCooldown = std::max(0.0, gripCooldown - fixed);
 	const double now = ticks * fixed;
-	if (duration > 0 && now >= duration) { match.finishByTime(); last = "Time \xE2\x80\x94 match complete"; return; }
+	if (!match.done && duration > 0 && now >= duration) { match.finishByTime(); last = "Time \xE2\x80\x94 match complete"; return; }
+	// STAT-012: once the player has lost every life the fight goes on to watch; modes that only chase the player turn to fighting each other.
+	if (!match.done && !watch && match.lives && match.eliminated[0] && !playerOutSeen) {
+		playerOutSeen = true; if (mode != "nearest" && mode != "idle" && !match.teams) mode = "nearest"; last = "You are out \xE2\x80\x94 watching the rest";
+	}
+	// STAT-002: strikes started last tick, time on top, underneath and in the clinch, and who is out.
+	if (!match.done) for (int i = 0; i < n; i++) { stats.observe(i, actions[i].count, actions[i].punch); if (ties[i] >= 0 && !ground.has(i) && !match.eliminated[i]) stats.clinch(fixed, i); }
+	{
+		std::vector<GroundStat> gp;
+		for (const auto& pr : ground.pairs()) {
+			if (pr->breaking || !pr->state.active() || pr->state.stage == 3) continue;
+			const int lo = std::min(pr->ids[0], pr->ids[1]), hi = std::max(pr->ids[0], pr->ids[1]);
+			gp.push_back({std::to_string(lo) + "-" + std::to_string(hi), pr->ids[pr->state.top], pr->ids[pr->state.bottom()], pr->state.stage == 4 || pr->state.stage == 5});
+		}
+		if (!match.done) stats.ground(fixed, gp);
+	}
+	if (!match.done) stats.eliminations(match.eliminated, now - fixed);
 	std::fill(rotating.begin(), rotating.end(), 0); refMessage.clear(); tempAnchor.reset();
 	if (refGrapple) {
 		if (!(arcade && arcade->vulnerable()) || down[refGrapple->fighter] > 0 || match.eliminated[refGrapple->fighter]) refGrapple.reset();
@@ -395,7 +453,7 @@ void Crowd::step(Stick input, const std::string& gesture) {
 		if (down[i] > 0) {
 			down[i] = std::max(0.0, down[i] - fixed); health[i] = std::min(maxHP[i], health[i] + (down[i] <= 3 ? fixed * maxHP[i] / 3 : 0));
 			if (down[i] == 0) {
-				koRise[i].reset(); health[i] = maxHP[i]; const Vec3 p = pos(i); resetFighter(i, p.x, p.z);
+				koRise[i].reset(); health[i] = maxHP[i]; stats.revive(i); const Vec3 p = pos(i); resetFighter(i, p.x, p.z);
 				if ((i > 0 || watch) && mode == "nearest" && !match.teams) {
 					std::vector<Vec3> ps; for (int k = 0; k < n; k++) ps.push_back(pos(k));
 					const int target = selectRoamTarget(i, ps, alive(), teams(), choice(ticks, i + 301), arcade.has_value(), static_cast<int>(refereeWeight(refHunt)));
@@ -500,7 +558,8 @@ void Crowd::step(Stick input, const std::string& gesture) {
 		if (exiting && a.mode == "free" && ties[i] >= 0) { unlink(i); tieCooldown[i] = tieCooldown[j] = 1.6; last = "Released clinch"; }
 		if (entering && ties[i] < 0 && gap <= CLINCH_ENTRY_RANGE) { if (!link(i, j)) a.mode = "free"; }
 		if (i == 0 && !watch) {
-			const Stick v = boundedInput(input.x, input.z); velocities[i] = Vec3(v.x, 0, v.z) * (guarding ? .45 : 1);
+			// MOVE-010: no guard slowdown; backing away runs at 90% of forward.
+			const Stick v = boundedInput(input.x, input.z); velocities[i] = Vec3(v.x, 0, v.z) * retreatScale(v.x, v.z, d.x, d.z);
 			if (a.mode == "entering") { velocities[i] = d; if (gap <= 1.22) { if (!link(i, j)) a.mode = "free"; } }
 		} else if (mode != "idle") {
 			if (initialRefRush[i] && refOn && arcade && ties[i] < 0) { rushRef(i, a, false); continue; }
@@ -702,10 +761,12 @@ void Crowd::step(Stick input, const std::string& gesture) {
 		const double vmax = leapingStrike(actions[i].punch) || initialRefRush[i] || crawlUntil[i] > now || roam[i].until > now || breakAway[i] > 0 || (refOn && observer.waving) ? 1.6 : 1;
 		const double cap = std::max(vmax, driveLimit[i]);
 		if (v.length() > cap) v = v.withLength(cap);
+		// MOVE-012: faster outside the stance range.
+		const double rs = ties[i] < 0 && targets[i] >= 0 && targets[i] < n && actions[i].punch.empty() ? rangeSpeed(positions[i].distanceTo(positions[targets[i]])) : 1;
 		if ((refAim[i] || initialRefRush[i] || crawlUntil[i] > now || (roam[i].target == n && roam[i].until > now) || (i == 0 && playerRefTarget)) && refOn) {
 			const Vec3 d = observer.position - f.rootPosition; locks[i] = Lock{-1, &observer.position}; f.hasTarget = true; f.targetFacingAngle = js::atan2(-d.z, d.x);
 		}
-		f.move(v.x * .76, v.z * .76);
+		f.move(v.x * .76 * rs, v.z * .76 * rs);
 		const Vec3 beforeMove = f.rootPosition;
 		updateFighter(i);
 		bound(f.rootPosition, limit);
@@ -728,11 +789,11 @@ void Crowd::step(Stick input, const std::string& gesture) {
 			const Vec3 d = (observer.position - f.rootPosition).flat().normalized();
 			f.currentPoseTarget = grapplePose(f.currentPoseTarget, f.rootPosition, d.lengthSq() > .01 ? d : Vec3(1, 0, 0), 1, false, 0, 0, nullptr, now * 10);
 		} else if (j >= 0 || refAim[i]) poseStrike(i, j >= 0 ? j : 1);
-		if ((i > 0 || watch) && roam[i].celebrate > now && !f.currentPoseTarget.empty()) {
+		if ((i > 0 || watch || victoryLeft > 0) && roam[i].celebrate > now && !f.currentPoseTarget.empty()) {
 			BodyPose& q = f.currentPoseTarget;
 			const Vec3 forward = Vec3(1, 0, 0).applyQuaternion(q.at("pelvis").q);
 			RigSnapshot snap;
-			if (auto imported = celebrationPose(activeCelebration[i], q, forward, 1 - (roam[i].celebrate - now) / 1.1, f.rootPosition, options.blocksRig, &snap)) {
+			if (auto imported = celebrationPose(activeCelebration[i], q, forward, 1 - (roam[i].celebrate - now) / celebrateLen[i], f.rootPosition, options.blocksRig, &snap)) {
 				f.currentPoseTarget = *imported; if (!snap.local.empty()) skeletonPose[i] = snap;
 			} else for (const char* sideC : {"left", "right"}) {
 				const std::string side = sideC; const JointPose upper = q[side + "UpperArm"]; const Vec3 shoulder = shoulderOf(upper);
@@ -772,7 +833,12 @@ void Crowd::step(Stick input, const std::string& gesture) {
 			if (k == pair.state.top && pair.state.stage == 0) pair.state.setAdvanced(c->advance == "mount" ? AdvancedGround::Mount : AdvancedGround::KneeOnBelly);
 			if (c->strike && actions[id].punch.empty() && cooldown[id] <= 0) {
 				const bool mounted = k == pair.state.top && pair.state.stage == 4 && pair.state.advanced == AdvancedGround::Mount; const double r = brains.at(id).rng.next();
-				begin(id, mounted ? (r < .5 ? "leadElbow" : r < .75 ? "rearElbow" : "rearHook") : r < .5 ? "leadHook" : "rearHook"); cooldown[id] = .75 + r * .3;
+				// GND-DMG-001: computer fighters mix punches and elbows in every position (pinned under knee on belly, punches only).
+				// GAI-004/005: a grappler on top strikes every 1.5 to 1.9 s.
+				begin(id, mounted ? (r < .5 ? "leadElbow" : r < .75 ? "rearElbow" : "rearHook")
+					: k == pair.state.top || !(pair.state.stage == 4 && pair.state.advanced == AdvancedGround::KneeOnBelly) ? (r < .3 ? "leadHook" : r < .6 ? "rearHook" : r < .8 ? "leadElbow" : "rearElbow")
+					: r < .5 ? "leadHook" : "rearHook");
+				cooldown[id] = c->pound ? 1.5 + r * .4 : .75 + r * .3;
 			}
 		}
 		const bool human = (a == 0 || b == 0) && !watch;
@@ -806,7 +872,7 @@ void Crowd::step(Stick input, const std::string& gesture) {
 		bool done = false;
 		if (pair.matReturn) {
 			*pair.matReturn -= fixed; pair.state.transition = std::min(1.0, pair.state.transition + fixed / .42);
-			if (*pair.matReturn <= 0) { pair.matReturn.reset(); pair.state.matReturn(); arenaTakedowns++; last = "Mat return \xE2\x80\x94 turtle"; }
+			if (*pair.matReturn <= 0) { pair.matReturn.reset(); pair.state.matReturn(); arenaTakedowns++; stats.takedown(pair.ids[pair.state.top]); last = "Mat return \xE2\x80\x94 turtle"; }
 		} else done = pair.state.updateGround(fixed, intents, pair.damage, wall ? 2 : 1, mode == "idle");
 		pair.damage = false;
 		{
@@ -816,7 +882,7 @@ void Crowd::step(Stick input, const std::string& gesture) {
 		}
 		if (done) {
 			const bool stoodUp = has(pair.state.last, "Stood up");
-			if (has(pair.state.last, "Inactivity") || stoodUp) {
+			if (has(pair.state.last, "Inactivity") || has(pair.state.last, "Got up") || stoodUp) {
 				Breaking br; br.top = top;
 				for (int k = 0; k < 2; k++) {
 					BodyPose stand = pair.base[k];
@@ -830,6 +896,16 @@ void Crowd::step(Stick input, const std::string& gesture) {
 				}
 				pair.breaking = br; tempAnchor = pair.anchor; tempGesture = stoodUp ? "observe" : "separate";
 				refMessage = stoodUp ? "Stood up" : "Stand up \xE2\x80\x94 break"; actions[a].punch.clear(); actions[b].punch.clear();
+			} else if (pair.state.last == "Push off") {
+				// RBL-003/004: the back fighter lets go and pushes off into open space; with a punch button he strikes as he lets go.
+				const int backId = top, frontId = bottom; const Vec3 fwd = pair.forward, at = pair.anchor; const std::string strike = pair.releaseStrike;
+				unlink(a);
+				for (const auto& [id, dd] : std::vector<std::pair<int, double>>{{backId, -.62}, {frontId, .62}}) {
+					Vec3 pp = at + fwd * dd; bound(pp, limit); resetFighter(id, pp.x, pp.z);
+					const Vec3 face = id == backId ? fwd : -fwd; fighters[id].facingAngle = fighters[id].targetFacingAngle = js::atan2(-face.z, face.x);
+				}
+				tieCooldown[a] = tieCooldown[b] = 1.5; last = !strike.empty() ? "Let go and strike" : "Pushed off";
+				if (!strike.empty()) { targets[backId] = frontId; begin(backId, contextualStrike(strike, false, false, "neutral", false)); releaseBonus[backId] = actions[backId].count; }
 			} else {
 				unlink(a); link(a, b); actions[a].clinchRange = actions[b].clinchRange = "close"; riseWindows[a] = riseWindows[b] = .5; tieCooldown[a] = tieCooldown[b] = 1.5;
 			}
@@ -848,18 +924,24 @@ void Crowd::step(Stick input, const std::string& gesture) {
 		for (int k = 0; k < 2; k++) {
 			const int id = pair.ids[k]; const Actions& act = actions[id];
 			const double strike = !act.punch.empty() && pair.state.canStrike(k) ? act.envelope() : 0;
-			const bool elbow = has(act.punch, "Elbow") && pair.state.stage == 4 && pair.state.advanced == AdvancedGround::Mount;
+			const bool elbow = has(act.punch, "Elbow");  // GND-DMG-001: the elbow pose in every ground position
 			goals[k] = grapplePose(pair.base[k], pair.anchor, pair.forward, pair.state.stage, k == pair.state.top,
 				strike, act.punch.rfind("rear", 0) == 0 ? 1 : 0, &poses[1 - k], 0, knee, pair.state.side, elbow);
-			fighters[id].currentPoseTarget = blendPose(pair.start[k], goals[k], pair.state.transition);
+			BodyPose mid = blendPose(pair.start[k], goals[k], pair.state.transition);
+			// VOL-005: the top fighter rises a little while he changes position, so his legs pass over the other body.
+			if (k == pair.state.top && pair.state.transition < 1) { const double lift = js::sin(kPi * pair.state.transition) * .18; for (auto& e : mid) e.second.p.y += lift; }
+			fighters[id].currentPoseTarget = mid;
 		}
 		// VOL-002: no body part of one fighter stays inside the other.
 		BodyPose& pa = fighters[a].currentPoseTarget; BodyPose& pb = fighters[b].currentPoseTarget;
 		if (!pa.empty() && !pb.empty()) {
 			std::vector<BodyPose*> both = {&pa, &pb};
 			keepInsideCage(both, pair.anchor, limit - .02);
-			settlePair(pa, pb, pair.forward);
-			if (pair.state.transition < 1) settlePair(pa, pb, pair.forward);  // mid-transition limbs sweep past each other: settle twice
+			// GRD-003: a strike that is landing holds its line; the defender's guard gives way.
+			std::vector<std::string> holds[2];
+			for (int k = 0; k < 2; k++) { const Actions& act = actions[pair.ids[k]]; if (!act.punch.empty() && pair.state.canStrike(k) && act.envelope() >= .25) holds[k].push_back(groundStrikeArm(pair, k, act.punch) + "Arm"); }
+			settlePair(pa, pb, pair.forward, holds[0], holds[1]);
+			if (pair.state.transition < 1) for (int k = 0; k < 4; k++) settlePair(pa, pb, pair.forward, holds[0], holds[1]);  // mid-transition legs sweep past each other
 			// MAT-004: blending between two ground positions can swing a limb through the mat; lift that body by what sinks below its end pose's own contact.
 			if (pair.state.transition < 1) {
 				bool lifted = false; BodyPose* both2[2] = {&pa, &pb};
@@ -867,7 +949,7 @@ void Crowd::step(Stick input, const std::string& gesture) {
 					const double lift = matDepth(*both2[k]).depth - matDepth(goals[k]).depth;
 					if (lift > .005) { const double upBy = lift + .035 * (1 - pair.state.transition); for (auto& e : *both2[k]) e.second.p.y += upBy; lifted = true; }
 				}
-				if (lifted) settlePair(pa, pb, pair.forward);
+				if (lifted) settlePair(pa, pb, pair.forward, holds[0], holds[1]);
 			}
 		}
 	}
@@ -897,7 +979,9 @@ void Crowd::step(Stick input, const std::string& gesture) {
 		const double t = a.time / a.duration();
 		if (t < .18 || t > .83) { previousContacts[i].clear(); continue; }
 		const BodyPose& p = fighters[i].currentPoseTarget; const BodyPose& q = fighters[aimed >= 0 ? aimed : 1].currentPoseTarget;
-		const std::string s = a.punch; const std::string side = strikeSideIndex(s, fighters[i].stance == "SOUTHPAW") == 0 ? "left" : "right";
+		const std::string s = a.punch; auto gpair = ground.get(i);
+		// GRD-004: on the ground the hit is read from the hand the pose throws.
+		const std::string side = gpair ? groundStrikeArm(*gpair, gpair->index(i), s) : strikeSideIndex(s, fighters[i].stance == "SOUTHPAW") == 0 ? "left" : "right";
 		if (p.empty() || q.empty()) continue;
 		const StrikeContactSpec spec = strikeContactSpec(s); const JointPose& pt = p.at(side + spec.part);
 		const Vec3 point = pt.p + Vec3(0, spec.offsetY, 0).applyQuaternion(pt.q);
@@ -910,7 +994,7 @@ void Crowd::step(Stick input, const std::string& gesture) {
 			auto it = previousContacts[i].find(n); const Sample beforeS = it != previousContacts[i].end() ? it->second : sample;
 			previousContacts[i][n] = sample;
 			if (t >= .28 && t <= .75 && sweptContact(beforeS, sample, .105).hit && ohp.hit(i, baseStrikeDamage(s))) {
-				victims.push_back(n); refHits++; hitCount[i]++; hits++;
+				victims.push_back(n); refHits++; stats.refHit(i); hitCount[i]++; hits++;
 				last = ohp.down > 0 ? (arcade ? "Referee knocked down \xE2\x80\x94 blast pending" : "Referee knocked down") : "Referee hit";
 				if (ohp.down == 0) { Vec3 away = (*officialAt - pos(i)).flat(); if (away.length() > .001) *officialAt += away.normalized() * .20; bound(*officialAt, limit - .25); }
 				if (!kneeOrKick(s)) { landed[i] = true; continue; }
@@ -928,7 +1012,7 @@ void Crowd::step(Stick input, const std::string& gesture) {
 			const BodyPose& target = fighters[j].currentPoseTarget; if (target.empty()) continue;
 			auto pit = previousContacts[i].find(j); const Sample* previous = pit != previousContacts[i].end() ? &pit->second : nullptr;
 			const Sample prevCopy = previous ? *previous : Sample();
-			const BodyContact result = contactAgainstBody(point, target, previous ? &prevCopy : nullptr, strikeContactRadius(s), s, pair != nullptr);
+			const BodyContact result = contactAgainstBody(point, target, previous ? &prevCopy : nullptr, pair && has(s, "Elbow") ? GROUND_ELBOW_RADIUS : strikeContactRadius(s), s, pair != nullptr);
 			previousContacts[i][j] = result.sample;
 			const bool guardActive = !ground.has(j) && ties[j] < 0 && defending(j); const GuardCover cover = defenseBrains[j].guardCovers(i, a.count);
 			std::vector<DefenseProxy> proxies;
@@ -961,7 +1045,10 @@ void Crowd::step(Stick input, const std::string& gesture) {
 			}
 			if (DefensePlan* dp = defenseBrains[j].plan(i, a.count)) dp->outcome = c.parried ? "parried" : c.guarded ? "blocked" : "landed";
 			const double scale = groundHit ? pair->state.damageScale(pair->index(i)) : ties[j] == i ? turnDamageScale(rotating[j]) : 1;
-			health[j] = std::max(0.0, health[j] - (c.parried ? 0 : c.guarded ? guardChip(false, s) : baseStrikeDamage(s) * defenseBrains[j].cleanHitScale(i, a.count)) * scale);
+			const double hpBefore = health[j];
+			// RBL-004: a punch thrown as he lets go of the back lands for double damage.
+			health[j] = std::max(0.0, health[j] - (c.parried ? 0 : c.guarded ? guardChip(false, s) : baseStrikeDamage(s) * defenseBrains[j].cleanHitScale(i, a.count) * (releaseBonus[i] == a.count ? 2 : 1)) * scale);
+			stats.hit(i, j, s, c.guarded || c.parried, hpBefore - health[j]);
 			lastHit[j] = now;
 			if (!initialRefRush[j]) { roam[j].until = 0; refAim[j] = false; }
 			if (victimPair) { victimPair->damage = true; if (bottomHit) victimPair->state.noteBottomHit(); }

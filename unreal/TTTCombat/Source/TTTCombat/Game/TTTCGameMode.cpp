@@ -8,6 +8,8 @@
 #include "TTTCArenaSound.h"
 #include "TTTCCore/TTTCActions.h"
 #include "TTTCCore/TTTCCamera.h"
+#include "TTTCCore/TTTCMatchStats.h"
+#include <cmath>
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
@@ -66,6 +68,7 @@ void ATTTCGameMode::BuildMatch()
 	CrowdOptions O;
 	O.size = ArenaSize == TEXT("small") ? tttc::ArenaSize::Small : ArenaSize == TEXT("large") ? tttc::ArenaSize::Large : tttc::ArenaSize::Medium;
 	O.lives = Lives; O.teams = bTeams; O.referee = bReferee; O.arcadeReferee = bArcadeReferee; O.watch = bWatch;
+	O.duration = MATCH_SECONDS; O.celebrate = true;  // STAT-001/011 (main.ts): a five-minute clock, and the winner celebrates
 	const int Count = FMath::Clamp(Opponents, 1, 20);
 	{
 		// LOOK-002 (main.ts): a new lineup each match. The player stays; Random slots get a new style and look.
@@ -144,11 +147,16 @@ void ATTTCGameMode::StepMatch(ATTTCPlayerController* PC)
 	const Vec3 Back = TTTCConvert::DirFromUE(-CameraActor->GetActorForwardVector());
 	const double ViewYaw = js::atan2(Back.x, Back.z);
 	const bool bTied = C.isClinch();
-	// DEF-008: standing free, the upper diagonal away from the opponent also defends.
+	// DEF-008 / GRD-ANG-001 (main.ts awayScreen): standing free, the stick within 62 degrees of straight away from the
+	// opponent on screen is a guard. Fighter POV looks along the line, so away is straight down the screen.
 	const bool bFirstPerson = CameraActor->Rig.mode == CameraMode::FirstPerson;
-	double FacingSign = 1;
-	if (!bFirstPerson) { const Vec3 D = P1 - P0; const Input2 Right = screenMovement({1, 0}, ViewYaw); const double Sg = jsSign(D.x * Right.x + D.z * Right.z); FacingSign = Sg != 0 && !std::isnan(Sg) ? Sg : 1; }
-	const std::string Gesture = !bTied && !C.groundControlFrame() && !bFirstPerson ? standingGesture(S.x, S.z, FacingSign) : stickGesture(S.x, S.z);
+	double AwayX = 0, AwayZ = 1;
+	if (!bFirstPerson) {
+		const Vec3 D = P1 - P0; const Input2 Right = screenMovement({1, 0}, ViewYaw), Down = screenMovement({0, 1}, ViewYaw);
+		const double Sx = D.x * Right.x + D.z * Right.z, Sz = D.x * Down.x + D.z * Down.z, N = std::hypot(Sx, Sz);
+		if (N < 1e-6) { AwayX = -1; AwayZ = 0; } else { AwayX = -Sx / N; AwayZ = -Sz / N; }
+	}
+	const std::string Gesture = !bTied && !C.groundControlFrame() ? standingGesture(S.x, S.z, AwayX, AwayZ) : stickGesture(S.x, S.z);
 	if (!bTied) ClinchSide = 0;
 	Input2 Move;
 	if (const auto Frame = C.groundControlFrame()) Move = groundScreenMovement({S.x, S.z}, Frame->forward, Frame->top, Gesture, ViewYaw);

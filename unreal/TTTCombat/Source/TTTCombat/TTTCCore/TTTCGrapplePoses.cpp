@@ -1,4 +1,6 @@
 #include "TTTCGrapplePoses.h"
+#include "TTTCBodyVolumes.h"
+#include <algorithm>
 #include <cctype>
 
 namespace tttc {
@@ -49,9 +51,35 @@ BodyPose blendPose(const BodyPose& a, const BodyPose& b, double t) {
 	return out;
 }
 
+BodyPose& limitJoints(BodyPose& p, double thigh, double shin, double maxTwist) {
+	auto end = [&](const std::string& seg, double h) { const JointPose& j = p.at(seg); return Vec3(0, -h, 0).applyQuaternion(j.q) + j.p; };
+	for (const char* sc : {"left", "right"}) {
+		const std::string s = sc;
+		const Vec3 h = end(s + "Thigh", -thigh), k = end(s + "Thigh", thigh), a = end(s + "Shin", shin), ax = (a - h).normalized();
+		Vec3 off = k - h; off = off - ax * off.dot(ax); if (off.length() <= .07) continue;
+		const Vec3 kf = off.normalized(), sd = (a - k).normalized(); Vec3 front = kf - sd * kf.dot(sd); if (front.lengthSq() < 1e-6) continue;
+		front = front.normalized();
+		const Vec3 n = sd.cross(front); Quat& q = p[s + "Foot"].q;
+		Vec3 toe = Vec3(1, 0, 0).applyQuaternion(q); const Vec3 laces = Vec3(0, 1, 0).applyQuaternion(q);
+		if (laces.dot(front) < -.55 && toe.dot(sd) > .3) q = Quat::fromAxisAngle(toe, kPi) * q;
+		const double tw = toe.dot(n);
+		if (std::abs(tw) > maxTwist) {
+			const Vec3 flat = (toe - n * tw).normalized(), want = flat * std::sqrt(1 - maxTwist * maxTwist) + n * (jsSign(tw) * maxTwist);
+			q = Quat::fromUnitVectors(toe, want) * q; toe = want;
+		}
+		if (toe.dot(front) < -.3) { const Vec3 want = (toe + front * (-.3 - toe.dot(front))).normalized(); q = Quat::fromUnitVectors(toe, want) * q; }
+	}
+	return p;
+}
+
 static bool lowerHasAny(const std::string& n) {
 	std::string l = n; for (auto& c : l) c = (char)std::tolower((unsigned char)c);
 	return l.find("thigh") != std::string::npos || l.find("shin") != std::string::npos || l.find("foot") != std::string::npos || l.find("pelvis") != std::string::npos;
+}
+
+static double angleTo(const Vec3& a, const Vec3& b) {
+	const double den = std::sqrt(a.lengthSq() * b.lengthSq()); if (den == 0) return kPi / 2;
+	return js::acos(clampd(a.dot(b) / den, -1, 1));
 }
 
 BodyPose grapplePose(const BodyPose& base, const Vec3& anchor, const Vec3& forward, int stage, bool top,
@@ -70,9 +98,9 @@ BodyPose grapplePose(const BodyPose& base, const Vec3& anchor, const Vec3& forwa
 	static const double topP[6] = {.85, .78, .40, .08, .36, -.12}, botP[6] = {-1.36, 1.30, .22, .04, -1.48, -.28};
 	const double h = HG ? (top ? G.hgTopH : G.hgBotH) : kneeBelly && top ? G.kbHipH : top ? topH[stage] : botH[stage];
 	const double x = HG ? (top ? G.hgTopX : G.hgBotX) : kneeBelly && top ? G.kbHipX : top ? topX[stage] : botX[stage];
-	const Vec3 hip = point(x, h, kneeBelly && top ? G.kbHipZ * side : 0);
+	const Vec3 hip = point(x, h, kneeBelly && top ? G.kbHipZ * side : HG && top ? G.hgTopZ * side : 0);
 	const double pitch = HG ? (top ? G.hgTopPitch : G.hgBotPitch) : kneeBelly && top ? G.kbPitch : top ? topP[stage] : botP[stage];
-	const Vec3 localF = kneeBelly && top ? R * (double)(-side) : ((stage == 0 || stage == 4) && !top) ? -F : F;
+	const Vec3 localF = kneeBelly && top ? (R * static_cast<double>(-side) + F * G.kbFaceHead).normalized() : ((stage == 0 || stage == 4) && !top) ? -F : F;
 	const Vec3 oldF = Vec3(1, 0, 0).applyQuaternion(base.at("pelvis").q).flat().normalized();
 	const Vec3 Rl(-localF.z, 0, localF.x);
 	double sgn = Rl.dot(R); const double mirror = kneeBelly && top ? 1 : (sgn > 0 ? 1 : sgn < 0 ? -1 : 1);
@@ -91,13 +119,42 @@ BodyPose grapplePose(const BodyPose& base, const Vec3& anchor, const Vec3& forwa
 		for (int k = 0; k < 2; k++) { p[*names[k]].p = pts[k][0].lerp(pts[k][1], .5); p[*names[k]].q = safeLimbQuat(pts[k][0], pts[k][1], &F, &U); }
 		p[e].p = end;
 	};
+	auto rotateUpper = [&](const Quat& q, const Vec3& piv) { for (auto& [n, v] : p) if (!lowerHasAny(n)) { v.p = (v.p - piv).applyQuaternion(q) + piv; v.q = q * v.q; } };
+	// ELB-HOOK-001: elbows go to the face; turtle: the top fighter punches the ribs.
+	const std::string strikePart = kneeBelly && !top ? "abdomen" : !elbow && ((stage == 0 && top) || (stage == 1 && top)) ? "chest" : "head";
+	const auto& l = CANNON_LENGTHS;
 
 	// GRP-015: a mounted elbow bends the top fighter down from the hips toward the face.
-	if (elbow && top && strike > 0 && stage == 4) {
-		const Quat q = Quat::fromAxisAngle(pitchAxis, .66 * std::min(1.0, strike)); const Vec3 piv = p["pelvis"].p;
-		for (auto& [n, v] : p) if (!lowerHasAny(n)) { v.p = (v.p - piv).applyQuaternion(q) + piv; v.q = q * v.q; }
+	if (elbow && top && strike > 0 && stage == 4) rotateUpper(Quat::fromAxisAngle(pitchAxis, .66 * std::min(1.0, strike)), p["pelvis"].p);
+	// ELB-HOOK-001: the shoulders turn into an elbow: they wind back as the elbow lifts, then turn through as it lands.
+	if (elbow && strike > 0 && target) {
+		const std::string hs = hand == 1 ? "right" : "left"; const double t = std::min(1.0, strike);
+		const Vec3 piv = p["pelvis"].p, sh = p[hs + "UpperArm"].p, C = strikeContact(*target, strikePart, sh, .045);
+		auto turnQ = [&](double ang) { return Quat::fromAxisAngle(U, ang); };
+		const double t0 = ((sh - piv).applyQuaternion(turnQ(.3)) + piv).distanceTo(C), t1 = ((sh - piv).applyQuaternion(turnQ(-.3)) + piv).distanceTo(C);
+		const double sg = t0 < t1 ? 1 : -1;
+		const double ang = sg * (t < .45 ? -.15 * (t / .45) : -.15 + .45 * ((t - .45) / .55));
+		rotateUpper(turnQ(ang), piv);
 	}
-	const auto& l = CANNON_LENGTHS;
+	// GRD-001: a ground strike that can't reach leans the striker's upper body in from the hips so the fist or elbow lands.
+	if (strike > 0 && target) {
+		const std::string hs = hand == 1 ? "right" : "left"; const JointPose ua = p[hs + "UpperArm"], fa = p[hs + "Forearm"];
+		const Vec3 sh = ua.p + (ua.p - fa.p).normalized() * (l[0] / 2), contact = strikeContact(*target, strikePart, sh, elbow ? .05 : .055);
+		const double need = sh.distanceTo(contact) - (elbow ? l[0] - .02 : l[0] + l[1] - .04);
+		// BOT-ELB-001: from underneath, a target closer than the upper arm draws the shoulder back a little.
+		if (elbow && !top && need < -.02) {
+			const Vec3 piv = p["pelvis"].p, v = sh - piv, want = contact - piv; Vec3 ax = want.cross(v);
+			if (ax.lengthSq() > 1e-8) { ax = ax.normalized(); rotateUpper(Quat::fromAxisAngle(ax, std::min(.35, -need / std::max(.2, v.length())) * std::min(1.0, strike)), piv); }
+		}
+		if (need > 0) {
+			const Vec3 piv = p["pelvis"].p, v = sh - piv, want = contact - piv; Vec3 ax = v.cross(want);
+			if (ax.lengthSq() > 1e-8) {
+				ax = ax.normalized(); const double full = angleTo(v, want);
+				const double cap = top ? .62 : elbow && !kneeBelly ? .45 : kneeBelly ? 0 : stage == 4 ? .24 : .35;
+				rotateUpper(Quat::fromAxisAngle(ax, std::min({full, need / std::max(.2, v.length()), cap}) * std::min(1.0, strike)), piv);
+			}
+		}
+	}
 	for (int j = 0; j < 2; j++) {
 		const std::string s = j == 0 ? "left" : "right"; const double sign = j == 0 ? -1 : 1;
 		const std::string a = s + "UpperArm", b = s + "Forearm", e = s + "Glove", th = s + "Thigh", sh = s + "Shin", ft = s + "Foot";
@@ -119,49 +176,69 @@ BodyPose grapplePose(const BodyPose& base, const Vec3& anchor, const Vec3& forwa
 		else if (stage == 2 && j == 1) foot = fp(x - .38, .07, sign * .23);
 		else foot = fp(x + .15, .07, sign * .20);
 		// Knees bend the way the body faces; on one knee the back knee goes to the mat.
+		const Vec3 mid = legStart.lerp(foot, .5);
 		Vec3 hint;
-		if (kneeBelly && top) hint = j == kb ? *bellyKnee - legStart.lerp(foot, .5) : U + R * (side * .35);
-		else if (HG) hint = top ? (j == tj ? -U + F * .25 : U * -.25 + F * 1.0) : (j == tj ? U + R * (-.35 * side) : U + R * (-.9 * side));
+		if (kneeBelly && top) hint = j == kb ? *bellyKnee - mid : W(G.kbPostKnee) - mid;
+		else if (HG) hint = W(top ? (j == tj ? G.hgTopTrappedKnee : G.hgTopFreeKnee) : (j == tj ? G.hgBotTrapKnee : G.hgBotLockKnee)) - mid;
 		else if (kneeBelly && !top && sign * mirror == side) hint = U * .15 + R * (side * .5);
 		else if ((stage == 0 || stage == 4) && !top) hint = U + Rl * (sign * .35);
 		else if ((stage == 2 && !top && j == 1) || (stage == 0 && top)) hint = -U + localF * .3;
 		else hint = localF;
 		limb(th, sh, ft, legStart, foot, l[2], l[3], hint);
 		p[ft].q = yaw * base.at(ft).q;
+		// Owner review 2026-12-29: the top fighter in half guard kneels laces down, each foot along its shin, toes back.
+		if (HG && top) {
+			const Vec3 knee = Vec3(0, -l[2] / 2, 0).applyQuaternion(p[th].q) + p[th].p; Vec3 toe = (p[ft].p - knee).flat();
+			if (toe.lengthSq() > 1e-6) { toe = toe.normalized(); p[ft].q = Quat::fromAxisAngle(toe, kPi) * (Quat::fromUnitVectors(localF, toe) * p[ft].q); }
+		}
+		// Knee on belly: the posted foot flat, toes the way the knee points; the belly-side foot laces down.
+		if (kneeBelly && top) {
+			const Vec3 pk = Vec3(0, -l[2] / 2, 0).applyQuaternion(p[th].q) + p[th].p;
+			const Vec3 toe = j == kb ? bellyDir->flat().normalized() : (pk - legStart).flat().normalized();
+			p[ft].q = Quat::fromUnitVectors(localF, toe) * p[ft].q;
+			if (j == kb) p[ft].q = Quat::fromAxisAngle(toe, kPi) * p[ft].q;
+		}
 		const Vec3 shoulder = p[a].p + (p[a].p - p[b].p).normalized() * (l[0] / 2);
-		// GRP-016: a strike lands on the surface of the head or chest, not at its centre inside it.
-		auto landing = [&](const Vec3& at, double r) { return at + (shoulder - at).normalized() * r; };
 		const double crawlHand = crawlPhase != 0 ? js::sin(crawlPhase + j * kPi) * .13 : 0;
 		Vec3 goal;
 		if (kneeBelly && top) goal = j == kb ? W(G.kbStomachHand) : W(G.kbReadyHand);
 		else if (HG) goal = top ? (j == tj ? W(G.hgTopUnderhook) : W(G.hgTopPost)) : (j == tj ? W(G.hgBotFrame) : W(G.hgBotUnderhook));
-		else if (stage == 4) goal = top ? point(.42, .45, sign * .28) : kneeBelly ? (sign * mirror == side ? W(G.kbBotFrame) : W(G.kbBotGuard)) : point(G.mbShield.x, G.mbShield.y, sign * G.mbShield.z);
+		else if (stage == 4) goal = top ? point(.42, .45, sign * .28) : fp(G.mbShield.x, G.mbShield.y, sign * G.mbShield.z);  // a two-glove high guard
 		else if (stage == 5) goal = top ? point(.14, .55, sign * .07) : point(.22, .60, sign * .11);
 		else if (top) goal = stage == 2 ? point(G.okHand.x, G.okHand.y, sign * G.okHand.z) : point(stage == 0 ? .17 : stage >= 2 ? .18 : .13, stage == 0 ? .40 : stage == 1 ? .55 : .98, sign * (stage >= 2 ? .05 : .18));
 		else if (stage == 1) goal = point(.43 + crawlHand, .10, sign * .26);
 		else if (stage == 0) goal = point(.06, .46, sign * .24);
 		else if (stage == 3) goal = point(.24, 1.0, sign * .11);
 		else goal = point(.22, .72, sign * .10);
-		if (strike > 0 && j == hand) {
-			Vec3 to;
-			if (target) to = kneeBelly && !top ? landing(target->at("chest").p + U * -.05, .17) : landing(stage == 0 && top ? target->at("chest").p : target->at("head").p, stage == 0 && top ? .17 : .13);
-			else to = top ? point(.45, stage == 0 ? .42 : stage == 1 ? .59 : stage == 2 ? .95 : 1.42, 0) : point(-.24, stage == 0 ? .57 : .95, 0);
+		if (strike > 0 && j == hand && !(elbow && target)) {
+			const Vec3 to = target ? strikeContact(*target, strikePart, shoulder, .055) : top ? point(.45, stage == 0 ? .42 : stage == 1 ? .59 : stage == 2 ? .95 : 1.42, 0) : point(-.24, stage == 0 ? .57 : .95, 0);
 			goal = goal.lerp(to, strike);
 		}
-		if (strike > 0 && j == hand && top) goal.y += js::sin(kPi * strike) * .20;
-		Vec3 armHint = Rl * sign + U * -.3;
-		// GRP-015: a mounted elbow folds the fist back by the head and drives the elbow down at the face.
-		if (elbow && top && strike > 0 && j == hand && target) {
-			const Vec3 face = target->at("head").p + U * .13, reach = face - shoulder;
-			const Vec3 drive = shoulder + reach.withLength(std::min(.345, reach.length()));
-			const Vec3 fist = drive + (shoulder - drive).normalized() * .22 + U * .10 + Rl * (sign * .06);
-			const double w = std::min(1.0, strike * 1.3);
-			goal = goal.lerp(fist, w);
-			armHint = (drive - shoulder).normalized().lerp(armHint, 1 - w).normalized();
+		if (strike > 0 && j == hand && top && !elbow) goal.y += js::sin(kPi * strike) * .20;
+		// GRD-002: punches travel a hooking arc out and round, then land on the target.
+		if (strike > 0 && j == hand && target && !elbow) goal += Rl * (sign * js::sin(kPi * std::min(1.0, strike)) * .14);
+		Vec3 armHint = stage == 4 && !top && !(strike > 0 && j == hand) ? -F + U * .35 + Rl * (sign * .3) : Rl * sign + U * -.3;
+		// ELB-HOOK-001: every ground elbow is thrown like a hook: it lifts out and up, then turns in with the shoulders,
+		// and the point of the elbow lands with the arm folded and the forearm across the chest.
+		if (elbow && strike > 0 && j == hand && target) {
+			const double t = std::min(1.0, strike); const Vec3 out = Rl * sign, across = -out, C = strikeContact(*target, strikePart, shoulder, .045);
+			Vec3 dir = C - shoulder; const double d = dir.length(); dir = dir.normalized();
+			const double L0 = l[0] - .005, L1 = l[1] - .01;
+			const Vec3 Ech = shoulder + (out * .75 + U * .55 + dir * .25).normalized() * L0, Eland = shoulder + dir * std::min(d, L0);
+			auto fore = [&](const Vec3& E, double k) { return E + (across * (.55 + .25 * k) + (shoulder - E).normalized() * (.6 - .05 * k) + U * .15).normalized() * L1; };
+			Vec3 E, fist; const Vec3 rest = goal;
+			if (t < .45) { const double u = t / .45; E = shoulder + (Ech - shoulder).normalized() * L0; fist = rest.lerp(fore(Ech, 0), u); }
+			else {
+				const double u = (t - .45) / .55, ease = u * u * (3 - 2 * u);
+				E = shoulder + (Ech - shoulder).normalized().lerp((Eland - shoulder).normalized(), ease).normalized() * std::min(L0, Ech.distanceTo(shoulder) * (1 - ease) + Eland.distanceTo(shoulder) * ease);
+				fist = fore(E, ease);
+			}
+			goal = fist; armHint = (E - shoulder.lerp(fist, .5)).normalized();
 		}
 		limb(a, b, e, shoulder, goal, l[0], l[1], armHint);
 	}
 	for (auto& [n, v] : p) v.p.y = std::max(.05, v.p.y);
+	limitJoints(p);  // JNT-001: no knee bends backward, no ankle twists or folds the wrong way
 	return p;
 }
 

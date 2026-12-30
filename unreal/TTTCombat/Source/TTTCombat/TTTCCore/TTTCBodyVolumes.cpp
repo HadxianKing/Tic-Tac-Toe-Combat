@@ -1,4 +1,5 @@
 #include "TTTCBodyVolumes.h"
+#include <algorithm>
 
 namespace tttc {
 
@@ -137,7 +138,7 @@ static bool pushPoint(Vec3& point, double r, const std::vector<const BodyPose*>&
 	return moved;
 }
 
-int settleLimbs(BodyPose& a, const std::vector<const BodyPose*>& others, const Vec3& forward) {
+int settleLimbs(BodyPose& a, const std::vector<const BodyPose*>& others, const Vec3& forward, const std::vector<std::string>& keep) {
 	const Vec3 up(0, 1, 0), F = forward.flat().normalized(); int fixes = 0;
 	const std::vector<const BodyPose*> own{&a};
 	const std::vector<std::string> torso(TORSO_PARTS, TORSO_PARTS + 5);
@@ -146,6 +147,7 @@ int settleLimbs(BodyPose& a, const std::vector<const BodyPose*>& others, const V
 	for (const char* sc : {"left", "right"}) {
 		const std::string s = sc;
 		for (const Chain& ch : chains) {
+			if (std::find(keep.begin(), keep.end(), s + (std::string(ch.u) == "UpperArm" ? "Arm" : "Leg")) != keep.end()) continue;
 			if (!has(a, s + ch.u) || !has(a, s + ch.l) || !has(a, s + ch.e)) continue;
 			JointPose& U = a[s + ch.u]; JointPose& D = a[s + ch.l]; JointPose& E = a[s + ch.e];
 			const bool arm = std::string(ch.u) == "UpperArm";
@@ -179,10 +181,18 @@ int settleLimbs(BodyPose& a, const std::vector<const BodyPose*>& others, const V
 	return fixes;
 }
 
-int settlePair(BodyPose& a, BodyPose& b, const Vec3& forward) {
+int settlePair(BodyPose& a, BodyPose& b, const Vec3& forward, const std::vector<std::string>& keepA, const std::vector<std::string>& keepB) {
 	int n = 0;
-	for (int k = 0; k < 6; k++) { n += settleLimbs(a, {&b}, forward); n += settleLimbs(b, {&a}, -forward); }
+	for (int k = 0; k < 6; k++) { n += settleLimbs(a, {&b}, forward, keepA); n += settleLimbs(b, {&a}, -forward, keepB); }
 	return n;
+}
+
+Vec3 strikeContact(const BodyPose& target, const std::string& part, const Vec3& from, double r) {
+	const Ellipsoid& e = bodyEllipsoids().at(part); const Vec3 c = world(target, part, e.c); double lo = 0, hi = 1;
+	auto at = [&](double t) { return c.lerp(from, t); };
+	if (ellipsoidDepth(target, part, at(1), r).depth > 0) return at(1);
+	for (int i = 0; i < 24; i++) { const double m = (lo + hi) / 2; if (ellipsoidDepth(target, part, at(m), r).depth > 0) lo = m; else hi = m; }
+	return at(hi);
 }
 
 double keepInsideCage(std::vector<BodyPose*>& poses, Vec3& anchor, double cap) {

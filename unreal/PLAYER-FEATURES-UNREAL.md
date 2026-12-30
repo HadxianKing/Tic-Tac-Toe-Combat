@@ -74,7 +74,7 @@ with the defense, fighter brains, ground brain, stance switching and looks).
 | PF-63 | The bottom fighter's hands stay up in front: a shield in mount, framing in knee on belly | bottom hands shield and frame ported |
 | PF-64 | The referee fades when he stands in the middle of the view, Fighter POV included | to do (visual, held) |
 | PF-65 | A fighter knocked down at the fence falls, lies and gets up inside the cage | ported in the engine (KO-002) |
-| PF-92 | Rear body lock: the stick walks the opponent around; a knob tap turns into the close clinch | ported in the engine (RBL-001/002) |
+| PF-92 | Rear body lock: the stick walks the opponent around; letting go pushes off, and a punch from the back lets go and lands for double damage | ported in the engine (RBL-001..004) |
 | PF-66 | Pulling back defends with blocks, parries, slips and rolls picked by the strike | ported in the engine (TTTCDefenseBrain), slips and rolls move the real pose; Unreal pull-back gesture wired |
 | PF-67 | Timing matters: a read on time, a shell when the guard is held long | ported in the engine |
 | PF-68 | Defense can fail, tires under combinations, chains into sequences; the status line names it | ported in the engine |
@@ -89,7 +89,7 @@ with the defense, fighter brains, ground brain, stance switching and looks).
 | PF-86 | A fighter asking for the takedown pulls an arm's-length clinch in close | ported in the engine (CLN-005) |
 | PF-87 | Every opponent choice works at every fighter count, Teams on or off | ported in the engine (MODE-001..003) |
 | PF-88 | Defensive / evasive mixes pulling away with defending the takedown | ported in the engine (EVA-001) |
-| PF-89 | Teams starts unticked; team numbers on foot rings, red and green bars | engine side ported; ring numbers and bar colours to do (visual, held) |
+| PF-89 | Teams starts ticked; team numbers on foot rings, team 1 green and team 2 red bars | engine side ported; ring numbers and bar colours to do (visual, held) |
 | PF-90 | An arrow beside Opponent explains every choice | to do (setup screen, held) |
 | PF-91 | Boxers and counter strikers defend most often, wrestlers seldom | ported (guard numbers) |
 | PF-97 | Clinch attacker drives round the cage in spells; the merged Opponent menu | ported in the engine (CLN-006/007); menu to do |
@@ -97,3 +97,30 @@ with the defense, fighter brains, ground brain, stance switching and looks).
 | PF-99 | Everyone starts orthodox; the player switches stance from the knob menu | engine side ported (Crowd::setStance); knob menu to do |
 | PF-100 | Computer fighters switch stance when it suits them | ported in the engine (TTTCStance) |
 | PF-101 | One knob menu with Standing, Clinch and Ground tabs | to do (held); a grip picked on the ground is kept, as the web game |
+| PF-24 | Guard follows the opponent and the camera: within 62 degrees of straight away guards | ported (standingGesture with the on-screen away direction; Fighter POV too) |
+| PF-31 | Half guard: the bottom's same-side leg crosses over the top's trapped calf, knee up | ported (owner's Dec 29 placements in TTTCGrapplePoses) |
+| PF-111 | Every ground position can be reversed from the bottom; a fighter left alone on the mat gets up | ported in the engine (REV-001, GU-001) |
+| PF-112 | Ground positions follow the owner's placement rules (knee on belly, posted leg, two-glove guard) | ported (TTTCGrapplePoses); replays the web game exactly |
+| PF-113 | No knee bends backward and no ankle twists or folds the wrong way on the ground | ported (limitJoints, JNT-001/002) |
+| PF-127 | The fighter count picks the cage: 4 or fewer small, 5 to 10 medium, more than 10 large | ported (cageFor); the setup screen that uses it to do (held) |
+| PF-130 | Every match runs on a 5 minute clock | ported (MATCH_SECONDS, on in the Unreal match); the clock on screen to do (visual, held) |
+| PF-131 | A stats screen at the end of each match | the numbers are ported (TTTCMatchStats); the screen to do (held) |
+| PF-133 | With Teams, the stats add up by team | ported (TTTCMatchStats); the screen to do (held) |
+| PF-132 | All matches tally by fighter style | tally ported (TTTCMatchStats); saving it on the phone and the screen to do (held) |
+| PF-134 | A big 3, 2, 1, Fight! starts every match | to do (visual, held) |
+| PF-135 | Out of lives, the fight goes on to watch; Skip to results | engine side ported (playerOut, skipToResults); the button to do (held) |
+| PF-136 | The stats list sorts by time alive, winner first | ported (report places); the screen to do (held) |
+| PF-137 | The winner celebrates for about 3 seconds when a match ends | ported in the engine (STAT-011), on in the Unreal match, replays the web game |
+| PF-138 | Every Opponent choice is a free-for-all unless Teams is ticked | ported in the engine (FFA-001) |
+| PF-160 | Ground buttons: punches on the first row, elbows on the second, in every position; strikes from on top do full damage, from underneath 60% | ported in the engine (GND-DMG-001) |
+| PF-171 | Grappling styles strike from on top every 1.5 to 1.9 s | ported (GAI-004/005) |
+| PF-172 | Muay Thai throws more knees and elbows in the clinch | ported (BRAIN-002) |
+| PF-150 | Every ground punch and elbow lands on the head or body at its peak, leaning in from the hips | ported (GRD-001..004) |
+| PF-151 | Every ground strike button does damage in each position | ported (GRD-004) |
+| PF-161 | From underneath, punches reach and elbows land with the elbow | ported (BOT-ELB-001) |
+| PF-162 | Elbows are thrown like a hook, standing, in the clinch and on the ground | ported (ELB-HOOK-001/002) |
+| PF-173 | Backing away runs at 90% of forward speed | ported (MOVE-010) |
+| PF-174 | The lower diagonal toward the opponent steps around him | ported (MOVE-011) |
+| PF-175 | Fighters move up to 35% faster outside striking range | ported (MOVE-012) |
+| PF-176 | The follow cameras keep the heads clear of the top band | ported (CAM-006, TTTCCameraRig) |
+| PF-110, PF-114, PF-120, PF-125, PF-126, PF-142, PF-143, PF-148, PF-149 | Customize team colours and Team switch, clinch radar ring, Fighters list scrolling and wording | to do (setup screens and visual, held); slot teams from Customize are ported in the engine |

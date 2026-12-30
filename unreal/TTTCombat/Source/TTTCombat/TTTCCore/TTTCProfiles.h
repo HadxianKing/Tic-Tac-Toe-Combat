@@ -8,7 +8,9 @@
 
 namespace tttc {
 
-struct Profile { std::string label; double clinch, shot, strike, range, body, guard, groundStrike, exit; };
+// bottomGame (GAI-002): "guard" (BJJ) sweeps from the guard positions, "scramble" (wrestling) switches and stands up.
+// poundOnTop (GAI-004): grappling styles that keep striking while they pin, every 1.5 to 1.9 s.
+struct Profile { std::string label; double clinch, shot, strike, range, body, guard, groundStrike, exit; std::string bottomGame = ""; bool poundOnTop = false; };
 // guard (DEF-009): how often a fighter defends a strike. profileFor takes a preset or a generated look id.
 const Profile& profileFor(const std::string& id);
 const Profile* modeStyle(const std::string& mode);  // profiles.ts MODE_STYLES, null when the mode has none

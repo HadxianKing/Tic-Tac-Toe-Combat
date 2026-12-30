@@ -20,10 +20,10 @@ const StyleBrain& brainFor(const std::string& id) {
 			{{"punch", 4}, {"drive", 2}, {"break", 3}}, .15, .05, .20, .20, 5, .85, .20, {{"leadHook", 2}, {"leadBodyHook", 2}}}},
 		{"muay-thai", {"clinch", {{"leadKick", 2}, {"rearBodyKick", 1}}, {{"rearBodyKick", 3}, {"rearLowKick", 2}, {"leadKick", 2}, {"rearHighKick", 2}},
 			{{"jab", 2}, {"cross", 2}, {"rearBodyKick", 2}, {"rearKnee", 1}}, {{"leadElbow", 3}, {"rearElbow", 3}, {"rearKnee", 2}, {"leadKnee", 1}},
-			{{"knee", 5}, {"elbow", 3}, {"drive", 2}, {"break", 1}}, .70, .08, .30, .30, 3, .65, .25, {{"rearBodyKick", 2}, {"rearElbow", 1}, {"cross", 1}}}},
+			{{"knee", 7}, {"elbow", 4}, {"drive", 1}, {"break", .5}}, .70, .08, .30, .30, 3, .65, .25, {{"rearBodyKick", 2}, {"rearElbow", 1}, {"cross", 1}}, .95}},
 		{"kickboxer", {"kicking", {{"leadKick", 2}, {"leadLeap", 1}}, {{"rearLowKick", 3}, {"leadLowKick", 2}, {"rearBodyKick", 2}, {"rearHighKick", 2}, {"leadHighKick", 1}, {"jab", 1}},
 			{{"jab", 2}, {"cross", 2}, {"leadHook", 1}, {"rearLowKick", 2}}, {{"leadHook", 2}, {"rearUppercut", 2}, {"rearKnee", 3}, {"leadKnee", 2}},
-			{{"knee", 4}, {"break", 5}, {"punch", 1}}, .10, .03, .35, .60, 3, .70, .30, {{"rearLowKick", 2}, {"cross", 2}, {"leadHook", 1}}}},
+			{{"knee", 5}, {"break", 4}, {"punch", 1}}, .10, .03, .35, .60, 3, .70, .30, {{"rearLowKick", 2}, {"cross", 2}, {"leadHook", 1}}, .85}},
 		{"topknot", {"kicking", {{"leadKick", 1}}, {{"jab", 2}, {"leadLowKick", 1}, {"rearBodyKick", 1}}, {{"jab", 2}, {"cross", 1}}, {{"leadHook", 3}, {"rearUppercut", 1}},
 			{{"break", 6}, {"elbow", 1}, {"knee", 1}}, .10, .08, .75, .75, 2, .30, .30, {{"leadHook", 3}, {"cross", 3}, {"rearUppercut", 1}}}},
 		{"bjj", {"clinch", {{"jab", 1}}, {{"jab", 2}, {"leadLowKick", 1}}, {{"jab", 3}, {"cross", 1}}, {{"leadHook", 1}, {"leadKnee", 1}},
@@ -31,7 +31,7 @@ const StyleBrain& brainFor(const std::string& id) {
 		{"wrestler", {"clinch", {{"jab", 1}}, {{"jab", 2}, {"cross", 1}}, {{"jab", 2}, {"cross", 2}, {"leadBodyPunch", 1}}, {{"leadHook", 1}, {"rearUppercut", 1}},
 			{{"shoot", 6}, {"drive", 3}, {"punch", 1}}, .85, .85, .20, .10, 2, .40, .20, {{"cross", 1}}}},
 		{"chinstrap", {"clinch", {{"jab", 1}}, {{"jab", 2}, {"leadLowKick", 1}}, {{"jab", 2}, {"cross", 1}, {"leadBodyPunch", 1}}, {{"leadKnee", 1}, {"leadHook", 1}},
-			{{"drive", 4}, {"shoot", 4}, {"knee", 2}, {"punch", 1}}, .85, .70, .20, .15, 2, .40, .25, {{"cross", 1}}}},
+			{{"drive", 4}, {"shoot", 4}, {"knee", 3}, {"punch", 1}}, .85, .70, .20, .15, 2, .40, .25, {{"cross", 1}}, .75}},
 		{"mustache", {"boxing", {{"leadKick", 1}}, {{"jab", 2}, {"rearLowKick", 1}}, {{"jab", 2}, {"cross", 2}, {"leadHook", 1}}, {{"leadHook", 2}, {"rearUppercut", 1}, {"leadKnee", 1}},
 			{{"shoot", 4}, {"knee", 2}, {"elbow", 1}, {"drive", 2}, {"break", 2}}, .45, .50, .55, .45, 2, .45, .30, {{"cross", 2}, {"leadHook", 2}}}},
 	};
@@ -60,7 +60,7 @@ BrainOutput FighterBrain::step(const BrainInput& x) {
 		}
 		const std::string& m = clinchMove;
 		out.drive = m == "drive"; out.breakTie = m == "break"; out.defend = m == "drive" || m == "break"; out.shoot = m == "shoot";
-		if ((m == "knee" || m == "elbow" || m == "punch") && x.canStrike && r.next() < s.output)
+		if ((m == "knee" || m == "elbow" || m == "punch") && x.canStrike && r.next() < (s.clinchOutput >= 0 ? s.clinchOutput : s.output))
 			out.strike = m == "knee" ? (r.next() < .5 ? "rearKnee" : "leadKnee") : m == "elbow" ? (r.next() < .5 ? "leadElbow" : "rearElbow")
 				: pickWeighted(r, {{"leadBodyHook", 2}, {"rearBodyHook", 2}, {"leadUppercut", 1}, {"rearUppercut", 1}});
 		return out;

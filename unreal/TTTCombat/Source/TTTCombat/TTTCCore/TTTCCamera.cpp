@@ -80,14 +80,18 @@ double trackingYaw(double current, double goal, double dt, bool cinematic) {
 	return current + clampd(step, -limit * d, limit * d);
 }
 
-Frame combatFrame(const std::vector<Vec3>& points, double aspect, double fov, const Vec3& direction, double margin) {
+Vec3 frameAim(const Vec3& center, const Vec3& direction, double fov, double distance) {
+	const Vec3 back = direction.normalized(), right = Vec3(0, 1, 0).cross(back).normalized(), up = back.cross(right).normalized();
+	return center + up * ((CAM_BOTTOM - CAM_TOP) / 2 * js::tan(degToRad(fov / 2)) * distance);
+}
+Frame combatFrame(const std::vector<Vec3>& points, double aspect, double fov, const Vec3& direction, double margin, double vertical) {
 	Vec3 center = boxCenter(points);
 	Vec3 back = direction.normalized(), right = Vec3(0, 1, 0).cross(back).normalized(), up = back.cross(right);
 	double v = js::tan(degToRad(fov / 2)), h = v * std::max(.1, aspect);
 	double distance = 1.2;
 	for (auto& p : points) {
 		Vec3 d = p - center; double depth = d.dot(back) + margin;
-		distance = std::max({distance, depth + (std::abs(d.dot(right)) + margin) / (h * .90), depth + (std::abs(d.dot(up)) + margin) / (v * .90)});
+		distance = std::max({distance, depth + (std::abs(d.dot(right)) + margin) / (h * .90), depth + (std::abs(d.dot(up)) + margin) / (v * vertical)});
 	}
 	return {center, distance};
 }

@@ -25,7 +25,7 @@ public:
 // Tactics: rise, sweep, stall, cover, hold, strike, pin, ride, standUp.
 struct GroundStep { std::string tactic; double seconds; };
 struct GroundContext { std::string stage, role; bool canStrike, sweepOk, allowStrike, forceStrike, allowStandUp; };
-struct GroundChoice { bool down = false, up = false, strike = false; GroundDefense groundDefense = GroundDefense::None; std::string tactic, advance; };
+struct GroundChoice { bool down = false, up = false, strike = false, pound = false; GroundDefense groundDefense = GroundDefense::None; std::string tactic, advance; };
 struct GroundPlan { std::vector<std::string> steps; double weight; };
 
 std::vector<GroundPlan> groundPlans(const Profile& profile, const GroundContext& ctx);

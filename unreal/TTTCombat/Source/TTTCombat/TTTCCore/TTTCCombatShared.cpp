@@ -406,7 +406,8 @@ ArmPath armStrikeTrajectory(const std::string& strike, int j, double w, double p
 		const V direction = sweep.sub(shoulder).normalize();
 		elbow.lerp(V(shoulder).addScaledVector(direction, .35), w);
 		elbow.sub(shoulder).setLength(.35).add(shoulder);
-		const V folded = V(shoulder).sub(elbow).addScaledVector(lateral, -sign * .18).add(V(0, .015, 0)).normalize();
+		// ELB-HOOK-002: the forearm folds across the chest at about 45 degrees, so the arm lands bent with the point of the elbow leading.
+		const V folded = V(shoulder).sub(elbow).normalize().multiplyScalar(.6).addScaledVector(lateral, -sign * .8).add(V(0, .05, 0)).normalize();
 		end.copy(elbow).addScaledVector(folded, .31);
 		V reachToWrist = end.clone().sub(shoulder);
 		if (reachToWrist.length() < .145) {

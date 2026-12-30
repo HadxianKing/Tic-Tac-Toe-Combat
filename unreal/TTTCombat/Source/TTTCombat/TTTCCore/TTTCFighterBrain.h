@@ -19,6 +19,7 @@ struct StyleBrain {
 	Weighted clinch;                            // knee, elbow, punch, drive, shoot, break
 	double tie, shoot, counter, exit; int combo; double output, recover;
 	Weighted counterStrikes;
+	double clinchOutput = -1;  // BRAIN-002: chance to strike while holding a knee, elbow or punch plan in the clinch (-1: output)
 	const Weighted& strikes(const std::string& band) const { return band == "outside" ? outside : band == "kicking" ? kicking : band == "boxing" ? boxing : pocket; }
 };
 const StyleBrain& brainFor(const std::string& style);

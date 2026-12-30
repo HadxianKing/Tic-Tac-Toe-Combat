@@ -10,18 +10,26 @@ namespace tttc {
 
 enum class ArenaSize { Small, Medium, Large };
 double arenaRadius(ArenaSize s);
+
 constexpr int MAX_FIGHTERS = 21;
 std::vector<int> teamAssignments(int n);
+// LOOK-012: Customize can move a fighter to the other team (slot team 0 or 1, -1 unset). The player stays on Team 1
+// and each team keeps at least one fighter.
+std::vector<int> slotTeams(int n, const std::vector<int>* slotTeam = nullptr);
+// CAGE-001: 4 fighters or fewer small cage, 5 to 10 medium, more than 10 large.
+inline ArenaSize cageFor(int n) { return n <= 4 ? ArenaSize::Small : n <= 10 ? ArenaSize::Medium : ArenaSize::Large; }
 bool eligibleEnemy(int i, int j, const std::vector<bool>& live, const std::vector<int>* teams);
 
 struct Standing { int fighter; std::optional<int> livesRemaining; int knockdowns, scored; bool eliminated; };
 
 class ArenaMatch {
 public:
-	ArenaMatch(int count, int lives = 0, bool teams = false);
+	ArenaMatch(int count, int lives = 0, bool teams = false, const std::vector<int>& slotTeam = {});
 	const int count; int lives;
 	std::vector<int> knockdowns, scored; std::vector<bool> eliminated; std::optional<std::vector<int>> teams;
 	bool done = false; std::optional<int> winner;
+	bool playerOut = false;  // STAT-009: the match ended because the player ran out of lives (skip to results)
+	void finishPlayerOut() { if (done) return; finishByTime(); playerOut = true; }
 	void down(int i, int attacker) { downMany({i}, attacker); }
 	void downMany(const std::vector<int>& ids, int attacker);
 	void finishByTime();

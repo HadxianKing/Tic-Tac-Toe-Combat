@@ -26,6 +26,7 @@ struct CameraPose { Vec3 eye, focus; double fov = 48, nearPlane = .05; };
 class CameraRig {
 public:
 	CameraMode mode = CameraMode::Arcade;
+	std::optional<Vec3> camCenter;  // CAM-005: the aim point, which ignores the fighters' breathing sway
 	double azimuth = 0, anchor = 0, followDistance = 0; bool lockSides = true; int lockedSide = 1;
 	std::optional<int> fixedTarget; bool hadFixedTarget = false;
 	double aspect = 1;

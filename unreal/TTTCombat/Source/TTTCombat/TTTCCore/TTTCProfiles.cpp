@@ -10,12 +10,12 @@ static const std::map<std::string, Profile>& table() {
 		{"boxer", {"Boxing / punch first", .05, 0, .92, 1.12, .70, .70, .25, .92}},
 		{"muay-thai", {"Muay Thai / clinch striker", .76, .12, .82, 1.25, .42, .48, .40, .16}},
 		{"kickboxer", {"Kickboxing / outside striker", .12, .04, .88, 1.55, .30, .42, .34, .82}},
-		{"bjj", {"BJJ / positional grappler", .84, .68, .35, 1.4, .30, .55, .22, .15}},
-		{"wrestler", {"Wrestling / entry and control", .94, .95, .14, 1.55, .22, .35, 0, .06}},
+		{"bjj", {"BJJ / positional grappler", .84, .68, .35, 1.4, .30, .55, .22, .15, "guard", true}},
+		{"wrestler", {"Wrestling / entry and control", .94, .95, .14, 1.55, .22, .35, 0, .06, "scramble", true}},
 		{"topknot", {"Counter striker", .20, .15, .60, 1.6, .28, .75, .30, .70}},
 		{"undercut", {"Pressure boxer", .28, .12, .90, 1.06, .62, .38, .48, .48}},
-		{"chinstrap", {"Control grappler", .86, .85, .30, 1.35, .35, .55, .28, .10}},
-		{"mustache", {"Mixed counter grappler", .50, .48, .58, 1.3, .45, .50, .40, .40}}};
+		{"chinstrap", {"Control grappler", .86, .85, .30, 1.35, .35, .55, .28, .10, "scramble", true}},
+		{"mustache", {"Mixed counter grappler", .50, .48, .58, 1.3, .45, .50, .40, .40, "", true}}};
 	return P;
 }
 

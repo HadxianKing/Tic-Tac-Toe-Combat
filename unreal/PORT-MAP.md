@@ -42,6 +42,8 @@ the web tests. Unreal compiles the same files into the game.
 | skeleton/rig.ts, drive.ts | 44 KB | ported (TTTCSkeleton, TTTCDrive, TTTCSkin); golden checks pass on 120 drive poses and 1,800 skinned vertices; UE layer: Game/TTTCSkinComponent (uncompiled) |
 | skeleton/ (clip, moves, hit volumes), celebrations.ts | 23 KB | ported (TTTCMoves, TTTCCelebrations); the cheer, wave and dance clips are exported to Content/Data/celebration-clips.txt (tools/export-clips.mts); golden checks pass on 72 celebration poses and on whole matches where the winner celebrates; the Blocks view's arms-only mapping (rig-retarget.ts) to do |
 | grapple-poses.ts with blendPose, two-bone IK, limb frames | 13 KB | ported, golden checks pass; the Unreal duel uses it for every ground position |
+| joint-limits.ts (no backward knees or twisted ankles on the ground) | 2 KB | ported with grapple-poses, golden checks pass |
+| match-stats.ts (each fighter's numbers, the end report, the all-matches tally) | 4 KB | ported (TTTCMatchStats); the winner celebration and player-out fights replay the web game; the stats screen is held |
 | recovery.ts (get-up) | 4 KB | ported, golden checks pass; used after knockdowns and referee stand-ups |
 | body-volumes.ts (skin volumes, overlap alarm, pair and cage resolvers) | 10 KB | ported, golden checks pass; used on every ground step |
 | gait.ts (feet and stepping) | 9 KB | ported (TTTCGait), golden checks pass |
@@ -51,7 +53,7 @@ the web tests. Unreal compiles the same files into the game.
 | fighter-brain.ts, ground-ai.ts, stance-brain.ts (style brains, ground brain, stance switching) | 12 KB | ported (TTTCFighterBrain, TTTCGroundAI, TTTCStance); checked inside the whole-match replays |
 | defense-brain.ts, defense-pose.ts (joystick defense, AI guard) | 11 KB | ported (TTTCDefenseBrain); checked inside the whole-match replays |
 | combat-shared.ts, clinch-motion.ts | 33 KB | ported (TTTCCombatShared, TTTCClinchMotion), golden checks pass |
-| crowd.ts (the fight engine the live game runs for every match, one on one included) | 61 KB | ported (TTTCCrowd); 12 recorded web matches (duels, clinch, takedowns, ground game, crowds, referee, arcade blast, teams) replay tick for tick, bit for bit, celebrations included |
+| crowd.ts (the fight engine the live game runs for every match, one on one included) | 61 KB | ported (TTTCCrowd); 14 recorded web matches (duels, clinch, takedowns, ground game, crowds, referee, arcade blast, teams) replay tick for tick, bit for bit, celebrations included |
 | core.ts (the older duel, only with ?legacyDuel=1) | 62 KB | not ported: the live game never runs it |
 | arena-audio.ts (crowd reaction and the synthesized crowd sound) | 3 KB | ported (TTTCArenaAudio, Game/TTTCArenaSound); the reaction replays the web game's on 6,000 steps |
 | V8's Math.sin, cos, tan, atan, atan2, asin, acos | fdlibm | ported (TTTCJsMath) so every last bit matches the browser; checked on 21,000 values |

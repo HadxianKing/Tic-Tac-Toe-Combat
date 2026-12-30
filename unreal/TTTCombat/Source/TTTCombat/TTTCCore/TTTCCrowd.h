@@ -18,6 +18,7 @@
 #include "TTTCFighterBrain.h"
 #include "TTTCGroundAI.h"
 #include "TTTCLooks.h"
+#include "TTTCMatchStats.h"
 #include "TTTCStance.h"
 #include "TTTCGait.h"
 #include "TTTCGrapple.h"
@@ -37,7 +38,7 @@ namespace tttc {
 // Default style: each fighter's own style brain), defensive, pressure, or a training
 // mode (grappler, clinch-attacker, ground-pound). Clinch and retreat were folded into
 // Clinch attacker on Dec 28.
-struct CrowdSlot { std::string skin = "classic"; double toughness = 1; std::vector<std::string> celebrations; };
+struct CrowdSlot { std::string skin = "classic"; double toughness = 1; std::vector<std::string> celebrations; int team = -1; /* LOOK-012: 0 or 1 picked in Customize */ };
 struct CrowdOptions {
 	ArenaSize size = ArenaSize::Medium; int lives = 0; bool teams = false, referee = false, arcadeReferee = false, watch = false, refHunt = false;
 	double duration = 0;
@@ -46,6 +47,7 @@ struct CrowdOptions {
 	bool blocksRig = false;                 // getRigMode() === 'blocks': no stance lift
 	double groundSeed = 0x5eed1234;         // GAI-001: seeded ground and brain decisions
 	bool variedGround = true;               // groundAI 'varied' (default) or 'fixed'
+	bool celebrate = false;                 // STAT-011: the winner celebrates before the match freezes (the game sets it)
 };
 
 const std::vector<std::string>& celebrationIds();
@@ -140,6 +142,12 @@ public:
 	GroundTally groundTally;
 	struct Evade { std::string plan = "defend"; double until = 0; GroundRandom rng; };
 	std::vector<Evade> evade;
+	// STAT-002..012: each fighter's numbers, the end-of-match report, and watching on after the player is out.
+	MatchStats stats;
+	MatchReport matchStats() { return stats.report(snapshotForStats(), endedAt >= 0 ? endedAt : ticks * fixed, duration); }
+	bool celebrating() const { return match.done && (endedAt < 0 ? options.celebrate && !skipped && match.winner.has_value() : victoryLeft > 0); }
+	bool playerOut() const { return !watch && !match.done && match.lives && match.eliminated[0]; }
+	bool skipToResults() { if (match.done || watch || !match.eliminated[0]) return false; skipped = true; match.finishPlayerOut(); endedAt = ticks * fixed; last = "Skipped to results"; return true; }
 	double guardChance(int j) const { return aiGuardChance(mode, profiles[j].guard); }
 	bool defending(int j) const { return j == 0 && !watch ? guarding : mode == "defensive" || reactGuardUntil[j] > ticks * fixed; }
 
@@ -148,7 +156,7 @@ private:
 	struct GroundPair {
 		int ids[2] = {0, 0}; Grapple state; BodyPose base[2], start[2]; Vec3 anchor, forward; bool damage = false; double scootClock = 0;
 		std::optional<double> matReturn; std::optional<Breaking> breaking;
-		std::optional<std::string> seen; bool release = false;
+		std::optional<std::string> seen; bool release = false; std::string releaseStrike;
 		int index(int id) const { return ids[0] == id ? 0 : ids[1] == id ? 1 : -1; }
 	};
 	// A JavaScript Map: insertion-ordered, setting an existing key keeps its place.
@@ -198,6 +206,12 @@ private:
 	struct ShotPlan { std::string plan = "shoot"; double until = 0; GroundRandom rng; };
 	std::vector<Drive> drives; std::vector<FighterBrain> brains2; std::vector<std::optional<BrainOutput>> brainOut; std::vector<double> struckAt;
 	std::vector<ShotPlan> shots;
+	static constexpr double VICTORY_SECONDS = 3.2;
+	std::vector<double> celebrateLen; double endedAt = -1, victoryLeft = 0; bool playerOutSeen = false, skipped = false;
+	std::vector<int> releaseBonus;
+	void startVictory();
+	MatchSnapshot snapshotForStats() const;
+	std::string groundStrikeArm(const GroundPair& pair, int k, const std::string& punch) const;
 	std::vector<std::string> preferredStance, appliedStance; std::vector<StanceBrain> stanceBrains; std::vector<std::vector<double>> cleanHitTimes;
 public:
 	std::vector<int> stanceSwitches;
