@@ -56,7 +56,7 @@ colours and Balanced MMA behaviour.
 - With Teams ticked, Customize shows two columns, "Team 1 · red" and "Team 2 · green",
   and each card has a stripe and tint in its team's life bar colour plus "· Team N" in
   its name, so the fighter picked on a card fights for that team. Unticked, cards stay
-  neutral. Unreal port: same colours (team 1 #ff615a, team 2 #7bd7a3).
+  neutral. Unreal port: same colours (team 1 #7bd7a3 green, team 2 #ff615a red; swapped by the owner 2026-12-30, LOOK-014).
 
 ## Same-looking crowd fix (LOOK-007, King 2026-12-29)
 - Cause: Apply in Customize also set the Opponent menu to fighter 2's pick. Every size
@@ -107,3 +107,6 @@ Unreal port: carry `team` on each roster slot, build the team list with the same
 The Teams box in the Fighters list starts ticked. Unticked is still everyone for themselves.
 
 The switch is a small pill (the white dot and the word Team) in the card's top right corner; it never stretches across the card or covers the card heading (owner 2026-12-30).
+
+## LOOK-014 Team 1 green, Team 2 red (owner 2026-12-30)
+The left column in Customize (your team, Team 1) is green and the right column (Team 2) is red. The life bars and Team switches follow, so each team has one colour everywhere. Without Teams, your bar stays red and the others green.
