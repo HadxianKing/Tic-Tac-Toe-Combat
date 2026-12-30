@@ -132,7 +132,7 @@
     },
     {
       "path": "browser-test.mjs",
-      "blob": "fb6f94c166041c8c62cf08f368e2003cd511c57a",
+      "blob": "deb781b0bab16ae30f34faf659006f3b47fd5970",
       "features": [
         "A10",
         "Q01",
@@ -414,7 +414,7 @@
     },
     {
       "path": "defense-record.mjs",
-      "blob": "1ec298d0ecea5bc22e00ae57cd5f9e08a25a5c14",
+      "blob": "0a0dc3ca8f907d3d22ea77f04faaebb424980cd4",
       "features": [
         "S14"
       ]
