@@ -7,6 +7,7 @@ import {inspectVanguard,calibrateVanguard,builtInVanguard} from './vanguard-loca
 import {loadAnatomy,type AnatomyVariant} from './anatomy-rig';
 import {deriveRosterAnatomy,rosterAppearanceKey} from './roster-anatomy';
 import {skinById} from './skins';
+import {addGloves,type GloveColors} from './gloves';
 import {HumanoidRig} from './skeleton/rig';
 import {driveFromSegments,type HandShape,type SegmentPose} from './skeleton/drive';
 import {getRigMode,setRigMode,type RestBone} from './skeleton/humanoid';
@@ -71,6 +72,18 @@ export function loadLikenessColors(url='models/hadxian-hero-reference/likeness-c
 // and both leg hems. Bridge them (skeleton/model-a-seams.json), and for the
 // likeness drive also repaint. Both act on a copy of the body geometry.
 export const isLikenessIdentity=(identity:string)=>/Hadxian/.test(identity);
+// LOOK-019: the owner's sheet shows him in gloves, so the projected colours paint the hands and
+// part of the forearms dark and red. The gloves are real shells now, so those corners take the
+// skin tone of his own upper arms, and the fingers that show through the open glove are skin.
+function bareLikenessHands(colors:Float32Array,g:T.BufferGeometry,s:T.Skeleton){
+ const si=g.getAttribute('skinIndex'),sw=g.getAttribute('skinWeight');if(!si||!sw)return;
+ const arm=s.bones.map(b=>/^(lowerarm0[12]|wrist|metacarpal|finger)/i.test(b.name)),upper=s.bones.map(b=>/^upperarm02/i.test(b.name));
+ const ref=[0,0,0];let n=0;const wArm=new Float32Array(si.count);
+ for(let i=0;i<si.count;i++){let a=0,u=0;for(let k=0;k<4;k++){const b=si.getComponent(i,k),w=sw.getComponent(i,k);if(arm[b])a+=w;if(upper[b])u+=w;}wArm[i]=a;if(u>.8){ref[0]+=colors[i*3];ref[1]+=colors[i*3+1];ref[2]+=colors[i*3+2];n++;}}
+ if(n<20)return;for(let k=0;k<3;k++)ref[k]/=n;
+ for(let i=0;i<si.count;i++){if(wArm[i]<.3)continue;const c=[colors[i*3],colors[i*3+1],colors[i*3+2]],d=Math.hypot(c[0]-ref[0],c[1]-ref[1],c[2]-ref[2]);
+  const t=T.MathUtils.smoothstep(d,.05,.16)*T.MathUtils.smoothstep(wArm[i],.3,.7);for(let k=0;k<3;k++)colors[i*3+k]=c[k]+(ref[k]-c[k])*t;}
+}
 function prepareSkin(root:T.Object3D,drive:RigDrive){
  let changed=false;
  root.traverse(o=>{if(!(o instanceof T.SkinnedMesh))return;const g=o.geometry as T.BufferGeometry,c=g.getAttribute('color'),index=g.getIndex();
@@ -79,7 +92,7 @@ function prepareSkin(root:T.Object3D,drive:RigDrive){
   if(!c||c.count!==modelASeams.vertexCount||!index)return;const geometry=g.clone();
   const seams=modelASeams.triangles,out=new Uint32Array(index.count+seams.length);out.set(index.array as ArrayLike<number>);out.set(seams,index.count);
   geometry.setIndex(new T.BufferAttribute(out,1));
-  if(drive==='likeness'&&likenessColors&&likenessColors.length===c.count*3)geometry.setAttribute('color',new T.BufferAttribute(likenessColors.slice(),3));
+  if(drive==='likeness'&&likenessColors&&likenessColors.length===c.count*3){const colors=likenessColors.slice();bareLikenessHands(colors,geometry,o.skeleton);geometry.setAttribute('color',new T.BufferAttribute(colors,3));}
   o.geometry=geometry;changed=true;});
  return changed;
 }
@@ -87,6 +100,14 @@ function templateRig(t:Template,proportions:'combat'|'likeness'){
  if(!restCache.has(t)){let rest:RestBone[]|null=null;try{if(t.cal.joints.length===163){const r=restBones(t.root);if(r.length===163)rest=r;}}catch{rest=null;}restCache.set(t,rest);}
  const rest=restCache.get(t);if(!rest)return null;
  try{return new HumanoidRig(rest,proportions);}catch{return null;}
+}
+// LOOK-019: open-finger MMA gloves. The owner's fighter keeps black gloves with a red strap, as on his sheet;
+// opponents take their style's glove colour with a strap in their kit colour.
+function gloveColors(t:Template,drive:RigDrive):GloveColors{
+ if(drive==='likeness')return {glove:0x17181b,strap:0xb3271f};
+ const ra=t.root.userData.rosterAppearance as {id:string,shorts:number}|undefined;
+ if(ra){const a=skinById(ra.id);return {glove:a.glove??0x20252d,strap:ra.shorts};}
+ return {glove:0x1b1d22,strap:0x2b2f37};
 }
 export function attachAvatar(f:any,t:Template,drive:RigDrive=rigDrive()):Entry{
  // The likeness (owner proportions and colours) is the owner's own fighter only;
@@ -106,7 +127,7 @@ export function attachAvatar(f:any,t:Template,drive:RigDrive=rigDrive()):Entry{
  const rig=drive==='blocks'?null:templateRig(t,drive==='likeness'?'likeness':'combat'),skeletonOrder=rig?bones.map(b=>rig.attachments.findIndex(a=>name(a.bone)===name(b.name))):[];
  if(rig&&skeletonOrder.some(i=>i<0))throw Error('Skeleton does not cover every avatar bone');
  const skeletonTargets:T.Matrix4[]=[],segments:SegmentPose={};
- if(drive!=='blocks')prepareSkin(root,drive);
+ if(drive!=='blocks'){prepareSkin(root,drive);addGloves(root,gloveColors(t,drive));}
  f.meshGroup.add(root);root.visible=false;
  let disposed=false,poseValid=false;const saved=new Float64Array(groups.length*7+16);
  function fallback(){poseValid=false;root.visible=false;groups.forEach((g,i)=>g.visible=visible[i]);}

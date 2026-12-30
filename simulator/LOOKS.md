@@ -124,3 +124,6 @@ Fabric is rough with a fine weave that fades with distance, gloves are shinier l
 
 ## LOOK-018 Held strikes decided after input (2026-12-30)
 A strike button held for 220 ms throws the held strike. The hold timer now fires the strike on the next frame, so a lift or cancel that is still waiting to be handled wins over the hold. Unreal port: decide the hold in the game tick after input, not in a separate timer.
+
+## LOOK-019 MMA gloves (owner 2026-12-30)
+Gloves were paint on bare hands, and on the owner's fighter the projected sheet colours ran dark and red down the forearm. Now `gloves.ts` builds a padded shell from the body's own hand and wrist corners, pushed out along the surface: about 13 mm over the knuckles and back of the hand, 3.5 mm on the palm, open from the middle finger joints on, with a 6.5 mm wrist strap about 7 cm long. It reuses the body's skin weights, so it follows the hand as the rig closes the fist, and the hand's shape is unchanged. The owner's forearms and fingers take his upper-arm skin tone. Colours: owner black with a red strap; opponents their style's glove colour with a strap in their kit colour. Unreal port: model the glove as its own skinned mesh with a leather normal map and stitched seams.

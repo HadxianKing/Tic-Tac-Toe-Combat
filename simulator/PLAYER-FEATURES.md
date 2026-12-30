@@ -147,6 +147,7 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-177 | Fighters | In stance and when striking the hands are closed square fists with the thumb folded across the index and middle fingers, on both hands, with finger and thumb lengths matched to adult hand proportions | lab:FIST-001 closed fists with the thumb tucked across the index and middle fingers, both hands |
 | PF-190 | Camera | Fixed (close) is the default camera | ui:camera; lab:CAM-008 Fixed (close) is the default camera |
 | PF-191 | Camera | In a crowd the close camera holds its heading through lock-on switches, turns slowly, keeps the opponent it shows while he is close, and eases out after a knockdown | lab:CAM-007 the close camera in a crowd holds its heading |
+| PF-196 | Characters | Every fighter wears open-finger MMA gloves: padded over the knuckles and back of the hand, fingers free, and a wrist strap that ends at the wrist. Your gloves are black with a red strap | lab:LOOK-019 |
 
 ## Retired on purpose
 

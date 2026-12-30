@@ -4,7 +4,7 @@ name: Outfit quality before and after
 # sheets to evidence/outfit-recording. It never deploys anything and never touches the live game.
 on:
   push:
-    branches: ['looks/outfit-quality','looks/rashguard-collar']
+    branches: ['looks/outfit-quality','looks/rashguard-collar','looks/mma-gloves']
     paths: ['.github/workflows/outfit-recording.yml', 'simulator/**']
   workflow_dispatch:
 permissions:
@@ -26,7 +26,7 @@ jobs:
       - name: Checkout the base build for the before pictures
         uses: actions/checkout@v4
         with:
-          ref: f50600dae67093c0c4e69b377583056bcfa67088
+          ref: 84747a86b0399946e89ecf8efa7897c530d44772
           path: before
           persist-credentials: false
       - name: Checkout pinned original game asset source
@@ -46,6 +46,7 @@ jobs:
       - name: Build after
         run: |
           python build-avatar001.py
+          node build-hadxian-reference.mjs
           npm install --ignore-scripts --no-audit --no-fund
           npm run build -- --base=./
         env:
@@ -54,6 +55,7 @@ jobs:
         working-directory: before/simulator
         run: |
           python build-avatar001.py
+          node build-hadxian-reference.mjs
           npm install --ignore-scripts --no-audit --no-fund
           npm run build -- --base=./
         env:
@@ -74,7 +76,7 @@ jobs:
           git init -q evidence && cd evidence
           git checkout -q -b evidence/outfit-recording
           cp -a "$src"/. .
-          printf 'Recorded from %s (%s), before = %s\n' "$GITHUB_SHA" "$(date -u +%FT%TZ)" "f50600dae67093c0c4e69b377583056bcfa67088" > SOURCE.txt
+          printf 'Recorded from %s (%s), before = %s\n' "$GITHUB_SHA" "$(date -u +%FT%TZ)" "84747a86b0399946e89ecf8efa7897c530d44772" > SOURCE.txt
           git add -A
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Outfit before and after for $GITHUB_SHA"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" evidence/outfit-recording
