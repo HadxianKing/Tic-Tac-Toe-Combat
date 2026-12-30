@@ -4,7 +4,7 @@ name: Outfit quality before and after
 # sheets to evidence/outfit-recording. It never deploys anything and never touches the live game.
 on:
   push:
-    branches: ['looks/outfit-quality','looks/rashguard-collar','looks/mma-gloves']
+    branches: ['looks/outfit-quality','looks/rashguard-collar','looks/mma-gloves','looks/glove-team-straps']
     paths: ['.github/workflows/outfit-recording.yml', 'simulator/**']
   workflow_dispatch:
 permissions:
@@ -26,7 +26,7 @@ jobs:
       - name: Checkout the base build for the before pictures
         uses: actions/checkout@v4
         with:
-          ref: 84747a86b0399946e89ecf8efa7897c530d44772
+          ref: 1716964ffad02a3e211f7ce2beeadc51467e4412
           path: before
           persist-credentials: false
       - name: Checkout pinned original game asset source
@@ -66,9 +66,8 @@ jobs:
           npm run preview -- --port 4173 >/tmp/after.log 2>&1 &
           (cd ../before/simulator && npm run preview -- --port 4174 >/tmp/before.log 2>&1 &)
           for i in $(seq 1 40); do curl -fsS http://127.0.0.1:4173/ >/dev/null && curl -fsS http://127.0.0.1:4174/ >/dev/null && break; sleep 1; done
-          OUT=avatar-evidence/outfit/before PORT=4174 node outfit-record.mjs
-          OUT=avatar-evidence/outfit/after PORT=4173 node outfit-record.mjs
-          python outfit-sheet.py avatar-evidence/outfit/before avatar-evidence/outfit/after avatar-evidence/outfit/sheets
+          OUT=avatar-evidence/outfit/gloves-before PORT=4174 node glove-record.mjs
+          OUT=avatar-evidence/outfit/gloves-after PORT=4173 node glove-record.mjs
       - name: Save to the evidence branch
         run: |
           src="$(pwd)/avatar-evidence/outfit"
@@ -76,7 +75,7 @@ jobs:
           git init -q evidence && cd evidence
           git checkout -q -b evidence/outfit-recording
           cp -a "$src"/. .
-          printf 'Recorded from %s (%s), before = %s\n' "$GITHUB_SHA" "$(date -u +%FT%TZ)" "84747a86b0399946e89ecf8efa7897c530d44772" > SOURCE.txt
+          printf 'Recorded from %s (%s), before = %s\n' "$GITHUB_SHA" "$(date -u +%FT%TZ)" "1716964ffad02a3e211f7ce2beeadc51467e4412" > SOURCE.txt
           git add -A
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Outfit before and after for $GITHUB_SHA"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" evidence/outfit-recording
