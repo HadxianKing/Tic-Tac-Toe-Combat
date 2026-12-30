@@ -1,0 +1,127 @@
+strikes-00 guard {"g":null,"mode":"free","punch":null,"downs":0,"takedowns":0,"msg":"Running — drag joystick to move red"}
+strikes-01 jab {"g":null,"mode":"free","punch":"jab","downs":0,"takedowns":0,"msg":"Running — drag joystick to move red"}
+strikes-02 cross {"g":null,"mode":"free","punch":"cross","downs":0,"takedowns":0,"msg":"Running — drag joystick to move red"}
+strikes-03 leadHook {"g":null,"mode":"free","punch":"leadHook","downs":0,"takedowns":0,"msg":"Running — drag joystick to move red"}
+strikes-04 rearHook {"g":null,"mode":"free","punch":"rearHook","downs":0,"takedowns":0,"msg":"Running — drag joystick to move red"}
+strikes-05 leadKick {"g":null,"mode":"free","punch":"leadKick","downs":0,"takedowns":0,"msg":"Running — drag joystick to move red"}
+strikes-06 rearKick {"g":null,"mode":"free","punch":"rearKick","downs":0,"takedowns":0,"msg":"Running — drag joystick to move red"}
+strikes-07 clinch {"g":null,"mode":"free","punch":null,"downs":0,"takedowns":0,"msg":"Running — drag joystick to move red"}
+strikes errors: none
+positions-00 half guard, left leg trapped {"g":{"active":true,"top":0,"stage":"half-guard","advanced":"knee-on-belly"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions-01 half guard, left leg trapped · lead ground strike {"g":{"active":true,"top":0,"stage":"half-guard","advanced":"knee-on-belly"},"mode":"free","punch":"leadHook","downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions-02 half guard, right leg trapped {"g":{"active":true,"top":0,"stage":"half-guard","advanced":"knee-on-belly"},"mode":"free","punch":"leadHook","downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions-03 half guard, right leg trapped · lead ground strike {"g":{"active":true,"top":0,"stage":"half-guard","advanced":"knee-on-belly"},"mode":"free","punch":"leadHook","downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions-04 turtle {"g":{"active":true,"top":0,"stage":"turtle","advanced":"knee-on-belly"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions-05 one knee {"g":{"active":true,"top":0,"stage":"one-knee","advanced":"knee-on-belly"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions-06 rear body lock {"g":{"active":true,"top":0,"stage":"rear-body-lock","advanced":"knee-on-belly"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions-07 mount {"g":{"active":true,"top":0,"stage":"mount","advanced":"mount"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions-08 mount · lead elbow {"g":{"active":true,"top":0,"stage":"mount","advanced":"mount"},"mode":"free","punch":"leadElbow","downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions-09 mount · lead punch {"g":{"active":true,"top":0,"stage":"mount","advanced":"mount"},"mode":"free","punch":"leadElbow","downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions-10 knee on belly, left knee {"g":{"active":true,"top":0,"stage":"knee-on-belly","advanced":"knee-on-belly"},"mode":"free","punch":"leadElbow","downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions-11 knee on belly, left knee · lead ground strike {"g":{"active":true,"top":0,"stage":"knee-on-belly","advanced":"knee-on-belly"},"mode":"free","punch":"leadElbow","downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions-12 knee on belly, right knee {"g":{"active":true,"top":0,"stage":"knee-on-belly","advanced":"knee-on-belly"},"mode":"free","punch":"leadHook","downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions-13 knee on belly, right knee · lead ground strike {"g":{"active":true,"top":0,"stage":"knee-on-belly","advanced":"knee-on-belly"},"mode":"free","punch":"leadHook","downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions-14 back control {"g":{"active":true,"top":0,"stage":"back-control","advanced":"knee-on-belly"},"mode":"free","punch":"leadHook","downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions-15 you under · half guard, left leg trapped {"g":{"active":true,"top":1,"stage":"half-guard","advanced":"knee-on-belly"},"mode":"free","punch":"leadHook","downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions-16 you under · half guard, right leg trapped {"g":{"active":true,"top":1,"stage":"half-guard","advanced":"knee-on-belly"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions-17 you under · mount {"g":{"active":true,"top":1,"stage":"mount","advanced":"mount"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions-18 you under · knee on belly, left knee {"g":{"active":true,"top":1,"stage":"knee-on-belly","advanced":"knee-on-belly"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions-19 you under · knee on belly, right knee {"g":{"active":true,"top":1,"stage":"knee-on-belly","advanced":"knee-on-belly"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions errors: none
+positions1v2-00 half guard, left leg trapped {"g":{"active":true,"top":0,"stage":"half-guard","advanced":"knee-on-belly"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions1v2-01 half guard, left leg trapped · lead ground strike {"g":{"active":true,"top":0,"stage":"half-guard","advanced":"knee-on-belly"},"mode":"free","punch":"leadHook","downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions1v2-02 half guard, right leg trapped {"g":{"active":true,"top":0,"stage":"half-guard","advanced":"knee-on-belly"},"mode":"free","punch":"leadHook","downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions1v2-03 half guard, right leg trapped · lead ground strike {"g":{"active":true,"top":0,"stage":"half-guard","advanced":"knee-on-belly"},"mode":"free","punch":"leadHook","downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions1v2-04 turtle {"g":{"active":true,"top":0,"stage":"turtle","advanced":"knee-on-belly"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions1v2-05 one knee {"g":{"active":true,"top":0,"stage":"one-knee","advanced":"knee-on-belly"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions1v2-06 rear body lock {"g":{"active":true,"top":0,"stage":"rear-body-lock","advanced":"knee-on-belly"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions1v2-07 mount {"g":{"active":true,"top":0,"stage":"mount","advanced":"mount"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions1v2-08 mount · lead elbow {"g":{"active":true,"top":0,"stage":"mount","advanced":"mount"},"mode":"free","punch":"leadElbow","downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions1v2-09 mount · lead punch {"g":{"active":true,"top":0,"stage":"mount","advanced":"mount"},"mode":"free","punch":"leadElbow","downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions1v2-10 knee on belly, left knee {"g":{"active":true,"top":0,"stage":"knee-on-belly","advanced":"knee-on-belly"},"mode":"free","punch":"leadElbow","downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions1v2-11 knee on belly, left knee · lead ground strike {"g":{"active":true,"top":0,"stage":"knee-on-belly","advanced":"knee-on-belly"},"mode":"free","punch":"leadElbow","downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions1v2-12 knee on belly, right knee {"g":{"active":true,"top":0,"stage":"knee-on-belly","advanced":"knee-on-belly"},"mode":"free","punch":"leadHook","downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions1v2-13 knee on belly, right knee · lead ground strike {"g":{"active":true,"top":0,"stage":"knee-on-belly","advanced":"knee-on-belly"},"mode":"free","punch":"leadHook","downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions1v2-14 back control {"g":{"active":true,"top":0,"stage":"back-control","advanced":"knee-on-belly"},"mode":"free","punch":"leadHook","downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions1v2-15 you under · half guard, left leg trapped {"g":{"active":true,"top":1,"stage":"half-guard","advanced":"knee-on-belly"},"mode":"free","punch":"leadHook","downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions1v2-16 you under · half guard, right leg trapped {"g":{"active":true,"top":1,"stage":"half-guard","advanced":"knee-on-belly"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions1v2-17 you under · mount {"g":{"active":true,"top":1,"stage":"mount","advanced":"mount"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions1v2-18 you under · knee on belly, left knee {"g":{"active":true,"top":1,"stage":"knee-on-belly","advanced":"knee-on-belly"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions1v2-19 you under · knee on belly, right knee {"g":{"active":true,"top":1,"stage":"knee-on-belly","advanced":"knee-on-belly"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+positions1v2 errors: none
+grapple-00 start {"g":null,"mode":"free","punch":null,"downs":0,"takedowns":0,"msg":"Running — drag joystick to move red"}
+grapple-01 change: standing|clinch|0|0 {"g":null,"mode":"clinch","punch":null,"downs":0,"takedowns":0,"msg":"Running — drag joystick to move red"}
+grapple-02 change: half-guard/1|free|0|1 {"g":{"active":true,"top":1,"stage":"half-guard","advanced":"mount"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+grapple-03 change: mount/1|free|0|1 {"g":{"active":true,"top":1,"stage":"mount","advanced":"mount"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+grapple-04 periodic: mount/1|free|0|1 {"g":{"active":true,"top":1,"stage":"mount","advanced":"mount"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+grapple-05 periodic: mount/1|free|0|1 {"g":{"active":true,"top":1,"stage":"mount","advanced":"mount"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+grapple-06 periodic: mount/1|free|0|1 {"g":{"active":true,"top":1,"stage":"mount","advanced":"mount"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+grapple errors: none
+escape-00 start {"g":null,"mode":"free","punch":null,"downs":0,"takedowns":0,"msg":"Running — drag joystick to move red"}
+escape-01 change: standing|clinch|0|0 {"g":null,"mode":"clinch","punch":null,"downs":0,"takedowns":0,"msg":"Running — drag joystick to move red"}
+escape-02 change: half-guard/1|free|0|1 {"g":{"active":true,"top":1,"stage":"half-guard","advanced":"mount"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+escape-03 change: mount/1|free|0|1 {"g":{"active":true,"top":1,"stage":"mount","advanced":"mount"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+escape-04 periodic: mount/1|free|0|1 {"g":{"active":true,"top":1,"stage":"mount","advanced":"mount"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+escape-05 periodic: mount/1|free|0|1 {"g":{"active":true,"top":1,"stage":"mount","advanced":"mount"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+escape-06 periodic: mount/1|free|0|1 {"g":{"active":true,"top":1,"stage":"mount","advanced":"mount"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+escape errors: none
+groundpound-00 start {"g":null,"mode":"free","punch":null,"downs":0,"takedowns":0,"msg":"Running — drag joystick to move red"}
+groundpound-01 change: standing|clinch|0|0 {"g":null,"mode":"clinch","punch":null,"downs":0,"takedowns":0,"msg":"Running — drag joystick to move red"}
+groundpound-02 change: half-guard/1|free|0|1 {"g":{"active":true,"top":1,"stage":"half-guard","advanced":"mount"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+groundpound-03 change: mount/1|free|0|1 {"g":{"active":true,"top":1,"stage":"mount","advanced":"mount"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+groundpound-04 periodic: mount/1|free|0|1 {"g":{"active":true,"top":1,"stage":"mount","advanced":"mount"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+groundpound-05 periodic: mount/1|free|0|1 {"g":{"active":true,"top":1,"stage":"mount","advanced":"mount"},"mode":"free","punch":null,"downs":0,"takedowns":1,"msg":"Running — drag joystick to move red"}
+groundpound-06 change: standing|free|1|1 {"g":null,"mode":"free","punch":null,"downs":1,"takedowns":1,"msg":"Running — drag joystick to move red"}
+groundpound errors: none
+mma ai: page.selectOption: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('#ai')
+    - locator resolved to <select id="ai">…</select>
+  - attempting select option action
+    2 × waiting for element to be visible and enabled
+      - did not find some options
+    - retrying select option action
+    - waiting 20ms
+    2 × waiting for element to be visible and enabled
+      - did not find some options
+    - retrying select option action
+      - waiting 100ms
+    60 × waiting for element to be visible and enabled
+       - did not find some options
+     - retrying select option action
+       - waiting 500ms
+
+mma-00 start {"g":null,"mode":"free","punch":null,"downs":0,"takedowns":0,"msg":"Running — drag joystick to move red"}
+mma-01 periodic: standing|free|0|0 {"g":null,"mode":"free","punch":null,"downs":0,"takedowns":0,"msg":"Running — drag joystick to move red"}
+mma-02 change: standing|free|1|0 {"g":null,"mode":"free","punch":null,"downs":1,"takedowns":0,"msg":"Running — drag joystick to move red"}
+mma-03 periodic: standing|free|1|0 {"g":null,"mode":"free","punch":null,"downs":1,"takedowns":0,"msg":"Running — drag joystick to move red"}
+mma-04 periodic: standing|free|1|0 {"g":null,"mode":"free","punch":null,"downs":1,"takedowns":0,"msg":"Running — drag joystick to move red"}
+mma-05 change: standing|free|2|0 {"g":null,"mode":"free","punch":null,"downs":2,"takedowns":0,"msg":"Running — drag joystick to move red"}
+mma-06 periodic: standing|free|2|0 {"g":null,"mode":"free","punch":null,"downs":2,"takedowns":0,"msg":"Running — drag joystick to move red"}
+mma errors: none
+watch ai: page.selectOption: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('#ai')
+    - locator resolved to <select id="ai">…</select>
+  - attempting select option action
+    2 × waiting for element to be visible and enabled
+      - did not find some options
+    - retrying select option action
+    - waiting 20ms
+    2 × waiting for element to be visible and enabled
+      - did not find some options
+    - retrying select option action
+      - waiting 100ms
+    60 × waiting for element to be visible and enabled
+       - did not find some options
+     - retrying select option action
+       - waiting 500ms
+
+watch-00 start {"g":null,"mode":"free","punch":"cross","downs":0,"takedowns":0,"msg":"Running — drag joystick to move red"}
+watch-01 periodic: standing|free|0|0 {"g":null,"mode":"free","punch":"leadHook","downs":0,"takedowns":0,"msg":"Running — drag joystick to move red"}
+watch-02 change: standing|clinch|0|0 {"g":null,"mode":"clinch","punch":"leadKick","downs":0,"takedowns":0,"msg":"Running — drag joystick to move red"}
+watch-03 change: standing|free|1|0 {"g":null,"mode":"free","punch":null,"downs":1,"takedowns":0,"msg":"Running — drag joystick to move red"}
+watch-04 periodic: standing|free|1|0 {"g":null,"mode":"free","punch":null,"downs":1,"takedowns":0,"msg":"Running — drag joystick to move red"}
+watch-05 periodic: standing|free|1|0 {"g":null,"mode":"free","punch":"leadKick","downs":1,"takedowns":0,"msg":"Running — drag joystick to move red"}
+watch-06 change: standing|clinch|1|0 {"g":null,"mode":"clinch","punch":"rearHook","downs":1,"takedowns":0,"msg":"Running — drag joystick to move red"}
+watch errors: none

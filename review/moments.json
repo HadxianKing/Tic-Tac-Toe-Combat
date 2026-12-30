@@ -1,0 +1,2015 @@
+[
+ {
+  "scenario": "strikes",
+  "id": "strikes-00",
+  "label": "guard",
+  "state": {
+   "g": null,
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 0,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "strikes-00-arcade.jpg",
+   "referee": "strikes-00-referee.jpg",
+   "cinematic": "strikes-00-cinematic.jpg",
+   "fixed": "strikes-00-fixed.jpg",
+   "orbit": "strikes-00-orbit.jpg",
+   "firstperson": "strikes-00-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "strikes",
+  "id": "strikes-01",
+  "label": "jab",
+  "state": {
+   "g": null,
+   "mode": "free",
+   "punch": "jab",
+   "downs": 0,
+   "takedowns": 0,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "strikes-01-arcade.jpg",
+   "referee": "strikes-01-referee.jpg",
+   "cinematic": "strikes-01-cinematic.jpg",
+   "fixed": "strikes-01-fixed.jpg",
+   "orbit": "strikes-01-orbit.jpg",
+   "firstperson": "strikes-01-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "strikes",
+  "id": "strikes-02",
+  "label": "cross",
+  "state": {
+   "g": null,
+   "mode": "free",
+   "punch": "cross",
+   "downs": 0,
+   "takedowns": 0,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "strikes-02-arcade.jpg",
+   "referee": "strikes-02-referee.jpg",
+   "cinematic": "strikes-02-cinematic.jpg",
+   "fixed": "strikes-02-fixed.jpg",
+   "orbit": "strikes-02-orbit.jpg",
+   "firstperson": "strikes-02-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "strikes",
+  "id": "strikes-03",
+  "label": "leadHook",
+  "state": {
+   "g": null,
+   "mode": "free",
+   "punch": "leadHook",
+   "downs": 0,
+   "takedowns": 0,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "strikes-03-arcade.jpg",
+   "referee": "strikes-03-referee.jpg",
+   "cinematic": "strikes-03-cinematic.jpg",
+   "fixed": "strikes-03-fixed.jpg",
+   "orbit": "strikes-03-orbit.jpg",
+   "firstperson": "strikes-03-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "strikes",
+  "id": "strikes-04",
+  "label": "rearHook",
+  "state": {
+   "g": null,
+   "mode": "free",
+   "punch": "rearHook",
+   "downs": 0,
+   "takedowns": 0,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "strikes-04-arcade.jpg",
+   "referee": "strikes-04-referee.jpg",
+   "cinematic": "strikes-04-cinematic.jpg",
+   "fixed": "strikes-04-fixed.jpg",
+   "orbit": "strikes-04-orbit.jpg",
+   "firstperson": "strikes-04-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "strikes",
+  "id": "strikes-05",
+  "label": "leadKick",
+  "state": {
+   "g": null,
+   "mode": "free",
+   "punch": "leadKick",
+   "downs": 0,
+   "takedowns": 0,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "strikes-05-arcade.jpg",
+   "referee": "strikes-05-referee.jpg",
+   "cinematic": "strikes-05-cinematic.jpg",
+   "fixed": "strikes-05-fixed.jpg",
+   "orbit": "strikes-05-orbit.jpg",
+   "firstperson": "strikes-05-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "strikes",
+  "id": "strikes-06",
+  "label": "rearKick",
+  "state": {
+   "g": null,
+   "mode": "free",
+   "punch": "rearKick",
+   "downs": 0,
+   "takedowns": 0,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "strikes-06-arcade.jpg",
+   "referee": "strikes-06-referee.jpg",
+   "cinematic": "strikes-06-cinematic.jpg",
+   "fixed": "strikes-06-fixed.jpg",
+   "orbit": "strikes-06-orbit.jpg",
+   "firstperson": "strikes-06-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "strikes",
+  "id": "strikes-07",
+  "label": "clinch",
+  "state": {
+   "g": null,
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 0,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "strikes-07-arcade.jpg",
+   "referee": "strikes-07-referee.jpg",
+   "cinematic": "strikes-07-cinematic.jpg",
+   "fixed": "strikes-07-fixed.jpg",
+   "orbit": "strikes-07-orbit.jpg",
+   "firstperson": "strikes-07-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions",
+  "id": "positions-00",
+  "label": "half guard, left leg trapped",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 0,
+    "stage": "half-guard",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions-00-arcade.jpg",
+   "referee": "positions-00-referee.jpg",
+   "cinematic": "positions-00-cinematic.jpg",
+   "fixed": "positions-00-fixed.jpg",
+   "orbit": "positions-00-orbit.jpg",
+   "firstperson": "positions-00-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions",
+  "id": "positions-01",
+  "label": "half guard, left leg trapped · lead ground strike",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 0,
+    "stage": "half-guard",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": "leadHook",
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions-01-arcade.jpg",
+   "referee": "positions-01-referee.jpg",
+   "cinematic": "positions-01-cinematic.jpg",
+   "fixed": "positions-01-fixed.jpg",
+   "orbit": "positions-01-orbit.jpg",
+   "firstperson": "positions-01-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions",
+  "id": "positions-02",
+  "label": "half guard, right leg trapped",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 0,
+    "stage": "half-guard",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": "leadHook",
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions-02-arcade.jpg",
+   "referee": "positions-02-referee.jpg",
+   "cinematic": "positions-02-cinematic.jpg",
+   "fixed": "positions-02-fixed.jpg",
+   "orbit": "positions-02-orbit.jpg",
+   "firstperson": "positions-02-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions",
+  "id": "positions-03",
+  "label": "half guard, right leg trapped · lead ground strike",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 0,
+    "stage": "half-guard",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": "leadHook",
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions-03-arcade.jpg",
+   "referee": "positions-03-referee.jpg",
+   "cinematic": "positions-03-cinematic.jpg",
+   "fixed": "positions-03-fixed.jpg",
+   "orbit": "positions-03-orbit.jpg",
+   "firstperson": "positions-03-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions",
+  "id": "positions-04",
+  "label": "turtle",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 0,
+    "stage": "turtle",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions-04-arcade.jpg",
+   "referee": "positions-04-referee.jpg",
+   "cinematic": "positions-04-cinematic.jpg",
+   "fixed": "positions-04-fixed.jpg",
+   "orbit": "positions-04-orbit.jpg",
+   "firstperson": "positions-04-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions",
+  "id": "positions-05",
+  "label": "one knee",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 0,
+    "stage": "one-knee",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions-05-arcade.jpg",
+   "referee": "positions-05-referee.jpg",
+   "cinematic": "positions-05-cinematic.jpg",
+   "fixed": "positions-05-fixed.jpg",
+   "orbit": "positions-05-orbit.jpg",
+   "firstperson": "positions-05-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions",
+  "id": "positions-06",
+  "label": "rear body lock",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 0,
+    "stage": "rear-body-lock",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions-06-arcade.jpg",
+   "referee": "positions-06-referee.jpg",
+   "cinematic": "positions-06-cinematic.jpg",
+   "fixed": "positions-06-fixed.jpg",
+   "orbit": "positions-06-orbit.jpg",
+   "firstperson": "positions-06-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions",
+  "id": "positions-07",
+  "label": "mount",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 0,
+    "stage": "mount",
+    "advanced": "mount"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions-07-arcade.jpg",
+   "referee": "positions-07-referee.jpg",
+   "cinematic": "positions-07-cinematic.jpg",
+   "fixed": "positions-07-fixed.jpg",
+   "orbit": "positions-07-orbit.jpg",
+   "firstperson": "positions-07-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions",
+  "id": "positions-08",
+  "label": "mount · lead elbow",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 0,
+    "stage": "mount",
+    "advanced": "mount"
+   },
+   "mode": "free",
+   "punch": "leadElbow",
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions-08-arcade.jpg",
+   "referee": "positions-08-referee.jpg",
+   "cinematic": "positions-08-cinematic.jpg",
+   "fixed": "positions-08-fixed.jpg",
+   "orbit": "positions-08-orbit.jpg",
+   "firstperson": "positions-08-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions",
+  "id": "positions-09",
+  "label": "mount · lead punch",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 0,
+    "stage": "mount",
+    "advanced": "mount"
+   },
+   "mode": "free",
+   "punch": "leadElbow",
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions-09-arcade.jpg",
+   "referee": "positions-09-referee.jpg",
+   "cinematic": "positions-09-cinematic.jpg",
+   "fixed": "positions-09-fixed.jpg",
+   "orbit": "positions-09-orbit.jpg",
+   "firstperson": "positions-09-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions",
+  "id": "positions-10",
+  "label": "knee on belly, left knee",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 0,
+    "stage": "knee-on-belly",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": "leadElbow",
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions-10-arcade.jpg",
+   "referee": "positions-10-referee.jpg",
+   "cinematic": "positions-10-cinematic.jpg",
+   "fixed": "positions-10-fixed.jpg",
+   "orbit": "positions-10-orbit.jpg",
+   "firstperson": "positions-10-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions",
+  "id": "positions-11",
+  "label": "knee on belly, left knee · lead ground strike",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 0,
+    "stage": "knee-on-belly",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": "leadElbow",
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions-11-arcade.jpg",
+   "referee": "positions-11-referee.jpg",
+   "cinematic": "positions-11-cinematic.jpg",
+   "fixed": "positions-11-fixed.jpg",
+   "orbit": "positions-11-orbit.jpg",
+   "firstperson": "positions-11-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions",
+  "id": "positions-12",
+  "label": "knee on belly, right knee",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 0,
+    "stage": "knee-on-belly",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": "leadHook",
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions-12-arcade.jpg",
+   "referee": "positions-12-referee.jpg",
+   "cinematic": "positions-12-cinematic.jpg",
+   "fixed": "positions-12-fixed.jpg",
+   "orbit": "positions-12-orbit.jpg",
+   "firstperson": "positions-12-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions",
+  "id": "positions-13",
+  "label": "knee on belly, right knee · lead ground strike",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 0,
+    "stage": "knee-on-belly",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": "leadHook",
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions-13-arcade.jpg",
+   "referee": "positions-13-referee.jpg",
+   "cinematic": "positions-13-cinematic.jpg",
+   "fixed": "positions-13-fixed.jpg",
+   "orbit": "positions-13-orbit.jpg",
+   "firstperson": "positions-13-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions",
+  "id": "positions-14",
+  "label": "back control",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 0,
+    "stage": "back-control",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": "leadHook",
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions-14-arcade.jpg",
+   "referee": "positions-14-referee.jpg",
+   "cinematic": "positions-14-cinematic.jpg",
+   "fixed": "positions-14-fixed.jpg",
+   "orbit": "positions-14-orbit.jpg",
+   "firstperson": "positions-14-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions",
+  "id": "positions-15",
+  "label": "you under · half guard, left leg trapped",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 1,
+    "stage": "half-guard",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": "leadHook",
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions-15-arcade.jpg",
+   "referee": "positions-15-referee.jpg",
+   "cinematic": "positions-15-cinematic.jpg",
+   "fixed": "positions-15-fixed.jpg",
+   "orbit": "positions-15-orbit.jpg",
+   "firstperson": "positions-15-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions",
+  "id": "positions-16",
+  "label": "you under · half guard, right leg trapped",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 1,
+    "stage": "half-guard",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions-16-arcade.jpg",
+   "referee": "positions-16-referee.jpg",
+   "cinematic": "positions-16-cinematic.jpg",
+   "fixed": "positions-16-fixed.jpg",
+   "orbit": "positions-16-orbit.jpg",
+   "firstperson": "positions-16-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions",
+  "id": "positions-17",
+  "label": "you under · mount",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 1,
+    "stage": "mount",
+    "advanced": "mount"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions-17-arcade.jpg",
+   "referee": "positions-17-referee.jpg",
+   "cinematic": "positions-17-cinematic.jpg",
+   "fixed": "positions-17-fixed.jpg",
+   "orbit": "positions-17-orbit.jpg",
+   "firstperson": "positions-17-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions",
+  "id": "positions-18",
+  "label": "you under · knee on belly, left knee",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 1,
+    "stage": "knee-on-belly",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions-18-arcade.jpg",
+   "referee": "positions-18-referee.jpg",
+   "cinematic": "positions-18-cinematic.jpg",
+   "fixed": "positions-18-fixed.jpg",
+   "orbit": "positions-18-orbit.jpg",
+   "firstperson": "positions-18-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions",
+  "id": "positions-19",
+  "label": "you under · knee on belly, right knee",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 1,
+    "stage": "knee-on-belly",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions-19-arcade.jpg",
+   "referee": "positions-19-referee.jpg",
+   "cinematic": "positions-19-cinematic.jpg",
+   "fixed": "positions-19-fixed.jpg",
+   "orbit": "positions-19-orbit.jpg",
+   "firstperson": "positions-19-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions1v2",
+  "id": "positions1v2-00",
+  "label": "half guard, left leg trapped",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 0,
+    "stage": "half-guard",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions1v2-00-arcade.jpg",
+   "referee": "positions1v2-00-referee.jpg",
+   "cinematic": "positions1v2-00-cinematic.jpg",
+   "fixed": "positions1v2-00-fixed.jpg",
+   "orbit": "positions1v2-00-orbit.jpg",
+   "firstperson": "positions1v2-00-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions1v2",
+  "id": "positions1v2-01",
+  "label": "half guard, left leg trapped · lead ground strike",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 0,
+    "stage": "half-guard",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": "leadHook",
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions1v2-01-arcade.jpg",
+   "referee": "positions1v2-01-referee.jpg",
+   "cinematic": "positions1v2-01-cinematic.jpg",
+   "fixed": "positions1v2-01-fixed.jpg",
+   "orbit": "positions1v2-01-orbit.jpg",
+   "firstperson": "positions1v2-01-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions1v2",
+  "id": "positions1v2-02",
+  "label": "half guard, right leg trapped",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 0,
+    "stage": "half-guard",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": "leadHook",
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions1v2-02-arcade.jpg",
+   "referee": "positions1v2-02-referee.jpg",
+   "cinematic": "positions1v2-02-cinematic.jpg",
+   "fixed": "positions1v2-02-fixed.jpg",
+   "orbit": "positions1v2-02-orbit.jpg",
+   "firstperson": "positions1v2-02-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions1v2",
+  "id": "positions1v2-03",
+  "label": "half guard, right leg trapped · lead ground strike",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 0,
+    "stage": "half-guard",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": "leadHook",
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions1v2-03-arcade.jpg",
+   "referee": "positions1v2-03-referee.jpg",
+   "cinematic": "positions1v2-03-cinematic.jpg",
+   "fixed": "positions1v2-03-fixed.jpg",
+   "orbit": "positions1v2-03-orbit.jpg",
+   "firstperson": "positions1v2-03-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions1v2",
+  "id": "positions1v2-04",
+  "label": "turtle",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 0,
+    "stage": "turtle",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions1v2-04-arcade.jpg",
+   "referee": "positions1v2-04-referee.jpg",
+   "cinematic": "positions1v2-04-cinematic.jpg",
+   "fixed": "positions1v2-04-fixed.jpg",
+   "orbit": "positions1v2-04-orbit.jpg",
+   "firstperson": "positions1v2-04-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions1v2",
+  "id": "positions1v2-05",
+  "label": "one knee",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 0,
+    "stage": "one-knee",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions1v2-05-arcade.jpg",
+   "referee": "positions1v2-05-referee.jpg",
+   "cinematic": "positions1v2-05-cinematic.jpg",
+   "fixed": "positions1v2-05-fixed.jpg",
+   "orbit": "positions1v2-05-orbit.jpg",
+   "firstperson": "positions1v2-05-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions1v2",
+  "id": "positions1v2-06",
+  "label": "rear body lock",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 0,
+    "stage": "rear-body-lock",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions1v2-06-arcade.jpg",
+   "referee": "positions1v2-06-referee.jpg",
+   "cinematic": "positions1v2-06-cinematic.jpg",
+   "fixed": "positions1v2-06-fixed.jpg",
+   "orbit": "positions1v2-06-orbit.jpg",
+   "firstperson": "positions1v2-06-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions1v2",
+  "id": "positions1v2-07",
+  "label": "mount",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 0,
+    "stage": "mount",
+    "advanced": "mount"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions1v2-07-arcade.jpg",
+   "referee": "positions1v2-07-referee.jpg",
+   "cinematic": "positions1v2-07-cinematic.jpg",
+   "fixed": "positions1v2-07-fixed.jpg",
+   "orbit": "positions1v2-07-orbit.jpg",
+   "firstperson": "positions1v2-07-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions1v2",
+  "id": "positions1v2-08",
+  "label": "mount · lead elbow",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 0,
+    "stage": "mount",
+    "advanced": "mount"
+   },
+   "mode": "free",
+   "punch": "leadElbow",
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions1v2-08-arcade.jpg",
+   "referee": "positions1v2-08-referee.jpg",
+   "cinematic": "positions1v2-08-cinematic.jpg",
+   "fixed": "positions1v2-08-fixed.jpg",
+   "orbit": "positions1v2-08-orbit.jpg",
+   "firstperson": "positions1v2-08-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions1v2",
+  "id": "positions1v2-09",
+  "label": "mount · lead punch",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 0,
+    "stage": "mount",
+    "advanced": "mount"
+   },
+   "mode": "free",
+   "punch": "leadElbow",
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions1v2-09-arcade.jpg",
+   "referee": "positions1v2-09-referee.jpg",
+   "cinematic": "positions1v2-09-cinematic.jpg",
+   "fixed": "positions1v2-09-fixed.jpg",
+   "orbit": "positions1v2-09-orbit.jpg",
+   "firstperson": "positions1v2-09-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions1v2",
+  "id": "positions1v2-10",
+  "label": "knee on belly, left knee",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 0,
+    "stage": "knee-on-belly",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": "leadElbow",
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions1v2-10-arcade.jpg",
+   "referee": "positions1v2-10-referee.jpg",
+   "cinematic": "positions1v2-10-cinematic.jpg",
+   "fixed": "positions1v2-10-fixed.jpg",
+   "orbit": "positions1v2-10-orbit.jpg",
+   "firstperson": "positions1v2-10-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions1v2",
+  "id": "positions1v2-11",
+  "label": "knee on belly, left knee · lead ground strike",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 0,
+    "stage": "knee-on-belly",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": "leadElbow",
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions1v2-11-arcade.jpg",
+   "referee": "positions1v2-11-referee.jpg",
+   "cinematic": "positions1v2-11-cinematic.jpg",
+   "fixed": "positions1v2-11-fixed.jpg",
+   "orbit": "positions1v2-11-orbit.jpg",
+   "firstperson": "positions1v2-11-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions1v2",
+  "id": "positions1v2-12",
+  "label": "knee on belly, right knee",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 0,
+    "stage": "knee-on-belly",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": "leadHook",
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions1v2-12-arcade.jpg",
+   "referee": "positions1v2-12-referee.jpg",
+   "cinematic": "positions1v2-12-cinematic.jpg",
+   "fixed": "positions1v2-12-fixed.jpg",
+   "orbit": "positions1v2-12-orbit.jpg",
+   "firstperson": "positions1v2-12-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions1v2",
+  "id": "positions1v2-13",
+  "label": "knee on belly, right knee · lead ground strike",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 0,
+    "stage": "knee-on-belly",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": "leadHook",
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions1v2-13-arcade.jpg",
+   "referee": "positions1v2-13-referee.jpg",
+   "cinematic": "positions1v2-13-cinematic.jpg",
+   "fixed": "positions1v2-13-fixed.jpg",
+   "orbit": "positions1v2-13-orbit.jpg",
+   "firstperson": "positions1v2-13-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions1v2",
+  "id": "positions1v2-14",
+  "label": "back control",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 0,
+    "stage": "back-control",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": "leadHook",
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions1v2-14-arcade.jpg",
+   "referee": "positions1v2-14-referee.jpg",
+   "cinematic": "positions1v2-14-cinematic.jpg",
+   "fixed": "positions1v2-14-fixed.jpg",
+   "orbit": "positions1v2-14-orbit.jpg",
+   "firstperson": "positions1v2-14-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions1v2",
+  "id": "positions1v2-15",
+  "label": "you under · half guard, left leg trapped",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 1,
+    "stage": "half-guard",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": "leadHook",
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions1v2-15-arcade.jpg",
+   "referee": "positions1v2-15-referee.jpg",
+   "cinematic": "positions1v2-15-cinematic.jpg",
+   "fixed": "positions1v2-15-fixed.jpg",
+   "orbit": "positions1v2-15-orbit.jpg",
+   "firstperson": "positions1v2-15-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions1v2",
+  "id": "positions1v2-16",
+  "label": "you under · half guard, right leg trapped",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 1,
+    "stage": "half-guard",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions1v2-16-arcade.jpg",
+   "referee": "positions1v2-16-referee.jpg",
+   "cinematic": "positions1v2-16-cinematic.jpg",
+   "fixed": "positions1v2-16-fixed.jpg",
+   "orbit": "positions1v2-16-orbit.jpg",
+   "firstperson": "positions1v2-16-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions1v2",
+  "id": "positions1v2-17",
+  "label": "you under · mount",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 1,
+    "stage": "mount",
+    "advanced": "mount"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions1v2-17-arcade.jpg",
+   "referee": "positions1v2-17-referee.jpg",
+   "cinematic": "positions1v2-17-cinematic.jpg",
+   "fixed": "positions1v2-17-fixed.jpg",
+   "orbit": "positions1v2-17-orbit.jpg",
+   "firstperson": "positions1v2-17-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions1v2",
+  "id": "positions1v2-18",
+  "label": "you under · knee on belly, left knee",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 1,
+    "stage": "knee-on-belly",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions1v2-18-arcade.jpg",
+   "referee": "positions1v2-18-referee.jpg",
+   "cinematic": "positions1v2-18-cinematic.jpg",
+   "fixed": "positions1v2-18-fixed.jpg",
+   "orbit": "positions1v2-18-orbit.jpg",
+   "firstperson": "positions1v2-18-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "positions1v2",
+  "id": "positions1v2-19",
+  "label": "you under · knee on belly, right knee",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 1,
+    "stage": "knee-on-belly",
+    "advanced": "knee-on-belly"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "positions1v2-19-arcade.jpg",
+   "referee": "positions1v2-19-referee.jpg",
+   "cinematic": "positions1v2-19-cinematic.jpg",
+   "fixed": "positions1v2-19-fixed.jpg",
+   "orbit": "positions1v2-19-orbit.jpg",
+   "firstperson": "positions1v2-19-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "grapple",
+  "id": "grapple-00",
+  "label": "start",
+  "state": {
+   "g": null,
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 0,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "grapple-00-arcade.jpg",
+   "referee": "grapple-00-referee.jpg",
+   "cinematic": "grapple-00-cinematic.jpg",
+   "fixed": "grapple-00-fixed.jpg",
+   "orbit": "grapple-00-orbit.jpg",
+   "firstperson": "grapple-00-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "grapple",
+  "id": "grapple-01",
+  "label": "change: standing|clinch|0|0",
+  "state": {
+   "g": null,
+   "mode": "clinch",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 0,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "grapple-01-arcade.jpg",
+   "referee": "grapple-01-referee.jpg",
+   "cinematic": "grapple-01-cinematic.jpg",
+   "fixed": "grapple-01-fixed.jpg",
+   "orbit": "grapple-01-orbit.jpg",
+   "firstperson": "grapple-01-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "grapple",
+  "id": "grapple-02",
+  "label": "change: half-guard/1|free|0|1",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 1,
+    "stage": "half-guard",
+    "advanced": "mount"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "grapple-02-arcade.jpg",
+   "referee": "grapple-02-referee.jpg",
+   "cinematic": "grapple-02-cinematic.jpg",
+   "fixed": "grapple-02-fixed.jpg",
+   "orbit": "grapple-02-orbit.jpg",
+   "firstperson": "grapple-02-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "grapple",
+  "id": "grapple-03",
+  "label": "change: mount/1|free|0|1",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 1,
+    "stage": "mount",
+    "advanced": "mount"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "grapple-03-arcade.jpg",
+   "referee": "grapple-03-referee.jpg",
+   "cinematic": "grapple-03-cinematic.jpg",
+   "fixed": "grapple-03-fixed.jpg",
+   "orbit": "grapple-03-orbit.jpg",
+   "firstperson": "grapple-03-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "grapple",
+  "id": "grapple-04",
+  "label": "periodic: mount/1|free|0|1",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 1,
+    "stage": "mount",
+    "advanced": "mount"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "grapple-04-arcade.jpg",
+   "referee": "grapple-04-referee.jpg",
+   "cinematic": "grapple-04-cinematic.jpg",
+   "fixed": "grapple-04-fixed.jpg",
+   "orbit": "grapple-04-orbit.jpg",
+   "firstperson": "grapple-04-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "grapple",
+  "id": "grapple-05",
+  "label": "periodic: mount/1|free|0|1",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 1,
+    "stage": "mount",
+    "advanced": "mount"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "grapple-05-arcade.jpg",
+   "referee": "grapple-05-referee.jpg",
+   "cinematic": "grapple-05-cinematic.jpg",
+   "fixed": "grapple-05-fixed.jpg",
+   "orbit": "grapple-05-orbit.jpg",
+   "firstperson": "grapple-05-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "grapple",
+  "id": "grapple-06",
+  "label": "periodic: mount/1|free|0|1",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 1,
+    "stage": "mount",
+    "advanced": "mount"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "grapple-06-arcade.jpg",
+   "referee": "grapple-06-referee.jpg",
+   "cinematic": "grapple-06-cinematic.jpg",
+   "fixed": "grapple-06-fixed.jpg",
+   "orbit": "grapple-06-orbit.jpg",
+   "firstperson": "grapple-06-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "escape",
+  "id": "escape-00",
+  "label": "start",
+  "state": {
+   "g": null,
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 0,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "escape-00-arcade.jpg",
+   "referee": "escape-00-referee.jpg",
+   "cinematic": "escape-00-cinematic.jpg",
+   "fixed": "escape-00-fixed.jpg",
+   "orbit": "escape-00-orbit.jpg",
+   "firstperson": "escape-00-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "escape",
+  "id": "escape-01",
+  "label": "change: standing|clinch|0|0",
+  "state": {
+   "g": null,
+   "mode": "clinch",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 0,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "escape-01-arcade.jpg",
+   "referee": "escape-01-referee.jpg",
+   "cinematic": "escape-01-cinematic.jpg",
+   "fixed": "escape-01-fixed.jpg",
+   "orbit": "escape-01-orbit.jpg",
+   "firstperson": "escape-01-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "escape",
+  "id": "escape-02",
+  "label": "change: half-guard/1|free|0|1",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 1,
+    "stage": "half-guard",
+    "advanced": "mount"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "escape-02-arcade.jpg",
+   "referee": "escape-02-referee.jpg",
+   "cinematic": "escape-02-cinematic.jpg",
+   "fixed": "escape-02-fixed.jpg",
+   "orbit": "escape-02-orbit.jpg",
+   "firstperson": "escape-02-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "escape",
+  "id": "escape-03",
+  "label": "change: mount/1|free|0|1",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 1,
+    "stage": "mount",
+    "advanced": "mount"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "escape-03-arcade.jpg",
+   "referee": "escape-03-referee.jpg",
+   "cinematic": "escape-03-cinematic.jpg",
+   "fixed": "escape-03-fixed.jpg",
+   "orbit": "escape-03-orbit.jpg",
+   "firstperson": "escape-03-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "escape",
+  "id": "escape-04",
+  "label": "periodic: mount/1|free|0|1",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 1,
+    "stage": "mount",
+    "advanced": "mount"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "escape-04-arcade.jpg",
+   "referee": "escape-04-referee.jpg",
+   "cinematic": "escape-04-cinematic.jpg",
+   "fixed": "escape-04-fixed.jpg",
+   "orbit": "escape-04-orbit.jpg",
+   "firstperson": "escape-04-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "escape",
+  "id": "escape-05",
+  "label": "periodic: mount/1|free|0|1",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 1,
+    "stage": "mount",
+    "advanced": "mount"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "escape-05-arcade.jpg",
+   "referee": "escape-05-referee.jpg",
+   "cinematic": "escape-05-cinematic.jpg",
+   "fixed": "escape-05-fixed.jpg",
+   "orbit": "escape-05-orbit.jpg",
+   "firstperson": "escape-05-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "escape",
+  "id": "escape-06",
+  "label": "periodic: mount/1|free|0|1",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 1,
+    "stage": "mount",
+    "advanced": "mount"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "escape-06-arcade.jpg",
+   "referee": "escape-06-referee.jpg",
+   "cinematic": "escape-06-cinematic.jpg",
+   "fixed": "escape-06-fixed.jpg",
+   "orbit": "escape-06-orbit.jpg",
+   "firstperson": "escape-06-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "groundpound",
+  "id": "groundpound-00",
+  "label": "start",
+  "state": {
+   "g": null,
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 0,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "groundpound-00-arcade.jpg",
+   "referee": "groundpound-00-referee.jpg",
+   "cinematic": "groundpound-00-cinematic.jpg",
+   "fixed": "groundpound-00-fixed.jpg",
+   "orbit": "groundpound-00-orbit.jpg",
+   "firstperson": "groundpound-00-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "groundpound",
+  "id": "groundpound-01",
+  "label": "change: standing|clinch|0|0",
+  "state": {
+   "g": null,
+   "mode": "clinch",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 0,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "groundpound-01-arcade.jpg",
+   "referee": "groundpound-01-referee.jpg",
+   "cinematic": "groundpound-01-cinematic.jpg",
+   "fixed": "groundpound-01-fixed.jpg",
+   "orbit": "groundpound-01-orbit.jpg",
+   "firstperson": "groundpound-01-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "groundpound",
+  "id": "groundpound-02",
+  "label": "change: half-guard/1|free|0|1",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 1,
+    "stage": "half-guard",
+    "advanced": "mount"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "groundpound-02-arcade.jpg",
+   "referee": "groundpound-02-referee.jpg",
+   "cinematic": "groundpound-02-cinematic.jpg",
+   "fixed": "groundpound-02-fixed.jpg",
+   "orbit": "groundpound-02-orbit.jpg",
+   "firstperson": "groundpound-02-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "groundpound",
+  "id": "groundpound-03",
+  "label": "change: mount/1|free|0|1",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 1,
+    "stage": "mount",
+    "advanced": "mount"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "groundpound-03-arcade.jpg",
+   "referee": "groundpound-03-referee.jpg",
+   "cinematic": "groundpound-03-cinematic.jpg",
+   "fixed": "groundpound-03-fixed.jpg",
+   "orbit": "groundpound-03-orbit.jpg",
+   "firstperson": "groundpound-03-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "groundpound",
+  "id": "groundpound-04",
+  "label": "periodic: mount/1|free|0|1",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 1,
+    "stage": "mount",
+    "advanced": "mount"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "groundpound-04-arcade.jpg",
+   "referee": "groundpound-04-referee.jpg",
+   "cinematic": "groundpound-04-cinematic.jpg",
+   "fixed": "groundpound-04-fixed.jpg",
+   "orbit": "groundpound-04-orbit.jpg",
+   "firstperson": "groundpound-04-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "groundpound",
+  "id": "groundpound-05",
+  "label": "periodic: mount/1|free|0|1",
+  "state": {
+   "g": {
+    "active": true,
+    "top": 1,
+    "stage": "mount",
+    "advanced": "mount"
+   },
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "groundpound-05-arcade.jpg",
+   "referee": "groundpound-05-referee.jpg",
+   "cinematic": "groundpound-05-cinematic.jpg",
+   "fixed": "groundpound-05-fixed.jpg",
+   "orbit": "groundpound-05-orbit.jpg",
+   "firstperson": "groundpound-05-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "groundpound",
+  "id": "groundpound-06",
+  "label": "change: standing|free|1|1",
+  "state": {
+   "g": null,
+   "mode": "free",
+   "punch": null,
+   "downs": 1,
+   "takedowns": 1,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "groundpound-06-arcade.jpg",
+   "referee": "groundpound-06-referee.jpg",
+   "cinematic": "groundpound-06-cinematic.jpg",
+   "fixed": "groundpound-06-fixed.jpg",
+   "orbit": "groundpound-06-orbit.jpg",
+   "firstperson": "groundpound-06-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "mma",
+  "id": "mma-00",
+  "label": "start",
+  "state": {
+   "g": null,
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 0,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "mma-00-arcade.jpg",
+   "referee": "mma-00-referee.jpg",
+   "cinematic": "mma-00-cinematic.jpg",
+   "fixed": "mma-00-fixed.jpg",
+   "orbit": "mma-00-orbit.jpg",
+   "firstperson": "mma-00-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "mma",
+  "id": "mma-01",
+  "label": "periodic: standing|free|0|0",
+  "state": {
+   "g": null,
+   "mode": "free",
+   "punch": null,
+   "downs": 0,
+   "takedowns": 0,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "mma-01-arcade.jpg",
+   "referee": "mma-01-referee.jpg",
+   "cinematic": "mma-01-cinematic.jpg",
+   "fixed": "mma-01-fixed.jpg",
+   "orbit": "mma-01-orbit.jpg",
+   "firstperson": "mma-01-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "mma",
+  "id": "mma-02",
+  "label": "change: standing|free|1|0",
+  "state": {
+   "g": null,
+   "mode": "free",
+   "punch": null,
+   "downs": 1,
+   "takedowns": 0,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "mma-02-arcade.jpg",
+   "referee": "mma-02-referee.jpg",
+   "cinematic": "mma-02-cinematic.jpg",
+   "fixed": "mma-02-fixed.jpg",
+   "orbit": "mma-02-orbit.jpg",
+   "firstperson": "mma-02-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "mma",
+  "id": "mma-03",
+  "label": "periodic: standing|free|1|0",
+  "state": {
+   "g": null,
+   "mode": "free",
+   "punch": null,
+   "downs": 1,
+   "takedowns": 0,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "mma-03-arcade.jpg",
+   "referee": "mma-03-referee.jpg",
+   "cinematic": "mma-03-cinematic.jpg",
+   "fixed": "mma-03-fixed.jpg",
+   "orbit": "mma-03-orbit.jpg",
+   "firstperson": "mma-03-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "mma",
+  "id": "mma-04",
+  "label": "periodic: standing|free|1|0",
+  "state": {
+   "g": null,
+   "mode": "free",
+   "punch": null,
+   "downs": 1,
+   "takedowns": 0,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "mma-04-arcade.jpg",
+   "referee": "mma-04-referee.jpg",
+   "cinematic": "mma-04-cinematic.jpg",
+   "fixed": "mma-04-fixed.jpg",
+   "orbit": "mma-04-orbit.jpg",
+   "firstperson": "mma-04-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "mma",
+  "id": "mma-05",
+  "label": "change: standing|free|2|0",
+  "state": {
+   "g": null,
+   "mode": "free",
+   "punch": null,
+   "downs": 2,
+   "takedowns": 0,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "mma-05-arcade.jpg",
+   "referee": "mma-05-referee.jpg",
+   "cinematic": "mma-05-cinematic.jpg",
+   "fixed": "mma-05-fixed.jpg",
+   "orbit": "mma-05-orbit.jpg",
+   "firstperson": "mma-05-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "mma",
+  "id": "mma-06",
+  "label": "periodic: standing|free|2|0",
+  "state": {
+   "g": null,
+   "mode": "free",
+   "punch": null,
+   "downs": 2,
+   "takedowns": 0,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "mma-06-arcade.jpg",
+   "referee": "mma-06-referee.jpg",
+   "cinematic": "mma-06-cinematic.jpg",
+   "fixed": "mma-06-fixed.jpg",
+   "orbit": "mma-06-orbit.jpg",
+   "firstperson": "mma-06-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "watch",
+  "id": "watch-00",
+  "label": "start",
+  "state": {
+   "g": null,
+   "mode": "free",
+   "punch": "cross",
+   "downs": 0,
+   "takedowns": 0,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "watch-00-arcade.jpg",
+   "referee": "watch-00-referee.jpg",
+   "cinematic": "watch-00-cinematic.jpg",
+   "fixed": "watch-00-fixed.jpg",
+   "orbit": "watch-00-orbit.jpg",
+   "firstperson": "watch-00-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "watch",
+  "id": "watch-01",
+  "label": "periodic: standing|free|0|0",
+  "state": {
+   "g": null,
+   "mode": "free",
+   "punch": "leadHook",
+   "downs": 0,
+   "takedowns": 0,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "watch-01-arcade.jpg",
+   "referee": "watch-01-referee.jpg",
+   "cinematic": "watch-01-cinematic.jpg",
+   "fixed": "watch-01-fixed.jpg",
+   "orbit": "watch-01-orbit.jpg",
+   "firstperson": "watch-01-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "watch",
+  "id": "watch-02",
+  "label": "change: standing|clinch|0|0",
+  "state": {
+   "g": null,
+   "mode": "clinch",
+   "punch": "leadKick",
+   "downs": 0,
+   "takedowns": 0,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "watch-02-arcade.jpg",
+   "referee": "watch-02-referee.jpg",
+   "cinematic": "watch-02-cinematic.jpg",
+   "fixed": "watch-02-fixed.jpg",
+   "orbit": "watch-02-orbit.jpg",
+   "firstperson": "watch-02-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "watch",
+  "id": "watch-03",
+  "label": "change: standing|free|1|0",
+  "state": {
+   "g": null,
+   "mode": "free",
+   "punch": null,
+   "downs": 1,
+   "takedowns": 0,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "watch-03-arcade.jpg",
+   "referee": "watch-03-referee.jpg",
+   "cinematic": "watch-03-cinematic.jpg",
+   "fixed": "watch-03-fixed.jpg",
+   "orbit": "watch-03-orbit.jpg",
+   "firstperson": "watch-03-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "watch",
+  "id": "watch-04",
+  "label": "periodic: standing|free|1|0",
+  "state": {
+   "g": null,
+   "mode": "free",
+   "punch": null,
+   "downs": 1,
+   "takedowns": 0,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "watch-04-arcade.jpg",
+   "referee": "watch-04-referee.jpg",
+   "cinematic": "watch-04-cinematic.jpg",
+   "fixed": "watch-04-fixed.jpg",
+   "orbit": "watch-04-orbit.jpg",
+   "firstperson": "watch-04-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "watch",
+  "id": "watch-05",
+  "label": "periodic: standing|free|1|0",
+  "state": {
+   "g": null,
+   "mode": "free",
+   "punch": "leadKick",
+   "downs": 1,
+   "takedowns": 0,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "watch-05-arcade.jpg",
+   "referee": "watch-05-referee.jpg",
+   "cinematic": "watch-05-cinematic.jpg",
+   "fixed": "watch-05-fixed.jpg",
+   "orbit": "watch-05-orbit.jpg",
+   "firstperson": "watch-05-firstperson.jpg"
+  }
+ },
+ {
+  "scenario": "watch",
+  "id": "watch-06",
+  "label": "change: standing|clinch|1|0",
+  "state": {
+   "g": null,
+   "mode": "clinch",
+   "punch": "rearHook",
+   "downs": 1,
+   "takedowns": 0,
+   "msg": "Running — drag joystick to move red"
+  },
+  "files": {
+   "arcade": "watch-06-arcade.jpg",
+   "referee": "watch-06-referee.jpg",
+   "cinematic": "watch-06-cinematic.jpg",
+   "fixed": "watch-06-fixed.jpg",
+   "orbit": "watch-06-orbit.jpg",
+   "firstperson": "watch-06-firstperson.jpg"
+  }
+ }
+]

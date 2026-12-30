@@ -1,0 +1,26 @@
+likeness: Roster: 2/2 visible · Model A · Hadxian · likeness body
+likeness grapple side 0: null
+likeness grapple side 1: null
+likeness grapple side 2: null
+likeness grapple side 3: null
+likeness grapple side 4: null
+likeness grapple side 5: null
+likeness grapple side 6: null
+likeness grapple side 7: null
+likeness grapple side 8: null
+likeness grapple side 9: null
+likeness grapple side 10: null
+likeness grapple side 11: null
+likeness grapple three-quarter 0: {"regress":0,"active":true,"top":1,"bottom":0,"stage":"half-guard","side":1,"advanced":"mount","sweepProgress":0,"sweepS
+likeness grapple three-quarter 1: {"regress":0,"active":true,"top":1,"bottom":0,"stage":"half-guard","side":1,"advanced":"mount","sweepProgress":0,"sweepS
+likeness grapple three-quarter 2: {"regress":0,"active":true,"top":1,"bottom":0,"stage":"half-guard","side":1,"advanced":"mount","sweepProgress":0,"sweepS
+likeness grapple three-quarter 3: {"regress":0,"active":true,"top":1,"bottom":0,"stage":"mount","side":1,"advanced":"mount","sweepProgress":0,"sweepSuppor
+likeness grapple three-quarter 4: {"regress":0,"active":true,"top":1,"bottom":0,"stage":"mount","side":1,"advanced":"mount","sweepProgress":0,"sweepSuppor
+likeness grapple three-quarter 5: {"regress":0,"active":true,"top":1,"bottom":0,"stage":"mount","side":1,"advanced":"mount","sweepProgress":0,"sweepSuppor
+likeness grapple three-quarter 6: {"regress":0,"active":true,"top":1,"bottom":0,"stage":"mount","side":1,"advanced":"mount","sweepProgress":0,"sweepSuppor
+likeness grapple three-quarter 7: {"regress":0,"active":true,"top":1,"bottom":0,"stage":"mount","side":1,"advanced":"mount","sweepProgress":0,"sweepSuppor
+likeness grapple three-quarter 8: {"regress":0,"active":true,"top":1,"bottom":0,"stage":"mount","side":1,"advanced":"mount","sweepProgress":0,"sweepSuppor
+likeness grapple three-quarter 9: {"regress":0,"active":true,"top":1,"bottom":0,"stage":"mount","side":1,"advanced":"mount","sweepProgress":0,"sweepSuppor
+likeness grapple three-quarter 10: {"regress":0,"active":true,"top":1,"bottom":0,"stage":"mount","side":1,"advanced":"mount","sweepProgress":0,"sweepSuppor
+likeness grapple three-quarter 11: {"regress":0,"active":true,"top":1,"bottom":0,"stage":"mount","side":1,"advanced":"mount","sweepProgress":0,"sweepSuppor
+likeness errors: none
