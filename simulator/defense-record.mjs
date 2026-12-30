@@ -44,13 +44,15 @@ try{
    }
    await page.keyboard.up('a');await page.keyboard.up('s');
    // DEF-010: on the phone, with the camera orbited to several angles, a touch 45 degrees either side of straight away from the opponent guards.
-   if(size==='phone'){await page.selectOption('#camera','orbit',{force:true});await page.waitForTimeout(600);const touch=await context.newCDPSession(page);
+   if(size==='phone'){await page.selectOption('#ai','idle',{force:true});await page.selectOption('#camera','orbit',{force:true});await page.waitForTimeout(600);const touch=await context.newCDPSession(page);
+    // Let go of any clinch with two quick taps on the knob, so the check starts standing free.
+    const untie=async()=>{for(let k=0;k<8&&await page.evaluate(()=>window.__TTTC_STATE__().metrics.ties?.[0]>=0);k++){const b=await page.locator('#knob').boundingBox();for(let t=0;t<2;t++){await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2,id:93}]});await page.waitForTimeout(60);await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(90);}await page.waitForTimeout(900);}};
     try{for(const az of [90,0,160]){for(const off of [45,-45,0]){
-     for(let k=0;k<40&&await page.evaluate(()=>window.__TTTC_STATE__().metrics.ties?.[0]>=0);k++){await page.locator('#clinch').click({force:true}).catch(()=>{});await page.waitForTimeout(300);}
+     await untie();
      await page.evaluate(a=>window.__TTTC_VIEW__(a,3,1.3),az);await page.waitForTimeout(200);
      const a=(await page.evaluate(()=>window.__TTTC_STATE__().awayScreen)),q=Math.atan2(a.z,a.x)+off*Math.PI/180,r=await page.locator('#joystick').boundingBox();
      await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width*(.5+Math.cos(q)*.40),y:r.y+r.height*(.5+Math.sin(q)*.40),id:92}]});
-     try{await page.waitForFunction(()=>{const t=window.__TTTC_STATE__();return t.gesture==='guard'&&t.metrics.guarding===true;},{},{timeout:3000}).catch(async()=>{const t=await page.evaluate(()=>{const t=window.__TTTC_STATE__();return {g:t.gesture,a:t.awayScreen,input:t.input,guarding:t.metrics.guarding};});const hit=await page.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return e?(e.id||e.className||e.tagName):'none';},[r.x+r.width*(.5+Math.cos(q)*.40),r.y+r.height*(.5+Math.sin(q)*.40)]);throw new Error(`DEF-010 phone camera ${az} offset ${off}: ${JSON.stringify(t)} touched ${hit}`);});
+     try{await page.waitForFunction(()=>{const t=window.__TTTC_STATE__();return t.gesture==='guard'&&t.metrics.guarding===true;},{},{timeout:3000}).catch(async()=>{const t=await page.evaluate(()=>{const t=window.__TTTC_STATE__();return {g:t.gesture,a:t.awayScreen,input:t.input,guarding:t.metrics.guarding,tied:t.metrics.ties?.[0]};});const hit=await page.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return e?(e.id||e.className||e.tagName):'none';},[r.x+r.width*(.5+Math.cos(q)*.40),r.y+r.height*(.5+Math.sin(q)*.40)]);throw new Error(`DEF-010 phone camera ${az} offset ${off}: ${JSON.stringify(t)} touched ${hit}`);});
       note(`phone DEF-010 camera ${az} offset ${off}: guard`);if(az===90&&off===45)await page.screenshot({path:`${out}/phone-def010-guard.png`});}
      finally{await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}await page.waitForTimeout(250);}}}finally{await touch.detach();}}
    note(size+' errors: '+(errors.join(' | ')||'none'));

@@ -134,6 +134,9 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-150 | Grappling | Every ground punch and elbow lands on the head or body at its peak, top and bottom, leaning in from the hips where the striker can't reach and travelling a hooking arc | lab:GRD-001 every ground strike lands on the target at its peak, top and bottom, punches and elbows |
 | PF-151 | Grappling | Every ground strike button does damage in each position where the striker may strike, including the knee on belly lead from the bottom | lab:GRD-004 every ground strike button does damage in every position where the striker may strike |
 | PF-152 | Controls | Backing away runs at 90% of walking forward, guarding or not, so you can back off and cut angles; sideways and forward are full speed | lab:MOVE-010 backing away runs at 90% of forward speed |
+| PF-153 | Controls | The lower diagonal toward the opponent (5 o'clock with him at 3) steps around him the way the upper diagonal does, mirrored, with no block | lab:MOVE-011 the lower diagonal toward the opponent moves like the upper one |
+| PF-154 | Controls | Outside striking range fighters move up to 35% faster; inside the invisible stance range they move carefully in their stance | lab:MOVE-012 fighters move up to 35% faster outside the stance range |
+| PF-155 | Camera | The follow cameras keep the tops of the fighters' heads clear of the timer and camera buttons, with less mat under the feet | lab:CAM-006 the follow camera keeps the heads below the top band |
 
 ## Retired on purpose
 

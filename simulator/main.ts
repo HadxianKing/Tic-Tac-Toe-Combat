@@ -26,7 +26,7 @@ import {ADVANCED_GROUND,groundLabels,type AdvancedGround} from './grapple';
 import {CELEBRATIONS,celebrationNames,warmCelebrations,type Celebration} from './celebrations';
 import {COMBO_BUTTONS,COMBO_STEPS,GestureHistory,validateCombo,planComboStep,comboName,DEFAULT_SEQUENCE,triggerText,sameTrigger,overlappingTrigger,validDirections,type Combo,type ComboStep,type ComboButton,type Sector} from './combinations';
 import {LOADOUT_BUTTONS,LOADOUT_MODES,defaultLoadout,cleanLoadout,customStrike,unassignedBinding,type FighterPreset,type Loadout} from './loadouts';
-import {combatFrame,combatAzimuth,cameraDirection,screenMovement,combatMovement,groundScreenMovement,followGoal,trackingYaw,sideForView,clinchSideForView,fighterEyeView,firstPersonFov,type CameraMode} from './camera';
+import {combatFrame,combatAzimuth,cameraDirection,screenMovement,combatMovement,groundScreenMovement,followGoal,trackingYaw,sideForView,clinchSideForView,fighterEyeView,firstPersonFov,type CameraMode,frameAim,FRAME_VERTICAL} from './camera';
 const $=(id:string)=>document.getElementById(id) as any;
 const avatarOverlay=new AvatarOverlay($('avatarStatus'));
 const compareRequested=new URLSearchParams(location.search).get('models')==='compare';
@@ -101,14 +101,15 @@ function fitCamera(dt=0,snap=false){
  const elevation=wide?.95:(cinematic?.36:.23)+.55*T.MathUtils.smoothstep(gap,2.4,6.5);
  const direction=new T.Vector3(Math.sin(azimuth),elevation,Math.cos(azimuth)).normalize();
  const padding=.17+.13*T.MathUtils.smoothstep(gap,.8,2.6);
- const f=combatFrame(focus?.points?.length?focus.points:lab.bodyPoints(),camera.aspect,camera.fov,direction,padding);
+ /* CAM-006 (owner 2026-12-30): heads clear the top band */const f=combatFrame(focus?.points?.length?focus.points:lab.bodyPoints(),camera.aspect,camera.fov,direction,padding,wide?.90:FRAME_VERTICAL);
  const required=f.distance*(cinematic?1.06:1);
  // CAM-005 (owner review 2026-12-29): the fighters' breathing sway must not rock the camera.
  // The aim point ignores moves under 8 cm and eases toward bigger ones; zoom still widens at
  // once for a real gap but ignores a sway of a few percent, and eases back in slowly.
  if(snap||!camCenter)camCenter=f.center.clone();else{const d=f.center.clone().sub(camCenter),len=d.length(),dead=.08;if(len>dead)camCenter.addScaledVector(d.setLength(len-dead),1-Math.exp(-5*dt));}
  followDistance=snap||followDistance<required*.96?required:Math.abs(required-followDistance)<required*.04?followDistance:required+(followDistance-required)*Math.exp(-(cinematic?1.5:3)*dt);
- controls.target.copy(camCenter);camera.position.copy(camCenter).add(direction.multiplyScalar(followDistance));camera.lookAt(camCenter);controls.update();
+ const aim=wide?camCenter.clone():frameAim(camCenter,direction,camera.fov,followDistance);
+ controls.target.copy(aim);camera.position.copy(aim).add(direction.multiplyScalar(followDistance));camera.lookAt(aim);controls.update();
 }
 let wasLandscape=innerWidth>innerHeight;
 function resize(){const landscape=innerWidth>innerHeight;if(landscape!==wasLandscape){wasLandscape=landscape;setPlaying(false);}const v=$('view');renderer.setSize(v.clientWidth,v.clientHeight,false);camera.aspect=v.clientWidth/v.clientHeight;cameraProjection();camera.updateProjectionMatrix();if(!orbit&&lab)fitCamera(0,true);}new ResizeObserver(resize).observe($('view'));
