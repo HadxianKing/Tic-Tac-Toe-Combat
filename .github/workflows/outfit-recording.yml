@@ -4,7 +4,7 @@ name: Outfit quality before and after
 # sheets to evidence/outfit-recording. It never deploys anything and never touches the live game.
 on:
   push:
-    branches: ['looks/outfit-quality']
+    branches: ['looks/outfit-quality','looks/rashguard-collar']
     paths: ['.github/workflows/outfit-recording.yml', 'simulator/**']
   workflow_dispatch:
 permissions:

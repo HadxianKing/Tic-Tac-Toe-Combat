@@ -38,7 +38,7 @@ if(ks>.5){
   on=sm(.25,.45,w1)*max(body,strap)*kb;
   c=mix(c,uShorts,on);
  }else if(uGear==6.){
-  on=sm(.35,.6,w1*(1.-sm(1.49,1.51,y))+(w2+w3)*(1.-sm(.80,.86,ta)))*kb;
+  on=sm(.35,.6,w1+(w2+w3)*(1.-sm(.80,.86,ta)))*(1.-sm(1.49,1.51,y))*kb;
   c=mix(c,uShorts,on);c=mix(c,uKit,on*side*.75*sm(.6,.8,w1));
  }else if(uGear==2.){
   on=w1*sm(1.035,1.045,y)*(1.-sm(1.125,1.135,y))*.95*kb;c=mix(c,uKit,on);
