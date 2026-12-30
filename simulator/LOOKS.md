@@ -84,3 +84,16 @@ colours and Balanced MMA behaviour.
   the cage: 4 fighters or fewer small, 5 to 10 medium, more than 10 large. A size
   picked in Arena afterwards stays for that match, including Reset, until another
   count is picked. Unreal port: same thresholds (roster.ts cageFor).
+
+## Fighters list scroll on iPhone (LOOK-010, King 2026-12-30)
+- Cause: every button in the game has touch-action:none so the fight controls never
+  scroll the page. The Fighters list is almost all buttons, so a finger that landed on
+  a size or Customize button could tap but not scroll; only the thin gaps scrolled.
+- The Fighters list and Customize now allow vertical panning, their buttons use
+  touch-action:manipulation, the page's touchmove blocker never acts inside an open
+  dialog, and opening either list clears any joystick touch left behind.
+
+## Teams wording (LOOK-011, King 2026-12-30)
+- The fight mode comes from the Opponent menu, so the Fighters button, the Teams line in
+  the Fighters list and the Customize subtitle only say whether Teams is ticked
+  ("Teams" / "☑ Teams on" / "☐ Teams off") and never "free-for-all" or "solo".
