@@ -4120,10 +4120,12 @@
     "celebrations.ts",
     "index.html",
     "looks-record.mjs",
-    "LOOKS.md"
+    "LOOKS.md",
+    "avatar-overlay.ts",
+    "roster.ts"
    ],
-   "acceptance": "Each style wears its own gear (trunks, Muay Thai shorts and wraps, singlet and shoes, rash guard, kickboxing pants, spats) and every opponent has its own skin tone, hair, beard, eyes and face shape; player 1 stays the player; Random slots get a new style and look each match; Customize picks stay for their size until made random; the Fighters sheet offers Customize beside each size; tapping a Customize card previews that fighter. Teams sits at the top of the Fighters list (unticked = free-for-all); a match starts with 3 lives. With Teams ticked, Customize cards take the team colour (team 1 red, team 2 green). Customize picks for one size never copy into other sizes; All skins draws every style with its own look.",
-   "verification": "lab LOOK-001, LOOK-002; browser Fighters sheet; looks-record.mjs stills (LOOK-004) pending owner review; lab LOOK-005; browser LOOK-005; browser LOOK-006; browser LOOK-007",
+   "acceptance": "Each style wears its own gear (trunks, Muay Thai shorts and wraps, singlet and shoes, rash guard, kickboxing pants, spats) and every opponent has its own skin tone, hair, beard, eyes and face shape; player 1 stays the player; Random slots get a new style and look each match; Customize picks stay for their size until made random; the Fighters sheet offers Customize beside each size; tapping a Customize card previews that fighter. Teams sits at the top of the Fighters list (unticked = free-for-all); a match starts with 3 lives. With Teams ticked, Customize cards take the team colour (team 1 red, team 2 green). Customize picks for one size never copy into other sizes; All skins draws every style with its own look. Customize lists odd-numbered fighters left and even right, cards at normal size. The Fighters list and Customize scroll right away; big lineups load without freezing the page. The cage size follows the fighter count (4 or fewer small, 5 to 10 medium, more than 10 large) and a later Arena pick stays.",
+   "verification": "lab LOOK-001, LOOK-002; browser Fighters sheet; looks-record.mjs stills (LOOK-004) pending owner review; lab LOOK-005; browser LOOK-005; browser LOOK-006; browser LOOK-007; browser LOOK-008, LOOK-009; lab CAGE-001; browser CAGE-001",
    "evidence": "King 2026-12-28 (opponent looks thread); LOOKS.md",
    "modeEvidence": {
     "duel-1v1": "not certified",
@@ -5023,6 +5025,7 @@
    "MENU-001 a grip picked from the knob menu on the ground is kept for the next clinch",
    "REV-001 every ground position has a reversal; GU-001 a fighter left alone on the mat gets up after the usual 10 s",
    "GAI-002 grapplers mix reversals with getting up from the bottom",
+   "CAGE-001 the cage size follows the fighter count",
    "STAT-001 every match lasts at most 5 minutes and ends sooner when the lives run out",
    "STAT-002 stats count strikes thrown and landed by kind, damage, revives, takedowns, ground control, reversals, clinch and defenses",
    "STAT-003 crowd match on a short clock ends by time and reports every fighter",

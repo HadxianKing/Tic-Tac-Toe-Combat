@@ -1806,6 +1806,10 @@ test('GAI-002 grapplers mix reversals with getting up from the bottom',()=>{
  assert.ok(groundPlans((PROFILES as any).bjj,{stage:'mount',role:'bottom',canStrike:true,sweepOk:true,allowStrike:true,forceStrike:false,allowStandUp:true}).some(p=>p.steps.join()==='sweep,rise'),'a failed sweep turns into getting up');
 });
 
+import {cageFor} from './roster';
+test('CAGE-001 the cage size follows the fighter count',()=>{
+ for(let n=2;n<=4;n++)assert.equal(cageFor(n),'small');for(let n=5;n<=10;n++)assert.equal(cageFor(n),'medium');for(let n=11;n<=21;n++)assert.equal(cageFor(n),'large');
+});
 // STAT-001..005 (owner 2026-12-30): match clock, per-fighter stats, stats screen and the tally across matches.
 import {MatchStats,addToTally,emptyTally,tallyRows,teamRows,strikeKind,clock,MATCH_SECONDS} from './match-stats';
 test('STAT-001 every match lasts at most 5 minutes and ends sooner when the lives run out',()=>{

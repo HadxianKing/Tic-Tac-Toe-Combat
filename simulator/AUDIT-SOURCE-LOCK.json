@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "9f84330e1c706cf32376538c5934cb6244f16c7d",
+  "registerBlob": "14f5844bcbc0a4f64e32007346466bc57aeede96",
   "files": [
     {
       "path": "academy.ts",
@@ -107,11 +107,12 @@
     },
     {
       "path": "avatar-overlay.ts",
-      "blob": "8298a74e6c958ad89e3e172784e10129b67f0a1b",
+      "blob": "70aafb75f9eeee666cbce3c99c74e09f38a13c43",
       "features": [
         "V03",
         "V05",
-        "V15"
+        "V15",
+        "V20"
       ]
     },
     {
@@ -130,7 +131,7 @@
     },
     {
       "path": "browser-test.mjs",
-      "blob": "1d850725904e3346815b42e6cf869a418859b40b",
+      "blob": "4e0548f2faf884716d258bffa2d632a029fb767a",
       "features": [
         "A10",
         "Q01",
@@ -537,7 +538,7 @@
     },
     {
       "path": "index.html",
-      "blob": "0228b27929d892b1a7da29ad5dcd2a8943e67af3",
+      "blob": "6e3d644165b1e6b4c2a3f669cc0df8d67b784757",
       "features": [
         "A09",
         "A10",
@@ -566,7 +567,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "4b5fd1309bbbad1d7729231b3713d1f598708873",
+      "blob": "26c316f3f18f1dd26b5e28336cab090d4458b119",
       "features": [
         "A09",
         "A10",
@@ -606,7 +607,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "c692000ee78580245fb74d195af4cb7e2a4bde67",
+      "blob": "4f470840ba75f683f3dfe1d3bbfe1db288f6e5fd",
       "features": [
         "A03",
         "A05",
@@ -807,7 +808,7 @@
     },
     {
       "path": "roster-anatomy.ts",
-      "blob": "9e134c6708138423d191e137d0d05877ddfd5fb8",
+      "blob": "0b08e060087759319e64bad11a381595260d23bf",
       "features": [
         "V01",
         "V03",
@@ -831,14 +832,15 @@
     },
     {
       "path": "roster.ts",
-      "blob": "bb0ad9bea4fe00e16c03b9c3aea3fd9c2c2f4f03",
+      "blob": "ae26cea6724da98cc3ac19cd4fb82fb189dc8d01",
       "features": [
         "A04",
         "A05",
         "C10",
         "M03",
         "S09",
-        "V01"
+        "V01",
+        "V20"
       ]
     },
     {
