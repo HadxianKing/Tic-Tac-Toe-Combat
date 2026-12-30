@@ -1810,3 +1810,33 @@ import {cageFor} from './roster';
 test('CAGE-001 the cage size follows the fighter count',()=>{
  for(let n=2;n<=4;n++)assert.equal(cageFor(n),'small');for(let n=5;n<=10;n++)assert.equal(cageFor(n),'medium');for(let n=11;n<=21;n++)assert.equal(cageFor(n),'large');
 });
+// STAT-001..005 (owner 2026-12-30): match clock, per-fighter stats, stats screen and the tally across matches.
+import {MatchStats,addToTally,emptyTally,tallyRows,teamRows,strikeKind,clock,MATCH_SECONDS} from './match-stats';
+test('STAT-001 every match lasts at most 5 minutes and ends sooner when the lives run out',()=>{
+ assert.equal(MATCH_SECONDS,300);assert.equal(clock(300),'5:00');assert.equal(clock(59.2),'1:00');assert.equal(clock(0),'0:00');
+ const m=new ArenaMatch(3,{lives:1}),s=new MatchStats(3,['boxer','wrestler','bjj']);
+ m.down(1,0);s.knockdown(1,0);s.eliminations(m.eliminated,61);assert.equal(m.done,false);
+ m.down(2,0);s.knockdown(2,0);const r=s.report({...m.snapshot()},95,MATCH_SECONDS);
+ assert.equal(m.done,true);assert.equal(r.end,'lives');assert.equal(r.seconds,95);assert.equal(r.winner,0);
+ assert.deepEqual(r.rows.map(x=>x.fighter),[0,2,1],'winner first, then whoever lasted longer');assert.deepEqual(r.rows.map(x=>x.place),[1,2,3]);
+ const byId=(i:number)=>r.rows.find(x=>x.fighter===i)!;assert.equal(byId(0).knockouts,2);assert.equal(byId(0).finishes,2);assert.equal(byId(1).survived,61);assert.equal(byId(2).survived,95);assert.equal(byId(1).livesRemaining,0);assert.equal(byId(0).livesRemaining,1);
+ const t=new ArenaMatch(2,{lives:3});t.finishByTime();assert.equal(new MatchStats(2).report(t.snapshot(),300,300).end,'time');
+});
+test('STAT-002 stats count strikes thrown and landed by kind, damage, revives, takedowns, ground control, reversals, clinch and defenses',()=>{
+ assert.deepEqual(['jab','leadHook','rearBodyKick','leadKnee','knee','rearElbow','leadLowKick'].map(strikeKind),['punch','punch','kick','knee','knee','elbow','kick']);
+ const s=new MatchStats(2,['boxer','bjj']);s.observe(0,1,'jab');s.observe(0,1,'jab');s.observe(0,2,'rearHighKick');s.observe(1,1,'leadKnee');
+ s.hit(0,1,'jab',false,12);s.hit(0,1,'rearHighKick',true,3);s.revive(1);s.takedown(1);s.defense(0,true);s.defense(0,false);
+ for(let k=0;k<30;k++)s.ground(.1,[{key:'0-1',top:1,bottom:0,dominant:k>=20}]);s.ground(.1,[{key:'0-1',top:0,bottom:1,dominant:false}]);s.clinch(.5,0);
+ const r=s.report({lives:3,done:false,winner:null,teams:null,eliminated:[false,false],knockdowns:[0,1],scored:[1,0]},40,300),a=r.rows.find(x=>x.fighter===0)!,b=r.rows.find(x=>x.fighter===1)!;
+ assert.equal(r.end,'running');assert.equal(a.thrown.punch,1);assert.equal(a.thrown.kick,1);assert.equal(b.thrown.knee,1);assert.equal(a.landed.punch,1);assert.equal(a.landed.kick,0);assert.equal(a.blocked,1);assert.equal(a.strikesThrown,2);assert.equal(a.accuracy,.5);
+ assert.equal(a.damageDealt,15);assert.equal(b.damageTaken,15);assert.equal(b.revives,1);assert.equal(b.takedowns,1);assert.ok(Math.abs(b.groundTop-3)<1e-9);assert.ok(Math.abs(b.dominant-1)<1e-9);assert.ok(Math.abs(a.groundBottom-3)<1e-9);assert.equal(a.reversals,1);assert.equal(a.clinch,.5);assert.equal(a.defenses,1);assert.equal(a.defenseTries,2);assert.equal(a.knockouts,1);assert.equal(b.livesRemaining,2);
+});
+test('STAT-003 crowd match on a short clock ends by time and reports every fighter',()=>{const l=createCrowd(new T.Scene(),3,'all','classic',SKINS.map(s=>s.id),'nearest',{lives:3,duration:4});try{let k=0;while(!l.metrics().match.done&&k++<400)l.step();const m=l.metrics();assert.equal(m.match.done,true);assert.equal(m.remainingSeconds,0);const r=l.matchStats();assert.equal(r.end,'time');assert.equal(r.rows.length,4);assert.ok(Math.abs(r.seconds-4)<.05);assert.ok(r.rows.reduce((a:number,x:any)=>a+x.strikesThrown,0)>0,'fighters threw strikes');assert.ok(r.rows.every((x:any)=>x.style&&x.place>=1&&x.survived<=4.05));assert.equal(new Set(r.rows.map((x:any)=>x.fighter)).size,4);const steps=m.ticks;l.step();assert.equal(l.metrics().ticks,steps,'no more steps after the clock ends');}finally{l.dispose();}});
+test('STAT-004 tally across matches by style shows who keeps winning and what they do better',()=>{
+ const one=(winner:number)=>{const m=new ArenaMatch(2,{lives:1}),s=new MatchStats(2,['wrestler','boxer']);for(let k=0;k<50;k++)s.ground(.2,[{key:'0-1',top:0,bottom:1,dominant:false}]);s.takedown(0);s.observe(1,1,'jab');s.hit(1,0,'jab',false,10);m.down(1-winner,winner);return s.report(m.snapshot(),120,300);};
+ let t=emptyTally();t=addToTally(t,one(0),'a');t=addToTally(t,one(0),'a');assert.equal(t.matches,1,'the same match counts once');t=addToTally(t,one(0),'b');t=addToTally(t,one(1),'c');
+ const rows=tallyRows(t);assert.equal(rows[0].style,'wrestler');assert.equal(rows[0].wins,2);assert.equal(rows[0].matches,3);assert.ok(Math.abs(rows[0].winRate-2/3)<1e-9);assert.ok(rows[0].edges.includes('ground control'),'the wrestler wins on ground control: '+rows[0].edges);assert.ok(rows[1].edges.includes('strikes landed'));
+ assert.equal(addToTally(t,new MatchStats(2).report({lives:3,done:false,winner:null,teams:null,eliminated:[false,false],knockdowns:[0,0],scored:[0,0]},10,300),'d').matches,3,'a match still running is not counted');
+});
+test('STAT-005 team match: the winning team is marked and ranked first',()=>{const m=new ArenaMatch(4,{lives:1,teams:true}),s=new MatchStats(4,['a','b','c','d'],m.teams!);const other=[1,2,3].filter(i=>m.teams![i]!==m.teams![0]);for(const i of other)m.down(i,0);const r=s.report(m.snapshot(),50,300);assert.equal(r.teams,true);assert.equal(r.winnerTeam,m.teams![0]);assert.ok(r.rows.slice(0,4-other.length).every(x=>x.winner));assert.ok(r.rows.every(x=>x.winner===(m.teams![x.fighter]===m.teams![0])));});
+test('STAT-007 team match stats add up by team: still in, lives, knockouts, damage and the top fighter',()=>{const m=new ArenaMatch(4,{lives:2,teams:true}),t=m.teams!,s=new MatchStats(4,['a','b','c','d'],t);const a=[0,1,2,3].filter(i=>t[i]===t[0]),b=[0,1,2,3].filter(i=>t[i]!==t[0]);s.hit(a[0],b[0],'jab',false,20);for(const i of b){m.down(i,a[0]);m.down(i,a[0]);}const rows=teamRows(s.report(m.snapshot(),80,300));assert.equal(rows.length,2);assert.equal(rows[0].team,t[0]);assert.equal(rows[0].winner,true);assert.equal(rows[0].stillIn,a.length);assert.equal(rows[0].knockouts,2*b.length);assert.equal(rows[0].livesRemaining,2*a.length);assert.equal(rows[0].damageDealt,20);assert.equal(rows[0].best,a[0]);assert.equal(rows[1].stillIn,0);assert.equal(rows[1].livesRemaining,0);assert.equal(rows[1].damageTaken,20);assert.deepEqual(teamRows(new MatchStats(2).report({lives:3,done:false,winner:null,teams:null,eliminated:[false,false],knockdowns:[0,0],scored:[0,0]},1,300)),[]);});
