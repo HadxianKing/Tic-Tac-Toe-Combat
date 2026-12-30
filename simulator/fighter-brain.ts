@@ -28,6 +28,7 @@ export type StyleBrain={
  output:number;// chance per decision to strike when in range (work rate)
  recover:number;// own life fraction under which it backs off and circles (RFC stamina rule)
  counterStrikes:W<Strike>;
+ clinchOutput?:number;// BRAIN-002: chance per decision to strike while holding a knee / elbow / punch plan in the clinch (default: output)
 };
 
 // Research summary per style (sources in STYLE-BRAINS.md). Weights are relative.
@@ -49,12 +50,12 @@ export const STYLE_BRAINS:Record<string,StyleBrain>={
  // then the plum clinch: knees, elbows, off-balancing.
  'muay-thai':{prefer:'clinch',tie:.70,shoot:.08,counter:.30,exit:.30,combo:3,output:.65,recover:.25,
   strikes:{outside:[['leadKick',2],['rearBodyKick',1]],kicking:[['rearBodyKick',3],['rearLowKick',2],['leadKick',2],['rearHighKick',2]],boxing:[['jab',2],['cross',2],['rearBodyKick',2],['rearKnee',1]],pocket:[['leadElbow',3],['rearElbow',3],['rearKnee',2],['leadKnee',1]]},
-  clinch:[['knee',5],['elbow',3],['drive',2],['break',1]],counterStrikes:[['rearBodyKick',2],['rearElbow',1],['cross',1]]},
+  /* BRAIN-002 (owner 2026-12-30): more knees and elbows in the plum clinch */clinch:[['knee',7],['elbow',4],['drive',1],['break',.5]],clinchOutput:.95,counterStrikes:[['rearBodyKick',2],['rearElbow',1],['cross',1]]},
  // Kickboxing: keeps you at kicking range (low, body and head kicks, jab-cross-kick), angles out;
  // if you get close it throws hooks, uppercuts and knees, and knees in the clinch, then breaks.
  kickboxer:{prefer:'kicking',tie:.10,shoot:.03,counter:.35,exit:.60,combo:3,output:.70,recover:.30,
   strikes:{outside:[['leadKick',2],['leadLeap',1]],kicking:[['rearLowKick',3],['leadLowKick',2],['rearBodyKick',2],['rearHighKick',2],['leadHighKick',1],['jab',1]],boxing:[['jab',2],['cross',2],['leadHook',1],['rearLowKick',2]],pocket:[['leadHook',2],['rearUppercut',2],['rearKnee',3],['leadKnee',2]]},
-  clinch:[['knee',4],['break',5],['punch',1]],counterStrikes:[['rearLowKick',2],['cross',2],['leadHook',1]]},
+  clinch:[['knee',5],['break',4],['punch',1]],clinchOutput:.85/* BRAIN-002: kickboxers knee more before they break */,counterStrikes:[['rearLowKick',2],['cross',2],['leadHook',1]]},
  // Counter striker: waits at the edge of range, lets the opponent come, pivots, check hook and
  // pull counter, low output, angles out after landing.
  topknot:{prefer:'kicking',tie:.10,shoot:.08,counter:.75,exit:.75,combo:2,output:.30,recover:.30,
@@ -73,7 +74,7 @@ export const STYLE_BRAINS:Record<string,StyleBrain>={
  // Control grappler: clinch first, cage control, takedowns from the body lock.
  chinstrap:{prefer:'clinch',tie:.85,shoot:.70,counter:.20,exit:.15,combo:2,output:.40,recover:.25,
   strikes:{outside:[['jab',1]],kicking:[['jab',2],['leadLowKick',1]],boxing:[['jab',2],['cross',1],['leadBodyPunch',1]],pocket:[['leadKnee',1],['leadHook',1]]},
-  clinch:[['drive',4],['shoot',4],['knee',2],['punch',1]],counterStrikes:[['cross',1]]},
+  clinch:[['drive',4],['shoot',4],['knee',3],['punch',1]],clinchOutput:.75/* BRAIN-002: the control grappler knees more from the body lock */,counterStrikes:[['cross',1]]},
  // Mixed counter grappler: counters strikes and shoots under them when the opponent commits.
  mustache:{prefer:'boxing',tie:.45,shoot:.50,counter:.55,exit:.45,combo:2,output:.45,recover:.30,
   strikes:{outside:[['leadKick',1]],kicking:[['jab',2],['rearLowKick',1]],boxing:[['jab',2],['cross',2],['leadHook',1]],pocket:[['leadHook',2],['rearUppercut',1],['leadKnee',1]]},
@@ -95,7 +96,7 @@ export class FighterBrain{
   // Clinch: a held plan of knees, elbows, short punches, driving, a takedown or a break.
   if(x.tied){out.state='engage';if(x.now>=this.clinchUntil){this.clinchMove=pickWeighted(r,tired?[['break',3],...s.clinch.filter(([m])=>m!=='shoot')] as W<ClinchMove>:s.clinch);this.clinchUntil=x.now+(this.clinchMove==='shoot'?r.range(2,3.2)/* pull in, then a full one-second shot */:r.range(.7,1.6));}
    const m=this.clinchMove;out.drive=m==='drive';out.breakTie=m==='break';/* hips back and hands fighting while driving or breaking; striking in the clinch leaves the legs open to a shot */out.defend=m==='drive'||m==='break';out.shoot=m==='shoot';/* holding the takedown pulls the tie in close first (CLN-005) */
-   if((m==='knee'||m==='elbow'||m==='punch')&&x.canStrike&&r.next()<s.output)out.strike=m==='knee'?(r.next()<.5?'rearKnee':'leadKnee'):m==='elbow'?(r.next()<.5?'leadElbow':'rearElbow'):pickWeighted(r,[['leadBodyHook',2],['rearBodyHook',2],['leadUppercut',1],['rearUppercut',1]]);
+   if((m==='knee'||m==='elbow'||m==='punch')&&x.canStrike&&r.next()<(s.clinchOutput??s.output))out.strike=m==='knee'?(r.next()<.5?'rearKnee':'leadKnee'):m==='elbow'?(r.next()<.5?'leadElbow':'rearElbow'):pickWeighted(r,[['leadBodyHook',2],['rearBodyHook',2],['leadUppercut',1],['rearUppercut',1]]);
    return out;}
   // Recover (RFC stamina rule, here life): back off with the hands up, circle, jab or teep if rushed.
   if(tired){out.state='recover';if(x.gap<1.7){out.along=-.9;out.side=.35*this.circle;}else{out.side=.65*this.circle;}

@@ -13,7 +13,7 @@ import type {GroundStage} from './grapple';
 export type GroundTactic='rise'|'sweep'|'stall'|'cover'|'hold'|'strike'|'pin'|'ride'|'standUp';
 export type GroundStep={tactic:GroundTactic,seconds:number};
 export type GroundRole='top'|'bottom';
-export type GroundChoice={down:boolean,up:boolean,strike:boolean,groundDefense:GroundDefense,tactic:GroundTactic,advance:'mount'|'knee-on-belly'};
+export type GroundChoice={down:boolean,up:boolean,strike:boolean,pound?:boolean,groundDefense:GroundDefense,tactic:GroundTactic,advance:'mount'|'knee-on-belly'};
 export type GroundContext={stage:GroundStage,role:GroundRole,canStrike:boolean,sweepOk:boolean,allowStrike:boolean,forceStrike:boolean,allowStandUp:boolean};
 
 // Small seeded generator (mulberry32). Same seed, same sequence, in any engine.
@@ -74,7 +74,8 @@ export class GroundBrain{
   this.elapsed+=dt;let t=this.current.tactic;
   if(t==='strike'&&!(ctx.allowStrike&&ctx.canStrike))t=ctx.role==='top'?'pin':'rise';
   if(t==='sweep'&&!ctx.sweepOk)t='rise';
-  return {tactic:t,down:t==='pin'||t==='sweep'||t==='strike'&&ctx.role==='top',up:t==='rise'||t==='standUp',strike:t==='strike',groundDefense:t==='hold'?'hold':t==='cover'?'cover':'none',advance:this.advance};
+  /* GAI-004: a grappler on top keeps hitting while it pins once it has the position it wants (mount, knee on belly, back control, one knee); from half guard, turtle and the rear body lock it pins without striking, because a strike stops it moving up */const pound=!!profile.poundOnTop&&ctx.role==='top'&&t==='pin'&&!['half-guard','turtle','rear-body-lock'].includes(ctx.stage)&&ctx.allowStrike&&ctx.canStrike;
+  return {tactic:t,down:t==='pin'||t==='sweep'||t==='strike'&&ctx.role==='top',up:t==='rise'||t==='standUp',strike:t==='strike'||pound,pound,groundDefense:t==='hold'?'hold':t==='cover'?'cover':'none',advance:this.advance};
  }
 }
 

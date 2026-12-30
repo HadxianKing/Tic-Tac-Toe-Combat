@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "dbfea574d7ff45944bd7df806a72331036bfd405",
+  "registerBlob": "f93c221968bcc883aa668b656d7c1cf70bba7501",
   "files": [
     {
       "path": "academy.ts",
@@ -324,7 +324,7 @@
     },
     {
       "path": "crowd.ts",
-      "blob": "e63e3767564cfa18cf852a555838e2dd21462cf4",
+      "blob": "e71811979b0cce82bdb877ffdb5830aa01861a19",
       "features": [
         "A01",
         "A02",
@@ -435,8 +435,9 @@
     },
     {
       "path": "fighter-brain.ts",
-      "blob": "7331049525f102f197acd594b419e5441327695e",
+      "blob": "ad3f0ee2fc7a12542adfeef0776ed7982c97ddb2",
       "features": [
+        "A09",
         "A10"
       ]
     },
@@ -521,9 +522,10 @@
     },
     {
       "path": "ground-ai.ts",
-      "blob": "119c98fd79bbb60a3fca47982a1f10437d486bf3",
+      "blob": "d36c7227de6998008b6cb08f577b808b34af7e5b",
       "features": [
         "A09",
+        "A10",
         "A11"
       ]
     },
@@ -569,7 +571,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "a8a060cebc6c23a60c9da35f014bc0e7e090d04f",
+      "blob": "96f2cc7180855b97cc6d6eabec3ef46107d13560",
       "features": [
         "A09",
         "A10",
@@ -752,7 +754,7 @@
     },
     {
       "path": "profiles.ts",
-      "blob": "db405f15e40fb4cf91efa576d0b283bd547b2c07",
+      "blob": "34e64e951e4a5bae2a2aba1762c29625be9fc705",
       "features": [
         "A01",
         "A04",

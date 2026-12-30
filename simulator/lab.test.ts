@@ -1902,3 +1902,17 @@ test('LOOK-012 moved fighters change the team sizes; You and an empty team are g
  const m=new ArenaMatch(6,{teams:true,lives:1,roster:slots as never});assert.deepEqual(m.teams,[0,1,1,1,1,1]);
  assert.deepEqual(slotTeams(5,undefined),[0,1,0,1,1]);
 });
+
+// GAI-004 (owner 2026-12-30): grappling styles keep striking from a pin on top, so the fighter underneath (life back only after 2 s unhit) can't refill; others still pin quietly.
+test('GAI-004 grapplers strike while they pin on top; strikers only in a strike plan',()=>{
+ for(const stage of ['half-guard','turtle','rear-body-lock'] as const){const b=new GroundBrain(new GroundRandom(7));for(let i=0;i<900;i++){const c=b.step(1/30,PROFILES.wrestler,{stage,role:'top',canStrike:true,sweepOk:false,allowStrike:true,forceStrike:false,allowStandUp:false});if(c.tactic==='pin')assert.ok(!c.pound,'pounded while working up from '+stage);}}
+ const ctx={stage:'mount' as const,role:'top' as const,canStrike:true,sweepOk:false,allowStrike:true,forceStrike:false,allowStandUp:false};
+ for(const style of ['wrestler','bjj','chinstrap','mustache']){const b=new GroundBrain(new GroundRandom(7));let pins=0,pound=0;for(let i=0;i<900;i++){const c=b.step(1/30,PROFILES[style],ctx);if(c.tactic==='pin'){pins++;if(c.strike&&c.pound)pound++;}}assert.ok(pins>0&&pound===pins,style+' pinned without striking');}
+ for(const style of ['boxer','kickboxer','muay-thai','classic']){const b=new GroundBrain(new GroundRandom(7));for(let i=0;i<900;i++){const c=b.step(1/30,PROFILES[style],ctx);if(c.tactic==='pin')assert.ok(!c.strike,style+' struck from a pin');}}
+ const quiet=new GroundBrain(new GroundRandom(7));for(let i=0;i<300;i++)assert.ok(!quiet.step(1/30,PROFILES.wrestler,{...ctx,allowStrike:false}).strike,'struck where strikes are off');
+});
+// BRAIN-002 (owner 2026-12-30): Muay Thai throws more knees and elbows in the clinch.
+test('BRAIN-002 Muay Thai throws knees and elbows in the clinch more than any other style',()=>{
+ const rate=(style:string)=>{const b=new FighterBrain(STYLE_BRAINS[style],new GroundRandom(11));let n=0,steps=0;for(let t=0;t<120;t+=1/30){steps++;const o=b.step({gap:.7,tied:true,close:true,canStrike:true,opponentStriking:false,opponentStruckAt:-1,now:t,ownLife:1,opponentLife:1,atFence:false});if(o.strike&&/Knee|Elbow/.test(o.strike))n++;}return n/steps;};
+ const mt=rate('muay-thai');for(const s of Object.keys(STYLE_BRAINS))if(s!=='muay-thai')assert.ok(mt>rate(s),'Muay Thai '+mt+' vs '+s+' '+rate(s));assert.ok(mt>.5,'Muay Thai clinch strike rate '+mt);
+});
