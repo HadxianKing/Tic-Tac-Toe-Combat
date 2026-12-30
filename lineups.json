@@ -1,0 +1,51 @@
+{
+ "first": [
+  "hadxian",
+  "look:kickboxer:9x9px7",
+  "look:chinstrap:ilz03f",
+  "look:classic:r2ekkw"
+ ],
+ "second": [
+  "hadxian",
+  "look:muay-thai:pzf3wp",
+  "look:chinstrap:1znj8o",
+  "look:kickboxer:o0d434"
+ ],
+ "big": [
+  "hadxian",
+  "look:wrestler:vh2kyj",
+  "look:chinstrap:d97qcz",
+  "look:muay-thai:4iw1se",
+  "look:classic:jk9pst",
+  "look:bjj:by4toy",
+  "look:mustache:x4vy8x",
+  "look:topknot:w5kamn",
+  "look:boxer:310zj2",
+  "look:undercut:lr19gq",
+  "look:kickboxer:vnw8xw",
+  "look:undercut:cj3xbg",
+  "look:topknot:pggjd8",
+  "look:muay-thai:stdrb5",
+  "look:kickboxer:5u9jtu",
+  "look:chinstrap:twca7l",
+  "look:boxer:ba5mxx",
+  "look:mustache:5q2jhj",
+  "look:bjj:dmx2nz",
+  "look:wrestler:2geafx",
+  "look:classic:x7mvqc"
+ ],
+ "allSkins": [
+  "hadxian",
+  "look:kickboxer:qb477c",
+  "look:undercut:8n1ysz",
+  "look:wrestler:z1k5kz",
+  "look:classic:9eu16y",
+  "look:bjj:wn1vbr",
+  "look:topknot:71qykq",
+  "look:boxer:hqn88z",
+  "look:muay-thai:qvtkh2",
+  "look:chinstrap:qd8378",
+  "look:mustache:4qw3mr"
+ ],
+ "errors": []
+}
