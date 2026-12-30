@@ -6,6 +6,8 @@ const TALLY_KEY='tttc-match-tally-v1',AUTO_KEY='tttc-match-autorun',AUTO_SECONDS
 const CSS=`#matchClock{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;font:700 20px/1 system-ui,sans-serif;color:#fff;background:#0b141dcc;border:1px solid #61758a;border-radius:10px;padding:5px 11px;letter-spacing:.5px;font-variant-numeric:tabular-nums}
 #matchCount{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;pointer-events:none;font:800 min(28vw,150px)/1 system-ui,sans-serif;color:#fff;text-shadow:0 4px 18px #000c}
 #matchCount.go{color:#79e5a1;font-size:min(16vw,90px)}
+#skipResults{position:absolute;right:10px;bottom:12px;z-index:8;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid #ffffffaa;background:#000000b8;color:#fff;font:600 16px system-ui,sans-serif;touch-action:manipulation;cursor:pointer}
+#skipResults[hidden]{display:none}
 #matchClock.low{color:#ffd16a;border-color:#ffd16a}
 #statsPanel{color:#eaf0f5;background:#141e29;border:1px solid #61758a;border-radius:14px;width:min(96vw,760px);max-width:96vw;max-height:92dvh;padding:0;overflow:auto;overscroll-behavior:contain}
 #statsPanel::backdrop{background:#000b}
@@ -53,6 +55,7 @@ export function createStatsScreen(view:HTMLElement,opts:StatsScreenOptions){
  if(!document.getElementById('statsScreenCss')){const s=el('style',{id:'statsScreenCss'});s.textContent=CSS;document.head.append(s);}
  const clockEl=el('div',{id:'matchClock',role:'timer','aria-label':'Match clock'},'5:00');view.append(clockEl);
  const countEl=el('div',{id:'matchCount',role:'status','aria-live':'assertive'});countEl.hidden=true;view.append(countEl);let countTimer=0;
+ /* STAT-012: like a video's skip button, bottom right of the stage while the player watches after losing every life */const skipEl=el('button',{id:'skipResults',type:'button'},'Skip to results \u23ED') as HTMLButtonElement;skipEl.hidden=true;view.append(skipEl);let onSkip:(()=>void)|null=null;skipEl.addEventListener('pointerdown',e=>e.stopPropagation());skipEl.onclick=()=>{opts.trace?.('skip');onSkip?.();};
  const stopCount=()=>{if(countTimer)clearTimeout(countTimer);countTimer=0;countEl.hidden=true;countEl.textContent='';delete countEl.dataset.step;};
  const panel=el('dialog',{id:'statsPanel','aria-labelledby':'statsTitle'}) as HTMLDialogElement;document.body.append(panel);
  let tally=loadTally(),report:MatchReport|null=null,names:string[]=[],sort:Sort='place',tab:'match'|'tally'='match',open=new Set<number>(),timer=0,left=0;
@@ -69,7 +72,7 @@ export function createStatsScreen(view:HTMLElement,opts:StatsScreenOptions){
   return d;}
  function render(){panel.replaceChildren();if(!report)return;const r=report;const head=el('header'),winRow=r.rows.filter(x=>x.winner);
   const title=r.end==='running'?'Match stats so far':r.winnerTeam!==null?'Team '+(r.winnerTeam+1)+' wins':r.winner!==null?(names[r.winner]??'Fighter '+(r.winner+1))+' wins':'Draw';
-  head.append(el('h2',{id:'statsTitle'},title),el('p',{class:'statsSub'},(r.end==='time'?'Time ran out at '+secs(r.limit):r.end==='player'?'You ran out of lives at '+secs(r.seconds):r.end==='lives'?'Lives ran out at '+secs(r.seconds)+(r.limit?' of '+secs(r.limit):''):'Clock '+secs(r.seconds))+' · '+r.rows.length+' fighters'+(winRow.length&&r.winnerTeam!==null?' · '+winRow.length+' on the winning team':'')));
+  head.append(el('h2',{id:'statsTitle'},title),el('p',{class:'statsSub'},(r.end==='time'?'Time ran out at '+secs(r.limit):r.end==='player'?'You skipped to the results at '+secs(r.seconds)+(r.rows.find(x=>x.fighter===0)?.eliminated?' (you were out at '+secs(r.rows.find(x=>x.fighter===0)!.survived)+')':''):r.end==='lives'?'Lives ran out at '+secs(r.seconds)+(r.limit?' of '+secs(r.limit):''):'Clock '+secs(r.seconds))+' · '+r.rows.length+' fighters'+(winRow.length&&r.winnerTeam!==null?' · '+winRow.length+' on the winning team':'')));
   const tabs=el('div',{class:'statsTabs'});for(const [k,label] of [['match','This match'],['tally','All matches ('+tally.matches+')']] as const){const b=el('button',{type:'button','data-tab':k,class:tab===k?'on':''},label);b.onclick=()=>{tab=k;render();};tabs.append(b);}head.append(tabs);
   const actions=el('div',{class:'statsActions'}),next=el('button',{type:'button',class:'primary',id:'statsNext'},timer?'Next match in '+left+' s':'Next match'),close=el('button',{type:'button',id:'statsClose'},'Close');next.onclick=()=>{panel.close();void opts.next();};close.onclick=()=>panel.close();actions.append(next,close);head.append(actions);
   const ar=el('label',{class:'autoRun'}),box=el('input',{type:'checkbox',id:'statsAutoRun'}) as HTMLInputElement;box.checked=auto;box.onchange=()=>{auto=box.checked;try{localStorage.setItem(AUTO_KEY,auto?'1':'0');}catch{}if(auto&&report?.end!=='running')countdown();else{stopCountdown();render();}};ar.append(box,el('span',{},'Run the next match by itself, '+AUTO_SECONDS+' s after each match'));head.append(ar);
@@ -86,6 +89,7 @@ export function createStatsScreen(view:HTMLElement,opts:StatsScreenOptions){
  }
  function countdown(){stopCountdown();left=AUTO_SECONDS;opts.trace?.('countdown');timer=window.setInterval(()=>{left--;if(left<=0){stopCountdown();opts.trace?.('countdown-fire',{open:panel.open});if(panel.open)panel.close();void opts.next();return;}const b=panel.querySelector('#statsNext');if(b)b.textContent='Next match in '+left+' s';},1000);render();}
  return {
+  setSkip(show:boolean,skip:()=>void){onSkip=skip;if(skipEl.hidden===show)skipEl.hidden=!show;},
   setClock(remaining:number|null,limit:number){clockEl.hidden=remaining===null;if(remaining!==null){clockEl.textContent=clock(remaining);clockEl.classList.toggle('low',remaining<=30&&limit>0);}},
   /** Shows the end of a match; names are the fighters by index. Adds a finished match to the tally once. */
   show(r:MatchReport,fighterNames:string[],matchId:string){opts.trace?.('panel-show',{end:r.end,auto});report=r;names=fighterNames;open=new Set();sort='place';tab='match';if(r.end!=='running'){tally=addToTally(tally,r,matchId);saveTally(tally);}render();if(!panel.open)panel.showModal();opts.trace?.('panel-open',{open:panel.open});if(auto&&r.end!=='running')countdown();},
