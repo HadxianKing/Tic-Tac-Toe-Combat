@@ -190,10 +190,19 @@ try{
  }
  /* A press at close range fires at once by design (no long press there), so the cancel check starts from a fresh reset at range: the two extended strikes above can carry the fighters into close range. */
  await page.locator('#load').click();await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!window.__TTTC_STATE__().metrics.action.close);
- const b=await page.locator('#jab').boundingBox(),before=(await state()).metrics.action.count;
- await ht.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2,id:13}]});
- await ht.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
- await page.waitForTimeout(350);{const a=(await state()).metrics.action;assert.equal(a.count,before,'a cancelled press threw a strike: '+JSON.stringify(a));}
+ /* A press held past the 220 ms long press throws the held strike by design. The test sends the cancel as a second message,
+    and on a busy machine it can reach the page after 220 ms, so the page's own times say whether the cancel came in time;
+    a late cancel is tried again from a fresh reset, up to four times. */
+ {let checked=false;for(let attempt=0;attempt<4&&!checked;attempt++){
+  if(attempt){await page.locator('#load').click();await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!window.__TTTC_STATE__().metrics.action.close);}
+  await page.evaluate(()=>{const t=window.__TTTC_PRESS__={};addEventListener('pointerdown',()=>{t.down??=performance.now();},{capture:true});addEventListener('pointercancel',()=>{t.cancel??=performance.now();},{capture:true});});
+  const b=await page.locator('#jab').boundingBox(),before=(await state()).metrics.action.count;
+  await ht.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2,id:13}]});
+  await ht.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
+  await page.waitForTimeout(350);const t=await page.evaluate(()=>window.__TTTC_PRESS__),a=(await state()).metrics.action;
+  if(t.down!==undefined&&t.cancel!==undefined&&t.cancel-t.down<200){assert.equal(a.count,before,'a cancelled press threw a strike: '+JSON.stringify(a));checked=true;}
+  else await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch===null);}
+  assert.ok(checked,'the cancel reached the page within 200 ms of the press at least once in four tries');}
  await page.locator('#jab').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch==='jab');await ht.detach();await page.locator('#stop').click();
  // Mobile ground-control sequence: down in close clinch, hold then release.
  await page.locator('#load').click();await page.waitForFunction(()=>window.__TTTC_STATE__().ready);
