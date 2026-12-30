@@ -106,7 +106,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 |---|---|---|---|---|---|
 | G01 | Half guard entry, mount or knee-on-belly, turtle | I | I | P0 | Supported position choices only; same state, duration and physical pose. |
 | G02 | One-knee, rear lock, turtle return, back control | P | P | P0 | Escape/advance graph and pair animation; preserve mount→turtle. |
-| G03 | Ground strike eligibility, damage/hold tradeoff | P | P | P0 | Top attack interrupts holding; ground kick restrictions and bottom turtle; actual contact. |
+| G03 | Ground strike eligibility, damage/hold tradeoff | P | P | P0 | Top attack interrupts holding; ground kick restrictions and bottom turtle; actual contact. GND-DMG-001 (owner 2026-12-30): ground punches do 60% of standing damage on top or underneath (mount and knee on belly keep 85%), ground elbows full standing damage; the second row of buttons throws lead and rear elbows in every ground position (was mount only, so it repeated the punches); the elbow pose and a slightly wider elbow contact (.13) make top elbows land in every position and bottom elbows from half guard; computer fighters mix punches and elbows the same way. |
 | G04 | Passive paired no reset, resisting stalemate reset | P | P | P0 | Latest owner override; actual 10s opposing control, progress/damage resets, no passive referee. |
 | G05 | Up escape, contested rise, wall assist, scoot and rotation | P | P | P0 | Compare wall direction and speed ratio, no impossible shortcuts. |
 | G06 | Down-away cover / down-toward hold | P | P | P1 | Provisional reduced damage; side-relative, position-specific visual/physical block. |
@@ -341,7 +341,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (240 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (241 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -458,6 +458,7 @@ Source-derived literal-name extraction (240 simulator literals, 1 asset literals
 - relative and screen triggers cannot silently shadow each other
 - slow capture is allowed but runtime-speed confirmation rejects an expired first edge
 - passive paired ground never triggers referee; resisting neutral stalemate does
+- GND-DMG-001 ground punches do 60% and elbows full damage, and the second row throws elbows that land in every top position
 - ground cover and hold reduce top damage without triggering rise, turtle protection weaker
 - occupied grip holder trades hand strikes for knees, voluntary exit modifiers distinct
 - down intent preserves brief initial rotation, then recloses until released; feedback uses actual shot
