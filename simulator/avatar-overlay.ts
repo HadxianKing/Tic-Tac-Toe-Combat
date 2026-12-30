@@ -103,11 +103,15 @@ function templateRig(t:Template,proportions:'combat'|'likeness'){
 }
 // LOOK-019: open-finger MMA gloves. The owner's fighter keeps black gloves with a red strap, as on his sheet;
 // opponents take their style's glove colour with a strap in their kit colour.
-function gloveColors(t:Template,drive:RigDrive):GloveColors{
- if(drive==='likeness')return {glove:0x17181b,strap:0xb3271f};
+// LOOK-020 (owner 2026-12-30): with Teams on, the strap shows the team: blue for Team 1 (the green team),
+// red for Team 2 (the red team), the owner's fighter included. Without Teams the straps stay as above.
+export const TEAM_STRAPS=[0x2f6fd8,0xc8281f] as const;
+export function gloveColors(t:Template,drive:RigDrive,team?:number):GloveColors{
+ const teamStrap=team===0||team===1?TEAM_STRAPS[team]:undefined;
+ if(drive==='likeness')return {glove:0x17181b,strap:teamStrap??0xb3271f};
  const ra=t.root.userData.rosterAppearance as {id:string,shorts:number}|undefined;
- if(ra){const a=skinById(ra.id);return {glove:a.glove??0x20252d,strap:ra.shorts};}
- return {glove:0x1b1d22,strap:0x2b2f37};
+ if(ra){const a=skinById(ra.id);return {glove:a.glove??0x20252d,strap:teamStrap??ra.shorts};}
+ return {glove:0x1b1d22,strap:teamStrap??0x2b2f37};
 }
 export function attachAvatar(f:any,t:Template,drive:RigDrive=rigDrive()):Entry{
  // The likeness (owner proportions and colours) is the owner's own fighter only;
@@ -127,7 +131,7 @@ export function attachAvatar(f:any,t:Template,drive:RigDrive=rigDrive()):Entry{
  const rig=drive==='blocks'?null:templateRig(t,drive==='likeness'?'likeness':'combat'),skeletonOrder=rig?bones.map(b=>rig.attachments.findIndex(a=>name(a.bone)===name(b.name))):[];
  if(rig&&skeletonOrder.some(i=>i<0))throw Error('Skeleton does not cover every avatar bone');
  const skeletonTargets:T.Matrix4[]=[],segments:SegmentPose={};
- if(drive!=='blocks'){prepareSkin(root,drive);addGloves(root,gloveColors(t,drive));}
+ if(drive!=='blocks'){prepareSkin(root,drive);addGloves(root,gloveColors(t,drive,f.tttcTeam));}
  f.meshGroup.add(root);root.visible=false;
  let disposed=false,poseValid=false;const saved=new Float64Array(groups.length*7+16);
  function fallback(){poseValid=false;root.visible=false;groups.forEach((g,i)=>g.visible=visible[i]);}

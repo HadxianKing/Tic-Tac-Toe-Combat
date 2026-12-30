@@ -2054,3 +2054,21 @@ test('LOOK-019 gloves pad the knuckles and back of the hand, leave the fingertip
  // Added beside the body on the same skeleton.
  const added=addGloves(scene,{glove:0x111111,strap:0xaa2222});assert.equal(added.length,1);assert.equal(added[0].skeleton,body!.skeleton);assert.equal(added[0].parent,body!.parent);
 });
+// LOOK-020 (owner 2026-12-30): no band of skin between the glove and its strap, and team-coloured straps.
+import {gloveColors,TEAM_STRAPS} from './avatar-overlay';
+test('LOOK-020 the glove runs into its strap with no skin gap at the wrist, and straps show the team',async()=>{
+ const bytes=readFileSync(new URL('./public/'+ANATOMY_ASSETS.base.path,import.meta.url));
+ const {scene}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
+ let body:T.SkinnedMesh|undefined;scene.traverse(o=>{if(o instanceof T.SkinnedMesh)body=o;});
+ const sk=body!.skeleton,names=sk.bones.map(b=>b.name),J=(n:string)=>new T.Vector3().setFromMatrixPosition(sk.boneInverses[names.indexOf(n)].clone().invert());
+ const g=gloveGeometry(body!)!,p=g.getAttribute('position'),ix=g.getIndex()!;
+ const key=(i:number)=>[p.getX(i),p.getY(i),p.getZ(i)].map(v=>Math.round(v*1e4)).join(','),ids=new Map<string,number>(),vid:number[]=[];
+ for(let i=0;i<p.count;i++){const k=key(i);if(!ids.has(k))ids.set(k,i);vid[i]=ids.get(k)!;}
+ const E=new Map<string,number>();for(let k=0;k<ix.count;k+=3){const t=[0,1,2].map(j=>vid[ix.getX(k+j)]);for(let j=0;j<3;j++){const a=t[j],c=t[(j+1)%3],e=a<c?a+'_'+c:c+'_'+a;E.set(e,(E.get(e)||0)+1);}}
+ for(const s of ['L','R']){const W=J('wrist'+s),d=J('lowerarm02'+s).sub(W);let open=0;
+  for(const [e,c] of E){if(c!==1)continue;const a=Number(e.split('_')[0]);if((p.getX(a)>0)!==(s==='L'))continue;const t=new T.Vector3(p.getX(a),p.getY(a),p.getZ(a)).sub(W).dot(d)/d.lengthSq();if(t>-.15&&t<.25)open++;}
+  assert.equal(open,0,'no open edge between the glove and the strap on the '+s+' wrist');}
+ const owner={root:new T.Object3D()} as any,opp={root:Object.assign(new T.Object3D(),{userData:{rosterAppearance:{id:'boxer',shorts:0x123456}}})} as any;
+ assert.equal(gloveColors(owner,'likeness').strap,0xb3271f,'no teams: your red strap');assert.equal(gloveColors(opp,'skeleton').strap,0x123456,'no teams: kit strap');
+ for(const t of [owner,opp]){assert.equal(gloveColors(t,t===owner?'likeness':'skeleton',0).strap,TEAM_STRAPS[0]);assert.equal(gloveColors(t,t===owner?'likeness':'skeleton',1).strap,TEAM_STRAPS[1]);}
+});

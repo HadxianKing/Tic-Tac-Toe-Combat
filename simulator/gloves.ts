@@ -31,11 +31,14 @@ export function gloveGeometry(body:T.SkinnedMesh){
    for(let k=0;k<4;k++){const b=si.getComponent(i,k),wt=sw.getComponent(i,k);w[cats[b]]+=wt;if(wt>.3)sd=sides[b]||sd;}
    if(!sd)continue;const f=fr[sd>0?'L':'R'];p.fromBufferAttribute(pos,i);n.fromBufferAttribute(nor,i).normalize();
    d.copy(f.F).sub(f.W);const t=p.clone().sub(f.W).dot(d)/d.lengthSq();
-   const glove=w.hand+w.prox+w.thumb>.55&&w.tip<.25,cuff=w.fore2+w.fore1+w.hand>.55&&t>=-.02&&t<=STRAP_END;
+   // LOOK-020: one continuous shell from the knuckles to the strap's end, so no band of skin shows
+   // where the hand's weights hand over to the forearm's just below the wrist.
+   const glove=w.hand+w.prox+w.thumb>.55&&w.tip<.25,cuff=w.fore2+w.fore1+w.hand+w.prox+w.thumb>.55&&w.tip<.25&&t<=STRAP_END;
    if(!glove&&!cuff)continue;keep[i]=1;side[i]=sd;
    const dorsal=T.MathUtils.smoothstep(n.dot(f.D),.05,.6),knuckle=Math.min(1,w.prox*1.6+w.hand*.5);
    // Padding: thick over the knuckles and back of the hand, thin on the palm; the strap is an even band.
    thick[i]=cuff&&t>.02?.0065:.0035+.0095*dorsal*knuckle;strap[i]=cuff&&t>.02?1:0;
+   if(t>-.06&&t<=.02)thick[i]=Math.max(thick[i],.0055); // the base of the glove runs under the strap
   }
   const tris:number[]=[];for(let k=0;k<index.count;k+=3){const a=index.getX(k),b=index.getX(k+1),c=index.getX(k+2);if(keep[a]&&keep[b]&&keep[c])tris.push(a,b,c);}
   if(tris.length<300)throw 0;

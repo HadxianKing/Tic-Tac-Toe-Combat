@@ -127,3 +127,8 @@ A strike button held for 220 ms throws the held strike. The hold timer now fires
 
 ## LOOK-019 MMA gloves (owner 2026-12-30)
 Gloves were paint on bare hands, and on the owner's fighter the projected sheet colours ran dark and red down the forearm. Now `gloves.ts` builds a padded shell from the body's own hand and wrist corners, pushed out along the surface: about 13 mm over the knuckles and back of the hand, 3.5 mm on the palm, open from the middle finger joints on, with a 6.5 mm wrist strap about 7 cm long. It reuses the body's skin weights, so it follows the hand as the rig closes the fist, and the hand's shape is unchanged. The owner's forearms and fingers take his upper-arm skin tone. Colours: owner black with a red strap; opponents their style's glove colour with a strap in their kit colour. Unreal port: model the glove as its own skinned mesh with a leather normal map and stitched seams.
+
+## LOOK-020 Glove straps in team colours, no skin gap at the wrist (owner 2026-12-30)
+- The glove shell and its strap are now one piece from the knuckles to the strap's end. Before, vertices just below the wrist, where the hand's skin weights hand over to the forearm's, fell into neither part, which left a band of skin.
+- With Teams on, the strap is blue (#2f6fd8) for Team 1, the green team, and red (#c8281f) for Team 2, the red team. Your fighter follows the same rule. Without Teams your strap stays red and opponents' straps match their kit.
+- The Customize preview shows the card's team strap. For the Unreal port: build the glove and cuff as one closed mesh, and drive the strap colour from the fighter's team.

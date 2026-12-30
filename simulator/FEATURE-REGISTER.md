@@ -341,7 +341,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (258 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (259 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -601,4 +601,5 @@ Source-derived literal-name extraction (258 simulator literals, 1 asset literals
 - LOOK-015 garments cover cleanly: straps reach the shoulder, nothing shows skin under the shorts, sleeves end round the arm
 - BRAIN-003 pure grapplers throw a cross and a hook on their feet and strike less often than every striker
 - LOOK-019 gloves pad the knuckles and back of the hand, leave the fingertips open and end in a wrist strap
+- LOOK-020 the glove runs into its strap with no skin gap at the wrist, and straps show the team
 - all 17 registered CC0 clips match source manifest and contain humanoid animation
