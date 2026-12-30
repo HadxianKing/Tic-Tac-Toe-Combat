@@ -27,7 +27,7 @@ try{
   await page.locator('#stage').screenshot({path:out+'/'+label+'-clock-running.png'});log.push(label+'-clock-running');
   await page.waitForFunction(()=>document.querySelector('#statsPanel')?.open,{},{timeout:240000});await page.waitForTimeout(300);
   const first=await page.evaluate(()=>({rows:document.querySelectorAll('#statsPanel .statsRow:not(.head)').length,title:document.querySelector('#statsTitle').textContent,sub:document.querySelector('#statsPanel .statsSub').textContent,playing:window.__TTTC_STATE__().playing,count:window.__TTTC_STATE__().metrics.count}));
-  first.teamCards=await page.locator('#statsPanel .teamCard').count();if(label==='desktop'&&first.teamCards!==2)fail('desktop team match shows '+first.teamCards+' team cards');if(label==='phone'&&first.teamCards!==0)fail('free-for-all shows team cards');
+  first.teamCards=await page.locator('#statsPanel .teamCard').count();first.rowTouch=await page.locator('#statsPanel .statsRow:not(.head)').first().evaluate(e=>getComputedStyle(e).touchAction);if(first.rowTouch!=='pan-y')fail(label+': rows block scrolling ('+first.rowTouch+')');await page.locator('#statsPanel .statsRow:not(.head)').last().scrollIntoViewIfNeeded();await page.screenshot({path:out+'/'+label+'-stats-bottom.png'});log.push(label+'-stats-bottom');if(label==='desktop'&&first.teamCards!==2)fail('desktop team match shows '+first.teamCards+' team cards');if(label==='phone'&&first.teamCards!==0)fail('free-for-all shows team cards');
   if(first.rows!==first.count)fail(label+': '+first.rows+' rows for '+first.count+' fighters');if(first.playing)fail(label+': still playing after the match ended');
   facts[label]={first};
   await page.screenshot({path:out+'/'+label+'-stats-screen.png'});log.push(label+'-stats-screen');
