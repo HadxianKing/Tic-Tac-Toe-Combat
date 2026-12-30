@@ -8,10 +8,9 @@ export type GroundStage='knee-on-belly'|'half-guard'|'turtle'|'one-knee'|'rear-b
 export const GROUND_STAGES:GroundStage[]=['half-guard','turtle','one-knee','rear-body-lock','mount','back-control'];
 export const TAKEDOWN_SECONDS=1,ESCAPE_SECONDS=.85,IDLE_RESET_SECONDS=GRAPPLE_TIMING.contestedReset,CONTESTED_ESCAPE_SECONDS=2,RETURN_ESCAPE_WINDOW=.5;
 export type GrappleIntent=WrestlingIntent;
-/* GND-DMG-001 (owner 2026-12-30): ground punches do 60% of their standing damage, on top or underneath (mount and knee on belly keep their 85%); elbows on the ground do their full standing damage. Before: 30 to 45% on top and 22% underneath, so the ground almost never finished anyone. */
+/* GND-DMG-002 (owner 2026-12-30): a fighter striking from on top on the ground does the full standing damage, punches and elbows, in every position. Only strikes thrown up from underneath are reduced, to 60% of standing damage. (GND-DMG-001 had 60% on top, 85% from mount and knee on belly, full elbows.) The bottom fighter covering up still softens the top fighter's strikes, as a guard does standing. */
 export const GROUND_STRIKE_SCALE=.6;
-export const groundTopScale=(stage:number)=>stage===4?.85:GROUND_STRIKE_SCALE;
-export const groundStrikeScale=(strike:string|null|undefined,base:number)=>strike&&/Elbow/.test(strike)?1:base;
+export const groundTopScale=(_stage:number)=>1;
 export const REGRESS_SECONDS=.6;
 export class Grapple {
  advanced:AdvancedGround='mount';
@@ -80,6 +79,6 @@ export class Grapple {
   return false;
  }
  canStrike(i:number){return this.active&&(i===this.top||this.stage!==1&&this.stage!==5);}
- damageScale(i:number,strike?:string|null){return i===this.top?groundStrikeScale(strike,groundTopScale(this.stage))*groundDefenseFactor(this.defense,this.position):groundStrikeScale(strike,GROUND_STRIKE_SCALE);}
+ damageScale(i:number,_strike?:string|null){return i===this.top?groundTopScale(this.stage)*groundDefenseFactor(this.defense,this.position):GROUND_STRIKE_SCALE;}
  snapshot(){return {regress:this.regress/REGRESS_SECONDS,active:this.active,top:this.top,bottom:this.bottom,stage:this.position,side:this.side,advanced:this.advanced,sweepProgress:this.sweep/GRAPPLE_TIMING.sweep,sweepSupported:this.sweepLanding>=0,progress:this.progress/ESCAPE_SECONDS,takedown:this.shot.map(v=>v/TAKEDOWN_SECONDS),quiet:this.quiet,defense:this.defense,contested:this.contested,contestedProgress:this.stage!==0?this.contested/CONTESTED_ESCAPE_SECONDS:0,stageLimit:this.stage===0?IDLE_RESET_SECONDS:CONTESTED_ESCAPE_SECONDS,hitOpening:this.hitOpening,last:this.last};}
 }

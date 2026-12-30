@@ -13,7 +13,7 @@ import type {GroundStage} from './grapple';
 export type GroundTactic='rise'|'sweep'|'stall'|'cover'|'hold'|'strike'|'pin'|'ride'|'standUp';
 export type GroundStep={tactic:GroundTactic,seconds:number};
 export type GroundRole='top'|'bottom';
-export type GroundChoice={down:boolean,up:boolean,strike:boolean,groundDefense:GroundDefense,tactic:GroundTactic,advance:'mount'|'knee-on-belly'};
+export type GroundChoice={down:boolean,up:boolean,strike:boolean,pound?:boolean,groundDefense:GroundDefense,tactic:GroundTactic,advance:'mount'|'knee-on-belly'};
 export type GroundContext={stage:GroundStage,role:GroundRole,canStrike:boolean,sweepOk:boolean,allowStrike:boolean,forceStrike:boolean,allowStandUp:boolean};
 
 // Small seeded generator (mulberry32). Same seed, same sequence, in any engine.
@@ -74,7 +74,8 @@ export class GroundBrain{
   this.elapsed+=dt;let t=this.current.tactic;
   if(t==='strike'&&!(ctx.allowStrike&&ctx.canStrike))t=ctx.role==='top'?'pin':'rise';
   if(t==='sweep'&&!ctx.sweepOk)t='rise';
-  return {tactic:t,down:t==='pin'||t==='sweep'||t==='strike'&&ctx.role==='top',up:t==='rise'||t==='standUp',strike:t==='strike',groundDefense:t==='hold'?'hold':t==='cover'?'cover':'none',advance:this.advance};
+  /* GAI-004/005 (owner 2026-12-30): a grappler on top strikes at one steady pace, every 1.5 to 1.9 s, so the fighter underneath never goes the 2 s that starts the life refill, but one takedown on a full-life fighter who fights to get up costs about half the life bar, not all of it. It keeps hitting while it pins once it holds mount, knee on belly, back control or one knee; from half guard, turtle and the rear body lock it pins without striking, because a strike stops it moving up */const pound=!!profile.poundOnTop&&ctx.role==='top'&&(t==='strike'||t==='pin'&&!['half-guard','turtle','rear-body-lock'].includes(ctx.stage))&&ctx.allowStrike&&ctx.canStrike;
+  return {tactic:t,down:t==='pin'||t==='sweep'||t==='strike'&&ctx.role==='top',up:t==='rise'||t==='standUp',strike:t==='strike'||pound,pound,groundDefense:t==='hold'?'hold':t==='cover'?'cover':'none',advance:this.advance};
  }
 }
 
