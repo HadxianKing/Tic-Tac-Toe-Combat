@@ -182,10 +182,12 @@ try{
   await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch===null);
   assert.equal((await state()).metrics.action.count,before+1);
  }
+ /* A press at close range fires at once by design (no long press there), so the cancel check starts from a fresh reset at range: the two extended strikes above can carry the fighters into close range. */
+ await page.locator('#load').click();await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!window.__TTTC_STATE__().metrics.action.close);
  const b=await page.locator('#jab').boundingBox(),before=(await state()).metrics.action.count;
  await ht.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2,id:13}]});
  await ht.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
- await page.waitForTimeout(350);assert.equal((await state()).metrics.action.count,before);
+ await page.waitForTimeout(350);{const a=(await state()).metrics.action;assert.equal(a.count,before,'a cancelled press threw a strike: '+JSON.stringify(a));}
  await page.locator('#jab').tap();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.action.punch==='jab');await ht.detach();await page.locator('#stop').click();
  // Mobile ground-control sequence: down in close clinch, hold then release.
  await page.locator('#load').click();await page.waitForFunction(()=>window.__TTTC_STATE__().ready);
