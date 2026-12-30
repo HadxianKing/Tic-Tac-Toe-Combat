@@ -11,7 +11,7 @@ try{
    await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready&&document.querySelector('#avatarLiveStatus')?.dataset.rosterVisible==='3',{},{timeout:60000});
    assert.equal(await page.locator('#gameMode').inputValue(),'play');
    assert.equal(await page.locator('#crowdCount').inputValue(),'2');
-   assert.equal(await page.locator('#matchTeams').isChecked(),false/* TEAM-001: Teams starts unticked */);
+   assert.equal(await page.locator('#matchTeams').isChecked(),true/* LOOK-013 (owner 12-30): Teams starts ticked */);
    const initial=await page.evaluate(()=>window.__TTTC_STATE__().metrics);
    assert.equal(initial.count,3);assert.equal(initial.match.teams,null);
    assert.equal(await page.locator('#avatarScope').inputValue(),'roster');

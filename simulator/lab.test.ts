@@ -1686,9 +1686,9 @@ test('EVA-001 evasive opponent in the clinch picks pull, defend and both',()=>{
  }finally{l.dispose();}
 });
 
-// TEAM-001/002: Teams starts unticked; with Teams on each fighter's ring carries the team number.
-test('TEAM-001/002 Teams unticked by default and team numbers follow the team assignment',()=>{
- assert.match(readFileSync(new URL('./index.html',import.meta.url),'utf8'),/<input type="checkbox" id="matchTeams">/);
+// TEAM-001/002, LOOK-013 (owner 2026-12-30): Teams starts ticked; with Teams on each fighter's ring carries the team number.
+test('TEAM-001/002 Teams ticked by default and team numbers follow the team assignment',()=>{
+ assert.match(readFileSync(new URL('./index.html',import.meta.url),'utf8'),/<input type="checkbox" id="matchTeams" checked>/);
  assert.doesNotMatch(readFileSync(new URL('./index.html',import.meta.url),'utf8'),/value="retreat"/);
  const l:any=createCrowd(new T.Scene(),3,'classic','classic',['classic'],'idle',{teams:true});try{const m=l.metrics();assert.deepEqual(m.match.teams,[0,1,0,1]);}finally{l.dispose();}
 });
@@ -1848,3 +1848,16 @@ test('STAT-009 in Play mode the match ends with stats when the player runs out o
 });
 test('STAT-011 a match with a winner lets the winner celebrate before it freezes; the stats keep the time the match ended',()=>{const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle',{lives:1,duration:300,celebrate:true});try{for(let k=0;k<3;k++)l.step();assert.ok(l.debugKnockdown(1,{x:1,z:0},Math.PI,true));l.step();assert.equal(l.metrics().match.done,true);assert.equal(l.metrics().match.winner,0);assert.equal(l.celebrating(),true,'the winner celebrates first');const ended=l.metrics().ticks;let k=0;while(l.celebrating()&&k++<400)l.step();assert.ok(k>=90&&k<130,'about 3.5 s of celebration, got '+k+' ticks');const t=l.metrics().ticks;assert.ok(t>ended);l.step();assert.equal(l.metrics().ticks,t,'frozen after the celebration');const r=l.matchStats();assert.equal(r.end,'lives');assert.ok(Math.abs(r.seconds-ended/30)<.05,'stats end when the match ended, not after the celebration');assert.ok(r.rows.every((x:any)=>x.survived<=r.seconds+1e-6));}finally{l.dispose();}
  const q=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle',{lives:1,duration:300});try{q.step();q.debugKnockdown(1,{x:1,z:0},Math.PI,true);q.step();assert.equal(q.celebrating(),false,'no celebration unless asked (tests and diagnostics)');}finally{q.dispose();}});
+// LOOK-012 (owner 2026-12-30): Customize moves fighters between teams. You stay on Team 1, each team keeps one, sizes follow.
+import {slotTeams,teamsLabel} from './roster';
+import {ArenaMatch} from './arena-rules';
+test('LOOK-012 moved fighters change the team sizes; You and an empty team are guarded',()=>{
+ const slots=Array.from({length:6},()=>({skin:'random',toughness:1} as {skin:string,toughness:number,team?:number}));
+ assert.deepEqual(slotTeams(6,slots),[0,1,0,1,0,1]);
+ slots[2].team=1;slots[4].team=1;
+ const t=slotTeams(6,slots);assert.deepEqual(t,[0,1,1,1,1,1]);assert.equal(teamsLabel(t),'1 v 5');
+ slots[0].team=1;assert.equal(slotTeams(6,slots)[0],0,'You stay on Team 1');
+ const all=slots.map((s,i)=>({...s,team:0}));assert.deepEqual(slotTeams(6,all),[0,1,0,1,0,1],'a lineup with one team falls back to the usual split');
+ const m=new ArenaMatch(6,{teams:true,lives:1,roster:slots as never});assert.deepEqual(m.teams,[0,1,1,1,1,1]);
+ assert.deepEqual(slotTeams(5,undefined),[0,1,0,1,1]);
+});
