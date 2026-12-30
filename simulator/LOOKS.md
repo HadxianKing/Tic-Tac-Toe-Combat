@@ -97,3 +97,11 @@ colours and Balanced MMA behaviour.
 - The fight mode comes from the Opponent menu, so the Fighters button, the Teams line in
   the Fighters list and the Customize subtitle only say whether Teams is ticked
   ("Teams" / "☑ Teams on" / "☐ Teams off") and never "free-for-all" or "solo".
+
+## LOOK-012 Team switch in Customize (owner 2026-12-30)
+With Teams on, every card but You has a pill switch at its top right, red for Team 1 and green for Team 2. Tapping it moves the fighter to the other column with a short slide; the fighter keeps their number and pick. You stay on Team 1 and the last fighter on a team can't be moved. The team is saved on the slot (`Slot.team`) for that size, `slotTeams(n,slots)` turns it into the match's team list and `ArenaMatch` uses it, so a 3 v 3 with fighters 3 and 5 moved plays as 1 v 5. The Fighters button and Customize show the real sizes.
+
+Unreal port: carry `team` on each roster slot, build the team list with the same rule (You on team 0, unset slots follow the usual split, a one-team list falls back), and draw the switch on the card.
+
+## LOOK-013 Teams starts ticked (owner 2026-12-30)
+The Teams box in the Fighters list starts ticked. Unticked is still everyone for themselves.

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "964db0f4661d36a0472ac25a483cb14a5c934d69",
+  "registerBlob": "c62986996f75026d962be7a844f4b90aa1282f20",
   "files": [
     {
       "path": "academy.ts",
@@ -48,7 +48,7 @@
     },
     {
       "path": "arena-rules.ts",
-      "blob": "89508d5d3b8592fa5894d8bd05594b80c1d2b3b9",
+      "blob": "2818a0b71be240ba92f66c726bff3eb904583393",
       "features": [
         "A06",
         "A09",
@@ -63,7 +63,8 @@
         "R08",
         "S09",
         "S11",
-        "U04"
+        "U04",
+        "V20"
       ]
     },
     {
@@ -117,7 +118,7 @@
     },
     {
       "path": "avatar-record-test.mjs",
-      "blob": "0b244607c28c5821aa2130373a096a9e45b72981",
+      "blob": "a73ca183f322f574e98c79a1f8b5329c4124a94d",
       "features": [
         "Q04"
       ]
@@ -131,7 +132,7 @@
     },
     {
       "path": "browser-test.mjs",
-      "blob": "81ca8da36a2037f15b1c8f36eb7c9f753b64ab0a",
+      "blob": "fa5a87e053221027077d6722386b5701e71fdf22",
       "features": [
         "A10",
         "Q01",
@@ -323,7 +324,7 @@
     },
     {
       "path": "crowd.ts",
-      "blob": "4fb57ee79d4855cf594c04c4e0dea8f7f526c429",
+      "blob": "605d8b45acbf202544858a3029230042b302d39f",
       "features": [
         "A01",
         "A02",
@@ -539,7 +540,7 @@
     },
     {
       "path": "index.html",
-      "blob": "666a36ba8233eeaf8e3e2b9c456e8f47ba9d169e",
+      "blob": "a16b2c5d7da1b568b26a5ee6811363226f01fb3c",
       "features": [
         "A09",
         "A10",
@@ -568,7 +569,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "0ab140f680c8bb6ed83241a980648dcc9cee4d70",
+      "blob": "f9d014300744a1d3888d796cb589f6d35dd34de9",
       "features": [
         "A09",
         "A10",
@@ -608,7 +609,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "280ab656cb17a3d733b8aae64b3dcb87ff6a4f95",
+      "blob": "2b4e22185234a60bcb9d58ecdd0143ba399fedbc",
       "features": [
         "A03",
         "A05",
@@ -669,7 +670,7 @@
     },
     {
       "path": "match-stats.ts",
-      "blob": "242fdc0a8a91106470b1ce96402ea1ef962d4996",
+      "blob": "ed388422d77176bdb080e568a5fe0146db181b92",
       "features": [
         "M11"
       ]
@@ -834,7 +835,7 @@
     },
     {
       "path": "roster.ts",
-      "blob": "ae26cea6724da98cc3ac19cd4fb82fb189dc8d01",
+      "blob": "9aebffbc9a28da8b3c4f672f0ac0b67d7369d91a",
       "features": [
         "A04",
         "A05",
@@ -935,14 +936,14 @@
     },
     {
       "path": "stats-record.mjs",
-      "blob": "ec3bc1bf242f0b0f4a4af991696d684f4a4594d3",
+      "blob": "5fb5d911a9dca4251b7b66a839cd090bac747729",
       "features": [
         "M11"
       ]
     },
     {
       "path": "stats-screen.ts",
-      "blob": "7862f2e4c934c124de59c4545e49bee23c66068b",
+      "blob": "e6a6baabb1d2a87659dd844f75e119791f1e56ab",
       "features": [
         "M11"
       ]
@@ -958,7 +959,7 @@
     },
     {
       "path": "unified-runtime-test.mjs",
-      "blob": "b9cb4e878d87f0e0a2edd86c9a8e2eb506e4b474",
+      "blob": "c21da35e1ab910eada03a4f7c17c7f961aba320e",
       "features": [
         "Q06",
         "U02",

@@ -16,7 +16,7 @@ export type FighterLine={
  defenses:number,defenseTries:number,
  eliminatedAt:number|null,eliminatedBy:number|null,lastAttacker:number,
 };
-export type MatchEnd='time'|'lives'|'player'|'running';
+export type MatchEnd='time'|'lives'|'player'|'running';/* player: the player was out of lives and skipped to the results (STAT-012) */
 export type StatRow=FighterLine&{
  place:number,winner:boolean,livesRemaining:number|null,knockouts:number,finishes:number,
  survived:number,strikesThrown:number,strikesLanded:number,accuracy:number,eliminated:boolean,

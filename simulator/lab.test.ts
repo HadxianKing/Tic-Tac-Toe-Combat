@@ -1701,9 +1701,9 @@ test('EVA-001 evasive opponent in the clinch picks pull, defend and both',()=>{
  }finally{l.dispose();}
 });
 
-// TEAM-001/002: Teams starts unticked; with Teams on each fighter's ring carries the team number.
-test('TEAM-001/002 Teams unticked by default and team numbers follow the team assignment',()=>{
- assert.match(readFileSync(new URL('./index.html',import.meta.url),'utf8'),/<input type="checkbox" id="matchTeams">/);
+// TEAM-001/002, LOOK-013 (owner 2026-12-30): Teams starts ticked; with Teams on each fighter's ring carries the team number.
+test('TEAM-001/002 Teams ticked by default and team numbers follow the team assignment',()=>{
+ assert.match(readFileSync(new URL('./index.html',import.meta.url),'utf8'),/<input type="checkbox" id="matchTeams" checked>/);
  assert.doesNotMatch(readFileSync(new URL('./index.html',import.meta.url),'utf8'),/value="retreat"/);
  const l:any=createCrowd(new T.Scene(),3,'classic','classic',['classic'],'idle',{teams:true});try{const m=l.metrics();assert.deepEqual(m.match.teams,[0,1,0,1]);}finally{l.dispose();}
 });
@@ -1855,11 +1855,24 @@ test('STAT-004 tally across matches by style shows who keeps winning and what th
 });
 test('STAT-005 team match: the winning team is marked and ranked first',()=>{const m=new ArenaMatch(4,{lives:1,teams:true}),s=new MatchStats(4,['a','b','c','d'],m.teams!);const other=[1,2,3].filter(i=>m.teams![i]!==m.teams![0]);for(const i of other)m.down(i,0);const r=s.report(m.snapshot(),50,300);assert.equal(r.teams,true);assert.equal(r.winnerTeam,m.teams![0]);assert.ok(r.rows.slice(0,4-other.length).every(x=>x.winner));assert.ok(r.rows.every(x=>x.winner===(m.teams![x.fighter]===m.teams![0])));});
 test('STAT-007 team match stats add up by team: still in, lives, knockouts, damage and the top fighter',()=>{const m=new ArenaMatch(4,{lives:2,teams:true}),t=m.teams!,s=new MatchStats(4,['a','b','c','d'],t);const a=[0,1,2,3].filter(i=>t[i]===t[0]),b=[0,1,2,3].filter(i=>t[i]!==t[0]);s.hit(a[0],b[0],'jab',false,20);for(const i of b){m.down(i,a[0]);m.down(i,a[0]);}const rows=teamRows(s.report(m.snapshot(),80,300));assert.equal(rows.length,2);assert.equal(rows[0].team,t[0]);assert.equal(rows[0].winner,true);assert.equal(rows[0].stillIn,a.length);assert.equal(rows[0].knockouts,2*b.length);assert.equal(rows[0].livesRemaining,2*a.length);assert.equal(rows[0].damageDealt,20);assert.equal(rows[0].best,a[0]);assert.equal(rows[1].stillIn,0);assert.equal(rows[1].livesRemaining,0);assert.equal(rows[1].damageTaken,20);assert.deepEqual(teamRows(new MatchStats(2).report({lives:3,done:false,winner:null,teams:null,eliminated:[false,false],knockdowns:[0,0],scored:[0,0]},1,300)),[]);});
-test('STAT-009 in Play mode the match ends with stats when the player runs out of lives, even with two opponents still up; Watch plays on',()=>{
+test('STAT-012 in Play mode the fight goes on after the player runs out of lives; Skip to results ends it there and cuts the stats',()=>{
  const m=new ArenaMatch(3,{lives:1});m.down(0,1);assert.equal(m.done,false,'two opponents are still standing');m.finishPlayerOut();assert.equal(m.done,true);assert.equal(m.snapshot().playerOut,true);
  assert.equal(new MatchStats(3).report(m.snapshot(),70,300).end,'player');
- const l=createCrowd(new T.Scene(),2,'all','classic',SKINS.map(s=>s.id),'idle',{lives:1,duration:300});try{l.step();assert.ok(l.debugKnockdown(0,{x:0,z:0},0,true));l.step();const r=l.matchStats();assert.equal(l.metrics().match.done,true);assert.equal(r.end,'player');assert.equal(r.rows.length,3);assert.ok(r.seconds<1);const t=l.metrics().ticks;l.step();assert.equal(l.metrics().ticks,t);}finally{l.dispose();}
- const w=createCrowd(new T.Scene(),2,'all','classic',SKINS.map(s=>s.id),'idle',{lives:1,duration:300,watch:true});try{w.step();w.debugKnockdown(0,{x:0,z:0},0,true);w.step();w.step();assert.equal(w.metrics().match.done,false,'Watch keeps going until one fighter is left');}finally{w.dispose();}
+ const l=createCrowd(new T.Scene(),2,'all','classic',SKINS.map(s=>s.id),'hunt',{lives:1,duration:300,celebrate:true});try{l.step();assert.equal(l.playerOut(),false);assert.ok(l.debugKnockdown(0,{x:0,z:0},0,true));for(let k=0;k<30;k++)l.step();assert.equal(l.metrics().match.done,false,'the fight goes on for the player to watch');assert.equal(l.playerOut(),true);assert.equal(l.metrics().crowdMode,'nearest','the opponents now fight each other');const at=l.metrics().ticks;assert.equal(l.skipToResults(),true);assert.equal(l.metrics().match.done,true);assert.equal(l.celebrating(),false,'skipping goes straight to the results');assert.equal(l.playerOut(),false);const r=l.matchStats();assert.equal(r.end,'player');assert.ok(Math.abs(r.seconds-at/30)<.05,'stats cut off at the skip');l.step();assert.equal(l.metrics().ticks,at,'nothing more is simulated');}finally{l.dispose();}
+ const w=createCrowd(new T.Scene(),2,'all','classic',SKINS.map(s=>s.id),'idle',{lives:1,duration:300,watch:true});try{w.step();w.debugKnockdown(0,{x:0,z:0},0,true);w.step();w.step();assert.equal(w.metrics().match.done,false,'Watch keeps going until one fighter is left');assert.equal(w.playerOut(),false);assert.equal(w.skipToResults(),false);}finally{w.dispose();}
 });
 test('STAT-011 a match with a winner lets the winner celebrate before it freezes; the stats keep the time the match ended',()=>{const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle',{lives:1,duration:300,celebrate:true});try{for(let k=0;k<3;k++)l.step();assert.ok(l.debugKnockdown(1,{x:1,z:0},Math.PI,true));l.step();assert.equal(l.metrics().match.done,true);assert.equal(l.metrics().match.winner,0);assert.equal(l.celebrating(),true,'the winner celebrates first');const ended=l.metrics().ticks;let k=0;while(l.celebrating()&&k++<400)l.step();assert.ok(k>=90&&k<130,'about 3.5 s of celebration, got '+k+' ticks');const t=l.metrics().ticks;assert.ok(t>ended);l.step();assert.equal(l.metrics().ticks,t,'frozen after the celebration');const r=l.matchStats();assert.equal(r.end,'lives');assert.ok(Math.abs(r.seconds-ended/30)<.05,'stats end when the match ended, not after the celebration');assert.ok(r.rows.every((x:any)=>x.survived<=r.seconds+1e-6));}finally{l.dispose();}
  const q=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle',{lives:1,duration:300});try{q.step();q.debugKnockdown(1,{x:1,z:0},Math.PI,true);q.step();assert.equal(q.celebrating(),false,'no celebration unless asked (tests and diagnostics)');}finally{q.dispose();}});
+// LOOK-012 (owner 2026-12-30): Customize moves fighters between teams. You stay on Team 1, each team keeps one, sizes follow.
+import {slotTeams,teamsLabel} from './roster';
+import {ArenaMatch} from './arena-rules';
+test('LOOK-012 moved fighters change the team sizes; You and an empty team are guarded',()=>{
+ const slots=Array.from({length:6},()=>({skin:'random',toughness:1} as {skin:string,toughness:number,team?:number}));
+ assert.deepEqual(slotTeams(6,slots),[0,1,0,1,0,1]);
+ slots[2].team=1;slots[4].team=1;
+ const t=slotTeams(6,slots);assert.deepEqual(t,[0,1,1,1,1,1]);assert.equal(teamsLabel(t),'1 v 5');
+ slots[0].team=1;assert.equal(slotTeams(6,slots)[0],0,'You stay on Team 1');
+ const all=slots.map((s,i)=>({...s,team:0}));assert.deepEqual(slotTeams(6,all),[0,1,0,1,0,1],'a lineup with one team falls back to the usual split');
+ const m=new ArenaMatch(6,{teams:true,lives:1,roster:slots as never});assert.deepEqual(m.teams,[0,1,1,1,1,1]);
+ assert.deepEqual(slotTeams(5,undefined),[0,1,0,1,1]);
+});
