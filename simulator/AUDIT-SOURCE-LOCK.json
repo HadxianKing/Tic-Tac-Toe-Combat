@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "cd88fbc8147cb1e48dfd32d84d2d1160eea9cf36",
+  "registerBlob": "f77e8bba848b106738711afd2768869ce3d174ae",
   "files": [
     {
       "path": "academy.ts",
@@ -479,7 +479,7 @@
     },
     {
       "path": "grapple-poses.ts",
-      "blob": "93eb5e850ea6a608093541c0b972210a35aa4fef",
+      "blob": "0f84955c30e0a731ab95534e002ddeca4672ece6",
       "features": [
         "G01",
         "G02",
@@ -569,7 +569,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "a7a77befc6b57e6ff8eea75683ed952cbcd855e8",
+      "blob": "1cb869d49727e300fffecd8a41daf3e2cb4f376a",
       "features": [
         "A09",
         "A10",
