@@ -324,7 +324,7 @@ These identifiers are present in source, not proof of actual contact, animation,
 - Duel-only local imports: `./vendor/rfc/src/ai/FighterAI.js`, `./vendor/stick-steel/lib/rig/physics`.
 - Crowd-only local imports: `./celebrations`, `./core`, `./defense-brain`, `./defense-pose`, `./fighter-brain`, `./ground-ai`, `./looks`, `./match-stats`, `./referee-blast`, `./roster`, `./skeleton/humanoid`, `./stance-brain`.
 - Duel named functions (50): boundedInput, relativeInput, seekInput, createLab, setSkin, setVisualStyle, rootRotation, rootPoint, initGait, gaitFeet, cannonGait, cameraBodyPoints, bodyPoints, cameraFocus, fighterEye, footPositions, sync, handPositions, targetPair, attackState, sideIndex, toward, kickGoal, cannonClinch, cannonPush, rapierHands, bodyAt, strikeSample, fall, capturePose, applyRise, recover, advanceRise, checkPose, impact, sequenceTargetValid, sequenceStrike, action, beginGround, finishGround, refereeGround, startRefBreak, stepRefBreak, groundStep, step, release, perturb, pose, metrics, dispose.
-- Crowd named functions (34): crowdRoster, nearestTarget, bound, createCrowd, finishDefense, startVictory, knockDown, unlink, link, direction, resetStrikeContacts, gripAllows, begin, startGround, rearEntry, sequenceTargetValid, beginSequence, endSequence, sequenceStrike, action, poseStrike, step, knockdownPose, sync, faceBars, metrics, setVisualStyle, setSkin, cameraBodyPoints, bodyPoints, cameraFocus, fighterEye, dispose, fadeOfficial.
+- Crowd named functions (35): crowdRoster, nearestTarget, bound, createCrowd, finishDefense, startVictory, knockDown, unlink, link, direction, resetStrikeContacts, gripAllows, begin, startGround, rearEntry, sequenceTargetValid, beginSequence, endSequence, sequenceStrike, action, groundStrikeArm, poseStrike, step, knockdownPose, sync, faceBars, metrics, setVisualStyle, setSkin, cameraBodyPoints, bodyPoints, cameraFocus, fighterEye, dispose, fadeOfficial.
 
 ### Per-mode acceptance matrix
 
@@ -341,7 +341,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (238 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (240 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -537,6 +537,8 @@ Source-derived literal-name extraction (238 simulator literals, 1 asset literals
 - MAT-001/VOL-004 grappling skin stays above the mat and a third fighter stays out of the pair
 - CLN-004 clinch stick side follows the live camera with a small dead band
 - CLN-004 a mostly sideways stick in a clinch pulls straight away instead of circling
+- GRD-001 every ground strike lands on the target at its peak, top and bottom, punches and elbows
+- GRD-004 every ground strike button does damage in every position where the striker may strike
 - JNT-001 no knee bends backward and no ankle twists the wrong way in any ground position
 - GRP-024 placement rules from the owner review: knee on belly, mount high guard and the half guard leg cross, both sides, you on top and underneath
 - RBL-001..004 rear body lock: the stick walks him around, letting go pushes off with no clinch, a punch from the back lets go and lands for double damage, up from the back pushes off too, his escape turns into the clinch

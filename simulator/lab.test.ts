@@ -1426,6 +1426,32 @@ test('CLN-004 a mostly sideways stick in a clinch pulls straight away instead of
 
 // GRP-021/022/023 (owner review 2026-12-28): mount punches and elbows land, and the bottom fighter's
 // hands are up in front, as a shield in mount and framing in knee on belly.
+// GRD-001..004 (owner review 2026-12-30): every ground punch and elbow lands. At the peak the fist
+// (or the elbow) touches the target's head or body, leaning in from the hips where it can't reach,
+// and the hit is read from the hand the pose throws, so each button does damage in every position.
+test('GRD-001 every ground strike lands on the target at its peak, top and bottom, punches and elbows',async()=>{
+ const {strikeContact,settlePair}=await import('./body-volumes');
+ const l=await createLab('cannon');try{
+  for(let k=0;k<40;k++)l.step();const base=l.rigPose(),F=new T.Vector3(1,0,0),A=new T.Vector3(1,0,0),bad:string[]=[];
+  const end=(p:any,seg:string,h:number)=>new T.Vector3(0,-h,0).applyQuaternion(p[seg].q).add(p[seg].p);
+  for(const stage of [0,1,2,4,5])for(const adv of (stage===4?['mount','knee-on-belly']:['mount']) as ('mount'|'knee-on-belly')[])for(const side of [1,-1] as const)for(const who of ['top','bottom'])for(const hand of [0,1])for(const elbow of [false,true]){
+   if(who==='bottom'&&(stage===1||stage===5))continue;if(elbow&&!(stage===4&&adv==='mount'&&who==='top'))continue;
+   const P=[0,1].map(t=>grapplePose(base,A,F,stage,t===0,'cannon',0,0,undefined,0,adv,side));
+   const top=who==='top'?grapplePose(base,A,F,stage,true,'cannon',1,hand,P[1],0,adv,side,elbow):P[0],bot=who==='bottom'?grapplePose(base,A,F,stage,false,'cannon',1,hand,P[0],0,adv,side):P[1];
+   const h=adv==='knee-on-belly'&&who==='bottom'?(side===1?'right':'left'):hand?'right':'left';
+   settlePair(top,bot,F,who==='top'?[h+'Arm']:[],who==='bottom'?[h+'Arm']:[]);
+   const me:any=who==='top'?top:bot,op:any=who==='top'?bot:top,part=adv==='knee-on-belly'&&who==='bottom'?'abdomen':who==='top'&&(stage===0||stage===1)?'chest':'head';
+   const at=elbow?end(me,h+'Forearm',-.13):me[h+'Glove'].p,shoulder=end(me,h+'UpperArm',-.21),contact=strikeContact(op,part as any,shoulder,.05),gap=at.distanceTo(contact);
+   const allow=who==='top'?.08:.16;/* underneath he is lying or pinned, so a little short of a full reach is allowed */
+   if(gap>allow)bad.push(`${stage}/${adv}/${side}/${who}/${hand?'rear':'lead'}${elbow?' elbow':''} ends ${(gap*100).toFixed(0)} cm off the ${part}`);}
+  assert.deepEqual(bad,[]);
+ }finally{l.dispose();}
+});
+test('GRD-004 every ground strike button does damage in every position where the striker may strike',()=>{
+ for(const [st,adv] of [[0,undefined],[2,undefined],[4,'mount'],[4,'knee-on-belly']] as [number,string|undefined][])for(const onTop of [true,false])for(const a of ['jab','cross','leadHook','rearHook'] as const){
+  const c:any=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle',{referee:false} as any);try{for(let i=0;i<30;i++)c.step();c.debugGround(st,adv,1,onTop);for(let i=0;i<60;i++)c.step();const h0=c.metrics().practice.health[1];c.action(a,'neutral');let low=h0;for(let i=0;i<50;i++){c.step();low=Math.min(low,c.metrics().practice.health[1]);}
+   assert.ok(h0-low>1,`${adv??['half guard','','one knee'][st]} ${onTop?'top':'bottom'} ${a} does damage: ${(h0-low).toFixed(1)}`);}finally{c.dispose();}}
+});
 // JNT-001 (owner review 2026-12-29): limbs move like a human body. No knee bends backward, no
 // ankle twists off its shin or folds its laces against the calf, in any ground position, either
 // takedown side, either fighter, with or without strikes, and in the live arena.

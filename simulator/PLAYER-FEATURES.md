@@ -127,6 +127,8 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-132 | Match | All matches tally: every finished match on the device adds up by fighter style (wins, win rate, knockouts per match, how long it lasts) and names what each style does better than the field; a box runs the next match by itself 10 s after each one, and Play after a finished match starts the next; 2x and 4x speed | lab:STAT-004 tally across matches by style; manual:stats-record.mjs back-to-back run |
 | PF-142 | Setup | The Fighters list and Customize scroll with a finger on any button, right away | browser:LOOK-010 a finger on a button in the Fighters list can scroll it |
 | PF-143 | Setup | The Fighters button and Customize only say whether Teams is ticked; the fight mode comes from the Opponent menu | browser:LOOK-011 Customize says only whether Teams is ticked |
+| PF-144 | Grappling | Every ground punch and elbow lands on the head or body at its peak, top and bottom, leaning in from the hips where the striker can't reach and travelling a hooking arc | lab:GRD-001 every ground strike lands on the target at its peak, top and bottom, punches and elbows |
+| PF-145 | Grappling | Every ground strike button does damage in each position where the striker may strike, including the knee on belly lead from the bottom | lab:GRD-004 every ground strike button does damage in every position where the striker may strike |
 
 ## Retired on purpose
 
