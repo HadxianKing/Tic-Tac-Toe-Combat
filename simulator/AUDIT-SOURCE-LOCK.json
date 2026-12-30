@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "db2d20f702687f7ec308693a45601357a3581847",
+  "registerBlob": "8e2d9f86f4e970b1bd1986be94377e66de94d0d0",
   "files": [
     {
       "path": "academy.ts",
@@ -132,7 +132,7 @@
     },
     {
       "path": "browser-test.mjs",
-      "blob": "3906b8f1f9f7ca531cb5fe9553a4509678a70df4",
+      "blob": "adfcf0b69250f42e91f4a76c7d53aabe49729209",
       "features": [
         "A10",
         "Q01",
@@ -572,7 +572,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "6fb625cfb0ead0f67135aa7a661c359f4f79d05f",
+      "blob": "c266269322a4977ca3dcaa67b4eb9fad3b122773",
       "features": [
         "A09",
         "A10",
@@ -739,6 +739,27 @@
       ]
     },
     {
+      "path": "outfit-record.mjs",
+      "blob": "4b26f0a72765e33a8c582cae47e250890a5f0ee4",
+      "features": [
+        "V20"
+      ]
+    },
+    {
+      "path": "outfit-shader.ts",
+      "blob": "12d2283de4da9feb8c221c61d9d5c2566e356e48",
+      "features": [
+        "V20"
+      ]
+    },
+    {
+      "path": "outfit-sheet.py",
+      "blob": "1d73dfa330fef431421818517366e30004dbd4eb",
+      "features": [
+        "V20"
+      ]
+    },
+    {
       "path": "package.json",
       "blob": "472197eeeeb89741ca43ee89f9f6cda64d2253a6",
       "features": [
@@ -814,7 +835,7 @@
     },
     {
       "path": "roster-anatomy.ts",
-      "blob": "0b08e060087759319e64bad11a381595260d23bf",
+      "blob": "82ea9468396cc984ebcfadb387ac4648776d4218",
       "features": [
         "V01",
         "V03",
