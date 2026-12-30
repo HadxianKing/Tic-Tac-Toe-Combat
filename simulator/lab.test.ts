@@ -1973,3 +1973,9 @@ test('BRAIN-002 Muay Thai throws knees and elbows in the clinch more than any ot
  const rate=(style:string)=>{const b=new FighterBrain(STYLE_BRAINS[style],new GroundRandom(11));let n=0,steps=0;for(let t=0;t<120;t+=1/30){steps++;const o=b.step({gap:.7,tied:true,close:true,canStrike:true,opponentStriking:false,opponentStruckAt:-1,now:t,ownLife:1,opponentLife:1,atFence:false});if(o.strike&&/Knee|Elbow/.test(o.strike))n++;}return n/steps;};
  const mt=rate('muay-thai');for(const s of Object.keys(STYLE_BRAINS))if(s!=='muay-thai')assert.ok(mt>rate(s),'Muay Thai '+mt+' vs '+s+' '+rate(s));assert.ok(mt>.5,'Muay Thai clinch strike rate '+mt);
 });
+
+// BRAIN-003 (owner 2026-12-30): grapplers strike enough on their feet to defend themselves, still below every striker.
+test('BRAIN-003 pure grapplers throw a cross and a hook on their feet and strike less often than every striker',()=>{
+ const grapplers=['bjj','wrestler','chinstrap'],strikers=['boxer','undercut','muay-thai','kickboxer','classic'];
+ for(const g of grapplers){const b=STYLE_BRAINS[g];assert.ok(b.output>=.5,g+' output');const all=Object.values(b.strikes).flat().map(([s])=>s);assert.ok(all.includes('cross')&&all.some(s=>/Hook/.test(s)),g+' has no cross or hook');for(const s of strikers)assert.ok(b.output<STYLE_BRAINS[s].output,g+' strikes as often as '+s);}
+});
