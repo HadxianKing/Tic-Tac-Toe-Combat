@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "a15acf20018b416150575fcaffb94d65935cb5de",
+  "registerBlob": "5f85bff50a73a876e3722a455f1318bb45ec1aee",
   "files": [
     {
       "path": "academy.ts",
@@ -108,7 +108,7 @@
     },
     {
       "path": "avatar-overlay.ts",
-      "blob": "70aafb75f9eeee666cbce3c99c74e09f38a13c43",
+      "blob": "e7e1f4bd11d407ec683db00e67e33ad006d342e7",
       "features": [
         "V03",
         "V05",
@@ -466,6 +466,13 @@
       ]
     },
     {
+      "path": "gloves.ts",
+      "blob": "c211dde86d71a02ffccf6b6722c6ae4c212f40c4",
+      "features": [
+        "V20"
+      ]
+    },
+    {
       "path": "grapple-policy.ts",
       "blob": "fe0e3174e2e310c4f96109f1944b510bdf535ac1",
       "features": [
@@ -572,7 +579,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "43de4e7b605fb7445ff9c229e5e7601e3fbce04f",
+      "blob": "273f7fff3f958c8493e1a516f32cde21c5a06f67",
       "features": [
         "A09",
         "A10",
@@ -740,14 +747,14 @@
     },
     {
       "path": "outfit-record.mjs",
-      "blob": "4b26f0a72765e33a8c582cae47e250890a5f0ee4",
+      "blob": "f99992a2174f33b48ed5985ee4a7e731c0957a69",
       "features": [
         "V20"
       ]
     },
     {
       "path": "outfit-shader.ts",
-      "blob": "246a21154b6726762bb514db839902338108ceae",
+      "blob": "d8cbcb4971ce964d91443c4ad3411507d4f947ac",
       "features": [
         "V20"
       ]

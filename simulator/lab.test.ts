@@ -1139,9 +1139,9 @@ test('RIG-SKEL likeness body uses the owner proportions and colours on the same 
  const cal=calibrateAnatomy(scene),l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{
   for(let i=0;i<18;i++)l.step();l.sync();const f=l.avatarFighters()[0],entry=attachAvatar(f,{root:scene,cal,identity:'Model A · Hadxian',modelHash:'test'},'likeness');
   try{
-   const root=f.meshGroup.children.at(-1);let painted:any=null;root.traverse((o:any)=>{if(o.isSkinnedMesh&&o.geometry.getAttribute('color'))painted=o.geometry;});
+   const root=f.meshGroup.children.at(-1);let painted:any=null;root.traverse((o:any)=>{if(o.isSkinnedMesh&&!o.userData.tttcGlove&&o.geometry.getAttribute('color'))painted=o.geometry;});
    assert.ok(painted!==template,'likeness paints its own copy of the body');
-   let shorts:any=null;root.traverse((o:any)=>{if(o.isSkinnedMesh&&!o.geometry.getAttribute('color'))shorts=o.material;});
+   let shorts:any=null;root.traverse((o:any)=>{if(o.isSkinnedMesh&&!o.userData.tttcGlove&&!o.geometry.getAttribute('color'))shorts=o.material;});
    assert.ok(shorts&&shorts.map===shortsTexture&&shorts!==panel,'likeness shorts use the rebaked texture on a copied material');assert.equal(panel.map,panelMap,'template shorts keep their texture');
    const seams=JSON.parse(readFileSync(new URL('./skeleton/model-a-seams.json',import.meta.url),'utf8'));assert.equal(painted.getIndex().count,template.getIndex().count+seams.triangles.length,'shorts seams are bridged');assert.ok(Math.abs(painted.getAttribute('color').getX(100)-colors[300])<1e-6);assert.equal(template.getAttribute('color').getX(100),before,'shared template keeps its colours');
    for(const button of ['idle','jab','leadKick','rearKick'] as const){
@@ -2037,4 +2037,20 @@ test('LOOK-015 garments cover cleanly: straps reach the shoulder, nothing shows 
 test('BRAIN-003 pure grapplers throw a cross and a hook on their feet and strike less often than every striker',()=>{
  const grapplers=['bjj','wrestler','chinstrap'],strikers=['boxer','undercut','muay-thai','kickboxer','classic'];
  for(const g of grapplers){const b=STYLE_BRAINS[g];assert.ok(b.output>=.5,g+' output');const all=Object.values(b.strikes).flat().map(([s])=>s);assert.ok(all.includes('cross')&&all.some(s=>/Hook/.test(s)),g+' has no cross or hook');for(const s of strikers)assert.ok(b.output<STYLE_BRAINS[s].output,g+' strikes as often as '+s);}
+});
+// LOOK-019 (owner 2026-12-30): open-finger MMA gloves as padded shells on the body's own skin weights.
+import {gloveGeometry,addGloves} from './gloves';
+test('LOOK-019 gloves pad the knuckles and back of the hand, leave the fingertips open and end in a wrist strap',async()=>{
+ const bytes=readFileSync(new URL('./public/'+ANATOMY_ASSETS.base.path,import.meta.url));
+ const {scene}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
+ let body:T.SkinnedMesh|undefined;scene.traverse(o=>{if(o instanceof T.SkinnedMesh)body=o;});assert.ok(body);
+ const g=gloveGeometry(body!)!;assert.ok(g,'glove built');
+ const si=g.getAttribute('skinIndex'),sw=g.getAttribute('skinWeight'),strap=g.getAttribute('aStrap'),p=g.getAttribute('position'),names=body!.skeleton.bones.map(b=>b.name);
+ let left=0,right=0,tips=0,straps=0;for(let i=0;i<p.count;i++){if(p.getX(i)>0)left++;else right++;let tip=0;for(let k=0;k<4;k++)if(/^finger\d-[23]/.test(names[si.getComponent(i,k)]))tip+=sw.getComponent(i,k);if(tip>.5)tips++;if(strap.getX(i)>.5)straps++;}
+ assert.ok(left>100&&right>100,'a glove on each hand');assert.equal(tips,0,'fingertips stay open');assert.ok(straps>40,'wrist strap');
+ // The strap stays within about 8 cm of the wrist.
+ const wrist=new T.Vector3().setFromMatrixPosition(body!.skeleton.boneInverses[names.indexOf('wristL')].clone().invert());
+ for(let i=0;i<p.count;i++)if(strap.getX(i)>.5&&p.getX(i)>0)assert.ok(new T.Vector3(p.getX(i),p.getY(i),p.getZ(i)).distanceTo(wrist)<.11,'strap ends at the wrist');
+ // Added beside the body on the same skeleton.
+ const added=addGloves(scene,{glove:0x111111,strap:0xaa2222});assert.equal(added.length,1);assert.equal(added[0].skeleton,body!.skeleton);assert.equal(added[0].parent,body!.parent);
 });

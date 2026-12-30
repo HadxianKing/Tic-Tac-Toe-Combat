@@ -14,6 +14,12 @@ try{
  await page.locator('#countPicker').click();await page.waitForFunction(()=>document.querySelector('#countPanel').open);
  await page.locator('#countRows .countCustom').first().click();
  await page.waitForFunction(()=>document.querySelector('#rosterPanel').open&&document.querySelectorAll('.rosterCard').length>=2,{},{timeout:60000});
+ // LOOK-019: your own fighter first, close up front, back and side, for the gloves.
+ await page.locator('.rosterCard[data-slot="0"] .rosterName').click();
+ await page.waitForFunction(()=>{const st=document.querySelector('#rosterPreviewStatus');return st.dataset.slot==='0'&&!!st.dataset.identity;},{},{timeout:60000});
+ await page.waitForTimeout(1500);await page.locator('#rosterPreviewView').scrollIntoViewIfNeeded();await page.locator('#rosterZoom').click();
+ for(const [view,btn] of [['front','#rosterFront'],['back','#rosterBack'],['side','#rosterSide']]){await page.locator(btn).click();await page.waitForTimeout(250);await page.locator('#rosterPreviewView').screenshot({path:`${out}/player-close-${view}.png`});log.push('player-'+view);}
+ await page.locator('#rosterZoom').click();
  const sel=page.locator('.rosterCard[data-slot="1"] select').first();
  for(const style of STYLES){
   await sel.selectOption(style);

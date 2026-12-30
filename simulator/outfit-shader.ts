@@ -57,7 +57,7 @@ if(ks>.5){
  if(uShoeOn>.5){float foot=sm(.35,.6,w7+w6)*(1.-sm(.15,.17,y))*kb;c=mix(c,uShoes,foot);c=mix(c,uSole,foot*(1.-sm(.012,.02,y)));rubber=foot;}
  if(uWrapOn>.5){float wr=sm(.4,.7,w3+w4+hand)*sm(.58,.62,tf)*(1.-sm(1.02,1.06,tf))*.85*kb;c=mix(c,uWraps,wr);on=max(on,wr);}
  cloth=max(on,under);
- if(y<1.42&&ax>.30){float gl=sm(.20,.85,hand)*.93*kb;c=mix(c,uGlove,gl);leather=gl;}
+ // LOOK-019: gloves are their own padded shells now (gloves.ts), so the hands stay skin underneath.
 }
 `;
 type V=number[];
