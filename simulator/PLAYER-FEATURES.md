@@ -136,6 +136,7 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-150 | Grappling | Every ground punch and elbow lands on the head or body at its peak, top and bottom, leaning in from the hips where the striker can't reach and travelling a hooking arc | lab:GRD-001 every ground strike lands on the target at its peak, top and bottom, punches and elbows |
 | PF-151 | Grappling | Every ground strike button does damage in each position where the striker may strike, including the knee on belly lead from the bottom | lab:GRD-004 every ground strike button does damage in every position where the striker may strike |
 | PF-161 | Grappling | From underneath, punches reach fully when the top fighter is in range and elbows land with the elbow itself in half guard and on one knee | lab:GRD-001 every ground strike lands on the target at its peak, top and bottom, punches and elbows |
+| PF-162 | Striking | Elbows are thrown like a hook on the ground, standing and in the clinch: the elbow lifts out, turns in with the shoulders and lands point first with the arm folded and the forearm across the chest | lab:GRD-001 every ground strike lands on the target at its peak, top and bottom, punches and elbows |
 
 ## Retired on purpose
 
