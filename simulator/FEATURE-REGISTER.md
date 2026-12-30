@@ -341,7 +341,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (256 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (257 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -507,6 +507,7 @@ Source-derived literal-name extraction (256 simulator literals, 1 asset literals
 - full standing motion audit samples every registered strike in actual 1v1 and 1v2 game loops
 - KP-HK-001 real rendered high kicks retain an upward aligned leg and outside-hip arm throughout impact window
 - KP-HK-001 pinned Hadxian and Vanguard native joint and toe alignment in live gameplay
+- GUARD-001 stance guard covers the face down the middle, each hand on its own side
 - KP-GUARD-001 standing lead foot, hip, shoulder and glove project forward together, and jab extends from the lead side
 - head-kick balance doubles clean and intercepted damage only
 - approved anatomical roster derives ten independent appearances without locs or changing body rig and strategy
