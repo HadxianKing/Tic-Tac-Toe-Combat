@@ -105,3 +105,5 @@ Unreal port: carry `team` on each roster slot, build the team list with the same
 
 ## LOOK-013 Teams starts ticked (owner 2026-12-30)
 The Teams box in the Fighters list starts ticked. Unticked is still everyone for themselves.
+
+The switch is a small pill (the white dot and the word Team) in the card's top right corner; it never stretches across the card or covers the card heading (owner 2026-12-30).
