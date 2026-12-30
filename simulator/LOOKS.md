@@ -120,4 +120,7 @@ Unreal port: the same outfits should become their own meshes with texture maps; 
 A shallow height field (`anatomyHeight`, 31 shapes, a few millimetres deep) on the rest-pose body bends the light for chest, abs, obliques, serratus, shoulders, spine, lats, shoulder blades, quads and calves. Grooves sit slightly in shadow. The silhouette never changes, so nobody gets bulky. Unreal port: bake a real normal map from a sculpt instead.
 
 ## LOOK-017 Materials and sharpness (owner 2026-12-30)
-Fabric is rough with a fine weave that fades with distance, gloves are shinier leather, shoe soles rubber, and skin gets soft tone variation, pores and a warm rim at its edges in place of subsurface scattering. The screen's pixel density stays capped at 1.5: rendering small matches at 2 slowed frames enough in the browser test that a cancelled touch on a strike button still threw the strike.
+Fabric is rough with a fine weave that fades with distance, gloves are shinier leather, shoe soles rubber, and skin gets soft tone variation, pores and a warm rim at its edges in place of subsurface scattering. The screen's pixel density stays capped at 1.5, which keeps frames light for big crowds.
+
+## LOOK-018 Held strikes decided after input (2026-12-30)
+A strike button held for 220 ms throws the held strike. The hold timer now fires the strike on the next frame, so a lift or cancel that is still waiting to be handled wins over the hold. Unreal port: decide the hold in the game tick after input, not in a separate timer.

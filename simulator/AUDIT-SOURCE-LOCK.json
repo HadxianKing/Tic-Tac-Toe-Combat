@@ -572,7 +572,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "c266269322a4977ca3dcaa67b4eb9fad3b122773",
+      "blob": "82c00d838630c0d72efe0c28b957a23c0b29d939",
       "features": [
         "A09",
         "A10",
@@ -612,7 +612,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "675a6bf878686ec1df5754f6a585745e3cb8ff97",
+      "blob": "bf4e020bd3dba2acce182340461c724405715157",
       "features": [
         "A03",
         "A05",
@@ -747,7 +747,7 @@
     },
     {
       "path": "outfit-shader.ts",
-      "blob": "12d2283de4da9feb8c221c61d9d5c2566e356e48",
+      "blob": "246a21154b6726762bb514db839902338108ceae",
       "features": [
         "V20"
       ]
@@ -835,7 +835,7 @@
     },
     {
       "path": "roster-anatomy.ts",
-      "blob": "82ea9468396cc984ebcfadb387ac4648776d4218",
+      "blob": "2fd72dbb232f0b72ab89a0251bb59938db054628",
       "features": [
         "V01",
         "V03",

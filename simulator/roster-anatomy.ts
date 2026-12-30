@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
 import {skinById,type Appearance} from './skins';
-import {GEAR_CODE,garmentAt,outfitMaterial,type OutfitAttributes,type OutfitParams} from './outfit-shader';
+import {GEAR_CODE,outfitMaterial,type OutfitAttributes,type OutfitParams} from './outfit-shader';
 import type {LocalCalibration} from './vanguard-local';
 
 // Pinned Model A asset: body/shorts/eyes are vertices 0..13629, then
@@ -102,7 +102,7 @@ export function deriveRosterAnatomy(source:Source,a:Appearance,slot:number):Sour
  const eyeBone=mesh.skeleton.bones.map(b=>/^eye[LR]?$/i.test(b.name));
  const gear=a.gear??'mma',kit=new T.Color(a.gear?a.trim??0xe9e5dc:0x171c22),glove=new T.Color(a.glove??0x20252d),wraps=a.wraps===undefined?null:new T.Color(a.wraps),shoes=a.shoes===undefined?null:new T.Color(a.shoes),sole=new T.Color(0x1a1c20),spats=shorts.clone().multiplyScalar(.45),iris=new T.Color(a.eye??0x2a1a10);
  const params:OutfitParams={gear:GEAR_CODE[gear]??0,shorts,kit,trim,accent,spats,glove,wraps,shoes,sole};
- const base=new Float32Array(ANATOMY_BODY_VERTICES*3),oRest=outfit.rest.array,oZone=outfit.zone.array,oZone2=outfit.zone2.array,oKind=outfit.kind.array;
+ const oKind=outfit.kind.array;
  for(let i=0;i<ANATOMY_BODY_VERTICES;i++){
   const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),r=colors.getX(i),g=colors.getY(i),b=colors.getZ(i);
   c.setRGB(r,g,b);
@@ -135,12 +135,10 @@ export function deriveRosterAnatomy(source:Source,a:Appearance,slot:number):Sour
     // LOOK-001 gear and the gloves are drawn by the outfit shader (LOOK-015) from GARMENT.
    }
   }
-  base[i*3]=c.r;base[i*3+1]=c.g;base[i*3+2]=c.b;
-  // The corner colour is GARMENT run on the CPU: what tests read and the fallback when the shader is off.
-  const [g2]=garmentAt(params,[c.r,c.g,c.b],[oRest[i*4],oRest[i*4+1],oRest[i*4+2],oRest[i*4+3]],[oZone[i*4],oZone[i*4+1],oZone[i*4+2],oZone[i*4+3],oZone2[i*4],oZone2[i*4+1],oZone2[i*4+2],oZone2[i*4+3]],[oKind[i*3],oKind[i*3+1],oKind[i*3+2]]);
-  output.setXYZW(i,g2[0],g2[1],g2[2],1);
+  // The corner colour is the fighter's base (skin, hair, face, shorts); the outfit shader draws the gear over it per pixel.
+  output.setXYZW(i,c.r,c.g,c.b,1);
  }
- geometry.setAttribute('aRest',outfit.rest);geometry.setAttribute('aZone',outfit.zone);geometry.setAttribute('aZone2',outfit.zone2);geometry.setAttribute('aKind',outfit.kind);geometry.setAttribute('aBase',new T.BufferAttribute(base,3));
+ geometry.setAttribute('aRest',outfit.rest);geometry.setAttribute('aZone',outfit.zone);geometry.setAttribute('aZone2',outfit.zone2);geometry.setAttribute('aKind',outfit.kind);
  // LOOK-001 face shape: small smooth offsets by position, so seams never open; eyes stay put.
  if(a.face){const f=a.face;for(let i=0;i<ANATOMY_BODY_VERTICES;i++){
   const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);if(y<1.54||y>1.76||z<-.03)continue;

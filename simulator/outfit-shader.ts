@@ -38,7 +38,7 @@ if(ks>.5){
   on=sm(.25,.45,w1)*max(body,strap)*kb;
   c=mix(c,uShorts,on);
  }else if(uGear==6.){
-  on=sm(.35,.6,w1*(1.-sm(1.49,1.51,y))+(w2+w3)*(1.-sm(.80,.86,ta)))*kb;
+  on=sm(.35,.6,w1+(w2+w3)*(1.-sm(.80,.86,ta)))*(1.-sm(1.49,1.51,y))*kb;
   c=mix(c,uShorts,on);c=mix(c,uKit,on*side*.75*sm(.6,.8,w1));
  }else if(uGear==2.){
   on=w1*sm(1.035,1.045,y)*(1.-sm(1.125,1.135,y))*.95*kb;c=mix(c,uKit,on);
@@ -76,7 +76,7 @@ export function garmentAt(p:OutfitParams,base:V,rest:V,zone:V,kind:V){
 }
 const FRAG_HEAD=`
 uniform float uGear,uWrapOn,uShoeOn;uniform vec3 uShorts,uKit,uTrim,uAccent,uSpats,uGlove,uWraps,uShoes,uSole;
-varying vec4 vRest;varying vec4 vZone;varying vec4 vZone2;varying vec3 vKind;varying vec3 vBase;
+varying vec4 vRest;varying vec4 vZone;varying vec4 vZone2;varying vec3 vKind;
 float gCloth,gLeather,gRubber,gMuscle;
 float along(vec3 q,vec3 a,vec3 b){vec3 d=b-a;return dot(q-a,d)/dot(d,d);}
 float gAA;
@@ -146,8 +146,8 @@ vec3 outfitNormal(vec3 n,float faceDirection){
  float det=dot(sx,r1)*faceDirection;vec3 grad=sign(det)*(dH.x*r1+dH.y*r2);
  return normalize(abs(det)*n-grad);
 }
-vec3 outfitColor(){
- vec3 c=vBase;float x=vRest.x,y=vRest.y,z=vRest.z,ax=abs(x),nx=vRest.w;gAA=fwidth(y);
+vec3 outfitColor(vec3 base){
+ vec3 c=base;float x=vRest.x,y=vRest.y,z=vRest.z,ax=abs(x),nx=vRest.w;gAA=fwidth(y);
  float w1=vZone.x,w2=vZone.y,w5=vZone.z,w6=vZone.w,w7=vZone2.x,w4=vZone2.y,hand=vZone2.z,w3=vZone2.w;
  float kb=vKind.x,ks=vKind.y,kd=vKind.z;float cloth=0.,leather=0.,rubber=0.;
  vec3 q=vec3(ax,y,z);float ta=along(q,${v3(JOINTS.S)},${v3(JOINTS.E)}),tf=along(q,${v3(JOINTS.E)},${v3(JOINTS.W)}),tl=along(q,${v3(JOINTS.H)},${v3(JOINTS.K)});
@@ -170,16 +170,28 @@ export type OutfitAttributes={rest:T.BufferAttribute,zone:T.BufferAttribute,zone
 export function outfitMaterial(p:OutfitParams){
  const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.83,metalness:0});
  const u={uGear:{value:p.gear},uWrapOn:{value:p.wraps?1:0},uShoeOn:{value:p.shoes?1:0},uShorts:{value:p.shorts.clone()},uKit:{value:p.kit.clone()},uTrim:{value:p.trim.clone()},uAccent:{value:p.accent.clone()},uSpats:{value:p.spats.clone()},uGlove:{value:p.glove.clone()},uWraps:{value:(p.wraps??new T.Color()).clone()},uShoes:{value:(p.shoes??new T.Color()).clone()},uSole:{value:p.sole.clone()}};
- m.userData.outfit=u;m.customProgramCacheKey=()=>'tttc-outfit-v3';
+ m.userData.outfit=u;m.userData.outfitParams=p;m.customProgramCacheKey=()=>'tttc-outfit-v3';
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,u);
-  s.vertexShader='attribute vec4 aRest;attribute vec4 aZone;attribute vec4 aZone2;attribute vec3 aKind;attribute vec3 aBase;varying vec4 vRest;varying vec4 vZone;varying vec4 vZone2;varying vec3 vKind;varying vec3 vBase;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRest=aRest;vZone=aZone;vZone2=aZone2;vKind=aKind;vBase=aBase;');
+  s.vertexShader='attribute vec4 aRest;attribute vec4 aZone;attribute vec4 aZone2;attribute vec3 aKind;varying vec4 vRest;varying vec4 vZone;varying vec4 vZone2;varying vec3 vKind;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRest=aRest;vZone=aZone;vZone2=aZone2;vKind=aKind;');
   s.fragmentShader=s.fragmentShader.replace('void main() {',FRAG_HEAD+'\nvoid main() {')
-   .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=outfitColor();')
+   .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=outfitColor(diffuseColor.rgb);')
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(mix(.6,.93,gCloth),.4,gLeather),.72,gRubber);')
    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=outfitNormal(normal,faceDirection);')
    // Skin lets light through at its edges: a soft warm rim stands in for subsurface scattering.
    .replace('#include <opaque_fragment>','{float skinM=(1.-gCloth)*(1.-gLeather)*(1.-gRubber)*(1.-vKind.y);float fres=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);outgoingLight+=diffuseColor.rgb*vec3(1.,.42,.32)*fres*.14*skinM;}\n#include <opaque_fragment>');
  };
  return m;
+}
+
+/** GARMENT run on the CPU over a fighter's corner colours, as the shader draws it: for tests and any path without the shader. */
+export function bakeOutfit(mesh:T.Mesh){
+ const g=mesh.geometry,p=(mesh.material as T.Material).userData.outfitParams as OutfitParams,col=g.getAttribute('color'),r=g.getAttribute('aRest'),z1=g.getAttribute('aZone'),z2=g.getAttribute('aZone2'),k=g.getAttribute('aKind');
+ const out=new T.BufferAttribute(new Float32Array(col.count*4),4);
+ for(let i=0;i<col.count;i++){
+  const base=[col.getX(i),col.getY(i),col.getZ(i)];
+  const [c]=garmentAt(p,base,[r.getX(i),r.getY(i),r.getZ(i),r.getW(i)],[z1.getX(i),z1.getY(i),z1.getZ(i),z1.getW(i),z2.getX(i),z2.getY(i),z2.getZ(i),z2.getW(i)],[k.getX(i),k.getY(i),k.getZ(i)]);
+  out.setXYZW(i,c[0],c[1],c[2],1);
+ }
+ return out;
 }
