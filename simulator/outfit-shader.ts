@@ -11,7 +11,7 @@ export type OutfitParams={gear:number,shorts:T.Color,kit:T.Color,trim:T.Color,ac
 // w3 forearm, w4 wrist, w5 thigh, w6 shin, w7 foot, hand, kb (body below the head), ks (shorts), kd (dark shorts trim).
 // Outputs: c, cloth (fabric), leather (gloves), rubber (shoe soles).
 export const GARMENT=`
-float side=sm(.80,.92,abs(nx))*(sign(nx)==sign(x)?1.:0.);
+float side=sm(.62,.95,abs(nx))*sm(0.,.02,nx*sign(x));
 if(ks>.5){
  float sside=sm(.115,.166,ax);float hem=1.-sm(.666,.718,y);float waist=sm(1.011,1.065,y);
  if(uGear==2.||uGear==3.){
@@ -26,10 +26,10 @@ if(ks>.5){
  c=scl(c,.91+.09*sm(-.10,.12,z));cloth=1.;
 }else if(kb>.01){
  float under=sm(.69,.72,y)*(1.-sm(1.035,1.06,y))*sm(.3,.5,w1+w5)*kb;
- c=mix(c,scl(uShorts,.55),under);
+ c=mix(c,scl(uShorts,.85),under);
  float on=0.;
  if(uGear==5.){
-  float strap=sm(.062,.07,ax)*(1.-sm(.112,.12,ax))*(1.-sm(1.545,1.56,y));
+  float strap=sm(.062,.07,ax)*(1.-sm(.112,.12,ax))*(1.-sm(1.495,1.51,y));
   float body=(1.-sm(1.385,1.40,y))*(1.-sm(.14,.155,ax)*sm(1.28,1.30,y));
   on=sm(.25,.45,w1)*max(body,strap)*kb;
   c=mix(c,uShorts,on);c=mix(c,uKit,on*side*.8*(1.-sm(1.37,1.39,y)));
@@ -72,20 +72,61 @@ export function garmentAt(p:OutfitParams,base:V,rest:V,zone:V,kind:V){
 const FRAG_HEAD=`
 uniform float uGear,uWrapOn,uShoeOn;uniform vec3 uShorts,uKit,uTrim,uAccent,uSpats,uGlove,uWraps,uShoes,uSole;
 varying vec4 vRest;varying vec4 vZone;varying vec4 vZone2;varying vec3 vKind;varying vec3 vBase;
-float gCloth,gLeather,gRubber;
+float gCloth,gLeather,gRubber,gMuscle;
 float sm(float a,float b,float v){float f=fwidth(v);return smoothstep(a-f,b+f,v);}
 #define scl(a,k) ((a)*(k))
 float hash3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float vnoise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(mix(hash3(i),hash3(i+vec3(1,0,0)),f.x),mix(hash3(i+vec3(0,1,0)),hash3(i+vec3(1,1,0)),f.x),f.y),
             mix(mix(hash3(i+vec3(0,0,1)),hash3(i+vec3(1,0,1)),f.x),mix(hash3(i+vec3(0,1,1)),hash3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+
+// LOOK-016 (owner 2026-12-30): realistic athletic definition drawn as a shallow height field on the
+// rest-pose body: chest, abs, obliques, shoulders, back, quads and calves. Millimetre depths, so the
+// silhouette never changes and nothing gets bulky; the light picks out the shapes.
+const int MUSCLES=31;
+const vec4 MUSCLE[62]=vec4[](
+ vec4(0.075,1.36,0.15,0.0032),vec4(0.055,0.035,0.03,0.),
+ vec4(0.075,1.315,0.15,-0.0018),vec4(0.06,0.006,0.04,0.),
+ vec4(0,1.36,0.14,-0.0014),vec4(0.007,0.05,0.05,0.),
+ vec4(0,1.18,0.15,-0.0015),vec4(0.005,0.12,0.05,0.),
+ vec4(0.04,1.275,0.145,-0.0011),vec4(0.04,0.0045,0.04,0.),
+ vec4(0.04,1.22,0.145,-0.0011),vec4(0.04,0.0045,0.04,0.),
+ vec4(0.04,1.165,0.145,-0.001),vec4(0.04,0.0045,0.04,0.),
+ vec4(0.035,1.247,0.145,0.0011),vec4(0.028,0.022,0.03,0.),
+ vec4(0.035,1.192,0.145,0.0011),vec4(0.028,0.022,0.03,0.),
+ vec4(0.035,1.137,0.145,0.001),vec4(0.028,0.022,0.03,0.),
+ vec4(0.035,1.09,0.145,0.0008),vec4(0.028,0.02,0.03,0.),
+ vec4(0.075,1.18,0.13,-0.0011),vec4(0.006,0.11,0.05,0.),
+ vec4(0.115,1.17,0.09,0.0014),vec4(0.03,0.07,0.05,0.),
+ vec4(0.13,1.3,0.08,0.0007),vec4(0.012,0.008,0.03,0.),
+ vec4(0.132,1.27,0.08,0.0007),vec4(0.012,0.008,0.03,0.),
+ vec4(0.134,1.24,0.08,0.0006),vec4(0.012,0.008,0.03,0.),
+ vec4(0.18,1.42,0.02,0.0018),vec4(0.05,0.05,0.06,0.),
+ vec4(0.14,1.4,0.1,-0.0011),vec4(0.008,0.04,0.04,0.),
+ vec4(0,1.2,-0.07,-0.002),vec4(0.008,0.22,0.04,0.),
+ vec4(0.028,1.15,-0.065,0.0018),vec4(0.018,0.12,0.03,0.),
+ vec4(0.11,1.27,-0.06,0.0016),vec4(0.05,0.1,0.04,0.),
+ vec4(0.09,1.4,-0.07,0.0014),vec4(0.045,0.035,0.03,0.),
+ vec4(0.08,1.355,-0.07,-0.0009),vec4(0.05,0.006,0.03,0.),
+ vec4(0.05,1.43,-0.07,0.001),vec4(0.04,0.05,0.03,0.),
+ vec4(0.185,0.7,0.06,0.0018),vec4(0.03,0.12,0.05,0.),
+ vec4(0.135,0.72,0.11,0.0014),vec4(0.025,0.12,0.03,0.),
+ vec4(0.123,0.57,0.07,0.0022),vec4(0.025,0.04,0.04,0.),
+ vec4(0.165,0.72,0.1,-0.001),vec4(0.005,0.12,0.04,0.),
+ vec4(0.135,0.7,-0.04,0.0011),vec4(0.04,0.12,0.03,0.),
+ vec4(0.14,0.38,-0.04,0.0026),vec4(0.025,0.06,0.03,0.),
+ vec4(0.18,0.39,-0.035,0.0018),vec4(0.025,0.055,0.03,0.));
+float anatomyHeight(vec3 p){vec3 q=vec3(abs(p.x),p.y,p.z);float h=0.;
+ for(int i=0;i<MUSCLES;i++){vec4 c=MUSCLE[2*i],r=MUSCLE[2*i+1];vec3 d=(q-c.xyz)/r.xyz;float e=dot(d,d);if(e<9.)h+=c.w*exp(-e);}
+ return h;}
 float detailHeight(){
  // Fine fabric weave and soft skin texture, faded out once a pixel is wider than the pattern.
  vec3 p=vRest.xyz;float fade=1.-smoothstep(.0009,.0035,fwidth(p.y));
  float weave=sin((p.x+p.z)*2100.)*sin(p.y*2100.)*.5+.5;
  float knit=vnoise(p*420.);
  float pore=vnoise(p*900.);
- return fade*(gCloth*(weave*.7+knit*.3)*.00022+(1.-gCloth-gLeather)*pore*.00006+gLeather*vnoise(p*260.)*.00008);
+ gMuscle=vKind.x>.01?anatomyHeight(p)*vKind.x*(1.-gLeather)*(1.-.5*gCloth):0.;
+ return gMuscle+fade*(gCloth*(weave*.7+knit*.3)*.00022+(1.-gCloth-gLeather)*pore*.00006+gLeather*vnoise(p*260.)*.00008);
 }
 vec3 outfitNormal(vec3 n,float faceDirection){
  float h=detailHeight();vec2 dH=vec2(dFdx(h),dFdy(h));
@@ -104,6 +145,8 @@ vec3 outfitColor(){
  float weave=sin((p.x+p.z)*2100.)*sin(p.y*2100.)*.5+.5;
  c*=1.-.07*cloth*fade*(1.-weave);
  c*=1.+(1.-cloth-leather)*(vnoise(p*38.)-.5)*.09;
+ // Grooves between muscles sit slightly in shadow.
+ if(kb>.01){float m=anatomyHeight(p)*kb;c*=1.-clamp(-m/.0016,0.,1.)*.16*(1.-.5*cloth)+clamp(m/.003,0.,1.)*.03;}
  return c;
 }
 `;

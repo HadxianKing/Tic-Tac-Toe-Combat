@@ -89,7 +89,7 @@ export function deriveRosterAnatomy(source:Source,a:Appearance,slot:number):Sour
    zone.set([w[1],w[2],w[5],w[6]],i*4);zone2.set([w[7],w[4],hand,w[3]],i*4);
    const skinSurface=r>.19&&r<.4&&g>.065&&g<.22&&b>.025&&b<.12,below=y<1.56;
    // Every corner below the head is body or garment: no original paint shows through as skin patches.
-   const ks=shortsMask[i]||(below&&!skinSurface)?1:0;
+   const ks=shortsMask[i]||(y<1.2&&!skinSurface)?1:0;
    kind.set([below&&!ks?1:0,ks,r<.1?1:0],i*3);
   }
   topo.outfit={rest:new T.BufferAttribute(rest,4),zone:new T.BufferAttribute(zone,4),zone2:new T.BufferAttribute(zone2,4),kind:new T.BufferAttribute(kind,3)};
