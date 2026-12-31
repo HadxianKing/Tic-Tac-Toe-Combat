@@ -33,7 +33,8 @@ function hairDepth(style:string,y:number){
 }
 function beardBlend(a:Appearance,x:number,y:number,z:number){
  if(a.beard==='CLEAN_SHAVEN'||z<.065||y>1.684||y<1.548)return 0;
- const front=smooth(.065,.112,z),ax=Math.abs(x),mouth=smooth(1.657,1.663,y)*(1-smooth(1.675,1.684,y))*(1-smooth(.032,.055,ax));
+ // LOOK-022: the moustache band sits on the upper lip, between the mouth (about 1.623 m) and the nose base (about 1.650 m), not on the nose.
+ const front=smooth(.065,.112,z),ax=Math.abs(x),mouth=smooth(1.630,1.636,y)*(1-smooth(1.648,1.655,y))*(1-smooth(.026,.044,ax));
  const jaw=(1-smooth(1.625,1.65,y))*smooth(1.548,1.574,y);
  const chin=jaw*(1-smooth(.021,.044,ax));
  const strap=jaw*Math.max(smooth(.025,.054,ax),(1-smooth(.022,.04,ax))*(1-smooth(1.595,1.622,y)));
@@ -129,7 +130,7 @@ export function deriveRosterAnatomy(source:Source,a:Appearance,slot:number):Sour
     if(!sculpt)c.lerp(t,beard);
     else if(beard>0&&BEARD_DEPTH[a.beard]){const depth=BEARD_DEPTH[a.beard]*beard*beard;positions.setXYZ(i,x+normals.getX(i)*depth,y+normals.getY(i)*depth,z+normals.getZ(i)*depth);}
     // Preserve a small mouth line, not the original broad facial-hair paint.
-    if(facePaint&&y>1.657&&y<1.663&&Math.abs(x)<.032)c.lerp(lip,.38);
+    if(!faceUvData()&&facePaint&&y>1.657&&y<1.663&&Math.abs(x)<.032)c.lerp(lip,.38);
     // FACE-001: stock fighters read as having faces at game distance: brows, a lid
     // line above each eye and fuller lips, painted on the skin around the native eyes.
     const ax=Math.abs(x);
@@ -137,7 +138,7 @@ export function deriveRosterAnatomy(source:Source,a:Appearance,slot:number):Sour
     const detail=!!faceUvData();
     if(skinSurface&&z>.10&&y>1.727&&y<1.744&&ax>.008&&ax<.056)c.lerp(t.copy(hair).multiplyScalar(.55),(detail?.3:.82)*(1-smooth(.046,.056,ax)));
     if(!detail&&skinSurface&&z>.11&&y>1.714&&y<1.723&&ax>.010&&ax<.048)c.multiplyScalar(.62);
-    if(z>.12&&y>1.649&&y<1.669&&ax<.031)c.lerp(lip,(detail?.22:.55)*(1-smooth(.022,.031,ax)));
+    if(z>.12&&y>(detail?1.614:1.649)&&y<(detail?1.632:1.669)&&ax<.031)c.lerp(lip,(detail?.22:.55)*(1-smooth(.022,.031,ax)));
     const blend=hairBlend(a.style,y,z,x);
     if(blend>0){if(!sculpt)c.lerp(hair,blend);const depth=hairDepth(a.style,y)*blend*blend;positions.setXYZ(i,x+normals.getX(i)*depth,y+normals.getY(i)*depth,z+normals.getZ(i)*depth);}
     // LOOK-001 gear and the gloves are drawn by the outfit shader (LOOK-015) from GARMENT.
