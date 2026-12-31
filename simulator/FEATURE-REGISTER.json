@@ -3053,10 +3053,34 @@
     "character-studio.html",
     "character-studio.ts",
     "avatar-intake.html",
-    "avatar-intake.ts"
+    "avatar-intake.ts",
+    "king-sculpt.ts",
+    "sculpt-record.mjs",
+    "SCULPT.md",
+    "tools/sculpt/README.md",
+    "tools/sculpt/glb.py",
+    "tools/sculpt/raster.py",
+    "tools/sculpt/mh.py",
+    "tools/sculpt/refs.py",
+    "tools/sculpt/common.py",
+    "tools/sculpt/posefit.py",
+    "tools/sculpt/contour.py",
+    "tools/sculpt/mhfit.py",
+    "tools/sculpt/headfit.py",
+    "tools/sculpt/bvfit.py",
+    "tools/sculpt/bl_laplace.py",
+    "tools/sculpt/combo.py",
+    "tools/sculpt/paint.py",
+    "tools/sculpt/sheet.py",
+    "tools/sculpt/hair.py",
+    "tools/sculpt/bake.py",
+    "tools/sculpt/atlas_check.py",
+    "tools/sculpt/export_glb.py",
+    "tools/sculpt/make_sheet.py",
+    "tools/sculpt/viz.py"
    ],
-   "acceptance": "Multi-view mesh/textures, optimization, consent, not talking avatar only. Local reference and replacement GLB comparison implemented; photo-to-mesh reconstruction still open. Private multi-view intake and explicit local job export added; automatic generation, retarget and activation still open.",
-   "verification": "Open for complete acceptance",
+   "acceptance": "Multi-view mesh/textures, optimization, consent, not talking avatar only. Local reference and replacement GLB comparison implemented; photo-to-mesh reconstruction still open. Private multi-view intake and explicit local job export added; automatic generation, retarget and activation still open. The owner's own fighter is sculpted from his photos with free tools (MakeHuman CC0 sliders, then a Blender outline sculpt), painted from his photos, plays on the skeleton at his proportions and is the default player fighter.",
+   "verification": "Open for complete acceptance; lab SCULPT-001; sculpt-record.mjs before and after stills (owner review)",
    "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner",
    "modeEvidence": {
     "duel-1v1": "not certified",
@@ -5114,7 +5138,8 @@
    "REF-003 while the referee moves the player back from a downed fighter, the player steers sideways and can still strike, but never closes in",
    "NAME-001 your fighter is Hadxian ",
    "NAME-002 first, last and fight name are saved on the device and come back",
-   "NAME-003 names are cut to length and stripped of anything unsafe to show"
+   "NAME-003 names are cut to length and stripped of anything unsafe to show",
+   "SCULPT-001 the sculpted owner model keeps the Model A layout, carries its own proportions and paints from its photo atlas"
   ],
   "assetTestNames": [
    "all 17 registered CC0 clips match source manifest and contain humanoid animation"

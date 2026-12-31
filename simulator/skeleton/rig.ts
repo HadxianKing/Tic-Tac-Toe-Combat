@@ -80,6 +80,7 @@ export class HumanoidRig{
   const scaleOf=(d:JointDef,i:number):T.Matrix3=>{
    if(proportions==='native')return new T.Matrix3();
    const part=torsoPart(d);
+   if(proportions==='sculpt'&&(part||limbOf(d)))return new T.Matrix3();
    const bulk=proportions==='likeness'?LIKENESS_BULK:COMBAT_BULK;
    if(part){const s=bulk[part] as readonly number[];return new T.Matrix3().set(s[0],0,0,0,s[1],0,0,0,s[2]);}
    const limb=limbOf(d);
@@ -98,7 +99,7 @@ export class HumanoidRig{
    // bone only, so the fingers keep their thickness.
    const fl=fingerLength(d);let lengthen:T.Matrix3|null=null;
    if(fl!==1){const ci=defs.findIndex(x=>x.parent===d.name);if(ci>=0){const a=nativeRest[ci].clone().sub(nativeRest[i]).normalize(),k=fl;lengthen=new T.Matrix3().set(1+(k-1)*a.x*a.x,(k-1)*a.x*a.y,(k-1)*a.x*a.z,(k-1)*a.y*a.x,1+(k-1)*a.y*a.y,(k-1)*a.y*a.z,(k-1)*a.z*a.x,(k-1)*a.z*a.y,1+(k-1)*a.z*a.z);}}
-   if(proportions==='likeness')return lengthen??new T.Matrix3();
+   if(proportions==='likeness'||proportions==='sculpt')return lengthen??new T.Matrix3();
    if(d.side&&(d.limit==='wrist'||/thumb|index|middle|ring|little/i.test(d.name))){
     const f=this.handFrames[d.side],basis=new T.Matrix3().set(f.x.x,f.y.x,f.z.x,f.x.y,f.y.y,f.z.y,f.x.z,f.y.z,f.z.z);
     const m=basis.clone().multiply(new T.Matrix3().set(.94,0,0,0,.85,0,0,0,.94)).multiply(basis.clone().transpose());return lengthen?lengthen.multiply(m):m;
