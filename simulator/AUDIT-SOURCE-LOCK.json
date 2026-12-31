@@ -605,7 +605,7 @@
     },
     {
       "path": "king-sculpt.ts",
-      "blob": "b7037658765b7497d08a82debd8e1c8c88eba483",
+      "blob": "455004981352054ed7e47706d04fad711541380a",
       "features": [
         "V10"
       ]
@@ -1209,7 +1209,7 @@
     },
     {
       "path": "tools/sculpt/hair2.py",
-      "blob": "902c402e68b4e4021650b3d4b8fbdb9b641d289b",
+      "blob": "cde1ec8aca54adb4ea1832060f49897ad3479003",
       "features": [
         "V10"
       ]

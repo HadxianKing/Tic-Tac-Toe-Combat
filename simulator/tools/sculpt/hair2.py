@@ -70,7 +70,7 @@ def frame(pts):
     return T,A,np.cross(T,A)
 
 # colours (sRGB) from the photo: near-black brown roots, warm dark brown body, lighter dry brown ends
-ROOT=np.array([.075,.058,.050]);BODY=np.array([.135,.102,.085]);TIP=np.array([.23,.165,.12])
+ROOT=np.array([.060,.042,.034]);BODY=np.array([.115,.078,.058]);TIP=np.array([.20,.135,.090])
 def strand_colour(u,shade,tint,warm):
     c=np.where(u[:,None]<.15,ROOT+(BODY-ROOT)*(u[:,None]/.15),BODY+(TIP-BODY)*np.clip((u[:,None]-.6)/.4,0,1)**1.5)
     c=c*(1+tint)*shade[:,None];c[:,0]+=warm*shade;c[:,2]-=warm*.4*shade;return np.clip(c,0,1)
@@ -141,14 +141,14 @@ def merge(*parts):
 
 def build(variant,m,P,heads):
     if variant=='A':
-        ps=twist_paths(m,P,heads,n_spacing=.025,seed=3)
-        return merge(rope(ps,r0=.0036)),merge(cards(ps,.0062,halo=True,dark=1.35)),ps
+        ps=twist_paths(m,P,heads,n_spacing=.020,seed=3)
+        return merge(rope(ps,r0=.0036)),merge(cards(ps,.0062,halo=True,dark=1.0)),ps
     if variant=='B':
-        ps=twist_paths(m,P,heads,n_spacing=.024,seed=5)
+        ps=twist_paths(m,P,heads,n_spacing=.019,seed=5)
         return None,merge(cards(ps,.0055,dark=1.0)),ps
     if variant=='C':
-        ps=twist_paths(m,P,heads,n_spacing=.021,seed=9,length=(.11,.17),kink=.0035)
-        return merge(rope(ps,r0=.0029,pitch=.008)),merge(cards(ps,.0068,halo=True,dark=1.35)),ps
+        ps=twist_paths(m,P,heads,n_spacing=.0175,seed=9,length=(.11,.17),kink=.0035)
+        return merge(rope(ps,r0=.0029,pitch=.008,ring=.0052)),merge(cards(ps,.0068,halo=True,dark=1.0)),ps
 
 if __name__=='__main__':
     import pickle

@@ -96,9 +96,9 @@ export function kingHairMeshes(body:T.SkinnedMesh):T.SkinnedMesh[]{
   s.position.copy(body.position);s.quaternion.copy(body.quaternion);s.scale.copy(body.scale);s.bind(body.skeleton,body.bindMatrix);return s;};
  const out:T.SkinnedMesh[]=[];
  // Matte like real coily hair: high roughness, no metal, colour from the photo in the vertex colours.
- if(a.core)out.push(make(a.core,new T.MeshStandardMaterial({vertexColors:true,roughness:.78,metalness:0})));
+ if(a.core)out.push(make(a.core,new T.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0})));
  const cm=new T.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0,map:a.map,side:T.DoubleSide});
- cm.color.setScalar(1.7);   // the fibre texture is mid grey: brighten so the vertex colour is the hair's own
+ cm.color.setScalar(a.halo?1.0:1.45);   // the fibre texture is light grey; the frizz halo stays a touch darker than the twists so it never looks ashy
  if(a.halo){cm.transparent=true;cm.depthWrite=false;cm.alphaTest=.04;}else{cm.alphaTest=.4;cm.alphaToCoverage=true;}
  const cards=make(a.cards,cm);cards.renderOrder=1;out.push(cards);
  return out;
