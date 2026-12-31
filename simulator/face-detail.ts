@@ -42,9 +42,10 @@ export function attachFaceUv(root:T.Object3D){
 const FRAG=`uniform sampler2D uFdSkin;uniform sampler2D uFdEye;uniform float uFdOn;uniform float uFdAmount;uniform float uFdBump;varying vec4 vFaceUv;
 vec3 fdPerturb(vec3 p,vec3 n,vec2 dh,float fd){vec3 sx=normalize(dFdx(p)),sy=normalize(dFdy(p));vec3 r1=cross(sy,n),r2=cross(n,sx);float det=dot(sx,r1)*fd;vec3 gr=sign(det)*(dh.x*r1+dh.y*r2);return normalize(abs(det)*n-gr);}
 float fdH(vec2 uv){return dot(texture2D(uFdSkin,uv).rgb,vec3(.3,.45,.25));}`;
+// The colour keeps the skin art's light and shade but only part of its own colour (40%).
 const COLOR=`{vec4 fd=vFaceUv;
  if(fd.w>.01){vec3 e=pow(texture2D(uFdEye,fd.xy).rgb,vec3(2.2));diffuseColor.rgb=mix(diffuseColor.rgb,e,clamp(fd.w,0.,1.)*uFdOn);}
- vec3 fr=texture2D(uFdSkin,fd.xy).rgb*2.;fr=mix(vec3(dot(fr,vec3(.3,.5,.2))),fr,.4);fr=pow(max(fr,vec3(0.)),vec3(2.2)); // keep the light and shade, take only part of the source skin's colourdiffuseColor.rgb*=mix(vec3(1.),fr,clamp(fd.z,0.,1.)*uFdOn*uFdAmount);}`;
+ vec3 fr=texture2D(uFdSkin,fd.xy).rgb*2.;fr=mix(vec3(dot(fr,vec3(.3,.5,.2))),fr,.4);fr=pow(max(fr,vec3(0.)),vec3(2.2));diffuseColor.rgb*=mix(vec3(1.),fr,clamp(fd.z,0.,1.)*uFdOn*uFdAmount);}`;
 const NORMAL=`{float fk=clamp(vFaceUv.z,0.,1.)*uFdOn;if(fk>.001){vec2 du=dFdx(vFaceUv.xy),dv=dFdy(vFaceUv.xy);float h0=fdH(vFaceUv.xy);
  normal=fdPerturb(-vViewPosition,normal,vec2(fdH(vFaceUv.xy+du)-h0,fdH(vFaceUv.xy+dv)-h0)*uFdBump*fk,faceDirection);}}`;
 /** Teaches a standard material to draw the face detail. Chains any shader edits it already has. */

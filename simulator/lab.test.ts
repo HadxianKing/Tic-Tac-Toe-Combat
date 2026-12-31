@@ -2089,3 +2089,6 @@ test('LOOK-021 every Model A skin and eye vertex has a texture coordinate, and t
  const fs=s.fragmentShader;assert.ok(fs.indexOf('uFdOn*uFdAmount')<fs.indexOf('outfitColor(diffuseColor.rgb)'),'detail goes under the outfit');assert.ok(fs.includes('fdPerturb('));assert.ok(s.vertexShader.includes('vFaceUv=aFaceUv'));
  assert.notEqual(m.customProgramCacheKey(),'tttc-outfit-v3');const plain=applyFaceDetail(new T.MeshStandardMaterial());assert.equal(applyFaceDetail(plain),plain);
 });
+test('LOOK-021 the face shader snippets carry no line comments, which would swallow the code after them',async()=>{
+ const src=readFileSync(new URL('./face-detail.ts',import.meta.url),'utf8');for(const m of src.matchAll(/const (FRAG|COLOR|NORMAL)=`([^`]*)`/g))assert.ok(!m[2].includes('//'),m[1]);
+});
