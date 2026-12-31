@@ -33,14 +33,22 @@ function hairDepth(style:string,y:number){
 }
 export const KEEP_EARLIER_LOOK=new Set(['mustache']);
 // LOOK-025: the lips, in rest-pose metres, from below the lower lip to the top of the upper lip, out to the mouth corners.
-export function lipMask(x:number,y:number){return smooth(1.613,1.618,y)*(1-smooth(1.637,1.641,y))*(1-smooth(.022,.03,Math.abs(x)));}
+// LOOK-026: traced from the CC0 skin texture on the rest-pose face. The upper lip's top edge arcs from 1.6455 m at
+// the middle down to the mouth corners (1.6325 m at 25.5 mm out); the lower lip's bottom edge rises from 1.617 m.
+export function lipTop(ax:number){return 1.6455-.013*Math.pow(Math.min(1,ax/.0255),2.2);}
+export function lipBottom(ax:number){return 1.617+.0155*Math.pow(Math.min(1,ax/.0255),2.6);}
+export function lipMask(x:number,y:number){const ax=Math.abs(x),t=lipTop(ax),b=lipBottom(ax);return smooth(b-.0015,b+.001,y)*(1-smooth(t-.001,t+.0015,y))*(1-smooth(.024,.029,ax));}
+// LOOK-026: the moustache sits between the upper lip and the nose base (1.6575 m), thin, following the lip line so
+// its ends run flat or slightly down toward the mouth corners, never up.
+export function moustacheBand(x:number,y:number){const ax=Math.abs(x),lo=lipTop(ax)+.001,th=ax<.012?.0105:.0105-.003*Math.min(1,(ax-.012)/.014),hi=Math.min(1.6575-.006*Math.pow(Math.max(0,(ax-.012)/.018),1.5),lo+th);
+ return smooth(lo,lo+.0015,y)*(1-smooth(hi-.0015,hi,y))*(1-smooth(.025,.031,ax));}
 export function beardBlend(a:Appearance,x:number,y:number,z:number){
  if(a.beard==='CLEAN_SHAVEN'||z<.065||y>1.684||y<1.548)return 0;
  // LOOK-025 (owner 2026-12-31): the moustache runs from just above the upper lip (about 1.640 m) up to the nose base
  // (about 1.650 m), and no hair covers the lips (about 1.617 to 1.640 m, out to the mouth corners), so the lips show
  // between the moustache and the beard. The Mustache fighter keeps its earlier moustache (LOOK-024).
  const earlier=KEEP_EARLIER_LOOK.has(a.id),front=smooth(.065,.112,z),ax=Math.abs(x);
- const mouth=earlier?smooth(1.630,1.636,y)*(1-smooth(1.648,1.655,y))*(1-smooth(.026,.044,ax)):smooth(1.638,1.642,y)*(1-smooth(1.652,1.657,y))*(1-smooth(.026,.044,ax));
+ const mouth=earlier?smooth(1.630,1.636,y)*(1-smooth(1.648,1.655,y))*(1-smooth(.026,.044,ax)):moustacheBand(x,y);
  const jaw=(1-smooth(1.625,1.65,y))*smooth(1.548,1.574,y)*(earlier?1:1-lipMask(x,y));
  const chin=jaw*(1-smooth(.021,.044,ax));
  const strap=jaw*Math.max(smooth(.025,.054,ax),(1-smooth(.022,.04,ax))*(1-smooth(1.595,1.622,y)));
@@ -146,7 +154,7 @@ export function deriveRosterAnatomy(source:Source,a:Appearance,slot:number):Sour
     if(skinSurface&&z>.10&&y>1.727&&y<1.744&&ax>.008&&ax<.056)c.lerp(t.copy(hair).multiplyScalar(.55),(detail?.3:.82)*(1-smooth(.046,.056,ax)));
     if(!detail&&skinSurface&&z>.11&&y>1.714&&y<1.723&&ax>.010&&ax<.048)c.multiplyScalar(.62);
     // LOOK-025: the lips are a little pinker and darker than the skin around them, not overly pink.
-    if(detail&&!KEEP_EARLIER_LOOK.has(a.id)){const lm=z>.12?lipMask(x,y):0;if(lm>0)c.lerp(t.setRGB(c.r*.97,c.g*.8,c.b*.82),.38*lm);}
+    if(detail&&!KEEP_EARLIER_LOOK.has(a.id)){const lm=z>.12?lipMask(x,y):0;if(lm>0)c.lerp(t.setRGB(c.r*.95,c.g*.88,c.b*.89),.32*lm);}
     else if(z>.12&&y>(detail?1.614:1.649)&&y<(detail?1.632:1.669)&&ax<.031)c.lerp(lip,(detail?.22:.55)*(1-smooth(.022,.031,ax)));
     const blend=hairBlend(a.style,y,z,x);
     if(blend>0){if(!sculpt)c.lerp(hair,blend);const depth=hairDepth(a.style,y)*blend*blend;positions.setXYZ(i,x+normals.getX(i)*depth,y+normals.getY(i)*depth,z+normals.getZ(i)*depth);}

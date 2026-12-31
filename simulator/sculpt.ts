@@ -71,7 +71,7 @@ float shHair(float st,vec3 p){if(st<.5)return 0.;float front=smoothstep(.02,.115
  float crown=scalp+(abs(st-3.)<.5?.02:abs(st-8.)<.5?.014:abs(st-7.)<.5?.003:abs(st-6.)<.5?-.004:0.);float h=smoothstep(crown,crown+.017,p.y);
  if(abs(st-1.)<.5)return h*.6;if(abs(st-5.)<.5)return h*(1.-smoothstep(.022,.03,abs(p.x)));return h;}
 float shBeard(float bd,vec3 p){if(bd<.5||p.z<.065||p.y>1.684||p.y<1.548)return 0.;float front=smoothstep(.065,.112,p.z),ax=abs(p.x);
- float mouth=smoothstep(1.638,1.642,p.y)*(1.-smoothstep(1.652,1.657,p.y))*(1.-smoothstep(.026,.044,ax));float lip=smoothstep(1.613,1.618,p.y)*(1.-smoothstep(1.637,1.641,p.y))*(1.-smoothstep(.022,.03,ax));float jaw=(1.-smoothstep(1.625,1.65,p.y))*smoothstep(1.548,1.574,p.y)*(1.-lip);
+ float lr=min(1.,ax/.0255),lt=1.6455-.013*pow(lr,2.2),lb=1.617+.0155*pow(lr,2.6),lo=lt+.001,th=ax<.012?.0105:.0105-.003*min(1.,(ax-.012)/.014),hi=min(1.6575-.006*pow(max(0.,(ax-.012)/.018),1.5),lo+th);float mouth=smoothstep(lo,lo+.0015,p.y)*(1.-smoothstep(hi-.0015,hi,p.y))*(1.-smoothstep(.025,.031,ax));float lip=smoothstep(lb-.0015,lb+.001,p.y)*(1.-smoothstep(lt-.001,lt+.0015,p.y))*(1.-smoothstep(.024,.029,ax));float jaw=(1.-smoothstep(1.625,1.65,p.y))*smoothstep(1.548,1.574,p.y)*(1.-lip);
  float chin=jaw*(1.-smoothstep(.021,.044,ax));float strap=jaw*max(smoothstep(.025,.054,ax),(1.-smoothstep(.022,.04,ax))*(1.-smoothstep(1.595,1.622,p.y)));float v=0.;
  if(abs(bd-2.)<.5)v=max(mouth,.22*jaw);else if(abs(bd-1.)<.5)v=max(mouth*.34,jaw*.34);else if(abs(bd-3.)<.5)v=max(mouth,chin*.85);else if(abs(bd-4.)<.5)v=max(mouth,chin);
  else if(abs(bd-8.)<.5)v=max(mouth*.6,chin*(1.-smoothstep(1.59,1.62,p.y)));else if(abs(bd-5.)<.5)v=strap;else if(abs(bd-6.)<.5)v=max(mouth,jaw*.82);else if(abs(bd-7.)<.5)v=max(mouth,jaw);
