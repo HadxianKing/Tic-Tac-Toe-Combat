@@ -435,7 +435,7 @@ test('Cannon head kick posture raises support foot and pelvis and leans rearward
  }finally{l.dispose();}}});
 test('Cannon top ground punches make real contact without requiring a knockout',async()=>{const l=await createLab('cannon');try{enterOrRelease(l);for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();approachTie(l);for(let n=0;n<600&&!l.metrics().grapple.active;n++)l.step({x:0,z:1},'idle',.6,'down');for(let n=0;n<60;n++)l.step();assert.equal(l.metrics().grapple.stage,'half-guard');l.action('jab');for(let n=0;n<80;n++)l.step();assert.ok(l.metrics().practice.hits[0]>0,JSON.stringify(l.metrics()));assert.ok(l.metrics().practice.health[1]<100);assert.ok(l.metrics().grapple.active);}finally{l.dispose();}});
 
-import {ArenaMatch,RefereePolicy,arenaRadius,turnDamageScale} from './arena-rules';
+import {ArenaMatch,RefereePolicy,arenaRadius,turnDamageScale,REF_CLEARANCE_RADIUS} from './arena-rules';
 import {attackGesture} from './actions';
 test('upwards and forward diagonal select leaping attacks while neutral retains extensions',()=>{
  assert.equal(attackGesture(.7,-.7,1),'upForward');assert.equal(attackGesture(-.7,-.7,1),'neutral');assert.equal(attackGesture(-.7,-.7,-1),'upForward');
@@ -1854,7 +1854,7 @@ test('CAM-006 ground Fighter POV eye sits in front of the own head along the vie
 });
 test('GUIDE-002 Opponent menu follows the owner order; Approach + clinch and Active clinch are gone',()=>{
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8'),sel=html.slice(html.indexOf('<select id="ai">'),html.indexOf('</select>',html.indexOf('<select id="ai">')));
- const v=[...sel.matchAll(/value="([^"]+)"/g)].map(m=>m[1]);assert.deepEqual(v,['idle','defensive','grappler','ground-pound','clinch-attacker','hunt','pressure','nearest','refhunt']);assert.ok(sel.includes('<option value="nearest">Characters Default style</option>'));
+ const v=[...sel.matchAll(/value="([^"]+)"/g)].map(m=>m[1]);assert.deepEqual(v,['idle','defensive','grappler','ground-pound','clinch-attacker','hunt','pressure','nearest','refhunt']);assert.ok(sel.includes('<option value="nearest" selected>Characters Default style</option>'),'SETUP-001: the default');
  assert.ok(!v.includes('seek')&&!v.includes('active'));assert.equal(crowdBehaviorFor('seek'),'clinch-attacker');
 });
 test('CLN-006 Clinch attacker drives the pair in spells and still never shoots',()=>{
@@ -2091,4 +2091,37 @@ test('LOOK-021 every Model A skin and eye vertex has a texture coordinate, and t
 });
 test('LOOK-021 the face shader snippets carry no line comments, which would swallow the code after them',async()=>{
  const src=readFileSync(new URL('./face-detail.ts',import.meta.url),'utf8');for(const m of src.matchAll(/const (FRAG|COLOR|NORMAL)=`([^`]*)`/g))assert.ok(!m[2].includes('//'),m[1]);
+});
+// SETUP-002 (owner 2026-12-31): life bar colours.
+import {lifeBarColor} from './crowd';
+test('SETUP-002 without Teams your life bar is green and every other fighter red; with Teams team 1 green, team 2 red',()=>{
+ assert.equal(lifeBarColor(null,0),0x7bd7a3);for(const i of [1,2,5])assert.equal(lifeBarColor(undefined,i),0xff615a);
+ assert.equal(lifeBarColor([0,1,0,1],0),0x7bd7a3);assert.equal(lifeBarColor([0,1,0,1],2),0x7bd7a3);assert.equal(lifeBarColor([0,1,0,1],1),0xff615a);
+});
+test('REF-002 the referee moves fighters back half as far from a downed fighter (1.5 m, was 3 m); the chaos blast keeps its 6 m reach',()=>{const r=new RefereePolicy(),p=[new T.Vector3(0,0,0),new T.Vector3(1.2,0,0),new T.Vector3(-1.8,0,.4)],down=[true,false,false],live=[false,true,true];for(let k=0;k<300;k++)r.update(1/60,p,down,5);assert.ok(r.waving);assert.equal(r.target,0);assert.equal(REF_CLEARANCE_RADIUS,1.5);assert.ok(r.retreat(1,p,live),'1.2 m away still steps back');assert.equal(r.retreat(2,p,live),null,'1.8 m away is already clear');assert.equal(BLAST_RADIUS,6);});
+test('REF-003 while the referee moves the player back from a downed fighter, the player steers sideways and can still strike, but never closes in',()=>{const l=createCrowd(new T.Scene(),2,'all','classic',SKINS.map(s=>s.id),'idle',{referee:true,lives:3});try{l.step();assert.ok(l.debugKnockdown(1,{x:.9,z:0},Math.PI,false));let k=0;while(!l.metrics().referee?.waving&&k++<240)l.step();assert.ok(l.metrics().referee.waving,'the referee reached the downed fighter');const down=new T.Vector3(...l.metrics().positions[1]).setY(0),start=new T.Vector3(...l.metrics().positions[0]).setY(0);let dist=start.distanceTo(down),closer=0;
+ const side=new T.Vector3(0,0,1);for(let t=0;t<20;t++){l.step({x:side.x,z:side.z});const p=new T.Vector3(...l.metrics().positions[0]).setY(0),d=p.distanceTo(down);if(d<dist-1e-3)closer++;dist=d;}
+ const moved=new T.Vector3(...l.metrics().positions[0]).setY(0);assert.ok(Math.abs(moved.z-start.z)>.15,'the joystick steered sideways: '+(moved.z-start.z).toFixed(2));assert.equal(closer,0,'never carried toward the downed fighter');
+ l.action('jab');l.step({x:0,z:0});assert.ok(l.metrics().action.punch,'a strike still goes out while being moved back');
+ let least=Infinity;for(let t=0;t<45;t++){l.step({x:1,z:0});if(l.metrics().referee.waving)least=Math.min(least,new T.Vector3(...l.metrics().positions[0]).setY(0).distanceTo(down));}assert.ok(least>REF_CLEARANCE_RADIUS-.25,'pushing toward the downed fighter stops at the clearance line: '+least.toFixed(2));}finally{l.dispose();}});
+
+import {cleanProfile,displayName,shortName,loadProfile,saveProfile,resetProfile,onlinePayload,DEFAULT_PROFILE,NAME_LIMITS,PROFILE_KEY} from './player-profile';
+test('NAME-001 your fighter is Hadxian "The Almighty" King by default',()=>{
+ assert.equal(displayName(DEFAULT_PROFILE),'Hadxian "The Almighty" King');assert.equal(shortName(DEFAULT_PROFILE),'The Almighty');
+ const mem=new Map<string,string>(),s={getItem:(k:string)=>mem.get(k)??null,setItem:(k:string,v:string)=>{mem.set(k,v);},removeItem:(k:string)=>{mem.delete(k);}};
+ assert.deepEqual(loadProfile(s),DEFAULT_PROFILE);mem.set(PROFILE_KEY,'{broken');assert.deepEqual(loadProfile(s),DEFAULT_PROFILE);
+});
+test('NAME-002 first, last and fight name are saved on the device and come back',()=>{
+ const mem=new Map<string,string>(),s={getItem:(k:string)=>mem.get(k)??null,setItem:(k:string,v:string)=>{mem.set(k,v);},removeItem:(k:string)=>{mem.delete(k);}};
+ const r=saveProfile({first:'Mia',last:'Santos',fight:'Storm'},s);assert.deepEqual(r.errors,[]);
+ assert.equal(displayName(loadProfile(s)),'Mia "Storm" Santos');assert.equal(displayName(saveProfile({first:'Mia',last:'',fight:''},s).profile),'Mia');assert.equal(shortName(loadProfile(s)),'Mia');
+ assert.ok(saveProfile({first:'',last:'X',fight:'Y'},s).errors.length);assert.equal(loadProfile(s).first,'Mia','a rejected name is not saved');
+ assert.deepEqual(resetProfile(s),DEFAULT_PROFILE);assert.deepEqual(loadProfile(s),DEFAULT_PROFILE);
+ assert.deepEqual(onlinePayload(loadProfile(s)),{v:1,first:'Hadxian',last:'King',fight:'The Almighty'});
+});
+test('NAME-003 names are cut to length and stripped of anything unsafe to show',()=>{
+ const {profile,errors}=cleanProfile({first:'  <b>José</b>\u200b ',last:'O\u2019Neil',fight:'"The   Hammer" \u{1F525}'.padEnd(60,'x')});assert.deepEqual(errors,[]);
+ for(const k of ['first','last','fight'] as const){assert.ok(Array.from(profile[k]).length<=NAME_LIMITS[k],k);assert.doesNotMatch(profile[k],/[<>"&\u0000-\u001f\u200b]/);}
+ assert.equal(profile.last,"O'Neil");assert.ok(profile.first.includes('José'));
+ assert.ok(cleanProfile({first:'123',last:'',fight:''}).errors.length,'a name needs a letter');
 });

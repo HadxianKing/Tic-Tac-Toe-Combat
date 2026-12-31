@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {blastHealth,REF_CLEARANCE_RADIUS} from './arena-rules';
-export const BLAST_RADIUS=2*REF_CLEARANCE_RADIUS, BLAST_EXPANSION=.65, BLAST_DRAIN=2;
+import {blastHealth} from './arena-rules';
+/* the chaos shockwave keeps its 6 m reach; it was 2 x the 3 m clearance before REF-002 halved the clearance */export const BLAST_RADIUS=6, BLAST_EXPANSION=.65, BLAST_DRAIN=2;
 export const refereeWeight=(hunt:boolean)=>hunt?4:1;
 export class RefereeBlast {
  center=new T.Vector3(); age=Infinity; attacker=-1;
