@@ -3073,6 +3073,7 @@
     "tools/sculpt/paint.py",
     "tools/sculpt/sheet.py",
     "tools/sculpt/hair.py",
+    "tools/sculpt/haircolour.py",
     "tools/sculpt/bake.py",
     "tools/sculpt/atlas_check.py",
     "tools/sculpt/export_glb.py",

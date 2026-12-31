@@ -41,7 +41,12 @@ def bake(m,P,heads,out_prefix,log=print):
         base=(lk.VC[f]*bc[...,None]).sum(2)
         a=np.clip(wt/.15,0,1)[...,None];img=base*(1-a)+c*a
         sc=lk.scalp[f].mean(-1)*sel
-        Rp=(m.P[f]*bc[...,None]).sum(2).reshape(-1,3);hp=hair_pattern(Rp).reshape(h,w,3)
+        Rp=(m.P[f]*bc[...,None]).sum(2).reshape(-1,3)
+        from haircolour import cornrows
+        hp=cornrows(Rp).reshape(h,w,3)
+        # where a photo sees the hair, keep some of its real colour, only where it really shows hair (dark), so forehead skin never lands on the scalp
+        dark=np.clip((.22-c.mean(-1,keepdims=True))/.1,0,1)
+        hp=hp*(1-.55*a*dark)+c*.55*a*dark
         img=img*(1-sc[...,None])+hp*sc[...,None]
         # fill the background with the nearest surface colour so filtering never fetches background
         idx=nd.distance_transform_edt(~sel,return_distances=False,return_indices=True);img=img[idx[0],idx[1]]

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "f3d25673484481b5907ad97ff4b8182fe5c3918a",
+  "registerBlob": "ffd32f40e47a1549ba3f707eed89f7493c759b31",
   "files": [
     {
       "path": "academy.ts",
@@ -34,7 +34,7 @@
     },
     {
       "path": "anatomy-rig.ts",
-      "blob": "2b52fd07d812e7777134aa1ba35c77d475b87b5c",
+      "blob": "50fe34f778b4fbb8e9aa6d93800a6e8ba3c203d2",
       "features": [
         "V03"
       ]
@@ -612,7 +612,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "7e0785b24d28da1364aa351c650ea58bd9cd5edd",
+      "blob": "c50417a853cd7565477bc8cc4f5203bd747c05ef",
       "features": [
         "A09",
         "A10",
@@ -1125,7 +1125,7 @@
     },
     {
       "path": "tools/sculpt/bake.py",
-      "blob": "53f898bf6b11962709cd4affeeb972f2c0098d7c",
+      "blob": "591d1db5c970a3e72abd83d4e9e67acf416e3ff3",
       "features": [
         "V10"
       ]
@@ -1174,7 +1174,7 @@
     },
     {
       "path": "tools/sculpt/export_glb.py",
-      "blob": "51de8e9c3cad9c1f1526427b0b99173af57050f0",
+      "blob": "fd44a317d676751d77af021ce3b719980bfaeb6b",
       "features": [
         "V10"
       ]
@@ -1189,6 +1189,13 @@
     {
       "path": "tools/sculpt/hair.py",
       "blob": "73f90150428861bdf7c6f0ee89727fed3fada0e9",
+      "features": [
+        "V10"
+      ]
+    },
+    {
+      "path": "tools/sculpt/haircolour.py",
+      "blob": "c4dcfd18ecfbe2ed35f0aff0bb8c64b7dab11d92",
       "features": [
         "V10"
       ]

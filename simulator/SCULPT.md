@@ -9,7 +9,7 @@
   version's skull and braids, scaled and placed on the brow so the braids sit on the scalp as they do there. MetaHuman needs an Epic account and Unreal
   Engine 5.6+ on a PC with a graphics card, so it was not built here.
 - Model: `public/models/king-sculpt/king-sculpt.glb`, same 17,062-point layout and 163 joints as Model A,
-  bones at his proportions, 33 braids weighted to the head. The rig uses the 'sculpt' profile (torso and
+  bones at his proportions, 33 braids weighted to the head, coloured as twisted two-strand braids in warm browns from his photos (dark grooves, lighter strands and ends, each braid a slightly different shade; `haircolour.py`), with brown cornrows on the scalp. The rig uses the 'sculpt' profile (torso and
   limbs at the model's own lengths, the hand fix kept) in place of the 'likeness' stretch.
 - Look: the turnaround views and the guard-sheet face projected onto the sculpt, baked into an atlas of
   11 rest-pose views (6 body, 5 head) with a depth atlas. `king-sculpt.ts` looks each pixel up by its

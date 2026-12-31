@@ -15,7 +15,7 @@ export const ANATOMY_ASSETS={
  personal:{path:'models/hadxian-hero-reference/hadxian-hero.glb',bytes:2072328,blob:'f45511fe1b3b06a893e0cbc531c4992f48be7882',identity:'Model A · Hadxian'},
  // SCULPT-001: the owner's fighter sculpted from his photos (king-sculpt.ts, tools/sculpt). Same mesh
  // layout and 163 joints as Model A, bones moved to his proportions, braids weighted to the head.
- king:{path:'models/king-sculpt/king-sculpt.glb',bytes:2073408,blob:'ea2f96460493c39ba6477cf261d211822d03b69c',identity:'Model A · Hadxian'}
+ king:{path:'models/king-sculpt/king-sculpt.glb',bytes:2073408,blob:'3eb396157f41e3b97a8f4a7252ef0fabff92830b',identity:'Model A · Hadxian'}
 } as const;
 export type AnatomyVariant=keyof typeof ANATOMY_ASSETS;
 const normalized=(name:string)=>name.replace(/[^a-zA-Z0-9]/g,'').toLowerCase();
