@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "d192515537d6d97f70313f5b57f628457bf952bd",
+  "registerBlob": "2404e1cb83595bed7c68e92bc3feaab81b0b1bf1",
   "files": [
     {
       "path": "academy.ts",
@@ -34,7 +34,7 @@
     },
     {
       "path": "anatomy-rig.ts",
-      "blob": "1c27c55803865b169b87c5742e3f670bc89cfef8",
+      "blob": "f3aac9814e2ea2ef7119cc076ec78ef85cfd9c19",
       "features": [
         "V03"
       ]
@@ -605,7 +605,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "ab63c71b3ff06ba709ce1f194600a746845f3812",
+      "blob": "620093335c64fa7f8df1be06866ca5b6c1b13e57",
       "features": [
         "A09",
         "A10",
@@ -810,7 +810,7 @@
     },
     {
       "path": "outfit-shader.ts",
-      "blob": "7e524311988f37407dbfe43a0e998c9e43f21f0d",
+      "blob": "4625671b1d9ea2aac71496d5cd88fdea5bd760da",
       "features": [
         "V20"
       ]
@@ -913,7 +913,7 @@
     },
     {
       "path": "roster-anatomy.ts",
-      "blob": "047e723d13cf7afaf1fbfb495606e586d7d475a2",
+      "blob": "cb01260ee23a6004e43acc0ccc14782a90d274e5",
       "features": [
         "V01",
         "V03",
@@ -946,6 +946,20 @@
         "M03",
         "S09",
         "V01",
+        "V20"
+      ]
+    },
+    {
+      "path": "sculpt-roster-record.mjs",
+      "blob": "bebed4f963ca3b43343c8bbc24da2fdb18825624",
+      "features": [
+        "V20"
+      ]
+    },
+    {
+      "path": "sculpt.ts",
+      "blob": "d8e805a0238b5f64e8bc4d26e395458443bebce4",
+      "features": [
         "V20"
       ]
     },
@@ -1070,6 +1084,13 @@
     {
       "path": "tools/build-face-uv.py",
       "blob": "b3aaeb1d5185de62b2d1af124cbb6abf2ebf21be",
+      "features": [
+        "V20"
+      ]
+    },
+    {
+      "path": "tools/build-morph-basis.py",
+      "blob": "a318527a87a064da95720101561d72c4b01f1275",
       "features": [
         "V20"
       ]

@@ -1,0 +1,331 @@
+{
+ "look": "LOOK-022",
+ "license": "CC0 1.0 (MakeHuman HM08 targets)",
+ "source": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/",
+ "unitMetres": 2e-05,
+ "vertices": 13630,
+ "layout": "per component: count uint16 indices, then count x 3 int16 deltas",
+ "components": [
+  {
+   "name": "headOval",
+   "offset": 0,
+   "count": 1885,
+   "targets": [
+    "head/head-oval"
+   ]
+  },
+  {
+   "name": "headRect",
+   "offset": 15080,
+   "count": 460,
+   "targets": [
+    "head/head-rectangular"
+   ]
+  },
+  {
+   "name": "headSquare",
+   "offset": 18760,
+   "count": 500,
+   "targets": [
+    "head/head-square"
+   ]
+  },
+  {
+   "name": "headRound",
+   "offset": 22760,
+   "count": 1786,
+   "targets": [
+    "head/head-round"
+   ]
+  },
+  {
+   "name": "headTri",
+   "offset": 37048,
+   "count": 1959,
+   "targets": [
+    "head/head-invertedtriangular"
+   ]
+  },
+  {
+   "name": "headFat",
+   "offset": 52720,
+   "count": 804,
+   "targets": [
+    "head/head-fat-incr",
+    "head/head-fat-decr"
+   ]
+  },
+  {
+   "name": "headWidth",
+   "offset": 59152,
+   "count": 4304,
+   "targets": [
+    "head/head-scale-horiz-incr",
+    "head/head-scale-horiz-decr"
+   ]
+  },
+  {
+   "name": "chinProminent",
+   "offset": 93584,
+   "count": 173,
+   "targets": [
+    "chin/chin-prominent-incr",
+    "chin/chin-prominent-decr"
+   ]
+  },
+  {
+   "name": "chinWidth",
+   "offset": 94968,
+   "count": 204,
+   "targets": [
+    "chin/chin-width-incr",
+    "chin/chin-width-decr"
+   ]
+  },
+  {
+   "name": "chinHeight",
+   "offset": 96600,
+   "count": 516,
+   "targets": [
+    "chin/chin-height-incr",
+    "chin/chin-height-decr"
+   ]
+  },
+  {
+   "name": "jawBones",
+   "offset": 100728,
+   "count": 577,
+   "targets": [
+    "chin/chin-bones-incr",
+    "chin/chin-bones-decr"
+   ]
+  },
+  {
+   "name": "noseWidth",
+   "offset": 105344,
+   "count": 448,
+   "targets": [
+    "nose/nose-scale-horiz-incr",
+    "nose/nose-scale-horiz-decr"
+   ]
+  },
+  {
+   "name": "noseLength",
+   "offset": 108928,
+   "count": 393,
+   "targets": [
+    "nose/nose-scale-vert-incr",
+    "nose/nose-scale-vert-decr"
+   ]
+  },
+  {
+   "name": "noseHump",
+   "offset": 112072,
+   "count": 406,
+   "targets": [
+    "nose/nose-hump-incr",
+    "nose/nose-hump-decr"
+   ]
+  },
+  {
+   "name": "noseFlare",
+   "offset": 115320,
+   "count": 172,
+   "targets": [
+    "nose/nose-flaring-incr",
+    "nose/nose-flaring-decr"
+   ]
+  },
+  {
+   "name": "noseTip",
+   "offset": 116696,
+   "count": 64,
+   "targets": [
+    "nose/nose-point-width-incr",
+    "nose/nose-point-width-decr"
+   ]
+  },
+  {
+   "name": "mouthWidth",
+   "offset": 117208,
+   "count": 834,
+   "targets": [
+    "mouth/mouth-scale-horiz-incr",
+    "mouth/mouth-scale-horiz-decr"
+   ]
+  },
+  {
+   "name": "lipLower",
+   "offset": 123880,
+   "count": 130,
+   "targets": [
+    "mouth/mouth-lowerlip-volume-incr",
+    "mouth/mouth-lowerlip-volume-decr"
+   ]
+  },
+  {
+   "name": "lipUpper",
+   "offset": 124920,
+   "count": 155,
+   "targets": [
+    "mouth/mouth-upperlip-volume-incr",
+    "mouth/mouth-upperlip-volume-decr"
+   ]
+  },
+  {
+   "name": "cheekBones",
+   "offset": 126160,
+   "count": 176,
+   "targets": [
+    "cheek/l-cheek-bones-incr",
+    "cheek/r-cheek-bones-incr",
+    "cheek/l-cheek-bones-decr",
+    "cheek/r-cheek-bones-decr"
+   ]
+  },
+  {
+   "name": "cheekVolume",
+   "offset": 127568,
+   "count": 470,
+   "targets": [
+    "cheek/l-cheek-volume-incr",
+    "cheek/r-cheek-volume-incr",
+    "cheek/l-cheek-volume-decr",
+    "cheek/r-cheek-volume-decr"
+   ]
+  },
+  {
+   "name": "eyeSize",
+   "offset": 131328,
+   "count": 931,
+   "targets": [
+    "eyes/l-eye-scale-incr",
+    "eyes/r-eye-scale-incr",
+    "eyes/l-eye-scale-decr",
+    "eyes/r-eye-scale-decr"
+   ]
+  },
+  {
+   "name": "browHeight",
+   "offset": 138776,
+   "count": 471,
+   "targets": [
+    "eyebrows/eyebrows-trans-up",
+    "eyebrows/eyebrows-trans-down"
+   ]
+  },
+  {
+   "name": "browAngle",
+   "offset": 142544,
+   "count": 520,
+   "targets": [
+    "eyebrows/eyebrows-angle-up",
+    "eyebrows/eyebrows-angle-down"
+   ]
+  },
+  {
+   "name": "earSize",
+   "offset": 146704,
+   "count": 1016,
+   "targets": [
+    "ears/l-ear-scale-incr",
+    "ears/r-ear-scale-incr",
+    "ears/l-ear-scale-decr",
+    "ears/r-ear-scale-decr"
+   ]
+  },
+  {
+   "name": "earFlap",
+   "offset": 154832,
+   "count": 566,
+   "targets": [
+    "ears/l-ear-flap-incr",
+    "ears/r-ear-flap-incr",
+    "ears/l-ear-flap-decr",
+    "ears/r-ear-flap-decr"
+   ]
+  },
+  {
+   "name": "forehead",
+   "offset": 159360,
+   "count": 279,
+   "targets": [
+    "forehead/forehead-nubian-incr",
+    "forehead/forehead-nubian-decr"
+   ]
+  },
+  {
+   "name": "neckThick",
+   "offset": 161592,
+   "count": 528,
+   "targets": [
+    "neck/neck-scale-horiz-incr",
+    "neck/neck-scale-horiz-decr"
+   ]
+  },
+  {
+   "name": "muscle",
+   "offset": 165816,
+   "count": 3401,
+   "targets": [
+    "macrodetails/universal-male-young-maxmuscle-averageweight"
+   ]
+  },
+  {
+   "name": "weight",
+   "offset": 193024,
+   "count": 2967,
+   "targets": [
+    "macrodetails/universal-male-young-averagemuscle-maxweight"
+   ]
+  },
+  {
+   "name": "vTaper",
+   "offset": 216760,
+   "count": 1428,
+   "targets": [
+    "torso/torso-vshape-incr",
+    "torso/torso-vshape-decr"
+   ]
+  },
+  {
+   "name": "pecs",
+   "offset": 228184,
+   "count": 472,
+   "targets": [
+    "torso/torso-muscle-pectoral-incr",
+    "torso/torso-muscle-pectoral-decr"
+   ]
+  },
+  {
+   "name": "lats",
+   "offset": 231960,
+   "count": 468,
+   "targets": [
+    "torso/torso-muscle-dorsi-incr",
+    "torso/torso-muscle-dorsi-decr"
+   ]
+  },
+  {
+   "name": "arms",
+   "offset": 235704,
+   "count": 424,
+   "targets": [
+    "armslegs/l-upperarm-muscle-incr",
+    "armslegs/r-upperarm-muscle-incr",
+    "armslegs/l-upperarm-muscle-decr",
+    "armslegs/r-upperarm-muscle-decr"
+   ]
+  },
+  {
+   "name": "belly",
+   "offset": 239096,
+   "count": 346,
+   "targets": [
+    "stomach/stomach-pregnant-incr"
+   ]
+  }
+ ],
+ "sha256": "b5bd7dfa0d86a17c7ece01e58a67d6062a63a3574b5f53019936dc2313d644b3",
+ "bytes": 241864
+}

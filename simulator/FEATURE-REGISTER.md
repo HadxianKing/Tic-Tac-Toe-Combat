@@ -343,7 +343,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (272 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (273 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -617,4 +617,5 @@ Source-derived literal-name extraction (272 simulator literals, 1 asset literals
 - NAME-001 your fighter is Hadxian 
 - NAME-002 first, last and fight name are saved on the device and come back
 - NAME-003 names are cut to length and stripped of anything unsafe to show
+- LOOK-022 the sculpt basis carries MakeHuman sliders onto Model A, leaves the hands alone and gives every fighter its own face
 - all 17 registered CC0 clips match source manifest and contain humanoid animation

@@ -2187,3 +2187,22 @@ test('NAME-003 names are cut to length and stripped of anything unsafe to show',
  assert.equal(profile.last,"O'Neil");assert.ok(profile.first.includes('José'));
  assert.ok(cleanProfile({first:'123',last:'',fight:''}).errors.length,'a name needs a letter');
 });
+// LOOK-022 (owner 2026-12-31): every opponent sculpted from MakeHuman's CC0 targets; hair and beards per pixel.
+import {loadSculpt,sculptWeights,applySculpt,STYLE_SCULPT,HAIR_GLSL} from './sculpt';
+test('LOOK-022 the sculpt basis carries MakeHuman sliders onto Model A, leaves the hands alone and gives every fighter its own face',async()=>{
+ const rd=(p:string)=>{const b=readFileSync(new URL('./public/'+p,import.meta.url));return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);};
+ const b=await loadSculpt(async p=>rd(p),async p=>readFileSync(new URL('./public/'+p,import.meta.url),'utf8'));assert.ok(b&&b.length>=30,'components');
+ for(const s of Object.keys(STYLE_SCULPT))for(const k of Object.keys(STYLE_SCULPT[s]))assert.ok(b!.some(c=>c.name===k),s+' uses '+k);
+ const a=sculptWeights('boxer','look:boxer:abc'),a2=sculptWeights('boxer','look:boxer:abc'),c=sculptWeights('boxer','look:boxer:xyz');
+ assert.deepEqual(a,a2,'the same fighter keeps the same face');assert.notDeepEqual(a,c,'two fighters differ');assert.ok(Object.values(a).every(v=>v>=-1&&v<=1));
+ const bytes=readFileSync(new URL('./public/'+ANATOMY_ASSETS.base.path,import.meta.url));
+ const {scene}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
+ let body:T.SkinnedMesh|undefined;scene.traverse(o=>{if(o instanceof T.SkinnedMesh)body=o;});const g=body!.geometry,pos=g.getAttribute('position') as T.BufferAttribute,before=(pos.array as Float32Array).slice();
+ assert.ok(applySculpt(pos,sculptWeights('wrestler','look:wrestler:q1'))>20);
+ const si=g.getAttribute('skinIndex'),sw=g.getAttribute('skinWeight'),names=body!.skeleton.bones.map(x=>x.name);let headMoved=0,handMoved=0,maxMove=0;
+ for(let i=0;i<13630;i++){const d=Math.hypot(pos.getX(i)-before[i*3],pos.getY(i)-before[i*3+1],pos.getZ(i)-before[i*3+2]);maxMove=Math.max(maxMove,d);let hand=0;for(let k=0;k<4;k++)if(/^(wrist|finger|metacarpal)/i.test(names[si.getComponent(i,k)]))hand+=sw.getComponent(i,k);
+  if(hand>.99&&d>1e-6)handMoved++;if(before[i*3+1]>1.6&&d>.001)headMoved++;}
+ assert.equal(handMoved,0,'hands keep their shape so the gloves fit');assert.ok(headMoved>500,'the face is sculpted '+headMoved);assert.ok(maxMove<.08,'no wild moves '+maxMove);
+ for(let i=13630;i<pos.count*3/3;i++)if(i<17062)assert.equal(pos.getX(i),before[i*3]);
+ assert.ok(!/\/\//.test(HAIR_GLSL),'no line comments in the shader');
+});

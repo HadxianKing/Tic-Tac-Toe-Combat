@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {loadFaceDetail,attachFaceUv} from './face-detail';
+import {loadSculpt} from './sculpt';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {CANONICAL_BODY_PARTS,RIG_LENGTHS} from './rig-schema';
 import type {LocalCalibration} from './vanguard-local';
@@ -79,7 +80,7 @@ export async function loadAnatomy(variant:AnatomyVariant){
  if(hex(await crypto.subtle.digest('SHA-1',bytes))!==spec.blob)throw Error('Unexpected Model A asset identity');
  const gltf=await new GLTFLoader().parseAsync(data,'');
  // LOOK-021: MakeHuman's texture layout for the skin and eye detail.
- await loadFaceDetail();attachFaceUv(gltf.scene);
+ await Promise.all([loadFaceDetail(),loadSculpt()]);attachFaceUv(gltf.scene);
  const cal=calibrateAnatomy(gltf.scene);
  return {root:gltf.scene,cal,identity:spec.identity,modelHash:hex(await crypto.subtle.digest('SHA-256',data))};
 }
