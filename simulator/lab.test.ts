@@ -2269,7 +2269,8 @@ test('LOOK-025 no beard or moustache covers the lips, and the moustache meets th
  assert.ok(lipMask(0,1.628)>.99&&lipMask(0,1.60)===0&&lipMask(.04,1.628)===0);
  assert.ok(beardBlend({id:'look:classic:1',beard:'FULL_GINGER_BEARD'} as any,0,1.60,.15)>.9,'the beard still covers the chin below the lip');
  assert.match(HAIR_GLSL,/float lip=smoothstep\(lb-\.0015,lb\+\.001,p\.y\)/);
- assert.ok(beardBlend({id:'mustache',beard:'MUSTACHE_STUBBLE'} as any,0,1.633,.16)>.4,'the Mustache fighter keeps its earlier moustache');
+ assert.equal(beardBlend({id:'mustache',beard:'MUSTACHE_STUBBLE'} as any,0,1.633,.16),0,'the Mustache fighter has the new moustache, clear of his lip (LOOK-027)');
+ assert.ok(beardBlend({id:'mustache',beard:'MUSTACHE_STUBBLE'} as any,0,1.6535,.16)>.9,'his moustache reaches the nose base');
 });
 // LOOK-026 (owner 2026-12-31): moustaches are thin, touch the nose base, run flat or down at the ends, and leave the whole upper lip clear.
 test('LOOK-026 the moustache touches the nose, clears the upper lip and never turns up at the ends',()=>{

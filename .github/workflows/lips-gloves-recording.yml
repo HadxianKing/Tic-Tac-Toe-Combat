@@ -3,7 +3,7 @@ name: Lips, gloves and Mustache before and after
 # recorded from the live base (before) and this branch (after), saved to evidence/lips-gloves. Never deploys.
 on:
   push:
-    branches: ['looks/glove-thumb-gap', 'looks/moustache-lip-shape']
+    branches: ['looks/glove-thumb-gap', 'looks/moustache-lip-shape', 'looks/mustache-new-moustache']
     paths: ['.github/workflows/lips-gloves-recording.yml', 'simulator/**']
   workflow_dispatch:
 permissions:
@@ -22,7 +22,7 @@ jobs:
           path: after
       - uses: actions/checkout@v4
         with:
-          ref: f902bb6d532243ed06b42dc92ac579e496a6848d
+          ref: e76f40eb179e809e95c198621b2be97296643993
           persist-credentials: false
           path: before
       - name: Checkout pinned original game asset source
@@ -62,7 +62,7 @@ jobs:
           git init -q evidence && cd evidence
           git checkout -q -b evidence/lips-gloves
           cp -a "$src"/. .
-          printf 'Recorded from %s (%s), before = f902bb6\n' "$GITHUB_SHA" "$(date -u +%FT%TZ)" > SOURCE.txt
+          printf 'Recorded from %s (%s), before = e76f40e\n' "$GITHUB_SHA" "$(date -u +%FT%TZ)" > SOURCE.txt
           git add -A
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Lips and gloves before and after for $GITHUB_SHA"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" evidence/lips-gloves

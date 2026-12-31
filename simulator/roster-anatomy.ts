@@ -46,10 +46,10 @@ export function beardBlend(a:Appearance,x:number,y:number,z:number){
  if(a.beard==='CLEAN_SHAVEN'||z<.065||y>1.684||y<1.548)return 0;
  // LOOK-025 (owner 2026-12-31): the moustache runs from just above the upper lip (about 1.640 m) up to the nose base
  // (about 1.650 m), and no hair covers the lips (about 1.617 to 1.640 m, out to the mouth corners), so the lips show
- // between the moustache and the beard. The Mustache fighter keeps its earlier moustache (LOOK-024).
- const earlier=KEEP_EARLIER_LOOK.has(a.id),front=smooth(.065,.112,z),ax=Math.abs(x);
- const mouth=earlier?smooth(1.630,1.636,y)*(1-smooth(1.648,1.655,y))*(1-smooth(.026,.044,ax)):moustacheBand(x,y);
- const jaw=(1-smooth(1.625,1.65,y))*smooth(1.548,1.574,y)*(earlier?1:1-lipMask(x,y));
+ // between the moustache and the beard, on every fighter (the Mustache fighter too, LOOK-027).
+ const front=smooth(.065,.112,z),ax=Math.abs(x);
+ const mouth=moustacheBand(x,y);
+ const jaw=(1-smooth(1.625,1.65,y))*smooth(1.548,1.574,y)*(1-lipMask(x,y));
  const chin=jaw*(1-smooth(.021,.044,ax));
  const strap=jaw*Math.max(smooth(.025,.054,ax),(1-smooth(.022,.04,ax))*(1-smooth(1.595,1.622,y)));
  switch(a.beard){
@@ -120,7 +120,7 @@ export function deriveRosterAnatomy(source:Source,a:Appearance,slot:number):Sour
  const eyeBone=mesh.skeleton.bones.map(b=>/^eye[LR]?$/i.test(b.name));
  const gear=a.gear??'mma',kit=new T.Color(a.gear?a.trim??0xe9e5dc:0x171c22),glove=new T.Color(a.glove??0x20252d),wraps=a.wraps===undefined?null:new T.Color(a.wraps),shoes=a.shoes===undefined?null:new T.Color(a.shoes),sole=new T.Color(0x1a1c20),spats=shorts.clone().multiplyScalar(.45),iris=new T.Color(a.eye??0x2a1a10);
  // LOOK-022: with the sculpt data loaded, hair and beards are drawn per pixel by the outfit shader.
- // LOOK-024 (owner 2026-12-31): the Mustache fighter keeps its earlier, unsculpted head and moustache.
+ // LOOK-024 (owner 2026-12-31): the Mustache fighter keeps its earlier, unsculpted head; LOOK-027 gives him the new moustache.
  const sculpt=!!sculptBasis()&&!KEEP_EARLIER_LOOK.has(a.id);
  const params:OutfitParams={gear:GEAR_CODE[gear]??0,shorts,kit,trim,accent,spats,glove,wraps,shoes,sole,hair:sculpt?{style:HAIR_CODE[a.style]??2,beard:BEARD_CODE[a.beard]??0,colour:hair.clone()}:undefined};
  const oKind=outfit.kind.array;
@@ -154,7 +154,7 @@ export function deriveRosterAnatomy(source:Source,a:Appearance,slot:number):Sour
     if(skinSurface&&z>.10&&y>1.727&&y<1.744&&ax>.008&&ax<.056)c.lerp(t.copy(hair).multiplyScalar(.55),(detail?.3:.82)*(1-smooth(.046,.056,ax)));
     if(!detail&&skinSurface&&z>.11&&y>1.714&&y<1.723&&ax>.010&&ax<.048)c.multiplyScalar(.62);
     // LOOK-025: the lips are a little pinker and darker than the skin around them, not overly pink.
-    if(detail&&!KEEP_EARLIER_LOOK.has(a.id)){const lm=z>.12?lipMask(x,y):0;if(lm>0)c.lerp(t.setRGB(c.r*.95,c.g*.88,c.b*.89),.32*lm);}
+    if(detail){const lm=z>.12?lipMask(x,y):0;if(lm>0)c.lerp(t.setRGB(c.r*.95,c.g*.88,c.b*.89),.32*lm);}
     else if(z>.12&&y>(detail?1.614:1.649)&&y<(detail?1.632:1.669)&&ax<.031)c.lerp(lip,(detail?.22:.55)*(1-smooth(.022,.031,ax)));
     const blend=hairBlend(a.style,y,z,x);
     if(blend>0){if(!sculpt)c.lerp(hair,blend);const depth=hairDepth(a.style,y)*blend*blend;positions.setXYZ(i,x+normals.getX(i)*depth,y+normals.getY(i)*depth,z+normals.getZ(i)*depth);}
