@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {applyFaceDetail} from './face-detail';
+import {HAIR_GLSL} from './sculpt';
 // LOOK-015 (owner 2026-12-30): outfits drawn per pixel instead of per mesh corner.
 // Before, gear was painted on the body's 13,630 corner points, so every edge followed the
 // mesh: straps thinner than a triangle vanished, edges zig-zagged and skin showed through.
@@ -7,7 +8,7 @@ import {applyFaceDetail} from './face-detail';
 // every pixel from the rest-pose position, so edges are smooth at any distance; the same
 // code bakes the corner colours on the CPU, which tests read and older paths fall back to.
 export const GEAR_CODE:Record<string,number>={mma:0,spats:1,boxing:2,thai:3,'kick-pants':4,singlet:5,rashguard:6};
-export type OutfitParams={gear:number,shorts:T.Color,kit:T.Color,trim:T.Color,accent:T.Color,spats:T.Color,glove:T.Color,wraps:T.Color|null,shoes:T.Color|null,sole:T.Color};
+export type OutfitParams={gear:number,shorts:T.Color,kit:T.Color,trim:T.Color,accent:T.Color,spats:T.Color,glove:T.Color,wraps:T.Color|null,shoes:T.Color|null,sole:T.Color,hair?:{style:number,beard:number,colour:T.Color}};
 // Inputs: c (base colour), x y z (rest position), ax=|x|, nx (rest normal x), w1 torso, w2 upper arm,
 // w3 forearm, w4 wrist, w5 thigh, w6 shin, w7 foot, hand, kb (body below the head), ks (shorts), kd (dark shorts trim).
 // Outputs: c, cloth (fabric), leather (gloves), rubber (shoe soles).
@@ -170,13 +171,13 @@ vec3 outfitColor(vec3 base){
 export type OutfitAttributes={rest:T.BufferAttribute,zone:T.BufferAttribute,zone2:T.BufferAttribute,kind:T.BufferAttribute};
 export function outfitMaterial(p:OutfitParams){
  const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.83,metalness:0});
- const u={uGear:{value:p.gear},uWrapOn:{value:p.wraps?1:0},uShoeOn:{value:p.shoes?1:0},uShorts:{value:p.shorts.clone()},uKit:{value:p.kit.clone()},uTrim:{value:p.trim.clone()},uAccent:{value:p.accent.clone()},uSpats:{value:p.spats.clone()},uGlove:{value:p.glove.clone()},uWraps:{value:(p.wraps??new T.Color()).clone()},uShoes:{value:(p.shoes??new T.Color()).clone()},uSole:{value:p.sole.clone()}};
- m.userData.outfit=u;m.userData.outfitParams=p;m.customProgramCacheKey=()=>'tttc-outfit-v3';
+ const u={uGear:{value:p.gear},uWrapOn:{value:p.wraps?1:0},uShoeOn:{value:p.shoes?1:0},uShorts:{value:p.shorts.clone()},uKit:{value:p.kit.clone()},uTrim:{value:p.trim.clone()},uAccent:{value:p.accent.clone()},uSpats:{value:p.spats.clone()},uGlove:{value:p.glove.clone()},uWraps:{value:(p.wraps??new T.Color()).clone()},uShoes:{value:(p.shoes??new T.Color()).clone()},uSole:{value:p.sole.clone()},uSculptHair:{value:p.hair?1:0},uHairStyle:{value:p.hair?.style??0},uBeardStyle:{value:p.hair?.beard??0},uHairCol:{value:(p.hair?.colour??new T.Color()).clone()}};
+ m.userData.outfit=u;m.userData.outfitParams=p;m.customProgramCacheKey=()=>'tttc-outfit-v4';
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,u);
   s.vertexShader='attribute vec4 aRest;attribute vec4 aZone;attribute vec4 aZone2;attribute vec3 aKind;varying vec4 vRest;varying vec4 vZone;varying vec4 vZone2;varying vec3 vKind;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRest=aRest;vZone=aZone;vZone2=aZone2;vKind=aKind;');
-  s.fragmentShader=s.fragmentShader.replace('void main() {',FRAG_HEAD+'\nvoid main() {')
-   .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=outfitColor(diffuseColor.rgb);')
+  s.fragmentShader=s.fragmentShader.replace('void main() {',FRAG_HEAD+'\n'+HAIR_GLSL+'\nvoid main() {')
+   .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=shHairColour(diffuseColor.rgb,vRest.xyz); // LOOK-022 hair and beards per pixel\ndiffuseColor.rgb=outfitColor(diffuseColor.rgb);')
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(mix(.6,.93,gCloth),.4,gLeather),.72,gRubber);')
    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=outfitNormal(normal,faceDirection);')
    // Skin lets light through at its edges: a soft warm rim stands in for subsurface scattering.

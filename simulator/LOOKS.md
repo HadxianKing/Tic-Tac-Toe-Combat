@@ -140,3 +140,9 @@ Gloves were paint on bare hands, and on the owner's fighter the projected sheet 
 - Licences: MakeHuman base mesh, targets, eyes and the Skins 02 pack are CC0 1.0 (hashes in face-uv.json and skin-detail.json). Blender (GPL; its output is ours) installs headless for the next steps.
 - Customize has a Face button for a close-up. ?noFaceDetail=1 shows the plain look for comparisons.
 - For the Unreal port: import the MakeHuman layout (face-uv.bin) as UV0 and use skin-detail.jpg as a detail multiply with a matching normal; the eye texture maps by direction from each eye's centre.
+
+## LOOK-022 Sculpted opponents, hair and beards (owner 2026-12-31)
+- tools/build-morph-basis.py carries 35 of MakeHuman's CC0 shape targets onto Model A (head shapes, chin, jaw, nose, lips, cheeks, eyes, brows, ears, forehead, neck, muscle, weight, V-taper, chest, back, arms, belly) into morph-basis.bin (240 KB). Hands and forearms are left out so the gloves still fit.
+- sculpt.ts: STYLE_SCULPT gives each style its build and face tendencies (boxer's flatter nose and lean V-taper, wrestler's thick neck, heavier build and flattened ears, and so on). Every fighter adds variation from its id, so faces never repeat. Normals are rebuilt after the sculpt.
+- Hair and beards are drawn per pixel in the outfit shader from the same shapes as before: a broken hairline, strands, colour variation and a soft highlight, stubble dots and full beards, with beard volume on the mesh. Detail fades out at a distance so it never shimmers.
+- ?noSculpt=1 shows the earlier look. For the Unreal port: import morph-basis as morph targets on the same topology and drive them with STYLE_SCULPT plus the seeded variation.
