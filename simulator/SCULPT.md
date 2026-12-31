@@ -42,6 +42,12 @@ How each free tool gets there, and what the game uses:
   a drawn two-strand twist and frizzy edges (tools/sculpt/hairtex.py).
 - Version **c** is a with thinner and more twists, more frizz and shorter ends, closest to the photo.
 
-Preview in the game with `?hair=a`, `?hair=b` or `?hair=c`; the live braids stay until the owner picks.
+The owner's mix (12-31): rather than one kind, all three on one head, each twist drawn at random from
+a, b and c so the texture varies from twist to twist, at about today's number of twists (`m1`, ~120),
+double (`m2`, ~240) and triple (`m3`, ~360). Roots for the mix are spread over the scalp surface so any
+density works; the denser heads use slightly lighter twists (4 sides, longer segments) for phones.
+
+Preview in the game with `?hair=` and `a`, `b`, `c`, `m1`, `m2` or `m3`; the live braids stay until the
+owner picks.
 Built with tools/sculpt/hair2.py, hairtex.py and export_hair.py; bl_hair_preview.py renders a quick
 Cycles check in Blender.

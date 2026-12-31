@@ -2191,12 +2191,23 @@ test('NAME-003 names are cut to length and stripped of anything unsafe to show',
 test('SCULPT-002 each realistic hair version sits on the head, stays light enough for phones and replaces the old braids',async()=>{
  const {KING_HAIR_VERSIONS,KING_BRAIDS,withoutBraids,kingHairChoice}=await import('./king-sculpt');
  assert.equal(kingHairChoice(),null,'the live braids stay until the owner picks');
+ const twists:Record<string,number>={};
  for(const v of KING_HAIR_VERSIONS){
   const raw=readFileSync(new URL('./public/models/king-sculpt/king-hair-'+v+'.glb',import.meta.url));
   const {scene}=await new GLTFLoader().parseAsync(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength),'');
-  let verts=0,tris=0,cards=0;const box=new T.Box3();
+  let verts=0,tris=0;const names:string[]=[],box=new T.Box3();
   scene.traverse((o:any)=>{if(!o.isMesh)return;const g=o.geometry;verts+=g.getAttribute('position').count;tris+=g.getIndex().count/3;g.computeBoundingBox();box.union(g.boundingBox);
-   assert.ok(g.getAttribute('color'),v+' hair carries its colour');if(o.name==='cards')cards++;});
+   assert.ok(g.getAttribute('color'),v+' hair carries its colour');names.push(o.name);});
+  // The owner's mix (m1-m3) carries all three kinds: twisted geometry, MakeHuman twist cards and the frizz halo.
+  if(v.startsWith('m'))assert.deepEqual(names.sort(),['core','frizz','twist'],v+' mixes all three kinds');else assert.ok(names.includes('cards'),v+' has its cards');
+  assert.ok(verts<80000&&tris<130000,v+' hair stays light: '+verts+' points, '+tris+' triangles');
+  // On the head: from the crown down to about the jaw, no wider than the shoulders' top.
+  assert.ok(box.max.y<1.92&&box.min.y>1.45&&box.max.x<.2&&box.min.x>-.2,v+' hair sits on the head');
+  assert.ok(raw.length<2.2e6,v+' hair download stays small');twists[v]=verts;
+ }
+ assert.ok(twists.m1<twists.m2&&twists.m2<twists.m3,'double and triple carry more hair');
+ const idx=new Uint32Array([0,1,2,KING_BRAIDS[0],1,2,5,6,KING_BRAIDS[1]-1,7,8,9]);assert.deepEqual([...withoutBraids(idx)],[0,1,2,7,8,9]);
+});
   assert.equal(cards,1,v+' has its frizz or twist cards');assert.ok(verts<60000&&tris<110000,v+' hair stays light: '+verts+' points');
   // On the head: from the crown down to about the jaw, no wider than the shoulders' top.
   assert.ok(box.max.y<1.92&&box.min.y>1.45&&box.max.x<.2&&box.min.x>-.2,v+' hair sits on the head');

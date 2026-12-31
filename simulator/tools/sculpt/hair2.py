@@ -10,12 +10,27 @@ from hair import head_frame,TUBE0
 from scipy.spatial import cKDTree
 rng0=np.random.default_rng
 
-def scalp_points(m,P,spacing,seed):
+def scalp_points_vertices(m,P,spacing,seed):
+    """versions a, b and c: roots on the scalp's own mesh points"""
     sc=scalp_mask(m,P);sc[TUBE0:]=False;idx=np.nonzero(sc)[0];N=vnormals(P,m.F)
     rng=rng0(seed);order=rng.permutation(idx);chosen=[]
     for i in order:
         if all(np.linalg.norm(P[i]-P[j])>spacing for j in chosen):chosen.append(i)
     return P[chosen],N[chosen]
+
+def scalp_points(m,P,spacing,seed):
+    """roots spread evenly over the scalp surface (random points on its triangles, then kept at least
+    'spacing' apart), so any density works, not only as many as the mesh has points"""
+    sc=scalp_mask(m,P);sc[TUBE0:]=False;N=vnormals(P,m.F)
+    F=m.F[sc[m.F].all(1)];rng=rng0(seed)
+    a=P[F[:,0]];b=P[F[:,1]];c=P[F[:,2]];area=np.linalg.norm(np.cross(b-a,c-a),axis=1)/2
+    n=40000;t=rng.choice(len(F),n,p=area/area.sum());u=rng.random((n,2));flip=u.sum(1)>1;u[flip]=1-u[flip]
+    w=np.c_[1-u.sum(1),u];X=(P[F[t]]*w[:,:,None]).sum(1);Nn=(N[F[t]]*w[:,:,None]).sum(1);Nn/=np.linalg.norm(Nn,axis=1,keepdims=True)
+    tree=cKDTree(X);taken=np.zeros(n,bool);blocked=np.zeros(n,bool);keep=[]
+    for i in rng.permutation(n):
+        if blocked[i]:continue
+        keep.append(i);blocked[tree.query_ball_point(X[i],spacing)]=True
+    return X[keep],Nn[keep]
 
 def head_sdf(m,P):
     """distance to the head/neck surface (not hair tubes), signed by normal"""
@@ -24,10 +39,10 @@ def head_sdf(m,P):
         d,i=tree.query(X);s=np.einsum('ij,ij->i',X-H[i],N[i]);return s,N[i]
     return f
 
-def twist_paths(m,P,heads,n_spacing=.026,seed=3,length=(.12,.19),kink=.0025):
+def twist_paths(m,P,heads,n_spacing=.026,seed=3,length=(.12,.19),kink=.0025,surface=False):
     """each twist leaves the scalp combed back, lies along the head while it is on top, then hangs"""
     rng=rng0(seed);c=head_frame(P,heads,m.names);sdf=head_sdf(m,P)
-    roots,norms=scalp_points(m,P,n_spacing,seed)
+    roots,norms=(scalp_points if surface else scalp_points_vertices)(m,P,n_spacing,seed)
     front_pt=c+np.array([0,.03,.17])
     paths=[]
     for r,n in zip(roots,norms):
@@ -150,11 +165,28 @@ def build(variant,m,P,heads):
         ps=twist_paths(m,P,heads,n_spacing=.0175,seed=9,length=(.11,.17),kink=.0035)
         return merge(rope(ps,r0=.0029,pitch=.008,ring=.0052)),merge(cards(ps,.0068,halo=True,dark=1.0)),ps
 
+def build_mix(m,P,heads,factor,seed=21):
+    """all three kinds on one head, each twist drawn at random as a Blender twist (a), a MakeHuman card (b)
+    or a fine loose twist (c); factor 1, 2 or 3 times today's number of twists, same thickness"""
+    base_spacing=.0217                       # about 120 twists, the middle of a, b and c
+    ps=twist_paths(m,P,heads,n_spacing=base_spacing/np.sqrt(factor),seed=seed,length=(.115,.19),kink=.003,surface=True)
+    rng=rng0(seed+1);kind=rng.integers(0,3,len(ps))
+    pa=[p for p,k in zip(ps,kind) if k==0];pb=[p for p,k in zip(ps,kind) if k==1];pc=[p for p,k in zip(ps,kind) if k==2]
+    # denser heads get lighter twists so the phone keeps up: fewer sides and longer segments
+    sides=5 if factor<2 else 4;ring=.0045 if factor<2 else .0058
+    core=merge(rope(pa,r0=.0036,sides=sides,ring=ring),rope(pc,r0=.0029,pitch=.008,sides=sides,ring=ring*1.15))
+    frizz=merge(cards(pa+pc,.0064,halo=True,dark=1.0,ring=.008 if factor<2 else .011))
+    twist=merge(cards(pb,.0055,dark=1.0))
+    return core,twist,frizz,ps
+
 if __name__=='__main__':
     import pickle
-    from PIL import Image
     m=Model();d=np.load(WORK+'/v_combo2_dressed.npz');P,h=d['P'],d['heads'];out={}
     for v in 'ABC':
         core,cd,ps=build(v,m,P,h);out[v]=(core,cd,ps);print(v,'twists',len(ps))
     pickle.dump(out,open(WORK+'/hair_variants.pkl','wb'))
+    mix={}
+    for f in (1,2,3):
+        core,tw,fr,ps=build_mix(m,P,h,f);mix[f]=(core,tw,fr);print('mix',f,'twists',len(ps))
+    pickle.dump(mix,open(WORK+'/hair_mix.pkl','wb'))
     # then: python hairtex.py (fibre textures, saved at half size as king-hair-twist/frizz.png) and python export_hair.py

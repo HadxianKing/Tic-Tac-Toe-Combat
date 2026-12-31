@@ -605,14 +605,14 @@
     },
     {
       "path": "king-sculpt.ts",
-      "blob": "455004981352054ed7e47706d04fad711541380a",
+      "blob": "5e739c8fad7930603ffa71d7d0e3845fd32d8def",
       "features": [
         "V10"
       ]
     },
     {
       "path": "lab.test.ts",
-      "blob": "f0b366b7a5a5473cf06b3f677ce19e065c83c8c9",
+      "blob": "5ae01d2a11dcf3f24d911d924a1b929a9ce5b297",
       "features": [
         "A09",
         "A10",
@@ -1188,7 +1188,7 @@
     },
     {
       "path": "tools/sculpt/export_hair.py",
-      "blob": "21f34832d669bb3510de03a8dcea4e858f0aeca7",
+      "blob": "fb1158bb7b2e7d900e15501c24bb4aac4ff86151",
       "features": [
         "V10"
       ]
@@ -1209,7 +1209,7 @@
     },
     {
       "path": "tools/sculpt/hair2.py",
-      "blob": "cde1ec8aca54adb4ea1832060f49897ad3479003",
+      "blob": "2161c0d443b9ec5b37995cfdf3eae432c9cb95ed",
       "features": [
         "V10"
       ]

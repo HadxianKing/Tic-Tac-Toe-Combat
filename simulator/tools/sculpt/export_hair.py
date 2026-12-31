@@ -34,3 +34,11 @@ if __name__=='__main__':
     for k,(core,cards,ps) in V.items():
         parts=([('core',core)] if core is not None else [])+[('cards',cards)]
         n=glb(parts,WORK+f'/king-hair-{k.lower()}.glb');print(k,n,'bytes')
+
+def export_mix():
+    """the mixed heads: meshes 'core' (twists a and c), 'twist' (MakeHuman cards b) and 'frizz' (halo)"""
+    M=pickle.load(open(WORK+'/hair_mix.pkl','rb'))
+    for f,(core,twist,frizz) in M.items():
+        n=glb([('core',core),('twist',twist),('frizz',frizz)],WORK+f'/king-hair-m{f}.glb');print('mix',f,n,'bytes')
+if __name__=='__main__':
+    export_mix()
