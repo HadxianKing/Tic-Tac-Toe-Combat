@@ -150,6 +150,7 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-196 | Characters | Every fighter wears open-finger MMA gloves: padded over the knuckles and back of the hand, fingers free, and a wrist strap that ends at the wrist. Your gloves are black with a red strap | lab:LOOK-019 |
 | PF-192 | Fighters | In stance the guard covers the face down the middle seen from the opponent, lead glove just inside the lead side and rear glove at the rear jaw, both inside the shoulders, in both stances | lab:GUARD-001 stance guard covers the face down the middle, each hand on its own side |
 | PF-197 | Characters | Each glove runs into its wrist strap with no skin showing at the wrist; with Teams on the strap is blue on Team 1 (green) and red on Team 2 (red), your fighter included; without Teams the straps keep their colours | lab:LOOK-020 |
+| PF-198 | Characters | Faces and skin are drawn per pixel from free CC0 MakeHuman art: pores, lips, eyelids and creases on every fighter's own skin tone, real eyes with an iris and pupil; Customize has a Face button for a close-up | lab:LOOK-021; ui:rosterFace |
 
 ## Retired on purpose
 

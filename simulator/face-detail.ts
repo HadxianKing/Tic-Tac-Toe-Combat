@@ -21,6 +21,8 @@ function loadTexture(path:string,key:'uFdSkin'|'uFdEye'){
 export function loadFaceDetail(fetchBytes?:(path:string)=>Promise<ArrayBuffer|null>){
  if(!loading)loading=(async()=>{
   try{
+   // ?noFaceDetail=1 shows the plain look, for before and after pictures.
+   if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('noFaceDetail')==='1')return null;
    const get=fetchBytes??(async(p:string)=>{const r=await fetch(base()+p,{credentials:'same-origin'});return r.ok?r.arrayBuffer():null;});
    const buf=await get('models/avatar001-hero/face-uv.bin');if(!buf||buf.byteLength!==FACE_UV_VERTICES*8)return null;
    const q=new Uint16Array(buf),f=new Float32Array(q.length);for(let i=0;i<q.length;i++)f[i]=q[i]/65535;uvData=f;

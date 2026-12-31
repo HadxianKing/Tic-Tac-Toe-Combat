@@ -4136,10 +4136,15 @@
     "outfit-record.mjs",
     "outfit-sheet.py",
     "gloves.ts",
-    "glove-record.mjs"
+    "glove-record.mjs",
+    "face-detail.ts",
+    "face-record.mjs",
+    "tools/build-face-uv.py",
+    "tools/build-skin-detail.py",
+    "roster-preview.ts"
    ],
    "acceptance": "Each style wears its own gear (trunks, Muay Thai shorts and wraps, singlet and shoes, rash guard, kickboxing pants, spats) and every opponent has its own skin tone, hair, beard, eyes and face shape; player 1 stays the player; Random slots get a new style and look each match; Customize picks stay for their size until made random; the Fighters sheet offers Customize beside each size; tapping a Customize card previews that fighter. Teams sits at the top of the Fighters list (unticked = no teams); a match starts with 3 lives. With Teams ticked, Customize cards take the team colour (team 1 red, team 2 green). Customize picks for one size never copy into other sizes; All skins draws every style with its own look. Customize lists odd-numbered fighters left and even right, cards at normal size. The Fighters list and Customize scroll right away; big lineups load without freezing the page. The cage size follows the fighter count (4 or fewer small, 5 to 10 medium, more than 10 large) and a later Arena pick stays. The Fighters list and Customize scroll with a finger on any button. The Fighters button and Customize only say whether Teams is ticked. With Teams on, the Team switch on a Customize card moves that fighter to the other team, keeping number and pick, and the match uses the new team sizes; Teams starts ticked. Team 1 is green and Team 2 red in Customize, the Team switches and the life bars. Outfits are drawn per pixel with clean edges and no skin under the shorts, bodies show lean muscle definition, and fabric, leather and skin read differently. Every fighter wears open-finger MMA gloves with a wrist strap that ends at the wrist.",
-   "verification": "lab LOOK-001, LOOK-002; browser Fighters sheet; looks-record.mjs stills (LOOK-004) pending owner review; lab LOOK-005; browser LOOK-005; browser LOOK-006; browser LOOK-007; browser LOOK-008, LOOK-009; lab CAGE-001; browser CAGE-001; browser LOOK-010; browser LOOK-011; lab LOOK-012; browser LOOK-012 Team switch; browser LOOK-014 team colours; lab LOOK-015; outfit-record.mjs before and after stills; lab LOOK-019; lab LOOK-020",
+   "verification": "lab LOOK-001, LOOK-002; browser Fighters sheet; looks-record.mjs stills (LOOK-004) pending owner review; lab LOOK-005; browser LOOK-005; browser LOOK-006; browser LOOK-007; browser LOOK-008, LOOK-009; lab CAGE-001; browser CAGE-001; browser LOOK-010; browser LOOK-011; lab LOOK-012; browser LOOK-012 Team switch; browser LOOK-014 team colours; lab LOOK-015; outfit-record.mjs before and after stills; lab LOOK-019; lab LOOK-020; lab LOOK-021",
    "evidence": "King 2026-12-28 (opponent looks thread); LOOKS.md",
    "modeEvidence": {
     "duel-1v1": "not certified",
@@ -5072,7 +5077,8 @@
    "LOOK-015 garments cover cleanly: straps reach the shoulder, nothing shows skin under the shorts, sleeves end round the arm",
    "BRAIN-003 pure grapplers throw a cross and a hook on their feet and strike less often than every striker",
    "LOOK-019 gloves pad the knuckles and back of the hand, leave the fingertips open and end in a wrist strap",
-   "LOOK-020 the glove runs into its strap with no skin gap at the wrist, and straps show the team"
+   "LOOK-020 the glove runs into its strap with no skin gap at the wrist, and straps show the team",
+   "LOOK-021 every Model A skin and eye vertex has a texture coordinate, and the detail shader chains onto the outfit"
   ],
   "assetTestNames": [
    "all 17 registered CC0 clips match source manifest and contain humanoid animation"
