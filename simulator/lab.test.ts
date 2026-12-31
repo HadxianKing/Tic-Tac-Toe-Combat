@@ -2203,9 +2203,13 @@ test('SCULPT-002 each realistic hair version sits on the head, stays light enoug
   assert.ok(verts<80000&&tris<130000,v+' hair stays light: '+verts+' points, '+tris+' triangles');
   // On the head: from the crown down to about the jaw, no wider than the shoulders' top.
   assert.ok(box.max.y<1.92&&box.min.y>1.45&&box.max.x<.2&&box.min.x>-.2,v+' hair sits on the head');
-  assert.ok(raw.length<2.2e6,v+' hair download stays small');twists[v]=verts;
+  assert.ok(raw.length<2.5e6,v+' hair download stays small');twists[v]=verts;
  }
  assert.ok(twists.m1<twists.m2&&twists.m2<twists.m3,'double and triple carry more hair');
+ // Their atlas: same size as the live one, the scalp painted as root hair (tools/sculpt/rescalp.py).
+ const hj=readFileSync(new URL('./public/models/king-sculpt/king-atlas-colour-hair.jpg',import.meta.url));let o=2,size:number[]=[];
+ while(o<hj.length){const mk=hj[o+1],len=hj.readUInt16BE(o+2);if(mk>=0xc0&&mk<=0xc2){size=[hj.readUInt16BE(o+7),hj.readUInt16BE(o+5)];break;}o+=2+len;}
+ assert.deepEqual(size,[2048,2048]);
  const idx=new Uint32Array([0,1,2,KING_BRAIDS[0],1,2,5,6,KING_BRAIDS[1]-1,7,8,9]);assert.deepEqual([...withoutBraids(idx)],[0,1,2,7,8,9]);
 });
 // SCULPT-001 (owner 2026-12-31): the owner's fighter sculpted from his photos (king-sculpt.ts, tools/sculpt).

@@ -18,7 +18,7 @@ def scalp_points_vertices(m,P,spacing,seed):
         if all(np.linalg.norm(P[i]-P[j])>spacing for j in chosen):chosen.append(i)
     return P[chosen],N[chosen]
 
-def scalp_points(m,P,spacing,seed):
+def scalp_points(m,P,spacing,seed,dense_top=False):
     """roots spread evenly over the scalp surface (random points on its triangles, then kept at least
     'spacing' apart), so any density works, not only as many as the mesh has points"""
     sc=scalp_mask(m,P);sc[TUBE0:]=False;N=vnormals(P,m.F)
@@ -26,10 +26,16 @@ def scalp_points(m,P,spacing,seed):
     a=P[F[:,0]];b=P[F[:,1]];c=P[F[:,2]];area=np.linalg.norm(np.cross(b-a,c-a),axis=1)/2
     n=40000;t=rng.choice(len(F),n,p=area/area.sum());u=rng.random((n,2));flip=u.sum(1)>1;u[flip]=1-u[flip]
     w=np.c_[1-u.sum(1),u];X=(P[F[t]]*w[:,:,None]).sum(1);Nn=(N[F[t]]*w[:,:,None]).sum(1);Nn/=np.linalg.norm(Nn,axis=1,keepdims=True)
-    tree=cKDTree(X);taken=np.zeros(n,bool);blocked=np.zeros(n,bool);keep=[]
+    sp=np.full(n,spacing)
+    if dense_top:
+        x,y,z=X[:,0],X[:,1],X[:,2];fr=np.clip((z+.02)/.16,0,1)
+        hy=1.62+0.165*fr**.8-0.05*np.clip((np.abs(x)-.045)/.035,0,1)*fr
+        top=np.clip((y-1.76)/.06,0,1);hair_line=np.clip(1-(y-hy)/.02,0,1)*np.clip((z-.0)/.08,0,1)
+        sp=spacing*(1-.27*np.maximum(top,hair_line))   # the owner: fill the front and top so no base shows
+    tree=cKDTree(X);blocked=np.zeros(n,bool);keep=[]
     for i in rng.permutation(n):
         if blocked[i]:continue
-        keep.append(i);blocked[tree.query_ball_point(X[i],spacing)]=True
+        keep.append(i);blocked[tree.query_ball_point(X[i],sp[i])]=True
     return X[keep],Nn[keep]
 
 def head_sdf(m,P):
@@ -39,18 +45,26 @@ def head_sdf(m,P):
         d,i=tree.query(X);s=np.einsum('ij,ij->i',X-H[i],N[i]);return s,N[i]
     return f
 
-def twist_paths(m,P,heads,n_spacing=.026,seed=3,length=(.12,.19),kink=.0025,surface=False):
+def twist_paths(m,P,heads,n_spacing=.026,seed=3,length=(.12,.19),kink=.0025,surface=False,woven=False):
     """each twist leaves the scalp combed back, lies along the head while it is on top, then hangs"""
     rng=rng0(seed);c=head_frame(P,heads,m.names);sdf=head_sdf(m,P)
-    roots,norms=(scalp_points if surface else scalp_points_vertices)(m,P,n_spacing,seed)
+    roots,norms=scalp_points(m,P,n_spacing,seed,dense_top=woven) if surface else scalp_points_vertices(m,P,n_spacing,seed)
     front_pt=c+np.array([0,.03,.17])
     paths=[]
     for r,n in zip(roots,norms):
         L=rng.uniform(*length);step=.004;k=int(L/step)
         comb=r-front_pt;comb[1]=0;comb/=np.linalg.norm(comb)+1e-9
+        ontop_root=n[1]>.45;back_root=r[2]<c[2]-.04
+        if woven:
+            # the owner (12-31): a mix of directions, all going back and to the sides; some straight back
+            straight=rng.random()<.45;mixb=rng.uniform(.65,1) if straight else rng.uniform(0,.4)
+            comb=comb*(1-mixb)+np.array([0,0,-1.])*mixb;comb/=np.linalg.norm(comb)+1e-9
         comb=comb-n*(comb@n);comb/=np.linalg.norm(comb)+1e-9
-        v=comb*.8+n*.35;v/=np.linalg.norm(v)
+        up=.35 if not woven else (.18 if ontop_root else .12 if back_root else .28)
+        v=comb*.8+n*up;v/=np.linalg.norm(v)
         lift=rng.uniform(.003,.008)            # how far the twist sits off the scalp (volume)
+        if woven:lift=rng.uniform(.0015,.004) if (ontop_root or back_root) else rng.uniform(.0025,.006)
+        weave=(True,rng.choice([-1,1]),rng.uniform(.045,.06)) if (woven and ontop_root) else (False,0,1)
         p=r.copy();pts=[p.copy()];free=0.
         for s in range(k):
             sd,nn=sdf(p[None]);sd=sd[0];nn=nn[0]
@@ -74,6 +88,9 @@ def twist_paths(m,P,heads,n_spacing=.026,seed=3,length=(.12,.19),kink=.0025,surf
         off=(np.sin(s/wl[0]*6.28+ph[0])[:,None]*A+np.sin(s/wl[1]*6.28+ph[1])[:,None]*B)*kink*fade[:,None]
         sb=rng.uniform(.06,L);off+=np.exp(-((s-sb)/.010)**2)[:,None]*A*kink*1.5*rng.choice([-1,1])
         pts=pts+off
+        if weave[0]:
+            rad=pts-c;rad/=np.linalg.norm(rad,axis=1,keepdims=True);lat=np.cross(T,rad);lat/=np.linalg.norm(lat,axis=1,keepdims=True)+1e-9
+            pts=pts+lat*(np.sin(s/weave[2]*6.28)*weave[1]*.0045*np.clip(s/.02,0,1)*np.clip(1-(s-.10)/.05,0,1))[:,None]
         paths.append(dict(pts=pts,root=r,len=L,tint=rng.uniform(-.15,.15),warm=rng.uniform(-.02,.03),seed=int(rng.integers(1<<30))))
     return paths
 
@@ -169,13 +186,13 @@ def build_mix(m,P,heads,factor,seed=21):
     """all three kinds on one head, each twist drawn at random as a Blender twist (a), a MakeHuman card (b)
     or a fine loose twist (c); factor 1, 2 or 3 times today's number of twists, same thickness"""
     base_spacing=.0217                       # about 120 twists, the middle of a, b and c
-    ps=twist_paths(m,P,heads,n_spacing=base_spacing/np.sqrt(factor),seed=seed,length=(.115,.19),kink=.003,surface=True)
+    ps=twist_paths(m,P,heads,n_spacing=base_spacing/np.sqrt(factor),seed=seed,length=(.115,.19),kink=.003,surface=True,woven=True)
     rng=rng0(seed+1);kind=rng.integers(0,3,len(ps))
     pa=[p for p,k in zip(ps,kind) if k==0];pb=[p for p,k in zip(ps,kind) if k==1];pc=[p for p,k in zip(ps,kind) if k==2]
     # denser heads get lighter twists so the phone keeps up: fewer sides and longer segments
-    sides=5 if factor<2 else 4;ring=.0045 if factor<2 else .0058
+    sides=5 if factor<2 else 4;ring=.0045 if factor<2 else .0058 if factor<3 else .0072
     core=merge(rope(pa,r0=.0036,sides=sides,ring=ring),rope(pc,r0=.0029,pitch=.008,sides=sides,ring=ring*1.15))
-    frizz=merge(cards(pa+pc,.0064,halo=True,dark=1.0,ring=.008 if factor<2 else .011))
+    frizz=merge(cards(pa+pc,.0064,halo=True,dark=1.0,ring=.008 if factor<2 else .011 if factor<3 else .014))
     twist=merge(cards(pb,.0055,dark=1.0))
     return core,twist,frizz,ps
 

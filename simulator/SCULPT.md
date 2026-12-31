@@ -47,6 +47,13 @@ a, b and c so the texture varies from twist to twist, at about today's number of
 double (`m2`, ~240) and triple (`m3`, ~360). Roots for the mix are spread over the scalp surface so any
 density works; the denser heads use slightly lighter twists (4 sides, longer segments) for phones.
 
+Owner's corrections (12-31, on all three mixes): more twists over the top, at the front and along the
+hairline so no dark base shows; a mix of directions, some straight back and some back and to the sides;
+top twists lie flatter and weave side to side across their neighbours as they run back, and back twists
+sit closer to the head, so the back doesn't puff out. The hair versions use their own atlas
+(king-atlas-colour-hair.jpg, tools/sculpt/rescalp.py): the scalp painted as dense dark-brown root hair
+with a soft even hairline, and the old hairline's small triangles replaced with forehead skin.
+
 Preview in the game with `?hair=` and `a`, `b`, `c`, `m1`, `m2` or `m3`; the live braids stay until the
 owner picks.
 Built with tools/sculpt/hair2.py, hairtex.py and export_hair.py; bl_hair_preview.py renders a quick

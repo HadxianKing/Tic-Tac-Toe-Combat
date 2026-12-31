@@ -3083,7 +3083,8 @@
     "tools/sculpt/hair2.py",
     "tools/sculpt/hairtex.py",
     "tools/sculpt/export_hair.py",
-    "tools/sculpt/bl_hair_preview.py"
+    "tools/sculpt/bl_hair_preview.py",
+    "tools/sculpt/rescalp.py"
    ],
    "acceptance": "Multi-view mesh/textures, optimization, consent, not talking avatar only. Local reference and replacement GLB comparison implemented; photo-to-mesh reconstruction still open. Private multi-view intake and explicit local job export added; automatic generation, retarget and activation still open. The owner's own fighter is sculpted from his photos with free tools (MakeHuman CC0 sliders, then a Blender outline sculpt), painted from his photos, plays on the skeleton at his proportions and is the default player fighter.",
    "verification": "Open for complete acceptance; lab SCULPT-001, SCULPT-002; sculpt-record.mjs before and after stills and hair versions a, b, c (owner review)",

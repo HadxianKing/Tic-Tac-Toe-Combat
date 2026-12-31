@@ -22,7 +22,8 @@ export function loadKingAtlas(){
   if(typeof document==='undefined')return false;
   const load=(file:string,colour:boolean)=>new Promise<T.Texture|null>(done=>new T.TextureLoader().load(base()+'models/king-sculpt/'+file,t=>{t.flipY=false;
    if(colour){t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;}else{t.colorSpace=T.NoColorSpace;t.magFilter=T.NearestFilter;t.minFilter=T.NearestFilter;t.generateMipmaps=false;}done(t);},undefined,()=>done(null)));
-  const [c,d]=await Promise.all([load('king-atlas-colour.jpg',true),load('king-atlas-depth.png',false)]);
+  // SCULPT-002: the hair versions use an atlas whose scalp is dense root hair with a soft hairline.
+  const [c,d]=await Promise.all([load(kingHairChoice()?'king-atlas-colour-hair.jpg':'king-atlas-colour.jpg',true),load('king-atlas-depth.png',false)]);
   if(!c||!d)return false;kingUniforms.uKingColour.value=c;kingUniforms.uKingDepth.value=d;kingUniforms.uKingOn.value=1;return true;
  })();
  return loading;

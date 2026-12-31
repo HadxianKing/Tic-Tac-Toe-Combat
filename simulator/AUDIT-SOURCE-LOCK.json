@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "b0359f24b337aa0e026193f07e886cda4cae2ceb",
+  "registerBlob": "6e6b4e5f83670df3a891612ac469d8967e0654ae",
   "files": [
     {
       "path": "academy.ts",
@@ -605,14 +605,14 @@
     },
     {
       "path": "king-sculpt.ts",
-      "blob": "5e739c8fad7930603ffa71d7d0e3845fd32d8def",
+      "blob": "fe6d360ddb00088099a9a88783a4d5a41ee663cc",
       "features": [
         "V10"
       ]
     },
     {
       "path": "lab.test.ts",
-      "blob": "f780c16d5bb480f03b48563643e6b1f2d8274554",
+      "blob": "4fa80676c48041e1c3c8803fbfd42b09d6f2c06c",
       "features": [
         "A09",
         "A10",
@@ -1209,7 +1209,7 @@
     },
     {
       "path": "tools/sculpt/hair2.py",
-      "blob": "2161c0d443b9ec5b37995cfdf3eae432c9cb95ed",
+      "blob": "bc610aee152463390667048f73cebd6041c331c4",
       "features": [
         "V10"
       ]
@@ -1280,6 +1280,13 @@
     {
       "path": "tools/sculpt/refs.py",
       "blob": "65bb771719cd31c90dc09b543a06be4675998511",
+      "features": [
+        "V10"
+      ]
+    },
+    {
+      "path": "tools/sculpt/rescalp.py",
+      "blob": "009d19bc0f1161638bf6be9b5efd774bc77cadc6",
       "features": [
         "V10"
       ]
