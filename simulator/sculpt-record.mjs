@@ -13,6 +13,8 @@ try{
  await page.getByRole('button',{name:'1 v 1 · 2 · customize',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('#rosterPanel').open&&document.querySelectorAll('.rosterCard').length===2,{},{timeout:60000});
  await page.locator('.rosterCard[data-slot="0"] .rosterName').click();
+ // The You card's name opens the name form (U08); close it to look at the preview.
+ await page.waitForTimeout(500);if(await page.locator('#namePanel').evaluate(d=>d.open))await page.locator('#closePlayerName').click();
  await page.waitForFunction(()=>{const st=document.querySelector('#rosterPreviewStatus');return st.dataset.slot==='0'&&!!st.dataset.identity;},{},{timeout:60000});
  await page.waitForTimeout(3500);await page.locator('#rosterPreviewView').scrollIntoViewIfNeeded();
  for(const [view,btn] of [['front','#rosterFront'],['side','#rosterSide'],['back','#rosterBack']]){await page.locator(btn).click();await page.waitForTimeout(500);await page.locator('#rosterPreviewView').screenshot({path:`${out}/you-${view}.png`});log.push(view);}

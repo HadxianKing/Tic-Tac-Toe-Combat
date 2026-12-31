@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "54f633589ea005fd0d4755c41eb8809d145724a6",
+  "registerBlob": "d9e6efaca6c0a7825d7fe7326a2202c0e31194e3",
   "files": [
     {
       "path": "academy.ts",
@@ -34,7 +34,7 @@
     },
     {
       "path": "anatomy-rig.ts",
-      "blob": "f1e255534e459afd158706d9ff85a24a4c1b01dd",
+      "blob": "1e555cd45a6fd3d06f1aead4efacac692675c368",
       "features": [
         "V03"
       ]
@@ -917,7 +917,7 @@
     },
     {
       "path": "sculpt-record.mjs",
-      "blob": "0e7df8c0caaa99946ff14b8dc284581a318e0c79",
+      "blob": "fe6a4043e020c99cf800ca863b96158178cf1e0a",
       "features": [
         "V10"
       ]
@@ -1049,7 +1049,7 @@
     },
     {
       "path": "tools/sculpt/bake.py",
-      "blob": "7e5e101b75186aa0445d5c3b085a3803ed95988b",
+      "blob": "53f898bf6b11962709cd4affeeb972f2c0098d7c",
       "features": [
         "V10"
       ]
@@ -1076,6 +1076,13 @@
       ]
     },
     {
+      "path": "tools/sculpt/combo2.py",
+      "blob": "eda5567304dfbca12932c885dbd136f16e8183b1",
+      "features": [
+        "V10"
+      ]
+    },
+    {
       "path": "tools/sculpt/common.py",
       "blob": "5000aaebacba67cba3d894b571b865670a704317",
       "features": [
@@ -1091,7 +1098,7 @@
     },
     {
       "path": "tools/sculpt/export_glb.py",
-      "blob": "e5d10899ddfd0ed112a737a682e532b79e4ba4a7",
+      "blob": "6a55dc7f7501a33aa41c01a59e86625a70000f8c",
       "features": [
         "V10"
       ]

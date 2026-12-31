@@ -36,7 +36,7 @@ def export(m,P,heads,VC,out):
     body=bytes(b[20+n:]);head=struct.pack('<III',0x46546C67,2,12+8+len(js)+len(body))+struct.pack('<II',len(js),0x4E4F534A)
     open(out,'wb').write(head+js+body)
 if __name__=='__main__':
-    m=Model();d=np.load(WORK+'/v_combo_dressed.npz');VC=np.load(WORK+'/king_vc.npy')
+    m=Model();d=np.load(WORK+'/v_combo2_dressed.npz');VC=np.load(WORK+'/king_vc.npy')
     for idx,ring,ang in tube_layout(m):
         band=.5+.5*np.cos(ang*2+ring*1.7);VC[idx]=np.array([.045,.032,.026])[None]*(0.8+0.9*band[:,None])*1.6
     export(m,d['P'],d['heads'],VC,WORK+'/king-sculpt.glb')

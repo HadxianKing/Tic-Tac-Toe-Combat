@@ -14,7 +14,9 @@ skeleton), Blender 4.x on the path (GPL; its output is ours). Python: numpy, sci
 3. `bvfit.py`: the Blender version. Each round reads how far the outline is off in every view, smooths
    those moves over the skin and has Blender's Laplacian Deform (plus Corrective Smooth) carry them
    over the whole body (`bl_laplace.py`, run headless). The head stays put.
-4. `combo.py`: the combined version, the Blender sculpt run on the MakeHuman result.
+4. `combo.py`: the combined version, the Blender sculpt run on the MakeHuman result. `combo2.py`: the
+   owner's pick, MakeHuman face above the nose, the Blender version from the nose down (placed on the
+   mouth so the photo's lips still line up) with a slightly fuller chin, and the Blender version's braids.
 5. `sheet.py` `dress()`: hair volume, beard volume (where the photos are dark under the nose) and
    33 braids rebuilt from Model A's hair tubes (`hair.py`).
 6. `bake.py`: projects the photos onto the posed sculpt (`paint.py`, guard-sheet face fitted from

@@ -55,6 +55,6 @@ def bake(m,P,heads,out_prefix,log=print):
     json.dump(meta,open(out_prefix+'-layout.json','w'),indent=1)
     return lk
 if __name__=='__main__':
-    m=Model();d=np.load(WORK+'/v_combo_dressed.npz')
+    m=Model();d=np.load(WORK+'/v_combo2_dressed.npz')
     lk=bake(m,d['P'],d['heads'],WORK+'/king-atlas')
     np.save(WORK+'/king_vc.npy',lk.VC)
