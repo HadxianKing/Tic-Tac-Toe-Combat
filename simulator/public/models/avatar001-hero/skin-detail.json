@@ -1,0 +1,19 @@
+{
+ "look": "LOOK-021",
+ "license": "CC0 1.0 (MakeHuman community asset pack Skins 02; MakeHuman HM08 base mesh)",
+ "pack": "https://files.makehumancommunity.org/asset_packs/skins02/skins02_cc0.zip",
+ "packSha256": "1613f1ef3afca53094511d26620ed7cf1d2dedc29ed3d384d60bdebe250698ae",
+ "source": "skins/toigo_light_skin_male_bronze/young_lightskinned_male_diffuse_Bronze.png",
+ "sourceSha256": "5a53213f061bfa97ee0afd6b40650ffbc089a479c144e63f3c39acceca5853c0",
+ "material": "# MakeHuman Material definition\n\nname lightskinmaleMaterial\n\n// Color shading attributes\ndiffuseColor  1 1 1\nspecularColor  0.02745 0.02745 0.02745\nshininess 1\nopacity 0\n\n// Textures and properties\ndiffuseTexture young_lightskinned_male_diffuse_Bronze.png\nshaderParam litsphereTexture data/litspheres/lit_standard_skin.png\n\n// Shader programme\nshader data/shaders/glsl/phong\n\n// Configure built-in shader defines\nshaderConfig diffuse true\nshaderConfig bump false\nshaderConfig normal  false\nshaderConfig displacement  false\nshaderConfig spec  false\nshaderConfig vertexColors false\n",
+ "uvMesh": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/3dobjs/base.obj",
+ "skinMedian": [
+  0.8196078538894653,
+  0.5529412031173706,
+  0.3803921639919281
+ ],
+ "encoding": "texel/median per channel, divided by 2 (0.5 = unchanged), islands padded",
+ "output": "skin-detail.jpg",
+ "outputSha256": "28604f49833321c7ddd3075a0406d93c4e5fa897d74b90e1194278563054edce",
+ "bytes": 122895
+}
