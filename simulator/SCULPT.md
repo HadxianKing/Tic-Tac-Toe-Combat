@@ -18,3 +18,30 @@
   falls back to that body.
 - For the Unreal port: import king-sculpt.glb as a skeletal mesh; bake the atlas lookup into a normal UV
   texture (or port the shader as a material function).
+
+## Realistic hair versions (SCULPT-002, owner 2026-12-31)
+
+The owner found the braids too thick, too even and too clean next to the photo skin. What the research
+says makes textured hair (two-strand twists, locs, braids) read as real:
+
+- Many thin twists, not a few thick ropes, each a little different in thickness, length and colour.
+- No perfect lines: the strands' grooves come from the shape and shading, with a slight unevenness
+  and an occasional kink or switchback; a smooth even spiral looks machine-made or like a doll
+  (Kim and Darke's textured-hair research, reported by KQED).
+- Frizz: fine fibres leave the twists and make a soft halo, most of all near the ends.
+- Matte, dark brown rather than black, darker at the roots and drier and browner at the ends.
+
+How each free tool gets there, and what the game uses:
+
+- Blender: hair curves (Geometry Nodes, the Braid Hair Curves node, or add-ons like Braidify) for
+  strand placement, rendered as strands in Cycles; games turn the curves into geometry or hair cards.
+  Version **a** follows that path: a guide curve per twist, placed on the scalp, combed back and hung
+  with gravity, turned into two sub-strands wound round each other, plus a halo of frizz cards.
+- MakeHuman: hair is a proxy mesh of alpha-textured cards (its CC0 Hair 01 pack has braids but no
+  twists or locs). Version **b** follows that path: each twist a pair of crossed cards textured with
+  a drawn two-strand twist and frizzy edges (tools/sculpt/hairtex.py).
+- Version **c** is a with thinner and more twists, more frizz and shorter ends, closest to the photo.
+
+Preview in the game with `?hair=a`, `?hair=b` or `?hair=c`; the live braids stay until the owner picks.
+Built with tools/sculpt/hair2.py, hairtex.py and export_hair.py; bl_hair_preview.py renders a quick
+Cycles check in Blender.

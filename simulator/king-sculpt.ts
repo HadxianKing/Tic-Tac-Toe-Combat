@@ -58,3 +58,54 @@ export function kingMaterial(m:T.MeshStandardMaterial){
 }
 /** 1 where the atlas paints the skin and shorts, 0 on the braids (they keep their vertex colour). */
 export function kingAtlasAttribute(count:number){const a=new Float32Array(count).fill(1);if(count===KING_SCULPT_VERTICES)a.fill(0,KING_BRAIDS[0],KING_BRAIDS[1]);return new T.BufferAttribute(a,1);}
+// SCULPT-002 (owner 2026-12-31): realistic hair versions to pick from. The live braids stay until the
+// owner picks; ?hair=a|b|c in the page address previews a version (tools/sculpt/hair2.py):
+//  a  Blender strands: guide curves turned into twisted two-strand geometry, with a frizz halo of cards
+//  b  MakeHuman cards: MakeHuman proxy-hair style, each twist a pair of crossed alpha-textured cards
+//  c  Loose and fine: like a, thinner and more twists, more frizz, shorter ends
+export const KING_HAIR_VERSIONS=['a','b','c'] as const;
+export type KingHair=typeof KING_HAIR_VERSIONS[number];
+export function kingHairChoice():KingHair|null{
+ try{const h=new URLSearchParams(globalThis.location?.search??'').get('hair');return (KING_HAIR_VERSIONS as readonly string[]).includes(h??'')?h as KingHair:null;}catch{return null;}
+}
+type HairAsset={core:T.BufferGeometry|null,cards:T.BufferGeometry,map:T.Texture|null,halo:boolean};
+const hairCache=new Map<KingHair,Promise<HairAsset|null>>();let hairReady:HairAsset|null=null;
+/** Loads one hair version (geometry and its fibre texture); resolves null where there is no page or a file is missing. */
+export function loadKingHair(v:KingHair){
+ if(!hairCache.has(v))hairCache.set(v,(async()=>{
+  if(typeof document==='undefined')return null;
+  const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
+  try{
+   const g=await new GLTFLoader().loadAsync(base()+'models/king-sculpt/king-hair-'+v+'.glb');let core:T.BufferGeometry|null=null,cards:T.BufferGeometry|null=null;
+   g.scene.traverse((o:any)=>{if(o.isMesh){if(o.name==='core'||o.parent?.name==='core')core=o.geometry;else cards=o.geometry;}});
+   if(!cards)return null;
+   const halo=v!=='b',map=await new Promise<T.Texture|null>(done=>new T.TextureLoader().load(base()+'models/king-sculpt/king-hair-'+(halo?'frizz':'twist')+'.png',t=>{t.colorSpace=T.SRGBColorSpace;t.wrapT=T.RepeatWrapping;t.anisotropy=4;done(t);},undefined,()=>done(null)));
+   const a:HairAsset={core,cards,map,halo};hairReady=a;return a;
+  }catch{return null;}
+ })());
+ return hairCache.get(v)!;
+}
+/** The chosen hair, once loaded: skinned to the head bone of the body it is added beside. */
+export function kingHairMeshes(body:T.SkinnedMesh):T.SkinnedMesh[]{
+ const a=hairReady;if(!a||!kingHairChoice())return [];
+ const head=body.skeleton.bones.findIndex(b=>b.name==='head');if(head<0)return [];
+ const make=(g:T.BufferGeometry,m:T.Material)=>{const geo=g.clone(),n=geo.getAttribute('position').count;
+  const si=new Uint16Array(n*4),sw=new Float32Array(n*4);for(let i=0;i<n;i++){si[i*4]=head;sw[i*4]=1;}
+  geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(si,4));geo.setAttribute('skinWeight',new T.Float32BufferAttribute(sw,4));if(!geo.getAttribute('normal'))geo.computeVertexNormals();
+  const s=new T.SkinnedMesh(geo,m);s.name='kingHair';s.frustumCulled=false;s.castShadow=body.castShadow;s.receiveShadow=body.receiveShadow;
+  s.position.copy(body.position);s.quaternion.copy(body.quaternion);s.scale.copy(body.scale);s.bind(body.skeleton,body.bindMatrix);return s;};
+ const out:T.SkinnedMesh[]=[];
+ // Matte like real coily hair: high roughness, no metal, colour from the photo in the vertex colours.
+ if(a.core)out.push(make(a.core,new T.MeshStandardMaterial({vertexColors:true,roughness:.78,metalness:0})));
+ const cm=new T.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0,map:a.map,side:T.DoubleSide});
+ cm.color.setScalar(1.7);   // the fibre texture is mid grey: brighten so the vertex colour is the hair's own
+ if(a.halo){cm.transparent=true;cm.depthWrite=false;cm.alphaTest=.04;}else{cm.alphaTest=.4;cm.alphaToCoverage=true;}
+ const cards=make(a.cards,cm);cards.renderOrder=1;out.push(cards);
+ return out;
+}
+/** Index without the old braid tubes, for when a hair version replaces them. */
+export function withoutBraids(index:ArrayLike<number>){
+ const out:number[]=[];for(let i=0;i<index.length;i+=3){const a=index[i],b=index[i+1],c=index[i+2];
+  if((a>=KING_BRAIDS[0]&&a<KING_BRAIDS[1])||(b>=KING_BRAIDS[0]&&b<KING_BRAIDS[1])||(c>=KING_BRAIDS[0]&&c<KING_BRAIDS[1]))continue;out.push(a,b,c);}
+ return new Uint32Array(out);
+}

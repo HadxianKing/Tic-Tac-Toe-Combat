@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "ffd32f40e47a1549ba3f707eed89f7493c759b31",
+  "registerBlob": "b0359f24b337aa0e026193f07e886cda4cae2ceb",
   "files": [
     {
       "path": "academy.ts",
@@ -34,7 +34,7 @@
     },
     {
       "path": "anatomy-rig.ts",
-      "blob": "50fe34f778b4fbb8e9aa6d93800a6e8ba3c203d2",
+      "blob": "0d5d18155d09b98ec260a2398fae43e5b9f28a89",
       "features": [
         "V03"
       ]
@@ -109,7 +109,7 @@
     },
     {
       "path": "avatar-overlay.ts",
-      "blob": "e672626fee25634e32d2bd67731e3349bebe7b26",
+      "blob": "fb65a1ccb28adc0c2ff3949086764311a39b7340",
       "features": [
         "M12",
         "V03",
@@ -605,14 +605,14 @@
     },
     {
       "path": "king-sculpt.ts",
-      "blob": "c0a38a208329204480e19f2262e63cfc6bef54f9",
+      "blob": "b7037658765b7497d08a82debd8e1c8c88eba483",
       "features": [
         "V10"
       ]
     },
     {
       "path": "lab.test.ts",
-      "blob": "c50417a853cd7565477bc8cc4f5203bd747c05ef",
+      "blob": "f0b366b7a5a5473cf06b3f677ce19e065c83c8c9",
       "features": [
         "A09",
         "A10",
@@ -1131,6 +1131,13 @@
       ]
     },
     {
+      "path": "tools/sculpt/bl_hair_preview.py",
+      "blob": "594712a9e26138a88e09df7e8f7f3352db73edfc",
+      "features": [
+        "V10"
+      ]
+    },
+    {
       "path": "tools/sculpt/bl_laplace.py",
       "blob": "24bf7ceff14b88669ce4650e3df7f2957c98cc23",
       "features": [
@@ -1180,6 +1187,13 @@
       ]
     },
     {
+      "path": "tools/sculpt/export_hair.py",
+      "blob": "21f34832d669bb3510de03a8dcea4e858f0aeca7",
+      "features": [
+        "V10"
+      ]
+    },
+    {
       "path": "tools/sculpt/glb.py",
       "blob": "1d9c41cdaeed550880337edef4402b0377c31f76",
       "features": [
@@ -1194,8 +1208,22 @@
       ]
     },
     {
+      "path": "tools/sculpt/hair2.py",
+      "blob": "902c402e68b4e4021650b3d4b8fbdb9b641d289b",
+      "features": [
+        "V10"
+      ]
+    },
+    {
       "path": "tools/sculpt/haircolour.py",
       "blob": "c4dcfd18ecfbe2ed35f0aff0bb8c64b7dab11d92",
+      "features": [
+        "V10"
+      ]
+    },
+    {
+      "path": "tools/sculpt/hairtex.py",
+      "blob": "38d03851d9336a3c924ee3b15e4f5621bbcffec4",
       "features": [
         "V10"
       ]

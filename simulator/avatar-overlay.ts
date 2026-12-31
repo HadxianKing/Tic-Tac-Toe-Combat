@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {applyFaceDetail} from './face-detail';
-import {kingMaterial,kingAtlasAttribute} from './king-sculpt';
+import {kingMaterial,kingAtlasAttribute,kingHairMeshes,kingHairChoice,withoutBraids} from './king-sculpt';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
 import {CANONICAL_BODY_PARTS,RIG_LENGTHS} from './rig-schema';
@@ -87,13 +87,15 @@ function bareLikenessHands(colors:Float32Array,g:T.BufferGeometry,s:T.Skeleton){
   const t=T.MathUtils.smoothstep(d,.05,.16)*T.MathUtils.smoothstep(wArm[i],.3,.7);for(let k=0;k<3;k++)colors[i*3+k]=c[k]+(ref[k]-c[k])*t;}
 }
 function prepareSkin(root:T.Object3D,drive:RigDrive){
- let changed=false;const king=!!root.userData.kingSculpt;
+ let changed=false;const king=!!root.userData.kingSculpt;const hairToAdd:[T.SkinnedMesh,T.SkinnedMesh[]][]=[];
  root.traverse(o=>{if(!(o instanceof T.SkinnedMesh))return;const g=o.geometry as T.BufferGeometry,c=g.getAttribute('color'),index=g.getIndex();
   const m=o.material as T.MeshStandardMaterial;
   // SCULPT-001: the owner's sculpt paints itself from its photo atlas (body and front shorts panel).
   if(king&&m instanceof T.MeshStandardMaterial&&g.getAttribute('position')?.count===modelASeams.vertexCount){
    const geometry=g.clone();geometry.setAttribute('aKingAtlas',kingAtlasAttribute(geometry.getAttribute('position').count));
    if(c&&index){const seams=modelASeams.triangles,out=new Uint32Array(index.count+seams.length);out.set(index.array as ArrayLike<number>);out.set(seams,index.count);geometry.setIndex(new T.BufferAttribute(out,1));}
+   // SCULPT-002: a hair version being previewed takes the old braid tubes' place.
+   if(c&&kingHairChoice()){const hair=kingHairMeshes(o);if(hair.length){geometry.setIndex(new T.BufferAttribute(withoutBraids(geometry.getIndex()!.array as ArrayLike<number>),1));hairToAdd.push([o,hair]);}}
    o.geometry=geometry;o.material=kingMaterial(m);changed=true;return;}
   if(drive==='likeness'&&likenessShorts&&!c&&g.getAttribute('position')?.count===modelASeams.vertexCount&&m&&!Array.isArray(m)){const material=m.clone();material.map=likenessShorts;o.material=material;changed=true;return;}
   if(!c||c.count!==modelASeams.vertexCount||!index)return;const geometry=g.clone();
@@ -103,6 +105,7 @@ function prepareSkin(root:T.Object3D,drive:RigDrive){
   // LOOK-021: every Model A body draws the skin and eye detail (roster outfit materials already do).
   if(geometry.getAttribute('aFaceUv')&&m instanceof T.MeshStandardMaterial&&!m.userData.faceDetail)o.material=applyFaceDetail(m.userData.outfit?m:m.clone());
   o.geometry=geometry;changed=true;});
+ for(const [o,hair] of hairToAdd)for(const h of hair)o.parent?.add(h);
  return changed;
 }
 function templateRig(t:Template,proportions:'combat'|'likeness'|'sculpt'){
