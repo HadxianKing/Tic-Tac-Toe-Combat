@@ -127,7 +127,7 @@ export function deriveRosterAnatomy(source:Source,a:Appearance,slot:number):Sour
     const beard=beardBlend(a,x,y,z);
     t.copy(hair).multiplyScalar(.78);
     if(!sculpt)c.lerp(t,beard);
-    else if(beard>0&&BEARD_DEPTH[a.beard]){const depth=BEARD_DEPTH[a.beard]*beard;positions.setXYZ(i,x+normals.getX(i)*depth,y+normals.getY(i)*depth,z+normals.getZ(i)*depth);}
+    else if(beard>0&&BEARD_DEPTH[a.beard]){const depth=BEARD_DEPTH[a.beard]*beard*beard;positions.setXYZ(i,x+normals.getX(i)*depth,y+normals.getY(i)*depth,z+normals.getZ(i)*depth);}
     // Preserve a small mouth line, not the original broad facial-hair paint.
     if(facePaint&&y>1.657&&y<1.663&&Math.abs(x)<.032)c.lerp(lip,.38);
     // FACE-001: stock fighters read as having faces at game distance: brows, a lid

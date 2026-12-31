@@ -44,9 +44,9 @@ function rng(seed:number){let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=
 const hash=(s:string)=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;};
 /** The slider mix for one fighter: the style's tendencies plus its own variation, the same every time for the same id. */
 export function sculptWeights(style:string,id:string,face?:{jaw:number,chin:number,nose:number,brow:number,cheek:number}|null):W{
- const r=rng(hash('sculpt|'+id)),w:W={...(STYLE_SCULPT[style]??STYLE_SCULPT.classic)};
+ const r=rng(hash('sculpt|'+id)),w:W={};for(const [k,v] of Object.entries(STYLE_SCULPT[style]??STYLE_SCULPT.classic))w[k]=v*1.5; // the style reads at a glance
  const g=()=>{const u=r()+r()+r()-1.5;return u/1.5;}; // -1..1, centred
- for(const [k,s] of Object.entries(SPREAD))w[k]=(w[k]??0)+g()*s;
+ for(const [k,s] of Object.entries(SPREAD))w[k]=(w[k]??0)+g()*s*1.35;
  const head=HEADS[Math.floor(r()*HEADS.length)];w[head]=(w[head]??0)+.25+.45*r();
  if(face){w.jawBones+=.3*face.jaw;w.chinProminent+=.3*face.chin;w.noseWidth+=.3*face.nose;w.browHeight+=.25*face.brow;w.cheekBones+=.3*face.cheek;}
  for(const k of Object.keys(w))w[k]=Math.max(-1,Math.min(1,w[k]));
@@ -61,7 +61,7 @@ export function applySculpt(positions:T.BufferAttribute|T.InterleavedBufferAttri
 export const HAIR_CODE:Record<string,number>={SHAVED:0,BUZZ:1,SLICK_FADE:2,SLICK_UNDERCUT:3,CREW:4,MOHAWK:5,HIGH_TOP:6,BLEACHED_BLONDE:7,SAMURAI_TOPKNOT:8};
 export const BEARD_CODE:Record<string,number>={CLEAN_SHAVEN:0,STUBBLE:1,MUSTACHE_STUBBLE:2,LEAN_GOATEE:3,TRIMMED_GOATEE:4,DAGESTANI_CHINSTRAP:5,RUGGED_TRIMMED:6,FULL_GINGER_BEARD:7,SAMURAI_TUFT:8};
 /** How far a beard stands off the skin (metres at full cover). */
-export const BEARD_DEPTH:Record<string,number>={LEAN_GOATEE:.004,TRIMMED_GOATEE:.005,DAGESTANI_CHINSTRAP:.0035,RUGGED_TRIMMED:.006,FULL_GINGER_BEARD:.008,SAMURAI_TUFT:.005};
+export const BEARD_DEPTH:Record<string,number>={LEAN_GOATEE:.0022,TRIMMED_GOATEE:.0028,DAGESTANI_CHINSTRAP:.002,RUGGED_TRIMMED:.0035,FULL_GINGER_BEARD:.0045,SAMURAI_TUFT:.0028};
 // The same hair and beard shapes as roster-anatomy's hairBlend and beardBlend, evaluated per pixel on the rest position.
 export const HAIR_GLSL=`uniform float uSculptHair;uniform float uHairStyle;uniform float uBeardStyle;uniform vec3 uHairCol;
 float shH(vec3 q){return fract(sin(dot(q,vec3(12.9898,78.233,37.719)))*43758.5453);}
@@ -76,11 +76,11 @@ float shBeard(float bd,vec3 p){if(bd<.5||p.z<.065||p.y>1.684||p.y<1.548)return 0
  if(abs(bd-2.)<.5)v=max(mouth,.22*jaw);else if(abs(bd-1.)<.5)v=max(mouth*.34,jaw*.34);else if(abs(bd-3.)<.5)v=max(mouth,chin*.85);else if(abs(bd-4.)<.5)v=max(mouth,chin);
  else if(abs(bd-8.)<.5)v=max(mouth*.6,chin*(1.-smoothstep(1.59,1.62,p.y)));else if(abs(bd-5.)<.5)v=strap;else if(abs(bd-6.)<.5)v=max(mouth,jaw*.82);else if(abs(bd-7.)<.5)v=max(mouth,jaw);
  return v*front;}
-vec3 shHairColour(vec3 c,vec3 p){if(uSculptHair<.5)return c;float aa=clamp(1.-fwidth(p.y)*700.,0.,1.);
- float strand=shN(vec3(p.x*900.,p.y*170.,p.z*900.)),dots=shH(floor(p*1700.));
+vec3 shHairColour(vec3 c,vec3 p){if(uSculptHair<.5)return c;float aa=clamp(1.3-fwidth(p.y)*380.,0.,1.);
+ float strand=.6*shN(vec3(p.x*520.,p.y*110.,p.z*520.))+.4*shN(vec3(p.x*1300.,p.y*260.,p.z*1300.)),dots=shH(floor(p*1500.));
  float h=shHair(uHairStyle,p);h=clamp(h+(shN(p*450.)-.5)*1.6*h*(1.-h)*aa,0.,1.);
  float stub=abs(uHairStyle-1.)<.5?1.:0.;float hc=mix(h*mix(1.,.8+.4*strand,aa),h*mix(.7,step(.42,dots),aa),stub);
  float tint=shN(vec3(p.x*120.,p.y*60.,p.z*120.));vec3 hs=uHairCol*mix(1.,.62+.76*strand,aa)*(.85+.3*tint)+vec3(.05,.042,.034)*pow(strand,4.)*aa;c=mix(c,hs,clamp(hc,0.,1.));
- float b=shBeard(uBeardStyle,p);float sc=smoothstep(1.-b,1.-b+.18,dots);float full=clamp(b*1.15,0.,1.);
- float cov=mix(mix(b*.6,sc,aa),full*mix(1.,.78+.44*strand,aa),smoothstep(.3,.55,b));c=mix(c,uHairCol*.8*mix(1.,.7+.6*strand,aa)+vec3(.03,.025,.02)*pow(strand,4.)*aa,clamp(cov,0.,1.));
+ float b=shBeard(uBeardStyle,p);float bn=clamp(b*1.2+(shN(p*380.)-.5)*.35*b*(1.-b)*4.,0.,1.);float sc=smoothstep(1.-bn,1.-bn+.22,dots);
+ float cov=mix(bn*.55,mix(sc,max(sc,smoothstep(.55,.95,bn)),.85),aa)*.92+bn*.08;c=mix(c,uHairCol*.85*mix(1.,.65+.7*strand,aa)+vec3(.03,.025,.02)*pow(strand,4.)*aa,clamp(cov,0.,1.));
  return c;}`;
