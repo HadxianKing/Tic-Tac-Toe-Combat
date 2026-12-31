@@ -20,7 +20,7 @@ jobs:
         with:
           # Explicitly pinned test build; update only after review.
           # Owner approved 2026-12-31: their sculpted fighter as the default (PR 66).
-          ref: c2d247603ff088c4aa207d295e7a5069617bfeb2
+          ref: cc2606edc835f1bc2daf9daa7499237f689b376b
           persist-credentials: false
       - name: Checkout pinned original Vanguard game asset
         uses: actions/checkout@v4
