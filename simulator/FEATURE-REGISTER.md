@@ -4,7 +4,7 @@ Generated from FEATURE-REGISTER.json. Update JSON then run `node audit-register.
 
 Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c57fb09c42063b17ff0d2acf23a4b26f`; Avatar test `a6356414c57fb09c42063b17ff0d2acf23a4b26f`. Active simulator + published generic and isolated Avatar branch + review policies + Studio/legacy boundary. Not exhaustive historical chat access; unknowns stay open. I is code presence, not proof of parity.
 
-**144 feature groups** (not a count of individual tests). I: 29 · mixed: 18 · O: 31 · P: 58 · R: 6 · X: 2. No full parity signoff claimed.
+**145 feature groups** (not a count of individual tests). I: 30 · mixed: 18 · O: 31 · P: 58 · R: 6 · X: 2. No full parity signoff claimed.
 
 - I = Implemented (candidate)
 - P = Partial / discrepancy
@@ -189,6 +189,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 | U05 | Tiered stands, animated audience, takedown/KO/low HP | I | I | P1 | 480 instanced audience, event counters; audio gesture/volume/mute. |
 | U06 | Recorded licensed cheers, claps, chants and arena lighting | O | O | P2 | Synthesized ambience only currently; mobile audio mix. |
 | U07 | Original logo, preserved design versions, branding | R | R | P2 | Historical image drafts; final approved files/version and app integration not verified. |
+| U08 | Your fighter's own first, last and fight name (default Hadxian "The Almighty" King), saved on the device and ready for online play | I | I | P2 | Tapping your name on the life bar or Edit name on the Customize card opens a form with first, last and fight name; Save keeps it on the device and it comes back after a reload; Use default restores Hadxian "The Almighty" King; an empty first name is refused; names are cut to 20/20/24 characters and only letters, numbers, spaces, apostrophes, hyphens and full stops are kept; the name shows on the life bar (fight name), the Customize card and the stats screen (full name with (you)); Watch mode keeps skin names. |
 
 ## Academy
 
@@ -341,7 +342,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (262 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (265 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -605,4 +606,7 @@ Source-derived literal-name extraction (262 simulator literals, 1 asset literals
 - SETUP-002 without Teams your life bar is green and every other fighter red; with Teams team 1 green, team 2 red
 - REF-002 the referee moves fighters back half as far from a downed fighter (1.5 m, was 3 m); the chaos blast keeps its 6 m reach
 - REF-003 while the referee moves the player back from a downed fighter, the player steers sideways and can still strike, but never closes in
+- NAME-001 your fighter is Hadxian 
+- NAME-002 first, last and fight name are saved on the device and come back
+- NAME-003 names are cut to length and stripped of anything unsafe to show
 - all 17 registered CC0 clips match source manifest and contain humanoid animation
