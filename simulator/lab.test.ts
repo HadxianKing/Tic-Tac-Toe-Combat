@@ -2208,13 +2208,6 @@ test('SCULPT-002 each realistic hair version sits on the head, stays light enoug
  assert.ok(twists.m1<twists.m2&&twists.m2<twists.m3,'double and triple carry more hair');
  const idx=new Uint32Array([0,1,2,KING_BRAIDS[0],1,2,5,6,KING_BRAIDS[1]-1,7,8,9]);assert.deepEqual([...withoutBraids(idx)],[0,1,2,7,8,9]);
 });
-  assert.equal(cards,1,v+' has its frizz or twist cards');assert.ok(verts<60000&&tris<110000,v+' hair stays light: '+verts+' points');
-  // On the head: from the crown down to about the jaw, no wider than the shoulders' top.
-  assert.ok(box.max.y<1.92&&box.min.y>1.45&&box.max.x<.2&&box.min.x>-.2,v+' hair sits on the head');
-  assert.ok(raw.length<1.5e6,v+' hair download stays small');
- }
- const idx=new Uint32Array([0,1,2,KING_BRAIDS[0],1,2,5,6,KING_BRAIDS[1]-1,7,8,9]);assert.deepEqual([...withoutBraids(idx)],[0,1,2,7,8,9]);
-});
 // SCULPT-001 (owner 2026-12-31): the owner's fighter sculpted from his photos (king-sculpt.ts, tools/sculpt).
 test('SCULPT-001 the sculpted owner model keeps the Model A layout, carries its own proportions and paints from its photo atlas',async()=>{
  const {ANATOMY_ASSETS:A,calibrateAnatomy:cal}=await import('./anatomy-rig');const {restBones}=await import('./avatar-overlay');const {KING_BRAIDS,KING_ATLAS}=await import('./king-sculpt');
