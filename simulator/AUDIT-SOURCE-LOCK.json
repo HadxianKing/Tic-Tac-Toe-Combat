@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "c717b7f114f8bf8ae2881dcd2433c9865b8d7213",
+  "registerBlob": "26bbddf06c7b71cf4b55429e92a57d5f795b169e",
   "files": [
     {
       "path": "academy.ts",
@@ -15,7 +15,7 @@
     },
     {
       "path": "actions.ts",
-      "blob": "1631448d38bcc2cbb8007ff0a7f19adacb4c6569",
+      "blob": "ff09ec43102500d0e2add647050495e572ed5148",
       "features": [
         "C01",
         "C02",
@@ -231,7 +231,7 @@
     },
     {
       "path": "clinch-motion.ts",
-      "blob": "e5b2220157ec636ae0f8e08e21a1a88813a85f78",
+      "blob": "17f90d1f9a521a104b7887ed66f58eb2ade591ec",
       "features": [
         "K01",
         "K02",
@@ -324,7 +324,7 @@
     },
     {
       "path": "crowd.ts",
-      "blob": "f33714683b4a73b8c16b657c62455ffc5266d90d",
+      "blob": "36a30d2a6adcf3e7c88a68c61bcd22fb0b4c0a41",
       "features": [
         "A01",
         "A02",
@@ -415,7 +415,7 @@
     },
     {
       "path": "defense-record.mjs",
-      "blob": "b2f65760580fc2b089c1f7632c3787b2de3ca468",
+      "blob": "74b41353b22cbf594130cd15806751a721d81eea",
       "features": [
         "S14"
       ]
@@ -586,7 +586,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "102f06f279c838fb0c46841f743df00647a130f9",
+      "blob": "15d3eef2e3a535e93003e12719bb0e6db719cc8f",
       "features": [
         "A09",
         "A10",
@@ -626,7 +626,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "a845321e5d8fc4e4c1c53944f864204847694f1c",
+      "blob": "70a7cc65d19c66b5864a4d3383c9358841650a25",
       "features": [
         "A03",
         "A05",
