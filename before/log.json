@@ -1,0 +1,16 @@
+{
+ "log": [
+  "classic",
+  "boxer",
+  "muay-thai",
+  "kickboxer",
+  "bjj",
+  "wrestler",
+  "topknot",
+  "undercut",
+  "chinstrap",
+  "mustache"
+ ],
+ "errors": [],
+ "fps": 2
+}
