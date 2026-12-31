@@ -2209,6 +2209,10 @@ test('SCULPT-001 the sculpted owner model keeps the Model A layout, carries its 
  // Braids hang from the head bone only.
  const si=body.geometry.getAttribute('skinIndex'),sw=body.geometry.getAttribute('skinWeight'),headIndex=body.skeleton.bones.findIndex((b:any)=>b.name==='head');
  for(let i=KING_BRAIDS[0];i<KING_BRAIDS[1];i+=97){assert.equal(si.getX(i),headIndex);assert.ok(sw.getX(i)>.999);}
+ // Braids read as real hair, not flat black (owner 12-31): warm brown on average, with light and dark strands.
+ const col=body.geometry.getAttribute('color');let r=0,b=0,lo=1,hi=0,n=0;
+ for(let i=KING_BRAIDS[0];i<KING_BRAIDS[1];i++){const l=.2126*col.getX(i)+.7152*col.getY(i)+.0722*col.getZ(i);r+=col.getX(i);b+=col.getZ(i);lo=Math.min(lo,l);hi=Math.max(hi,l);n++;}
+ assert.ok(r/n>1.4*(b/n),'braids are warm brown');assert.ok(hi>8*lo,'braids have highlights and grooves');assert.ok(r/n>.012,'braids are not flat black');
  // Its bones carry his proportions: the 'sculpt' profile leaves torso and limbs at their own length.
  const rest=restBones(scene),own=new HumanoidRig(rest,'native'),sculpt=new HumanoidRig(rest,'sculpt');
  for(const [a,b] of [['leftUpperArm','leftLowerArm'],['rightLowerLeg','rightFoot']]){const i=sculpt.index.get(a)!,j=sculpt.index.get(b)!;assert.ok(Math.abs(sculpt.restVector(i,j).length()-own.restVector(i,j).length())<1e-6);}

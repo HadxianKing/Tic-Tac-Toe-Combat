@@ -18,7 +18,7 @@ skeleton), Blender 4.x on the path (GPL; its output is ours). Python: numpy, sci
    owner's pick, MakeHuman face above the nose, the Blender version from the nose down (placed on the
    mouth so the photo's lips still line up) with a slightly fuller chin, and the Blender version's braids.
 5. `sheet.py` `dress()`: hair volume, beard volume (where the photos are dark under the nose) and
-   33 braids rebuilt from Model A's hair tubes (`hair.py`).
+   33 braids rebuilt from Model A's hair tubes (`hair.py`), coloured brown with highlights (`haircolour.py`).
 6. `bake.py`: projects the photos onto the posed sculpt (`paint.py`, guard-sheet face fitted from
    7 face points) and bakes 11 orthographic views of the rest pose into a 2048 atlas plus depth.
 7. `export_glb.py`: writes the GLB with the sculpted shape, new bone heads, braid weights on the head.
