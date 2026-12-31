@@ -17,7 +17,7 @@ export const STYLE_LABELS:Record<string,string>={classic:'MMA all-rounder',boxer
 export const RANDOM='random';
 
 const STYLE_GEAR:Record<string,Gear[]>={classic:['mma','spats'],boxer:['boxing'],'muay-thai':['thai'],kickboxer:['kick-pants'],bjj:['rashguard'],wrestler:['singlet'],topknot:['thai','mma'],undercut:['boxing'],chinstrap:['rashguard','singlet'],mustache:['mma','spats']};
-const SHORTS:Record<Gear,number[]>={
+export const SHORTS:Record<Gear,number[]>={
  mma:[0x22262d,0x3a4a69,0x7b2b2b,0x2f5a3c,0x5a5f66,0x3d2f5e,0x8a5a22],
  spats:[0x22262d,0x3a4a69,0x7b2b2b,0x2f5a3c,0x3d2f5e],
  boxing:[0xb22d2d,0x1b2a6b,0xc9ab55,0xe7e3da,0x1b1b1f,0x5e2a7e,0x1f6b4a],
@@ -26,16 +26,16 @@ const SHORTS:Record<Gear,number[]>={
  singlet:[0x8a1f2b,0x1f3f8a,0x2a6b3a,0x222429,0xc7a12a,0x5a2a7a],
  rashguard:[0x1a1c22,0x24476e,0x3b2a5e,0x6b1f24,0x2e5a4a,0x4a4f57],
 };
-const TRIMS=[0xe9e5dc,0xd9b23a,0x15181d,0xb3262a,0x2f6fd0];
-const STRIKER_GLOVES=[0xb3262a,0x1d1f24,0xe8e4dc,0x24459c,0xc9a227,0x2a7a4a];
-const MMA_GLOVES=[0x1b1e23,0x2b2f36,0x6e1f1f,0x1f3a6b,0x3a3f46];
-const WRAPS=[0xece7dc,0xece7dc,0xb3262a,0x202329];
-const SHOES=[0x1c1f26,0x2d4f9a,0xb52b2b,0xe6e3dc,0xc7a12a];
+export const TRIMS=[0xe9e5dc,0xd9b23a,0x15181d,0xb3262a,0x2f6fd0];
+export const STRIKER_GLOVES=[0xb3262a,0x1d1f24,0xe8e4dc,0x24459c,0xc9a227,0x2a7a4a];
+export const MMA_GLOVES=[0x1b1e23,0x2b2f36,0x6e1f1f,0x1f3a6b,0x3a3f46];
+export const WRAPS=[0xece7dc,0xece7dc,0xb3262a,0x202329];
+export const SHOES=[0x1c1f26,0x2d4f9a,0xb52b2b,0xe6e3dc,0xc7a12a];
 export const SKIN_TONES=[0xf1c9a5,0xe6b48f,0xd6a383,0xc99573,0xb88361,0xa06a48,0x8d5a3b,0x7a4a30,0x5e3a26,0x4a2d1e];
-const HAIR_COLOURS=[0x15110f,0x15110f,0x221a15,0x221a15,0x3a2a1f,0x5a3d26,0x8b4828,0xa8834e,0xd2b67a,0x7d7770];
+export const HAIR_COLOURS=[0x15110f,0x15110f,0x221a15,0x221a15,0x3a2a1f,0x5a3d26,0x8b4828,0xa8834e,0xd2b67a,0x7d7770];
 export const HAIR_STYLES=['SHAVED','BUZZ','SLICK_FADE','SLICK_UNDERCUT','CREW','MOHAWK','HIGH_TOP','BLEACHED_BLONDE'];
 export const BEARDS=['CLEAN_SHAVEN','CLEAN_SHAVEN','STUBBLE','STUBBLE','MUSTACHE_STUBBLE','LEAN_GOATEE','TRIMMED_GOATEE','DAGESTANI_CHINSTRAP','RUGGED_TRIMMED','FULL_GINGER_BEARD'];
-const EYES=[0x2a1a10,0x2a1a10,0x3b2614,0x4f3a1c,0x3c5a3a,0x3a5a7a,0x1c1410];
+export const EYES=[0x2a1a10,0x2a1a10,0x3b2614,0x4f3a1c,0x3c5a3a,0x3a5a7a,0x1c1410];
 // Styles named after a look keep that one feature; the rest still varies.
 const SIGNATURE:Record<string,{style?:string,beard?:string}>={topknot:{style:'SAMURAI_TOPKNOT'},undercut:{style:'SLICK_UNDERCUT'},chinstrap:{beard:'DAGESTANI_CHINSTRAP'},mustache:{beard:'MUSTACHE_STUBBLE'}};
 // Default dress for the fixed presets, so a chosen Wrestler still wears a singlet.
@@ -62,7 +62,8 @@ export function parseLook(id:string):{style:string,seed:number}|null{
  const seed=parseInt(m[2],36);return Number.isFinite(seed)?{style:m[1],seed}:null;
 }
 // The fighting style behind any fighter id: a preset, a generated look or a custom fighter.
-export function baseStyle(id:string){return parseLook(id)?.style??id;}
+// BUILD-005: a look built in Customize changes how a fighter looks, never how it fights: it fights as the fighter it was edited from.
+export function baseStyle(id:string){if(id.startsWith('you:1.')){const b=id.slice(6).split('.')[0];return (STYLE_IDS as readonly string[]).includes(b)?b:'hadxian';}return parseLook(id)?.style??id;}
 
 export type LookAppearance={id:string,label:string,skin:number,shorts:number,hair:number,style:string,beard:string}&LookParts;
 const cache=new Map<string,LookAppearance>();

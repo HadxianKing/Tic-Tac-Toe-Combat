@@ -2285,3 +2285,98 @@ test('LOOK-026 the moustache touches the nose, clears the upper lip and never tu
  assert.ok(high(.022)<high(0),'the top edge comes down at the sides');
  assert.ok(high(0)-low(0)<.012,'the moustache is thin');
 });
+// BUILD-001..005 (owner 2026-12-31): every fighter's look can be rebuilt from every look in the game; King is the default fighter.
+import * as Look from './custom-look';
+import {presetLook,lookBase} from './style-looks';
+import {SKIN_TONES} from './looks';
+test('BUILD-001 a built look lives in its fighter id, keeps the fighter it came from, parts that only go together stay together and Random draws every part',()=>{
+ // Change one thing on King: only that part differs, and it still fights as Hadxian.
+ const king=presetLook('hadxian')!,mohawk=Look.withPart(king,'hair','MOHAWK'),id=Look.lookToId(mohawk);
+ assert.ok(Look.isCustomLookId(id));assert.deepEqual(Look.idToLook(id),mohawk);assert.ok(!Look.sameLook(mohawk,king));assert.ok(Look.sameLook(Look.withPart(mohawk,'hair','own'),king));
+ assert.equal(skinById(id).style,'MOHAWK');assert.equal(skinById(id).custom?.body,'king');assert.equal(skinById(id).label,'Hadxian · Personal · customized');assert.equal(baseStyle(id),'hadxian','a look never changes how the fighter fights');
+ // A style's own look as parts; an edited Boxer still fights as a Boxer.
+ const boxer=presetLook('boxer')!;assert.equal(boxer.body,'boxer');assert.equal(boxer.seed,0);assert.equal(boxer.gear,'boxing');assert.equal(boxer.hair,SKINS.find(x=>x.id==='boxer')!.style);
+ const blond=Look.withPart(boxer,'hairColour',0xd2b67a);assert.equal(baseStyle(Look.lookToId(blond)),'boxer');assert.equal(skinById(Look.lookToId(blond)).label,'Boxer · customized');
+ assert.equal(lookBase('look:wrestler:abc'),'wrestler');assert.equal(lookBase('random'),null);assert.equal(presetLook('look:wrestler:abc')!.body,'wrestler');
+ // Photo skin needs King's body; his photographed beard and shorts need photo skin.
+ const onBoxer=Look.withPart(king,'body','boxer');assert.notEqual(onBoxer.skin,'photo');assert.equal(onBoxer.beard,Look.KING_BEARD);assert.equal(onBoxer.gear,'mma');assert.equal(onBoxer.shorts,Look.KING_SHORTS);
+ // Bad ids decode to nothing.
+ for(const bad of ['you:1.hadxian.evil.0.p.o.o.o.2a1a10.o.e4ded4.e9e5dc.o.-.-','you:1.nobody.king.0.p.o.o.o.2a1a10.o.e4ded4.e9e5dc.o.-.-','you:1.hadxian.king.0.p.99.o.o.2a1a10.o.e4ded4.e9e5dc.o.-.-','you:1.king','look:boxer:1','hadxian'])assert.equal(Look.idToLook(bad),null,bad);
+ // Random: every look is valid, decodes to itself, and the draws cover every body, haircut, beard and outfit.
+ let a=11;const rnd=()=>{a=(a*16807)%2147483647;return a/2147483647;};const seen={body:new Set(),hair:new Set(),beard:new Set(),gear:new Set()} as Record<string,Set<unknown>>;
+ for(let k=0;k<600;k++){const l=Look.randomFighterLook(rnd,'bjj'),i=Look.lookToId(l);assert.ok(i.length<=140);assert.deepEqual(Look.idToLook(i),Look.normaliseLook(l));assert.equal(l.base,'bjj');for(const p of Object.keys(seen))seen[p].add(l[p as keyof Look.FighterLook]);}
+ assert.equal(seen.body.size,11);assert.equal(seen.hair.size,Look.HAIRCUTS.length+1);assert.ok(seen.beard.size>=Look.BEARD_STYLES.length);assert.equal(seen.gear.size,Look.GEARS.length+1);
+ // The builder's steps offer King's own parts only where they apply.
+ const steps=Look.lookSteps(king);assert.deepEqual(steps.map(s=>s.key),['body','skin','hair','hairColour','beard','eye','gear','shorts','trim','glove','wraps','shoes']);
+ assert.equal(steps[0].options.length,11);assert.ok(steps[1].options.some(o=>o.value==='photo'));
+ const noPhoto=Look.lookSteps(Look.withPart(king,'skin',SKIN_TONES[3]));assert.ok(!noPhoto[4].options.some(o=>o.value==='own'));assert.ok(!noPhoto[6].options.some(o=>o.value==='own'));
+});
+test('BUILD-001 edited looks are saved on this device per fighter, play wherever that fighter is picked and Default puts the fighter back',()=>{
+ const m=new Map<string,string>(),s={getItem:(k:string)=>m.get(k)??null,setItem:(k:string,v:string)=>{m.set(k,v);},removeItem:(k:string)=>{m.delete(k);}};
+ assert.deepEqual(Look.loadOverrides(s),{});
+ const king=Look.withPart(presetLook('hadxian')!,'beard','STUBBLE'),wrestler=Look.withPart(presetLook('wrestler')!,'gear','rashguard');
+ Look.saveOverride(king,presetLook('hadxian'),s);const o=Look.saveOverride(wrestler,presetLook('wrestler'),s);
+ assert.equal(Look.effectiveId('hadxian',o),Look.lookToId(king));assert.equal(Look.effectiveId('wrestler',o),Look.lookToId(wrestler));assert.equal(Look.effectiveId('boxer',o),'boxer');assert.equal(Look.effectiveId('random',o),'random');assert.equal(Look.effectiveId('toString',o),'toString');
+ assert.deepEqual(Look.loadOverrides(s),o);
+ // Picked fighters play their edited look; random opponents keep their own variety.
+ const ids=resolveLineup(['hadxian','wrestler',RANDOM],[...STYLE_IDS]).map(id=>Look.effectiveId(id,o));assert.equal(ids[0],Look.lookToId(king));assert.equal(ids[1],Look.lookToId(wrestler));assert.ok(parseLook(ids[2]));
+ // Saving a fighter's own look, or Default, clears its edit.
+ assert.deepEqual(Object.keys(Look.saveOverride(presetLook('wrestler')!,presetLook('wrestler'),s)),['hadxian']);
+ assert.deepEqual(Look.resetOverride('hadxian',s),{});assert.equal(m.has(Look.LOOK_KEY),false);
+ assert.notEqual(Look.LOOK_KEY,Look.SKILL_SET_KEY);assert.notEqual(Look.LOOK_KEY,'tttc-player-profile-v1');
+ m.set(Look.LOOK_KEY,'{"v":1,"looks":{"boxer":"you:1.junk","hadxian":"'+Look.lookToId(Look.withPart(presetLook('boxer')!,'hair','CREW'))+'"}}');assert.deepEqual(Look.loadOverrides(s),{},'broken or mismatched saves are ignored');
+});
+test('BUILD-002 a built fighter takes its body from the sculpt or a style and its hair, beard and outfit masks from Model A',async()=>{
+ const {ANATOMY_ASSETS:A,calibrateAnatomy:cal}=await import('./anatomy-rig');const {deriveCustomAnatomy}=await import('./custom-fighter');
+ const rd=(p:string)=>{const b=readFileSync(new URL('./public/'+p,import.meta.url));return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);};
+ await loadSculpt(async p=>rd(p),async p=>new TextDecoder().decode(rd(p)));
+ const bb=readFileSync(new URL('./public/'+A.base.path,import.meta.url)),{scene:baseScene}=await new GLTFLoader().parseAsync(bb.buffer.slice(bb.byteOffset,bb.byteOffset+bb.byteLength),'');
+ // The sculpt's atlas images are left out (no image decoder here), as in SCULPT-001.
+ const raw=readFileSync(new URL('./public/'+A.king.path,import.meta.url)),jl=raw.readUInt32LE(12),gj=JSON.parse(raw.subarray(20,20+jl).toString());
+ delete gj.images;delete gj.textures;delete gj.samplers;for(const m of gj.materials??[])delete m.pbrMetallicRoughness?.baseColorTexture;
+ let js=Buffer.from(JSON.stringify(gj));while(js.length%4)js=Buffer.concat([js,Buffer.from(' ')]);const bin=raw.subarray(20+jl),head=Buffer.alloc(20);
+ head.writeUInt32LE(0x46546C67,0);head.writeUInt32LE(2,4);head.writeUInt32LE(20+js.length+bin.length,8);head.writeUInt32LE(js.length,12);head.writeUInt32LE(0x4E4F534A,16);
+ const data=Buffer.concat([head,js,bin]);const {scene:kingScene}=await new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'');kingScene.userData.kingSculpt=true;
+ const base={root:baseScene,cal:cal(baseScene),identity:'Model A · Athletic base',modelHash:'base'},king={root:kingScene,cal:cal(kingScene),identity:'Model A · Hadxian',modelHash:'king'};
+ const body=(r:T.Object3D)=>{let m:any=null;r.traverse((n:any)=>{if(n.isSkinnedMesh&&n.geometry.getAttribute('color'))m=n;});return m as T.SkinnedMesh;};
+ const kb=body(kingScene).geometry,bg=body(baseScene).geometry;
+ // King with a mohawk on photo skin: his own body and bones, Model A's rest positions for the masks, the photo under it.
+ const mohawk=Look.lookToId(Look.withPart(presetLook('hadxian')!,'hair','MOHAWK'));const t1=deriveCustomAnatomy(base,king,skinById(mohawk) as any,0),m1=body(t1.root),g1=m1.geometry;
+ assert.equal(t1.identity,'Model A · Hadxian · built');assert.equal(t1.cal,king.cal);assert.equal(t1.root.userData.kingShape,true);assert.ok(!t1.root.userData.kingSculpt);
+ assert.equal(g1.getAttribute('position').count,ANATOMY_BODY_VERTICES,'the braids go with a drawn haircut');
+ const foot=Array.from({length:ANATOMY_BODY_VERTICES},(_,i)=>i).find(i=>bg.getAttribute('position').getY(i)<.05)!;
+ assert.ok(Math.abs(g1.getAttribute('position').getY(foot)-kb.getAttribute('position').getY(foot))<1e-6,'his sculpted body');
+ assert.ok(Math.abs(g1.getAttribute('aRest').getY(foot)-bg.getAttribute('position').getY(foot))<1e-6,'masks read Model A');
+ const kingHead=t1.root.getObjectByName('head')!.getWorldPosition(new T.Vector3()).y,baseHead=baseScene.getObjectByName('head')!.getWorldPosition(new T.Vector3()).y;
+ assert.ok(Math.abs(kingHead-kingScene.getObjectByName('head')!.getWorldPosition(new T.Vector3()).y)<1e-6&&Math.abs(kingHead-baseHead)>.005,'his own bones');
+ assert.ok(g1.getAttribute('aKingAtlas'),'photo skin paints from his atlas');const u=(m1.material as T.Material).userData.photo;assert.equal(u.uCoverHair.value,1);assert.equal(u.uCoverBeard.value,0);
+ assert.ok(Array.from(g1.getAttribute('aKind').array as Float32Array).every(v=>v===0),'his own shorts: the outfit program draws nothing');
+ assert.equal(body(t1.root).parent!.children.filter((c:any)=>c.isSkinnedMesh).length,1,'the front shorts panel is drawn from the body');
+ // King's braids kept, tinted, on a drawn skin tone and outfit.
+ const braided=Look.withPart(Look.withPart(Look.withPart(presetLook('hadxian')!,'skin',SKIN_TONES[2]),'hairColour',0xd2b67a),'gear','thai');const t2=deriveCustomAnatomy(base,king,skinById(Look.lookToId(braided)) as any,0),g2=body(t2.root).geometry;
+ assert.equal(g2.getAttribute('position').count,ANATOMY_TOTAL_VERTICES);assert.ok(Array.from(g2.index!.array).some(v=>v>=ANATOMY_BODY_VERTICES),'braid triangles kept');
+ for(const k of ['aRest','aZone','aZone2','aKind','color'])assert.equal(g2.getAttribute(k).count,ANATOMY_TOTAL_VERTICES,k);
+ const c2=g2.getAttribute('color');assert.ok(c2.getX(ANATOMY_BODY_VERTICES+5)>c2.getZ(ANATOMY_BODY_VERTICES+5),'braids take the blond tint');assert.equal(g2.getAttribute('aKingAtlas'),undefined);
+ assert.equal((body(t2.root).material as T.Material).userData.outfitParams.gear,GEAR_CODE.thai);
+ // A style body: Model A's bones, that style's sculpted face for the seed, the opponent's calibration.
+ const wl=Look.withPart(Look.withPart(presetLook('hadxian')!,'body','wrestler'),'seed',42),t3=deriveCustomAnatomy(base,king,skinById(Look.lookToId(wl)) as any,0),g3=body(t3.root).geometry;
+ assert.equal(t3.identity,'Model A · built look');assert.equal(t3.cal,base.cal);
+ let moved=0;for(let i=0;i<ANATOMY_BODY_VERTICES;i+=37)if(Math.abs(g3.getAttribute('position').getX(i)-bg.getAttribute('position').getX(i))>.002)moved++;assert.ok(moved>20,'sculpted for the style');
+ // Without the sculpt template King's body falls back to Model A.
+ assert.equal(deriveCustomAnatomy(base,null,skinById(mohawk) as any,0).identity,'Model A · built look');
+ // Played: the sculpt body on his own proportions with the gloves picked for it.
+ const gl=Look.withPart(Look.withPart(presetLook('hadxian')!,'beard','STUBBLE'),'glove',0x24459c),t4=deriveCustomAnatomy(base,king,skinById(Look.lookToId(gl)) as any,0);
+ assert.deepEqual(gloveColors(t4,'likeness'),{glove:0x24459c,strap:Look.KING_SHORTS},'picked gloves with a strap in the shorts colour');
+ const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{for(let i=0;i<10;i++)l.step();l.sync();const f=l.avatarFighters()[0];const entry=attachAvatar(f,t4,'likeness');try{
+  let built=0;f.meshGroup.traverse((n:any)=>{if(n.isSkinnedMesh&&n.material?.userData?.photo)built++;});assert.equal(built,1);assert.ok(f.tttcSkeleton,'plays on the skeleton');
+ }finally{entry.dispose();}}finally{l.dispose();}
+});
+// NAME-004 (owner 2026-12-31): online play shows names to others, so offensive names are refused; taken names are fine.
+import {isOffensiveName,OFFENSIVE_NAME_MESSAGE} from './player-profile';
+test('NAME-004 offensive names are refused, also spaced out, joined, stretched or with look-alike symbols, while real names pass',()=>{
+ for(const n of ['fuckface','fuck face','F u c k','fvck','Sh1t','$hit','fuuuuck','cunt','n1gga','dickhead','dick head','Dick','Asshole','biiitch','f.a.g.g.o.t','motherfucker','Hitler','rape','cum'])assert.ok(isOffensiveName(n),n);
+ for(const n of ['Hadxian','King','The Almighty','Dickson','Cockburn','Cassandra','Classic','Nigel','Niger','Draper','Scunthorpe','Bass','Shiitake','Titan','Cumberbatch','Matsushita','Hancock','Therapist','Analise','Nazir','Pedro','Raccoon','Ho'])assert.ok(!isOffensiveName(n),n);
+ assert.deepEqual(cleanProfile({first:'Fuck',last:'',fight:''}).errors,[OFFENSIVE_NAME_MESSAGE]);assert.deepEqual(cleanProfile({first:'Max',last:'Power',fight:'f u c k face'}).errors,[OFFENSIVE_NAME_MESSAGE]);
+ // The same name twice is fine: names need not be unique.
+ assert.deepEqual(cleanProfile(DEFAULT_PROFILE).errors,[]);
+});

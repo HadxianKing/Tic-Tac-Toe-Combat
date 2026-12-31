@@ -167,6 +167,10 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-237 | Characters | Lips show on bearded fighters: moustaches run up to the nose base, beards stop below the lower lip, and the lips are slightly pinker than the skin | lab:LOOK-025 |
 | PF-238 | Characters | Moustaches are thin, touch the nose base, run flat or slightly down at the ends, and leave the whole upper lip showing in a colour close to the skin | lab:LOOK-026 |
 | PF-239 | Characters | The Mustache fighter keeps his earlier, smoother head but has the new thin moustache, with his whole upper lip showing | lab:LOOK-025 |
+| PF-240 | Characters | Customize beside every fighter picker (and Customize look in Your fighter) builds that fighter's look step by step from every part in the game, his sculpt and photo parts included, with Back and Next, a live 3D preview, Random and Default; Hadxian King stays the default fighter | lab:BUILD-001 a built look; ui:lookPanel; ui:lookRandom; ui:lookDefault |
+| PF-241 | Characters | An edited look is saved on this device for that fighter and plays wherever that fighter is picked, computer opponents included, until Default; random opponents keep their own variety and a look never changes how a fighter fights | lab:BUILD-001 edited looks; lab:BUILD-002 |
+| PF-242 | Characters | Your Customize card reads ★ You, and its name box shows your fight name | manual |
+| PF-243 | Online | Offensive first, last and fight names are refused (also spaced out, joined, stretched or with look-alike symbols) with a short message to pick another; online guests with one show as Friend N; the same name twice is fine | lab:NAME-004 |
 
 ## Retired on purpose
 
