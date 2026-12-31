@@ -1,7 +1,7 @@
 name: Sculpted owner fighter before and after
 # SCULPT-001 review: the owner's fighter in Customize (front, side, back, face) and in a match at phone
 # size, before (?noKing=1, the earlier likeness body) and after (the sculpt), saved to
-# evidence/sculpt-recording, with the realistic hair versions (?hair=m1|m2|m3, the owner's mix, SCULPT-002). Never deploys.
+# evidence/sculpt-recording: before = the earlier braids (?hair=braids), after = the owner's 3x hair mix (SCULPT-002). Never deploys.
 on:
   push:
     branches: ['sculpt/**']
@@ -55,10 +55,8 @@ jobs:
           export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
           npm run preview -- --port 4173 >/tmp/after.log 2>&1 &
           for i in $(seq 1 40); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
-          OUT=avatar-evidence/sculpt/before QUERY='&noKing=1' node sculpt-record.mjs
+          OUT=avatar-evidence/sculpt/before QUERY='&hair=braids' node sculpt-record.mjs
           OUT=avatar-evidence/sculpt/after node sculpt-record.mjs
-          # SCULPT-002: the realistic hair versions to pick from
-          for v in m1 m2 m3; do OUT=avatar-evidence/sculpt/hair-$v QUERY="&hair=$v" node sculpt-record.mjs; done
       - name: Save to the evidence branch
         if: always()
         run: |
@@ -67,7 +65,7 @@ jobs:
           git init -q evidence && cd evidence
           git checkout -q -b evidence/sculpt-recording
           cp -a "$src"/. . || true
-          printf 'Recorded from %s (%s), before = %s\n' "$GITHUB_SHA" "$(date -u +%FT%TZ)" "same build with ?noKing=1" > SOURCE.txt
+          printf 'Recorded from %s (%s), before = %s\n' "$GITHUB_SHA" "$(date -u +%FT%TZ)" "same build with ?hair=braids (the earlier braids)" > SOURCE.txt
           git add -A
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Sculpted owner fighter before and after for $GITHUB_SHA"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" evidence/sculpt-recording

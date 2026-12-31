@@ -146,3 +146,10 @@ Gloves were paint on bare hands, and on the owner's fighter the projected sheet 
 - sculpt.ts: STYLE_SCULPT gives each style its build and face tendencies (boxer's flatter nose and lean V-taper, wrestler's thick neck, heavier build and flattened ears, and so on). Every fighter adds variation from its id, so faces never repeat. Normals are rebuilt after the sculpt.
 - Hair and beards are drawn per pixel in the outfit shader from the same shapes as before: a broken hairline, strands, colour variation and a soft highlight, stubble dots and full beards, with beard volume on the mesh. Detail fades out at a distance so it never shimmers.
 - ?noSculpt=1 shows the earlier look. For the Unreal port: import morph-basis as morph targets on the same topology and drive them with STYLE_SCULPT plus the seeded variation.
+
+## LOOK-023 to LOOK-025 (owner 2026-12-31)
+- LOOK-023: the glove shell includes the thumb's first two segments, so the web between the thumb and the hand is covered. Its only openings are the fingers, the thumb tip and the strap end.
+- LOOK-024: the Mustache preset (id `mustache`) skips the sculpt and keeps its earlier head, moustache and hair paint.
+- LOOK-025: a lip mask (rest-pose y 1.613 to 1.641 m, out to the mouth corners) keeps every beard and stubble off the lips, the moustache band runs from 1.638 to 1.657 m to meet the nose base, and the lips are tinted slightly pinker and darker.
+- LOOK-026: the lip outline was traced from the CC0 skin texture on the rest-pose face (lipTop, lipBottom). The moustache band runs from just above the upper lip's edge up to the nose base (1.6575 m), about 10 mm tall in the middle and thinner toward the ends, and follows the lip line down toward the mouth corners. The lip tint is closer to the skin (c × 0.95, 0.88, 0.89 at up to 32%).
+- LOOK-027 (owner 2026-12-31): the Mustache fighter keeps his unsculpted head (LOOK-024) but uses the LOOK-026 moustache, lip mask and lip tint like every other fighter.

@@ -23,7 +23,7 @@ try{
  // Customize card 1 carries the name
  await page.locator('#countPicker').click();await page.waitForFunction(()=>document.querySelector('#countPanel').open);
  await page.getByRole('button',{name:/^1 v 2 · 3.*customize$/}).first().click();await page.waitForFunction(()=>document.querySelector('#rosterPanel').open);
- facts.card=await page.locator('.rosterCard[data-slot="0"] .rosterName').textContent();facts.cardTitle=await page.locator('.rosterCard[data-slot="0"] .rosterName').getAttribute('title');if(!facts.card.startsWith('★ Storm')||facts.cardTitle!=='Mia "Storm" Santos')fail('Customize card: '+facts.card+' / '+facts.cardTitle);
+ facts.card=await page.locator('.rosterCard[data-slot="0"] .rosterName').textContent();facts.cardTitle=await page.locator('.rosterCard[data-slot="0"] .rosterName').getAttribute('title');if(!(facts.card.startsWith('★ You')&&facts.card.includes('Storm'))||facts.cardTitle!=='Mia "Storm" Santos')fail('Customize card: '+facts.card+' / '+facts.cardTitle);
  await page.screenshot({path:out+'/phone-customize-card.png'});
  await page.locator('#closeRoster').click();await ready();
  // Back to the default, then play a short match to the stats screen

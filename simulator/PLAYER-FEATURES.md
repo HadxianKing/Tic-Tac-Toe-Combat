@@ -160,8 +160,17 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-231 | Online | A friend on their own phone plays their fighter with their own stick and buttons, with the same rules as yours; their fighter waits for them and never moves by itself | lab:NET-002 a fighter played over the link; lab:NET-003 the person over the link throws their own strikes |
 | PF-232 | Online | Each person sees the fight from their own fighter: their camera, controls, life bar and stats screen show them as "you", with the players' names | lab:NET-004 the guest's copy of the fight draws the host's picture |
 | PF-233 | Online | If a friend leaves mid-fight the computer fights on for them; if the host leaves, friends are told and go back to Play | lab:once they leave the computer fights for them; manual |
-| PF-220 | Characters | Your fighter is sculpted from your own photos with free tools (MakeHuman proportions and face, then a Blender sculpt to your outline): your face, beard, natural brown braids, AR tattoo and sponsor shorts painted from your photos, on the skeleton at your proportions | lab:SCULPT-001 |
+| PF-220 | Characters | Your fighter is sculpted from your own photos with free tools (MakeHuman proportions and face, then a Blender sculpt to your outline): your face, beard, realistic twists mixed from three hair types (Blender, MakeHuman and fine loose twists, about 460), AR tattoo and sponsor shorts painted from your photos, on the skeleton at your proportions | lab:SCULPT-001 |
 | PF-234 | Characters | Every opponent is sculpted from free CC0 MakeHuman shape sliders: each style has its own build and face, and every fighter its own variation; hair has strands, colour variation and highlights, beards and stubble are drawn per pixel with beard volume | lab:LOOK-022 |
+| PF-235 | Characters | The glove covers the web between the thumb and the hand, so no skin shows on the side of the glove | lab:LOOK-023 |
+| PF-236 | Characters | The Mustache fighter keeps its earlier, unsculpted head and moustache while every other style stays sculpted | lab:LOOK-024 |
+| PF-237 | Characters | Lips show on bearded fighters: moustaches run up to the nose base, beards stop below the lower lip, and the lips are slightly pinker than the skin | lab:LOOK-025 |
+| PF-238 | Characters | Moustaches are thin, touch the nose base, run flat or slightly down at the ends, and leave the whole upper lip showing in a colour close to the skin | lab:LOOK-026 |
+| PF-239 | Characters | The Mustache fighter keeps his earlier, smoother head but has the new thin moustache, with his whole upper lip showing | lab:LOOK-025 |
+| PF-240 | Characters | Customize beside every fighter picker (and Customize look in Your fighter) builds that fighter's look step by step from every part in the game, his sculpt and photo parts included, with Back and Next, a live 3D preview, Random and Default; Hadxian King stays the default fighter | lab:BUILD-001 a built look; ui:lookPanel; ui:lookRandom; ui:lookDefault |
+| PF-241 | Characters | An edited look is saved on this device for that fighter and plays wherever that fighter is picked, computer opponents included, until Default; random opponents keep their own variety and a look never changes how a fighter fights | lab:BUILD-001 edited looks; lab:BUILD-002 |
+| PF-242 | Characters | Your Customize card reads ★ You, and its name box shows your fight name | manual |
+| PF-243 | Online | Offensive first, last and fight names are refused (also spaced out, joined, stretched or with look-alike symbols) with a short message to pick another; online guests with one show as Friend N; the same name twice is fine | lab:NAME-004 |
 
 ## Retired on purpose
 

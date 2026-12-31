@@ -41,11 +41,11 @@ function viewGlsl([,axis,sign,reg,[x0,y0,w,h]]:readonly [string,number,number,st
  float dt=texture2D(uKingDepth,st).r;float k=pow(max(dot(n,${v3(ax)}),0.0),4.0)*step(abs(d-dt),${reg==='head'?'0.06':'0.03'})*${reg==='head'?'6.0':'1.0'};
  if(k>0.0){acc+=texture2D(uKingColour,st).rgb*k;wsum+=k;}}}`;
 }
-const KING_FRAG=`uniform sampler2D uKingColour;uniform sampler2D uKingDepth;uniform float uKingOn;varying vec3 vKingP;varying vec3 vKingN;varying float vKingA;
+export const KING_FRAG=`uniform sampler2D uKingColour;uniform sampler2D uKingDepth;uniform float uKingOn;varying vec3 vKingP;varying vec3 vKingN;varying float vKingA;
 vec4 kingAtlas(vec3 p,vec3 n){vec3 acc=vec3(0.0);float wsum=0.0;
 ${KING_ATLAS.views.map(viewGlsl).join('\n')}
 return vec4(acc/max(wsum,1e-5),wsum);}`;
-const KING_COLOUR=`if(uKingOn>0.5&&vKingA>0.5){vec4 ka=kingAtlas(vKingP,normalize(vKingN));diffuseColor.rgb=mix(diffuseColor.rgb,ka.rgb,clamp(ka.a*400.0,0.0,1.0));}`;
+export const KING_COLOUR=`if(uKingOn>0.5&&vKingA>0.5){vec4 ka=kingAtlas(vKingP,normalize(vKingN));diffuseColor.rgb=mix(diffuseColor.rgb,ka.rgb,clamp(ka.a*400.0,0.0,1.0));}`;
 /** Teaches a standard material to paint the owner's sculpt from the atlas. */
 export function kingMaterial(m:T.MeshStandardMaterial){
  const k=m.clone();k.map=null;k.userData={...m.userData,kingSculpt:true,faceDetail:true};
@@ -59,8 +59,8 @@ export function kingMaterial(m:T.MeshStandardMaterial){
 }
 /** 1 where the atlas paints the skin and shorts, 0 on the braids (they keep their vertex colour). */
 export function kingAtlasAttribute(count:number){const a=new Float32Array(count).fill(1);if(count===KING_SCULPT_VERTICES)a.fill(0,KING_BRAIDS[0],KING_BRAIDS[1]);return new T.BufferAttribute(a,1);}
-// SCULPT-002 (owner 2026-12-31): realistic hair versions to pick from. The live braids stay until the
-// owner picks; ?hair=... in the page address previews a version (tools/sculpt/hair2.py):
+// SCULPT-002 (owner 2026-12-31): realistic hair versions (tools/sculpt/hair2.py). The owner picked m3;
+// ?hair=... in the page address previews another version:
 //  a  Blender strands: guide curves turned into twisted two-strand geometry, with a frizz halo of cards
 //  b  MakeHuman cards: MakeHuman proxy-hair style, each twist a pair of crossed alpha-textured cards
 //  c  Loose and fine: like a, thinner and more twists, more frizz, shorter ends
@@ -68,8 +68,13 @@ export function kingAtlasAttribute(count:number){const a=new Float32Array(count)
 //              from the three, at today's number of twists (about 120), double (240) and triple (360)
 export const KING_HAIR_VERSIONS=['a','b','c','m1','m2','m3'] as const;
 export type KingHair=typeof KING_HAIR_VERSIONS[number];
+/** The owner picked the corrected 3x mix for his fighter (12-31): it is the default. ?hair= with another
+ *  version previews that one, and ?hair=braids shows the earlier braids. */
+export const KING_HAIR_DEFAULT:KingHair='m3';
 export function kingHairChoice():KingHair|null{
- try{const h=new URLSearchParams(globalThis.location?.search??'').get('hair');return (KING_HAIR_VERSIONS as readonly string[]).includes(h??'')?h as KingHair:null;}catch{return null;}
+ let h:string|null=null;try{h=new URLSearchParams(globalThis.location?.search??'').get('hair');}catch{}
+ if(h==='braids')return null;
+ return (KING_HAIR_VERSIONS as readonly string[]).includes(h??'')?h as KingHair:KING_HAIR_DEFAULT;
 }
 type HairAsset={core:T.BufferGeometry|null,twist:T.BufferGeometry|null,frizz:T.BufferGeometry|null,twistMap:T.Texture|null,frizzMap:T.Texture|null};
 const hairCache=new Map<KingHair,Promise<HairAsset|null>>();let hairReady:HairAsset|null=null;

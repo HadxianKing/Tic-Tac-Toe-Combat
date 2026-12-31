@@ -9,6 +9,8 @@ import {inspectVanguard,calibrateVanguard,builtInVanguard} from './vanguard-loca
 import {loadAnatomy,type AnatomyVariant} from './anatomy-rig';
 import {deriveRosterAnatomy,rosterAppearanceKey} from './roster-anatomy';
 import {skinById} from './skins';
+import {isCustomLookId,type CustomAppearance} from './custom-look';
+import {deriveCustomAnatomy} from './custom-fighter';
 import {addGloves,type GloveColors} from './gloves';
 import {HumanoidRig} from './skeleton/rig';
 import {driveFromSegments,type HandShape,type SegmentPose} from './skeleton/drive';
@@ -87,6 +89,8 @@ function bareLikenessHands(colors:Float32Array,g:T.BufferGeometry,s:T.Skeleton){
   const t=T.MathUtils.smoothstep(d,.05,.16)*T.MathUtils.smoothstep(wArm[i],.3,.7);for(let k=0;k<3;k++)colors[i*3+k]=c[k]+(ref[k]-c[k])*t;}
 }
 function prepareSkin(root:T.Object3D,drive:RigDrive){
+ // BUILD-002: a built fighter already carries its own skin and colours.
+ if(root.userData.customLook)return false;
  let changed=false;const king=!!root.userData.kingSculpt;const hairToAdd:[T.SkinnedMesh,T.SkinnedMesh[]][]=[];
  root.traverse(o=>{if(!(o instanceof T.SkinnedMesh))return;const g=o.geometry as T.BufferGeometry,c=g.getAttribute('color'),index=g.getIndex();
   const m=o.material as T.MeshStandardMaterial;
@@ -94,7 +98,7 @@ function prepareSkin(root:T.Object3D,drive:RigDrive){
   if(king&&m instanceof T.MeshStandardMaterial&&g.getAttribute('position')?.count===modelASeams.vertexCount){
    const geometry=g.clone();geometry.setAttribute('aKingAtlas',kingAtlasAttribute(geometry.getAttribute('position').count));
    if(c&&index){const seams=modelASeams.triangles,out=new Uint32Array(index.count+seams.length);out.set(index.array as ArrayLike<number>);out.set(seams,index.count);geometry.setIndex(new T.BufferAttribute(out,1));}
-   // SCULPT-002: a hair version being previewed takes the old braid tubes' place.
+   // SCULPT-002: the owner's hair takes the old braid tubes' place.
    if(c&&kingHairChoice()){const hair=kingHairMeshes(o);if(hair.length){geometry.setIndex(new T.BufferAttribute(withoutBraids(geometry.getIndex()!.array as ArrayLike<number>),1));hairToAdd.push([o,hair]);}}
    o.geometry=geometry;o.material=kingMaterial(m);changed=true;return;}
   if(drive==='likeness'&&likenessShorts&&!c&&g.getAttribute('position')?.count===modelASeams.vertexCount&&m&&!Array.isArray(m)){const material=m.clone();material.map=likenessShorts;o.material=material;changed=true;return;}
@@ -120,8 +124,10 @@ function templateRig(t:Template,proportions:'combat'|'likeness'|'sculpt'){
 export const TEAM_STRAPS=[0x2f6fd8,0xc8281f] as const;
 export function gloveColors(t:Template,drive:RigDrive,team?:number):GloveColors{
  const teamStrap=team===0||team===1?TEAM_STRAPS[team]:undefined;
- if(drive==='likeness')return {glove:0x17181b,strap:teamStrap??0xb3271f};
  const ra=t.root.userData.rosterAppearance as {id:string,shorts:number}|undefined;
+ // BUILD-002: a built fighter wears the gloves picked for it.
+ if(ra&&isCustomLookId(ra.id)){const a=skinById(ra.id);return {glove:a.glove??0x17181b,strap:teamStrap??a.strap??a.shorts};}
+ if(drive==='likeness')return {glove:0x17181b,strap:teamStrap??0xb3271f};
  if(ra){const a=skinById(ra.id);return {glove:a.glove??0x20252d,strap:teamStrap??ra.shorts};}
  return {glove:0x1b1d22,strap:teamStrap??0x2b2f37};
 }
@@ -140,7 +146,7 @@ export function attachAvatar(f:any,t:Template,drive:RigDrive=rigDrive()):Entry{
  const partIndex=t.cal.joints.map(j=>t.cal.parts.indexOf(j.part)),visible=groups.map(g=>g.visible);
  const inverse=new T.Matrix4(),q=new T.Quaternion(),unit=new T.Vector3(1,1,1);
  const facing=new T.Vector3(),UP=new T.Vector3(0,1,0);
- const rig=drive==='blocks'?null:templateRig(t,drive==='likeness'?(t.root.userData.kingSculpt?'sculpt':'likeness'):'combat'),skeletonOrder=rig?bones.map(b=>rig.attachments.findIndex(a=>name(a.bone)===name(b.name))):[];
+ const rig=drive==='blocks'?null:templateRig(t,drive==='likeness'?(t.root.userData.kingSculpt||t.root.userData.kingShape?'sculpt':'likeness'):'combat'),skeletonOrder=rig?bones.map(b=>rig.attachments.findIndex(a=>name(a.bone)===name(b.name))):[];
  if(rig&&skeletonOrder.some(i=>i<0))throw Error('Skeleton does not cover every avatar bone');
  const skeletonTargets:T.Matrix4[]=[],segments:SegmentPose={};
  if(drive!=='blocks'){prepareSkin(root,drive);addGloves(root,gloveColors(t,drive,f.tttcTeam));}
@@ -192,14 +198,27 @@ export class AvatarOverlay{
  private rosterBase:Awaited<ReturnType<typeof loadAnatomy>>|null=null;
  private rosterPersonal:Template|null=null;private rosterPromise:Promise<boolean>|null=null;
  private variants=new Map<string,Template>();
+ // BUILD-002: looks built in Customize, newest last. Trying looks in the builder makes many, so only the last few are kept.
+ private customs=new Map<string,Template>();
+ private customFor(id:string,slot:number,derive:boolean):Template|null|undefined{
+  const key=id+'|'+slot;let t=this.customs.get(key);
+  if(t){this.customs.delete(key);this.customs.set(key,t);return t;}
+  if(!derive)return undefined;
+  const a=skinById(id) as CustomAppearance;if(!a.custom||!this.rosterBase)return null;
+  const king=this.rosterPersonal?.root.userData.kingSculpt?this.rosterPersonal:null;
+  t=deriveCustomAnatomy(this.rosterBase,king,a,slot);this.customs.set(key,t);
+  for(const [k,old] of this.customs){if(this.customs.size<=6)break;if(old===t||this.entries.some(e=>e.template===old))continue;this.customs.delete(k);releaseTemplate(old);}
+  return t;
+ }
  constructor(private status:HTMLElement){}
  private show(message:string,active=false,player:Template|null=this.template,opponent:Template|null=this.opponentTemplate,visible=0,count=0,identities:string[]=[]){if(this.status.textContent!==message)this.status.textContent=message;const hud=document.getElementById('avatarLiveStatus');if(hud){if(hud.textContent!==message)hud.textContent=message;hud.dataset.avatarIdentity=active?(player?.identity??''):'inactive';hud.dataset.modelHash=active?(player?.modelHash??''):'';hud.dataset.opponentIdentity=active?(opponent?.identity??''):'';hud.dataset.opponentModelHash=active?(opponent?.modelHash??''):'';hud.dataset.rosterVisible=String(visible);hud.dataset.rosterCount=String(count);hud.dataset.rosterIdentities=JSON.stringify(identities);}}
  // Same verified source and appearance assignment for preview and actual game.
- preview(f:any,slot:number,id:string){const template=this.forSlot(slot,id);if(!template)return null;try{const entry=attachAvatar(f,template);return {identity:template.identity,dispose:()=>entry.dispose()};}catch{return null;}}
+ preview(f:any,slot:number,id:string){const template=this.forSlot(slot,id);if(!template)return null;try{const entry=attachAvatar(f,template);return {identity:template.identity,dispose:()=>entry.dispose(),sync:()=>entry.sync()};}catch{return null;}}
  // derive=false returns undefined for a look not built yet, so sync can build them a few per frame (LOOK-009).
  private rosterFor(id:string,slot:number,derive=true):Template|null|undefined{
   if(id==='hadxian')return this.rosterPersonal;
   if(!this.rosterBase)return null;
+  if(isCustomLookId(id))return this.customFor(id,slot,derive);
   const key=rosterAppearanceKey(id,slot);let t=this.variants.get(key);
   if(!t){if(!derive)return undefined;t=deriveRosterAnatomy(this.rosterBase,skinById(id),slot);this.variants.set(key,t);}
   return t;

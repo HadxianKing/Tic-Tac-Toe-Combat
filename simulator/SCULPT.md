@@ -54,7 +54,7 @@ sit closer to the head, so the back doesn't puff out. The hair versions use thei
 (king-atlas-colour-hair.jpg, tools/sculpt/rescalp.py): the scalp painted as dense dark-brown root hair
 with a soft even hairline, and the old hairline's small triangles replaced with forehead skin.
 
-Preview in the game with `?hair=` and `a`, `b`, `c`, `m1`, `m2` or `m3`; the live braids stay until the
-owner picks.
+The owner picked the corrected 3x mix (`m3`) on 12-31; it is the fighter's hair. `?hair=` with `a`, `b`,
+`c`, `m1` or `m2` previews another version, and `?hair=braids` shows the earlier braids.
 Built with tools/sculpt/hair2.py, hairtex.py and export_hair.py; bl_hair_preview.py renders a quick
 Cycles check in Blender.
