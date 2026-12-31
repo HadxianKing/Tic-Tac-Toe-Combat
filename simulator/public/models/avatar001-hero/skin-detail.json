@@ -14,6 +14,6 @@
  ],
  "encoding": "texel/median per channel, divided by 2 (0.5 = unchanged), islands padded",
  "output": "skin-detail.jpg",
- "outputSha256": "28604f49833321c7ddd3075a0406d93c4e5fa897d74b90e1194278563054edce",
- "bytes": 122895
+ "outputSha256": "69166e60201f5aee9cab532bc72f17bb49ae42492caf0d8fc2ea0c07fdb2d0f2",
+ "bytes": 357449
 }
