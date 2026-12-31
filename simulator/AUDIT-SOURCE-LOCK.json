@@ -436,7 +436,7 @@
     },
     {
       "path": "face-detail.ts",
-      "blob": "f2e61b122cd104311b66a90b0e947fda866ab167",
+      "blob": "27bd91e694baa55875a46a302ebe733a41d02063",
       "features": [
         "V20"
       ]
@@ -879,7 +879,7 @@
     },
     {
       "path": "roster-preview.ts",
-      "blob": "e0025115628837ddf7e3946f3693b0b6623016c7",
+      "blob": "717d5efcad8103e179a096de6e19a32d6bc76fba",
       "features": [
         "M03",
         "V03",
@@ -1019,7 +1019,7 @@
     },
     {
       "path": "tools/build-skin-detail.py",
-      "blob": "3275756f14ec8113d4bffc1f3ab6e49a573301c3",
+      "blob": "eb387acd91df85820526a72b01c801b10ede1103",
       "features": [
         "V20"
       ]
