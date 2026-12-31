@@ -24,7 +24,8 @@ export class ArenaMatch {
 }
 // Referee serves one queued downed fighter at a time. Clearance is applied
 // only once the official has arrived, not instantly on a distant knockout.
-export const REF_CLEARANCE_RADIUS=3;
+/* REF-002 (owner 2026-12-31): how far the referee moves everyone else back from a downed fighter, halved from 3 m. */
+export const REF_CLEARANCE_RADIUS=1.5;
 export class RefereePolicy {
  // Where the game camera is (REF-001): the referee keeps out of its line to the fighters.
  view:T.Vector3|null=null;
