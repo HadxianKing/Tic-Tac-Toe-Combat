@@ -15,7 +15,7 @@ try{
  const styles={1:'boxer',2:'muay-thai',3:'wrestler'};
  for(const [slot,style] of Object.entries(styles)){await page.locator(`.rosterCard[data-slot="${slot}"] select`).first().selectOption(style);}
  for(const [slot,label] of [[0,'you'],[1,'boxer'],[2,'muay-thai'],[3,'wrestler']]){
-  await page.locator(`.rosterCard[data-slot="${slot}"] .rosterName`).click();
+  await page.locator(`.rosterCard[data-slot="${slot}"] .rosterName`).click({position:{x:4,y:6}}); // clear of the name edit button
   await page.waitForFunction(s=>{const st=document.querySelector('#rosterPreviewStatus');return st.dataset.slot===String(s)&&!!st.dataset.identity;},slot,{timeout:60000}).catch(async e=>{console.log('preview status:',await page.locator('#rosterPreviewStatus').evaluate(st=>JSON.stringify({text:st.textContent,...st.dataset})),'errors:',errors.join(' | '));throw e;});
   await page.waitForTimeout(2500);
   await page.locator('#rosterFace').click();await page.waitForTimeout(400);
