@@ -2118,6 +2118,7 @@ test('NET-004 the guest\'s copy of the fight draws the host\'s picture with the 
   assert.ok(hl.fighters[0][1].position.distanceTo(gl.fighters[1][1].position)<1e-5,'and the host is the guest\'s opponent');
   const meta=(host as any).netMeta();assert.equal(meta.length,2);assert.ok(meta.every((m:any)=>m.p.every(Number.isFinite)));
  }finally{host.dispose();guest.dispose();}
+});
 // SETUP-002 (owner 2026-12-31): life bar colours.
 import {lifeBarColor} from './crowd';
 test('SETUP-002 without Teams your life bar is green and every other fighter red; with Teams team 1 green, team 2 red',()=>{
