@@ -355,5 +355,20 @@ try{
  await page.locator('#closeCount').click();
  /* SETUP-001 Setup defaults */{const p2=await browser.newPage({viewport:{width:430,height:932},isMobile:true,hasTouch:true});await p2.goto('http://127.0.0.1:4173/?diagnostics=1');await p2.waitForFunction(()=>window.__TTTC_STATE__?.().ready,{},{timeout:120000});assert.equal(await p2.locator('#ai').inputValue(),'nearest');assert.match(await p2.locator('label:has(#ai)').innerText(),/^Opponent's Style/);assert.equal(await p2.locator('#blueSkin').inputValue(),'all');const st=await p2.evaluate(()=>window.__TTTC_STATE__().metrics.skins);assert.ok(st.length>=2,'default lineup '+st.length);await p2.close();console.log('Setup defaults: Opponent\'s Style starts on Characters Default style, Opponent skin on All skins');}
  console.log('Fighters sheet: per-size Customize, card tap selects the fighter, random lineup passed.');
+ // NAME-001..003: your fighter's name, Hadxian "The Almighty" King by default, renamed on the phone and kept after a reload.
+ const fullName=()=>page.locator('#playerNameButton').getAttribute('data-name');
+ assert.equal(await fullName(),'Hadxian "The Almighty" King');assert.equal(await page.locator('#hudPlayerName').textContent(),'The Almighty');
+ await page.locator('#playerNameButton').click();await page.waitForFunction(()=>document.querySelector('#namePanel').open);
+ await page.locator('#playerFirst').fill('');await page.locator('#savePlayerName').click();assert.equal(await page.locator('#playerNameError').isVisible(),true,'an empty first name is refused');
+ await page.locator('#playerFirst').fill('Mia');await page.locator('#playerLast').fill('Santos<b>');await page.locator('#playerFight').fill('"Storm"');
+ assert.equal(await page.locator('#playerNamePreview').textContent(),'Mia "Storm" Santos b');
+ await page.locator('#playerLast').fill('Santos');await page.locator('#savePlayerName').click();await page.waitForFunction(()=>!document.querySelector('#namePanel').open);
+ assert.equal(await fullName(),'Mia "Storm" Santos');
+ assert.equal(await page.locator('#hudPlayerName').textContent(),'Storm','the life bar shows the fight name');
+ await page.reload();await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready,{},{timeout:60000});
+ assert.equal(await fullName(),'Mia "Storm" Santos','the name stays after a reload');
+ await page.locator('#playerNameButton').click();await page.locator('#resetPlayerName').click();await page.locator('#closePlayerName').click();
+ assert.equal(await fullName(),'Hadxian "The Almighty" King');
+ console.log('Fighter name: default, rename, refused empty name, kept after reload, back to default passed.');
  console.log('Browser acceptance: two simultaneous touch pointers, movement during jab, elbow buttons, portrait/landscape, both engines, framing, Arcade/Cinematic/fixed/orbit and side-lock controls; four-direction joystick no-scroll checks passed.');
 }finally{await browser.close();}

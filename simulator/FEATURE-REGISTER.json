@@ -4366,6 +4366,38 @@
     "rapier-diagnostic": "not certified",
     "physical-mobile": "not certified"
    }
+  },
+  {
+   "id": "U08",
+   "domain": "Presentation",
+   "title": "Your fighter's own first, last and fight name (default Hadxian \"The Almighty\" King), saved on the device and ready for online play",
+   "duel": "I",
+   "crowd": "I",
+   "priority": "P2",
+   "files": [
+    "player-profile.ts",
+    "main.ts",
+    "index.html",
+    "names-record.mjs",
+    "PLAYER-NAME.md"
+   ],
+   "acceptance": "Tapping your name on the life bar or Edit name on the Customize card opens a form with first, last and fight name; Save keeps it on the device and it comes back after a reload; Use default restores Hadxian \"The Almighty\" King; an empty first name is refused; names are cut to 20/20/24 characters and only letters, numbers, spaces, apostrophes, hyphens and full stops are kept; the name shows on the life bar (fight name), the Customize card and the stats screen (full name with (you)); Watch mode keeps skin names.",
+   "verification": "lab NAME-001..003; browser test Fighter name; names-record.mjs stills (NAME-004) pending owner review",
+   "evidence": "King 2026-12-31 (name your fighter thread); PLAYER-NAME.md",
+   "modeEvidence": {
+    "duel-1v1": "not certified",
+    "crowd-1v1": "not certified",
+    "crowd-1v2": "not certified",
+    "teams-3v3": "not certified",
+    "teams-10v10": "not certified",
+    "crowd-1v20": "not certified",
+    "watch": "not certified",
+    "lives/chaos": "not certified",
+    "training": "not certified",
+    "avatar001": "not certified",
+    "rapier-diagnostic": "not certified",
+    "physical-mobile": "not certified"
+   }
   }
  ],
  "sourceCatalog": {
@@ -5079,7 +5111,10 @@
    "LOOK-020 the glove runs into its strap with no skin gap at the wrist, and straps show the team",
    "SETUP-002 without Teams your life bar is green and every other fighter red; with Teams team 1 green, team 2 red",
    "REF-002 the referee moves fighters back half as far from a downed fighter (1.5 m, was 3 m); the chaos blast keeps its 6 m reach",
-   "REF-003 while the referee moves the player back from a downed fighter, the player steers sideways and can still strike, but never closes in"
+   "REF-003 while the referee moves the player back from a downed fighter, the player steers sideways and can still strike, but never closes in",
+   "NAME-001 your fighter is Hadxian ",
+   "NAME-002 first, last and fight name are saved on the device and come back",
+   "NAME-003 names are cut to length and stripped of anything unsafe to show"
   ],
   "assetTestNames": [
    "all 17 registered CC0 clips match source manifest and contain humanoid animation"

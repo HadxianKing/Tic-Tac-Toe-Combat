@@ -152,6 +152,8 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-197 | Characters | Each glove runs into its wrist strap with no skin showing at the wrist; with Teams on the strap is blue on Team 1 (green) and red on Team 2 (red), your fighter included; without Teams the straps keep their colours | lab:LOOK-020 |
 | PF-198 | Setup | The opponent menu is called Opponent's Style and starts on Characters Default style; Opponent skin starts on All skins, which draws opponents from every style at any size (a 1 v 1 gets one random opponent) | ui:ai; ui:blueSkin; browser:Setup defaults |
 | PF-199 | Fighters | Without Teams your life bar is green and every other fighter's is red; with Teams, Team 1 is green and Team 2 red | lab:SETUP-002 |
+| PF-200 | Setup | Your fighter has your own name: first name, last name and fight name, Hadxian "The Almighty" King by default. Tap your name on the life bar (or Edit name on your card in Customize) to change it; it is saved on the device and comes back next time; Use default puts Hadxian "The Almighty" King back | lab:NAME-001 your fighter is Hadxian; lab:NAME-002 first, last and fight name are saved; ui:playerNameButton; ui:namePanel; browser:Fighter name: default, rename |
+| PF-201 | Setup | Your name shows wherever your fighter is named: the life bar and your card in Customize (fight name) and the stats screen (full name, with "(you)"); names keep to 20, 20 and 24 characters and only letters, numbers, spaces, apostrophes, hyphens and full stops, so they are always safe to show and ready to carry over to online play | lab:NAME-003 names are cut to length; ui:hudPlayerName; manual:names-record.mjs stills |
 
 ## Retired on purpose
 
