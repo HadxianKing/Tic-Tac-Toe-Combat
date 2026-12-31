@@ -24,6 +24,6 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add simulator/public/models/avatar001-hero/skin-detail.jpg simulator/public/models/avatar001-hero/skin-detail.json
+          git add -f simulator/public/models/avatar001-hero/skin-detail.jpg simulator/public/models/avatar001-hero/skin-detail.json
           git diff --cached --quiet || git commit -m "LOOK-021 skin detail map from the CC0 MakeHuman Skins 02 pack"
           git push origin HEAD:${{ github.ref_name }}
