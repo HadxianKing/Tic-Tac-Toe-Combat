@@ -2342,10 +2342,12 @@
     "arena-rules.ts",
     "core.ts",
     "crowd.ts",
-    "camera.ts"
+    "camera.ts",
+    "referee-blast.ts",
+    "ref-record.mjs"
    ],
-   "acceptance": "No reset; actual viewpoint and exclusion, local movement.",
-   "verification": "Open for complete acceptance",
+   "acceptance": "No reset; actual viewpoint and exclusion, local movement. REF-002 (owner 2026-12-31): at a knockdown the referee moves the other fighters back to 1.5 m from the downed fighter (was 3 m); the chaos shockwave keeps its 6 m reach. REF-003 (owner 2026-12-31): while the referee moves the player back, the joystick still steers sideways and strikes still go out, but nothing carries the player toward the downed fighter.",
+   "verification": "Open for complete acceptance; lab REF-002; ref-record.mjs before and after stills; lab REF-003",
    "evidence": "V021\u2013V025; MASTER-REQUIREMENTS; issue #2",
    "modeEvidence": {
     "duel-1v1": "not certified",
@@ -5075,7 +5077,9 @@
    "BRAIN-003 pure grapplers throw a cross and a hook on their feet and strike less often than every striker",
    "LOOK-019 gloves pad the knuckles and back of the hand, leave the fingertips open and end in a wrist strap",
    "LOOK-020 the glove runs into its strap with no skin gap at the wrist, and straps show the team",
-   "SETUP-002 without Teams your life bar is green and every other fighter red; with Teams team 1 green, team 2 red"
+   "SETUP-002 without Teams your life bar is green and every other fighter red; with Teams team 1 green, team 2 red",
+   "REF-002 the referee moves fighters back half as far from a downed fighter (1.5 m, was 3 m); the chaos blast keeps its 6 m reach",
+   "REF-003 while the referee moves the player back from a downed fighter, the player steers sideways and can still strike, but never closes in"
   ],
   "assetTestNames": [
    "all 17 registered CC0 clips match source manifest and contain humanoid animation"

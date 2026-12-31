@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "772c95a1df9157929c981da941461ac942e4f502",
+  "registerBlob": "c717b7f114f8bf8ae2881dcd2433c9865b8d7213",
   "files": [
     {
       "path": "academy.ts",
@@ -48,7 +48,7 @@
     },
     {
       "path": "arena-rules.ts",
-      "blob": "2818a0b71be240ba92f66c726bff3eb904583393",
+      "blob": "c523b138ad887e7061e5f824955814ba82dd4a9b",
       "features": [
         "A06",
         "A09",
@@ -324,7 +324,7 @@
     },
     {
       "path": "crowd.ts",
-      "blob": "92351ff85d5e04e8e1029591d34438d53bcf94aa",
+      "blob": "f33714683b4a73b8c16b657c62455ffc5266d90d",
       "features": [
         "A01",
         "A02",
@@ -586,7 +586,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "04a7024979c027f865eb6387988c3f17a93737ed",
+      "blob": "102f06f279c838fb0c46841f743df00647a130f9",
       "features": [
         "A09",
         "A10",
@@ -822,9 +822,17 @@
       ]
     },
     {
-      "path": "referee-blast.ts",
-      "blob": "cbc724cc6a9b5c5ce0312777669e026e8dcf3803",
+      "path": "ref-record.mjs",
+      "blob": "5bbcc23ebf37b9fcdec2614159232e3842151591",
       "features": [
+        "R03"
+      ]
+    },
+    {
+      "path": "referee-blast.ts",
+      "blob": "698e3805a3043c33ff38391ce3000d5ac0f7e4af",
+      "features": [
+        "R03",
         "R07"
       ]
     },
@@ -981,7 +989,7 @@
     },
     {
       "path": "stats-record.mjs",
-      "blob": "5fb5d911a9dca4251b7b66a839cd090bac747729",
+      "blob": "765694972e983f1023beb4e1069083d4bf24c833",
       "features": [
         "M11"
       ]
