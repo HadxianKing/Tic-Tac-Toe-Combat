@@ -210,7 +210,7 @@ export class AvatarOverlay{
  constructor(private status:HTMLElement){}
  private show(message:string,active=false,player:Template|null=this.template,opponent:Template|null=this.opponentTemplate,visible=0,count=0,identities:string[]=[]){if(this.status.textContent!==message)this.status.textContent=message;const hud=document.getElementById('avatarLiveStatus');if(hud){if(hud.textContent!==message)hud.textContent=message;hud.dataset.avatarIdentity=active?(player?.identity??''):'inactive';hud.dataset.modelHash=active?(player?.modelHash??''):'';hud.dataset.opponentIdentity=active?(opponent?.identity??''):'';hud.dataset.opponentModelHash=active?(opponent?.modelHash??''):'';hud.dataset.rosterVisible=String(visible);hud.dataset.rosterCount=String(count);hud.dataset.rosterIdentities=JSON.stringify(identities);}}
  // Same verified source and appearance assignment for preview and actual game.
- preview(f:any,slot:number,id:string){const template=this.forSlot(slot,id);if(!template)return null;try{const entry=attachAvatar(f,template);return {identity:template.identity,dispose:()=>entry.dispose()};}catch{return null;}}
+ preview(f:any,slot:number,id:string){const template=this.forSlot(slot,id);if(!template)return null;try{const entry=attachAvatar(f,template);return {identity:template.identity,dispose:()=>entry.dispose(),sync:()=>entry.sync()};}catch{return null;}}
  // derive=false returns undefined for a look not built yet, so sync can build them a few per frame (LOOK-009).
  private rosterFor(id:string,slot:number,derive=true):Template|null|undefined{
   if(id==='hadxian')return this.rosterPersonal;

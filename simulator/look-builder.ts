@@ -16,11 +16,11 @@ const hex=(c:number)=>'#'+c.toString(16).padStart(6,'0');
 function show(){
  if(!env)return;clearTimeout(timer);
  // A short pause so quick taps through options build only the last one.
- timer=window.setTimeout(()=>{try{preview??=new RosterPreview($('lookPreviewView'),$('lookPreviewStatus'),env!.avatars);preview.show(lookToId(look),0,env!.visual());if(faceView)preview.face();}catch(e){$('lookPreviewStatus').textContent='3D preview unavailable: '+String(e);}},90);
+ timer=window.setTimeout(()=>{try{preview??=new RosterPreview($('lookPreviewView'),$('lookPreviewStatus'),env!.avatars);const own=presetLook(base);/* the fighter's own look previews as itself (his sculpt exactly as it plays) */preview.show(own&&sameLook(look,own)?base:lookToId(look),0,env!.visual());if(faceView)preview.face();}catch(e){$('lookPreviewStatus').textContent='3D preview unavailable: '+String(e);}},90);
 }
 function render(){
  const steps=lookSteps(look);step=Math.max(0,Math.min(steps.length-1,step));const s=steps[step];
- const id=lookToId(look),own=presetLook(base),isOwn=!!own&&sameLook(look,own);$('lookPanel').dataset.lookId=id;$('lookPanel').dataset.step=String(s.key);$('lookPanel').dataset.base=base;
+ const id=lookToId(look),own=presetLook(base),isOwn=!!own&&sameLook(look,own);$('lookPanel').dataset.lookId=id;$('lookPanel').dataset.previewId=isOwn?base:id;$('lookPanel').dataset.step=String(s.key);$('lookPanel').dataset.base=base;
  $('lookStepLabel').textContent='Step '+(step+1)+' of '+steps.length+' · '+(isOwn?'Default look':'Tap Save look to keep it');
  const nav=$('lookSteps');nav.replaceChildren();
  steps.forEach((x,i)=>{const b=document.createElement('button');b.type='button';b.textContent=x.title;b.className='lookStep'+(i===step?' current':'');b.setAttribute('aria-current',i===step?'step':'false');b.onclick=()=>{step=i;render();};nav.append(b);});

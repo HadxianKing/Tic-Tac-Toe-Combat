@@ -17,7 +17,9 @@ try{
  facts.card=(await page.locator('.rosterCard[data-slot="0"] .rosterName').textContent()).trim();if(!facts.card.startsWith('★ You'))fail('You card header: '+facts.card);
  facts.customizeButtons=await page.locator('.rosterCard .lookCustomize').count();if(facts.customizeButtons!==3)fail('Customize buttons: '+facts.customizeButtons);
  await page.locator('.rosterCard[data-slot="0"]').scrollIntoViewIfNeeded();await page.screenshot({path:out+'/01-customize-matchup.png'});
- const settled=async()=>{await page.waitForFunction(()=>{const p=document.getElementById('lookPanel'),s=document.getElementById('lookPreviewStatus');return p.open&&s.dataset.skin===p.dataset.lookId&&!!s.dataset.identity;},{},{timeout:60000});await page.waitForTimeout(700);};
+ facts.celebrationLabel=await page.locator('.rosterCard[data-slot="0"] .rosterCelebration option').first().textContent();if(/^Style celebration$/.test(facts.celebrationLabel))fail('celebration picker still says Style celebration');
+ await page.waitForTimeout(1500);await page.screenshot({path:out+'/01b-card-celebration.png'});await page.waitForTimeout(700);await page.screenshot({path:out+'/01c-card-celebration.png'});
+ const settled=async()=>{await page.waitForFunction(()=>{const p=document.getElementById('lookPanel'),s=document.getElementById('lookPreviewStatus');return p.open&&s.dataset.skin===p.dataset.previewId&&!!s.dataset.identity;},{},{timeout:60000});await page.waitForTimeout(700);};
  const shot=async name=>{await settled();await page.screenshot({path:out+'/'+name+'.png'});const look=await page.evaluate(()=>({id:document.getElementById('lookPanel').dataset.lookId,step:document.getElementById('lookPanel').dataset.step,identity:document.getElementById('lookPreviewStatus').dataset.identity}));facts.looks.push({name,...look});return look;};
  // Builder on Hadxian King, as he is.
  await page.locator('#rosterCustomizeLook').click();await shot('02-builder-hadxian-default');
@@ -30,7 +32,7 @@ try{
  // Four Random fighters.
  for(let k=1;k<=4;k++){await page.locator('#lookRandom').click();await shot('07-random-'+k);await page.locator('#lookFace').click();await page.waitForTimeout(600);await page.screenshot({path:out+'/07-random-'+k+'-face.png'});await page.locator('#lookFace').click();}
  // Default puts King back.
- await page.locator('#lookDefault').click();const back=await shot('08-default-again');if(back.identity!=='Model A · Hadxian · built'&&!/Hadxian/.test(back.identity))fail('Default identity '+back.identity);
+ await page.locator('#lookDefault').click();const back=await shot('08-default-again');if(back.identity!=='Model A · Hadxian')fail('Default should preview his own sculpt, got '+back.identity);
  // Save a random look for You and play it.
  await page.locator('#lookRandom').click();const saved=await shot('09-random-to-save');await page.locator('#lookSave').click();await page.waitForFunction(()=>!document.querySelector('#lookPanel').open);
  facts.savedLook=saved.id;facts.stored=await page.evaluate(()=>localStorage.getItem('tttc-fighter-looks-v1'));if(!facts.stored||!facts.stored.includes(saved.id))fail('look not saved');
