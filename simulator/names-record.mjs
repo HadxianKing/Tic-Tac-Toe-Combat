@@ -33,6 +33,7 @@ try{
  await page.waitForFunction(()=>document.querySelector('#statsPanel')?.open,{},{timeout:240000});await page.waitForTimeout(300);
  facts.statsNames=await page.locator('#statsPanel .statsRow:not(.head) .who').allTextContents();
  if(!facts.statsNames.some(t=>t.includes('Hadxian "The Almighty" King (you)')))fail('stats names: '+facts.statsNames.join(' | '));
+ facts.youRowWraps=await page.locator('#statsPanel .statsRow:not(.head) .who').evaluateAll(els=>{const e=els.find(x=>x.textContent.includes('(you)'));return e?getComputedStyle(e).whiteSpace!=='nowrap'&&e.scrollWidth<=e.clientWidth+1:false;});if(!facts.youRowWraps)fail('your name is cut off on the stats screen');
  await page.screenshot({path:out+'/phone-stats-screen.png'});
  facts.errors=errors;if(errors.length)fail('page errors: '+errors.join(' | '));
  await fs.writeFile(out+'/facts.json',JSON.stringify(facts,null,1));console.log('Names recording saved: '+JSON.stringify(facts));

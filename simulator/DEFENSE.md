@@ -120,6 +120,13 @@ fighters' own styles, the mode sets the guard level instead (`MODE_GUARD` in def
   (`calmYaw`), keeps the opponent it shows while he is within 3.2 m and no more than 0.9 m farther
   than the nearest (`cameraFocus(prefer)` in crowd.ts), and eases out (`calmZoom`) in a crowd and
   while the player is down. One on one it turns and zooms as before. Unreal: same rules on the close camera.
+- Lock-on (LOCK-001, 2026-12-31): the player locks onto the nearest opponent only within twice the clinch
+  range, 2.5 m hip to hip (`LOCK_RANGE` in clinch-motion.ts); once locked it holds to 2.75 m. Beyond it the
+  player is free: faces where he walks, moves at 1.35x (the open-speed ramp now ends at 2.5 m), never
+  guards, and the close camera shows only him. A clinch, the ground, a strike sequence or a strike begun
+  while locked keeps the lock; a strike thrown while free turns him to the nearest opponent for that
+  strike only. The close camera stays calm for 2 s after the lock drops or comes back. Computer fighters
+  still go for their nearest opponent at any distance. Unreal: same rule on the player's target.
 - Earlier rule (DEF-008, 2026-12-28): the two lower diagonals and, while standing free, the upper
   diagonal away from the opponent (`standingGesture` in actions.ts, stick ratio .7 to 1.9 so near
   straight up stays 'up'). Pulling straight away only backs off. Unreal: same rule in the input map.

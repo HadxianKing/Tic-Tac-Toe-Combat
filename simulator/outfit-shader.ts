@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {applyFaceDetail} from './face-detail';
 // LOOK-015 (owner 2026-12-30): outfits drawn per pixel instead of per mesh corner.
 // Before, gear was painted on the body's 13,630 corner points, so every edge followed the
 // mesh: straps thinner than a triangle vanished, edges zig-zagged and skin showed through.
@@ -181,7 +182,7 @@ export function outfitMaterial(p:OutfitParams){
    // Skin lets light through at its edges: a soft warm rim stands in for subsurface scattering.
    .replace('#include <opaque_fragment>','{float skinM=(1.-gCloth)*(1.-gLeather)*(1.-gRubber)*(1.-vKind.y);float fres=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);outgoingLight+=diffuseColor.rgb*vec3(1.,.42,.32)*fres*.14*skinM;}\n#include <opaque_fragment>');
  };
- return m;
+ return applyFaceDetail(m); // LOOK-021: pores, lips, lids and real eyes, per pixel
 }
 
 /** GARMENT run on the CPU over a fighter's corner colours, as the shader draws it: for tests and any path without the shader. */

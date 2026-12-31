@@ -132,3 +132,11 @@ Gloves were paint on bare hands, and on the owner's fighter the projected sheet 
 - The glove shell and its strap are now one piece from the knuckles to the strap's end. Before, vertices just below the wrist, where the hand's skin weights hand over to the forearm's, fell into neither part, which left a band of skin.
 - With Teams on, the strap is blue (#2f6fd8) for Team 1, the green team, and red (#c8281f) for Team 2, the red team. Your fighter follows the same rule. Without Teams your strap stays red and opponents' straps match their kit.
 - The Customize preview shows the card's team strap. For the Unreal port: build the glove and cuff as one closed mesh, and drive the strap colour from the fighter's team.
+
+## LOOK-021 Lifelike faces and skin from free CC0 sources (owner 2026-12-31)
+- Why the faces looked blocky: Model A is MakeHuman's CC0 HM08 body, but its builder dropped MakeHuman's texture layout, so faces were flat colour per mesh point about 7 mm apart.
+- tools/build-face-uv.py recovers MakeHuman's layout for every Model A vertex (exact match after the same three CC0 macro targets) into face-uv.bin, and keeps MakeHuman's CC0 brown eye texture (eye-brown.jpg).
+- tools/build-skin-detail.py (run by skin-detail.yml in CI) turns the CC0 skin toigo_light_skin_male_bronze from the MakeHuman community Skins 02 pack into skin-detail.jpg: each texel's colour over the skin's median. The shader multiplies each fighter's own skin colour by it and bumps the normal from it. Texture seams fade to plain skin.
+- Licences: MakeHuman base mesh, targets, eyes and the Skins 02 pack are CC0 1.0 (hashes in face-uv.json and skin-detail.json). Blender (GPL; its output is ours) installs headless for the next steps.
+- Customize has a Face button for a close-up. ?noFaceDetail=1 shows the plain look for comparisons.
+- For the Unreal port: import the MakeHuman layout (face-uv.bin) as UV0 and use skin-detail.jpg as a detail multiply with a matching normal; the eye texture maps by direction from each eye's centre.

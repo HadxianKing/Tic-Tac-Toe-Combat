@@ -53,6 +53,9 @@ try{
     const untie=async()=>{for(let k=0;k<8&&await page.evaluate(()=>window.__TTTC_STATE__().metrics.ties?.[0]>=0);k++){const b=await page.locator('#knob').boundingBox();for(let t=0;t<2;t++){await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2,id:93}]});await page.waitForTimeout(60);await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(90);}await page.waitForTimeout(900);}};
     try{for(const az of [90,0,160]){for(const off of [45,-45,0]){
      await untie();
+     // LOCK-001: the guard follows a locked-on opponent, and the last check may have backed out past 2.5 m, so walk back in first.
+     for(let k=0;k<3&&!(await page.evaluate(()=>window.__TTTC_STATE__().metrics.lockOn));k++){const s=await page.evaluate(()=>{const t=window.__TTTC_STATE__();return {az:t.azimuth,p:t.metrics.positions};}),p=s.p[0],q=s.p[1],dx=q[0]-p[0],dz=q[2]-p[2],dd=Math.hypot(dx,dz),c=Math.cos(s.az),sn=Math.sin(s.az),jr=await page.locator('#joystick').boundingBox();
+      await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:jr.x+jr.width*(.5+(dx*c-dz*sn)/dd*.40),y:jr.y+jr.height*(.5+(dx*sn+dz*c)/dd*.40),id:95}]});await page.waitForFunction(()=>{const t=window.__TTTC_STATE__();return t.metrics.lockOn&&t.metrics.arenaGap<1.9;},{},{timeout:6000}).catch(()=>{});await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(300);}
      await page.evaluate(a=>window.__TTTC_VIEW__(a,3,1.3),az);await page.waitForTimeout(200);
      const a=(await page.evaluate(()=>window.__TTTC_STATE__().awayScreen)),q=Math.atan2(a.z,a.x)+off*Math.PI/180,r=await page.locator('#joystick').boundingBox();
      await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width*(.5+Math.cos(q)*.40),y:r.y+r.height*(.5+Math.sin(q)*.40),id:92}]});
@@ -60,6 +63,16 @@ try{
       note(`phone DEF-010 camera ${az} offset ${off}: guard`);if(az===90&&off===45)await page.screenshot({path:`${out}/phone-def010-guard.png`});}
      finally{await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}await page.waitForTimeout(250);}}}finally{await touch.detach();}}
    note(size+' errors: '+(errors.join(' | ')||'none'));
+   // LOCK-001: back out past 2.5 m until the lock drops, then walk back in until it locks again; the close camera stays calm.
+   if(size==='phone'){await page.selectOption('#camera','fixed',{force:true});await page.waitForTimeout(500);const touch=await context.newCDPSession(page);
+    const st=()=>page.evaluate(()=>{const t=window.__TTTC_STATE__();return {az:t.azimuth,lock:t.metrics.lockOn,away:t.awayScreen,p:t.metrics.positions,label:document.getElementById('targetName')?.textContent};});
+    let s0=await st(),prev=s0.az,worst=0,dropped=false,relocked=false;const r=await page.locator('#joystick').boundingBox(),press=async(x,z)=>touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width*(.5+x*.40),y:r.y+r.height*(.5+z*.40),id:94}]}),lift=()=>touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    const watch=async(until,ms)=>{const t0=Date.now();while(Date.now()-t0<ms){await page.waitForTimeout(100);const s=await st();worst=Math.max(worst,Math.abs(Math.atan2(Math.sin(s.az-prev),Math.cos(s.az-prev)))/0.1);prev=s.az;if(until(s))return s;}return null;};
+    if(s0.lock){const a=s0.away;await press(a.x,a.z);dropped=!!(await watch(s=>s.lock===false,6000));await lift();}else dropped=true;
+    const s1=await st();note(`phone lock-on dropped: ${dropped} (label "${s1.label}")`);await page.screenshot({path:`${out}/phone-lock-free.png`});
+    {const p=s1.p[0],q=s1.p[1],dx=q[0]-p[0],dz=q[2]-p[2],d=Math.hypot(dx,dz),c=Math.cos(s1.az),sn=Math.sin(s1.az);await press((dx*c-dz*sn)/d,(dx*sn+dz*c)/d);relocked=!!(await watch(s=>s.lock===true,6000));await lift();}
+    note(`phone lock-on came back: ${relocked}, fastest camera turn ${(worst*180/Math.PI).toFixed(0)} deg/s`);await touch.detach();
+    if(!dropped||!relocked)throw new Error('LOCK-001 the lock did not drop and come back on the phone');if(worst>0.75)throw new Error('the close camera swung at '+(worst*180/Math.PI).toFixed(0)+' deg/s on a lock change');}
    // CAM-007: on the phone, the close camera in a six-fighter fight turns slowly and never swings.
    if(size==='phone'){await page.evaluate(()=>{const d=document.getElementById('statsPanel');if(d?.open)d.close();});await page.selectOption('#crowdCount','5',{force:true});
     await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready&&window.__TTTC_STATE__().metrics.count===6,{},{timeout:90000});await page.selectOption('#ai','hunt',{force:true});await page.selectOption('#camera','fixed',{force:true});

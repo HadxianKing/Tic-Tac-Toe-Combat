@@ -24,7 +24,7 @@ const CSS=`#matchClock{position:absolute;top:8px;left:50%;transform:translateX(-
 #statsPanel .statsRow{display:grid;grid-template-columns:minmax(0,1fr) 48px 40px 40px 46px;align-items:center;gap:4px;width:100%;min-height:44px;text-align:left;padding:4px 6px;margin:0 0 4px;font-size:14px;background:#1a2734}
 #statsPanel .statsRow.head{background:none;border:0;min-height:24px;color:#9fb0c1;font-size:11px;text-transform:uppercase}
 #statsPanel .statsRow .n{text-align:center;font-variant-numeric:tabular-nums}
-#statsPanel .statsRow .who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#statsPanel .statsRow .who{overflow:hidden;overflow-wrap:anywhere;white-space:normal}
 #statsPanel .statsRow .who small{display:block;color:#9fb0c1;font-size:11px}
 #statsPanel .statsRow.win{border-color:#ffd16a}#statsPanel .statsRow.out .who{opacity:.75}
 #statsPanel .statsRow.team0{box-shadow:inset 4px 0 #ff615a}#statsPanel .statsRow.team1{box-shadow:inset 4px 0 #7bd7a3}
