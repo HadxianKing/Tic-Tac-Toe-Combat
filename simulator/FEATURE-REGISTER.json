@@ -5078,7 +5078,8 @@
    "BRAIN-003 pure grapplers throw a cross and a hook on their feet and strike less often than every striker",
    "LOOK-019 gloves pad the knuckles and back of the hand, leave the fingertips open and end in a wrist strap",
    "LOOK-020 the glove runs into its strap with no skin gap at the wrist, and straps show the team",
-   "LOOK-021 every Model A skin and eye vertex has a texture coordinate, and the detail shader chains onto the outfit"
+   "LOOK-021 every Model A skin and eye vertex has a texture coordinate, and the detail shader chains onto the outfit",
+   "LOOK-021 the face shader snippets carry no line comments, which would swallow the code after them"
   ],
   "assetTestNames": [
    "all 17 registered CC0 clips match source manifest and contain humanoid animation"
