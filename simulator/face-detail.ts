@@ -44,7 +44,7 @@ vec3 fdPerturb(vec3 p,vec3 n,vec2 dh,float fd){vec3 sx=normalize(dFdx(p)),sy=nor
 float fdH(vec2 uv){return dot(texture2D(uFdSkin,uv).rgb,vec3(.3,.45,.25));}`;
 const COLOR=`{vec4 fd=vFaceUv;
  if(fd.w>.01){vec3 e=pow(texture2D(uFdEye,fd.xy).rgb,vec3(2.2));diffuseColor.rgb=mix(diffuseColor.rgb,e,clamp(fd.w,0.,1.)*uFdOn);}
- vec3 fr=pow(max(texture2D(uFdSkin,fd.xy).rgb*2.,vec3(0.)),vec3(2.2));diffuseColor.rgb*=mix(vec3(1.),fr,clamp(fd.z,0.,1.)*uFdOn*uFdAmount);}`;
+ vec3 fr=texture2D(uFdSkin,fd.xy).rgb*2.;fr=mix(vec3(dot(fr,vec3(.3,.5,.2))),fr,.4);fr=pow(max(fr,vec3(0.)),vec3(2.2)); // keep the light and shade, take only part of the source skin's colourdiffuseColor.rgb*=mix(vec3(1.),fr,clamp(fd.z,0.,1.)*uFdOn*uFdAmount);}`;
 const NORMAL=`{float fk=clamp(vFaceUv.z,0.,1.)*uFdOn;if(fk>.001){vec2 du=dFdx(vFaceUv.xy),dv=dFdy(vFaceUv.xy);float h0=fdH(vFaceUv.xy);
  normal=fdPerturb(-vViewPosition,normal,vec2(fdH(vFaceUv.xy+du)-h0,fdH(vFaceUv.xy+dv)-h0)*uFdBump*fk,faceDirection);}}`;
 /** Teaches a standard material to draw the face detail. Chains any shader edits it already has. */

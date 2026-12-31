@@ -11,6 +11,8 @@ from scipy.spatial import cKDTree
 from PIL import Image
 MH='https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/'
 here=pathlib.Path(__file__).resolve().parent.parent;out=here/'public'/'models'/'avatar001-hero';N=13630
+def sm(a,b,x):
+ t=min(1,max(0,(x-a)/(b-a)));return t*t*(3-2*t)
 def get(p):
  with urllib.request.urlopen(MH+p,timeout=120) as r:return r.read()
 def glb(path):
@@ -46,6 +48,8 @@ for g,f in F:
 seam=0
 for gi,ts in uvs.items():
  t=sorted(ts);res[gi,:2]=VT[t[0]];split=len(t)>1 and np.ptp(VT[t],0).max()>.004;seam+=split;res[gi,2]=0 if split else 1
+ # The skin's scalp is painted with short hair: leave the scalp and the back of the head to the fighter's own hair colour.
+ x,y,z=P[gi];res[gi,2]*=(1-sm(1.738,1.765,y))*(1-sm(1.60,1.64,y)*(1-sm(-.02,.04,z)))
 EYE_C=(723/1024,1-302/1024);EYE_R=.27  # the upper right eye of MakeHuman's brown eye texture
 for g,vs in eyes.items():
  vs=sorted(vs);c=P[vs].mean(0)

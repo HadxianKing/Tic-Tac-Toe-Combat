@@ -436,14 +436,14 @@
     },
     {
       "path": "face-detail.ts",
-      "blob": "39498fff4548672bf3872aed8bb1c354b3d7f2cc",
+      "blob": "87da94661f04a28fb9ef061a153d5692806469f6",
       "features": [
         "V20"
       ]
     },
     {
       "path": "face-record.mjs",
-      "blob": "6ca1940f0744f16ae81d181977449b308104e2d1",
+      "blob": "40e1051d295a1b439e8275f40790ff5c2a8989cf",
       "features": [
         "V20"
       ]
@@ -863,7 +863,7 @@
     },
     {
       "path": "roster-anatomy.ts",
-      "blob": "2fd72dbb232f0b72ab89a0251bb59938db054628",
+      "blob": "daf2eba7dc68af4486394f2a49e3eb5d07142077",
       "features": [
         "V01",
         "V03",
@@ -879,7 +879,7 @@
     },
     {
       "path": "roster-preview.ts",
-      "blob": "717c6591e234c2bfa88467270344a026f71c27fd",
+      "blob": "e0025115628837ddf7e3946f3693b0b6623016c7",
       "features": [
         "M03",
         "V03",
@@ -1012,7 +1012,7 @@
     },
     {
       "path": "tools/build-face-uv.py",
-      "blob": "0ede23cd15225e6102bcbc3e79a5382c9e76bfbd",
+      "blob": "b3aaeb1d5185de62b2d1af124cbb6abf2ebf21be",
       "features": [
         "V20"
       ]

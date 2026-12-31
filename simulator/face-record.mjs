@@ -17,9 +17,9 @@ try{
  for(const [slot,label] of [[0,'you'],[1,'boxer'],[2,'muay-thai'],[3,'wrestler']]){
   await page.locator(`.rosterCard[data-slot="${slot}"] .rosterName`).click();
   await page.waitForFunction(s=>{const st=document.querySelector('#rosterPreviewStatus');return st.dataset.slot===String(s)&&!!st.dataset.identity;},slot,{timeout:60000});
-  await page.waitForTimeout(2500);await page.locator('#rosterPreviewView').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(2500);
   await page.locator('#rosterFace').click();await page.waitForTimeout(400);
-  for(const [view,btn] of [['front','#rosterFront'],['side','#rosterSide']]){await page.locator(btn).click();await page.waitForTimeout(400);await page.locator('#rosterPreviewView').screenshot({path:`${out}/${label}-face-${view}.png`});log.push(label+'-'+view);}
+  for(const [view,btn] of [['three-quarter',null],['side','#rosterSide']]){if(btn)await page.locator(btn).click();await page.locator('#rosterPreviewView').evaluate(e=>e.scrollIntoView({block:'center'}));await page.waitForTimeout(400);await page.locator('#rosterPreviewView').screenshot({path:`${out}/${label}-face-${view}.png`});log.push(label+'-'+view);}
   await page.locator('#rosterFace').click();
  }
  await fs.writeFile(out+'/log.json',JSON.stringify({log,errors},null,1));
