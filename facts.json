@@ -1,0 +1,146 @@
+{
+ "facts": {
+  "local": {
+   "net": "local",
+   "code": "9Y8E",
+   "link": "/?room=9Y8E&net=local",
+   "start": {
+    "hostHumans": [
+     0,
+     1
+    ],
+    "guestPerm": [
+     1,
+     0
+    ],
+    "nodes": 83,
+    "mismatch": false
+   },
+   "walk": {
+    "before": [
+     1.35,
+     0,
+     0
+    ],
+    "after": [
+     1.1515086300161763,
+     0,
+     -0.5095221182157371
+    ],
+    "moved": 0.547,
+    "heldMs": 1513,
+    "hostSimSeconds": 0.4,
+    "guestInput": {
+     "x": 0,
+     "z": 0,
+     "g": "neutral"
+    },
+    "guestSees": [
+     1.1545906372192234,
+     0,
+     -0.4907516121043306
+    ],
+    "seenGap": 0.019
+   },
+   "jabs": {
+    "before": 0,
+    "after": 3
+   },
+   "link_": {
+    "ping": 1,
+    "received": 61,
+    "frames": 12,
+    "hostSentKB": 123.3,
+    "guestHud": {
+     "hp": "100",
+     "target": "Host",
+     "bar": "Online · room 9Y8E · fighting · 1 ms"
+    }
+   },
+   "left": {
+    "status": "Guest left — the computer fights for them now",
+    "humans": [
+     0
+    ]
+   },
+   "errors": []
+  },
+  "peer": {
+   "net": "peer",
+   "code": "5C8W",
+   "link": "/?room=5C8W",
+   "start": {
+    "hostHumans": [
+     0,
+     1
+    ],
+    "guestPerm": [
+     1,
+     0
+    ],
+    "nodes": 83,
+    "mismatch": false
+   },
+   "walk": {
+    "before": [
+     1.35,
+     0,
+     0
+    ],
+    "after": [
+     1.1636948397834135,
+     0,
+     -0.49619578153059957
+    ],
+    "moved": 0.53,
+    "heldMs": 2413,
+    "hostSimSeconds": 0.4,
+    "guestInput": {
+     "x": 0,
+     "z": 0,
+     "g": "neutral"
+    },
+    "guestSees": [
+     1.1636948397834135,
+     0,
+     -0.49619578153059957
+    ],
+    "seenGap": 0
+   },
+   "jabs": {
+    "before": 0,
+    "after": 2
+   },
+   "link_": {
+    "ping": 2,
+    "received": 57,
+    "frames": 12,
+    "hostSentKB": 116.3,
+    "guestHud": {
+     "hp": "100",
+     "target": "Host",
+     "bar": "Online · room 5C8W · fighting · 2 ms"
+    }
+   },
+   "left": {
+    "status": "Guest left — the computer fights for them now",
+    "humans": [
+     0
+    ]
+   },
+   "errors": []
+  }
+ },
+ "log": [
+  "local-host-room",
+  "local-joined",
+  "local-fight",
+  "local-jab",
+  "local-left",
+  "peer-host-room",
+  "peer-joined",
+  "peer-fight",
+  "peer-jab",
+  "peer-left"
+ ]
+}
