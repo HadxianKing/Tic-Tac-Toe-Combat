@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "ce5e351edeb85cf575ad454f19a5c391ddace5d6",
+  "registerBlob": "d192515537d6d97f70313f5b57f628457bf952bd",
   "files": [
     {
       "path": "academy.ts",
@@ -48,7 +48,7 @@
     },
     {
       "path": "arena-rules.ts",
-      "blob": "c523b138ad887e7061e5f824955814ba82dd4a9b",
+      "blob": "0f70699ebdc7bcd008c05b8656cd194d39a56f73",
       "features": [
         "A06",
         "A09",
@@ -56,6 +56,7 @@
         "M03",
         "M06",
         "M11",
+        "M12",
         "R03",
         "R04",
         "R06",
@@ -108,8 +109,9 @@
     },
     {
       "path": "avatar-overlay.ts",
-      "blob": "43b218dd73a22dd9fb618224b698e39d8f5834f3",
+      "blob": "ad8eb19578c60b81ee21508420d2aa4d1ca02360",
       "features": [
+        "M12",
         "V03",
         "V05",
         "V15",
@@ -324,7 +326,7 @@
     },
     {
       "path": "crowd.ts",
-      "blob": "36a30d2a6adcf3e7c88a68c61bcd22fb0b4c0a41",
+      "blob": "553a6a9ac9d24f68ff5ae079b9930875f366a28b",
       "features": [
         "A01",
         "A02",
@@ -364,6 +366,7 @@
         "M04",
         "M06",
         "M11",
+        "M12",
         "Q10",
         "R01",
         "R02",
@@ -571,7 +574,7 @@
     },
     {
       "path": "index.html",
-      "blob": "18def4fd1438c2205e67a2dd9d273c4cb017e8ec",
+      "blob": "49946036790ba4440231766ecfbf92a65615f91c",
       "features": [
         "A09",
         "A10",
@@ -582,6 +585,7 @@
         "G17",
         "M01",
         "M11",
+        "M12",
         "Q04",
         "U01",
         "U02",
@@ -601,7 +605,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "82ac535470fae2199f1c994c79c90eb5294a7945",
+      "blob": "ab63c71b3ff06ba709ce1f194600a746845f3812",
       "features": [
         "A09",
         "A10",
@@ -641,7 +645,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "2db7f4aa8d0e9320d1884296acb5965aad764516",
+      "blob": "60dc6c4ddd6114743de75b1053fec59113b15287",
       "features": [
         "A03",
         "A05",
@@ -676,6 +680,7 @@
         "M05",
         "M09",
         "M11",
+        "M12",
         "Q04",
         "S14",
         "U01",
@@ -746,6 +751,13 @@
       ]
     },
     {
+      "path": "net-codec.ts",
+      "blob": "05dde9ca2e1e40fe39eb19f433042d244a86689f",
+      "features": [
+        "M12"
+      ]
+    },
+    {
       "path": "official-contact.ts",
       "blob": "0edbcc3ee2713440a666fa2cf7c88fa957325325",
       "features": [
@@ -757,6 +769,20 @@
       "blob": "f44c4dfe6eb03c5d782247ac01bbf6c21981bf4d",
       "features": [
         "R03"
+      ]
+    },
+    {
+      "path": "online-record.mjs",
+      "blob": "9638f2e3095878460539fc7cc1cbbd1ffd6c3742",
+      "features": [
+        "M12"
+      ]
+    },
+    {
+      "path": "online.ts",
+      "blob": "c704a2a9db5816dcd14deda4c73528b9ba39c9db",
+      "features": [
+        "M12"
       ]
     },
     {
@@ -798,7 +824,7 @@
     },
     {
       "path": "package.json",
-      "blob": "472197eeeeb89741ca43ee89f9f6cda64d2253a6",
+      "blob": "661269fef8fc8c4a29743cd3fd455a407f619868",
       "features": [
         "Q10"
       ]
