@@ -5,22 +5,23 @@ import {lookAppearance,PRESET_GEAR,type LookParts} from './looks';
 import {customAppearance,type FighterLook} from './custom-look';
 
 // Original generic appearance presets; no fighter likenesses or external model assets.
+// NAMES-001 (owner 2026-12-31): each fighter is named by how it fights, with no look words (topknot, undercut...).
 export const SKINS=[
- {id:'classic',label:'Classic corner',skin:0xd6a383,shorts:0x252a32,hair:0x221a15,style:'SLICK_FADE',beard:'CLEAN_SHAVEN'},
+ {id:'classic',label:'MMA all-rounder',skin:0xd6a383,shorts:0x252a32,hair:0x221a15,style:'SLICK_FADE',beard:'CLEAN_SHAVEN'},
  {id:'boxer',label:'Boxer',skin:0x855035,shorts:0x22242b,hair:0x211b19,style:'SHAVED',beard:'LEAN_GOATEE'},
- {id:'muay-thai',label:'Muay Thai',skin:0xba8255,shorts:0x913b24,hair:0x201915,style:'SLICK_FADE',beard:'CLEAN_SHAVEN'},
- {id:'kickboxer',label:'Kickboxer',skin:0xe0b18d,shorts:0x31616b,hair:0xc6ad70,style:'BLEACHED_BLONDE',beard:'CLEAN_SHAVEN'},
- {id:'bjj',label:'BJJ / no-gi',skin:0x9c6747,shorts:0x29264d,hair:0x241e19,style:'SLICK_UNDERCUT',beard:'TRIMMED_GOATEE'},
+ {id:'muay-thai',label:'Muay Thai clinch striker',skin:0xba8255,shorts:0x913b24,hair:0x201915,style:'SLICK_FADE',beard:'CLEAN_SHAVEN'},
+ {id:'kickboxer',label:'Kickboxer · outside striker',skin:0xe0b18d,shorts:0x31616b,hair:0xc6ad70,style:'BLEACHED_BLONDE',beard:'CLEAN_SHAVEN'},
+ {id:'bjj',label:'BJJ grappler',skin:0x9c6747,shorts:0x29264d,hair:0x241e19,style:'SLICK_UNDERCUT',beard:'TRIMMED_GOATEE'},
  {id:'wrestler',label:'Wrestler',skin:0xc99573,shorts:0x526b37,hair:0x33251c,style:'SHAVED',beard:'RUGGED_TRIMMED'},
- {id:'topknot',label:'Topknot',skin:0xb88361,shorts:0x35383f,hair:0x211b18,style:'SAMURAI_TOPKNOT',beard:'SAMURAI_TUFT'},
- {id:'undercut',label:'Undercut',skin:0xe2ae8a,shorts:0x3c543e,hair:0x8b4828,style:'SLICK_UNDERCUT',beard:'FULL_GINGER_BEARD'},
- {id:'chinstrap',label:'Chinstrap',skin:0xc18d6b,shorts:0x3a4a69,hair:0x241c18,style:'SLICK_FADE',beard:'DAGESTANI_CHINSTRAP'},
- {id:'mustache',label:'Mustache',skin:0x704732,shorts:0x715329,hair:0x181513,style:'SHAVED',beard:'MUSTACHE_STUBBLE'},
+ {id:'topknot',label:'Counter striker',skin:0xb88361,shorts:0x35383f,hair:0x211b18,style:'SAMURAI_TOPKNOT',beard:'SAMURAI_TUFT'},
+ {id:'undercut',label:'Pressure boxer',skin:0xe2ae8a,shorts:0x3c543e,hair:0x8b4828,style:'SLICK_UNDERCUT',beard:'FULL_GINGER_BEARD'},
+ {id:'chinstrap',label:'Control grappler',skin:0xc18d6b,shorts:0x3a4a69,hair:0x241c18,style:'SLICK_FADE',beard:'DAGESTANI_CHINSTRAP'},
+ {id:'mustache',label:'Counter grappler',skin:0x704732,shorts:0x715329,hair:0x181513,style:'SHAVED',beard:'MUSTACHE_STUBBLE'},
 ] as const;
 export type VisualStyle='arcade'|'athletic';
 export type SkinId=typeof SKINS[number]['id'];
 export type Appearance={id:string,label:string,skin:number,shorts:number,hair:number,style:string,beard:string,/* BUILD-001: a look built in Customize, and its glove strap */custom?:FighterLook,strap?:number}&LookParts;
-export const HADXIAN_SKIN:Appearance={id:'hadxian',label:'Hadxian · Personal',skin:0x9d6343,shorts:0xe4ded4,hair:0x261b17,style:'SLICK_FADE',beard:'LEAN_GOATEE'};
+export const HADXIAN_SKIN:Appearance={id:'hadxian',label:'Hadxian King · Balanced MMA',skin:0x9d6343,shorts:0xe4ded4,hair:0x261b17,style:'SLICK_FADE',beard:'LEAN_GOATEE'};
 const custom=new Map<string,Appearance>();
 export function registerSkin(i:number,options:Omit<Appearance,'id'|'label'>){const id='custom-'+i;const s={...options,id,label:'Custom fighter'};custom.set(id,s);return id;}
 // Presets wear their style's gear (LOOK-001); generated look ids (look:style:seed) build their own.

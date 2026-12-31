@@ -12,7 +12,7 @@ export type LookParts={gear?:Gear,trim?:number,glove?:number,wraps?:number,shoes
 
 // The ten fighting styles a random lineup draws from (the ids of SKINS).
 export const STYLE_IDS=['classic','boxer','muay-thai','kickboxer','bjj','wrestler','topknot','undercut','chinstrap','mustache'] as const;
-export const STYLE_LABELS:Record<string,string>={classic:'MMA all-rounder',boxer:'Boxer','muay-thai':'Muay Thai',kickboxer:'Kickboxer',bjj:'BJJ / no-gi',wrestler:'Wrestler',topknot:'Counter striker',undercut:'Pressure boxer',chinstrap:'Control grappler',mustache:'Mixed fighter'};
+export const STYLE_LABELS:Record<string,string>={classic:'MMA all-rounder',boxer:'Boxer','muay-thai':'Muay Thai clinch striker',kickboxer:'Kickboxer · outside striker',bjj:'BJJ grappler',wrestler:'Wrestler',topknot:'Counter striker',undercut:'Pressure boxer',chinstrap:'Control grappler',mustache:'Counter grappler'};
 // Value of a slot or of the opponent picker that means "pick a new fighter each match".
 export const RANDOM='random';
 

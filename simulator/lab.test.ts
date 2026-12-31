@@ -2293,7 +2293,7 @@ test('BUILD-001 a built look lives in its fighter id, keeps the fighter it came 
  // Change one thing on King: only that part differs, and it still fights as Hadxian.
  const king=presetLook('hadxian')!,mohawk=Look.withPart(king,'hair','MOHAWK'),id=Look.lookToId(mohawk);
  assert.ok(Look.isCustomLookId(id));assert.deepEqual(Look.idToLook(id),mohawk);assert.ok(!Look.sameLook(mohawk,king));assert.ok(Look.sameLook(Look.withPart(mohawk,'hair','own'),king));
- assert.equal(skinById(id).style,'MOHAWK');assert.equal(skinById(id).custom?.body,'king');assert.equal(skinById(id).label,'Hadxian · Personal · customized');assert.equal(baseStyle(id),'hadxian','a look never changes how the fighter fights');
+ assert.equal(skinById(id).style,'MOHAWK');assert.equal(skinById(id).custom?.body,'king');assert.equal(skinById(id).label,'Hadxian King · Balanced MMA · customized');assert.equal(baseStyle(id),'hadxian','a look never changes how the fighter fights');
  // A style's own look as parts; an edited Boxer still fights as a Boxer.
  const boxer=presetLook('boxer')!;assert.equal(boxer.body,'boxer');assert.equal(boxer.seed,0);assert.equal(boxer.gear,'boxing');assert.equal(boxer.hair,SKINS.find(x=>x.id==='boxer')!.style);
  const blond=Look.withPart(boxer,'hairColour',0xd2b67a);assert.equal(baseStyle(Look.lookToId(blond)),'boxer');assert.equal(skinById(Look.lookToId(blond)).label,'Boxer · customized');
@@ -2379,4 +2379,9 @@ test('NAME-004 offensive names are refused, also spaced out, joined, stretched o
  assert.deepEqual(cleanProfile({first:'Fuck',last:'',fight:''}).errors,[OFFENSIVE_NAME_MESSAGE]);assert.deepEqual(cleanProfile({first:'Max',last:'Power',fight:'f u c k face'}).errors,[OFFENSIVE_NAME_MESSAGE]);
  // The same name twice is fine: names need not be unique.
  assert.deepEqual(cleanProfile(DEFAULT_PROFILE).errors,[]);
+});
+// NAMES-001 (owner 2026-12-31): every fighter is named by how it fights, without look words.
+test('NAMES-001 every fighter in the picker is named by its fighting style, with no look words',()=>{
+ assert.deepEqual([HADXIAN_SKIN,...SKINS].map(s=>s.label),['Hadxian King · Balanced MMA','MMA all-rounder','Boxer','Muay Thai clinch striker','Kickboxer · outside striker','BJJ grappler','Wrestler','Counter striker','Pressure boxer','Control grappler','Counter grappler']);
+ for(const s of SKINS)assert.ok(!/topknot|undercut|chinstrap|mustache|moustache/i.test(s.label),s.label);
 });
