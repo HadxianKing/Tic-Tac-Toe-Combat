@@ -21,7 +21,14 @@ def tube_layout(m):
     return out
 def head_frame(P,heads,names):
     h=heads[names.index('head')];return np.array([0,h[1]+.045,h[2]-.012])
-def braid_paths(P,heads,names,seed=7):
+def scalp_radius(P,c,scalp_idx):
+    """radius of the scalp around the head centre for a direction, from the mesh itself"""
+    X=P[scalp_idx]-c;r=np.linalg.norm(X,axis=1);u=X/r[:,None]
+    def f(d):
+        cs=u@d;k=cs>np.cos(np.radians(16))
+        return float(np.percentile(r[k],85)) if k.sum()>3 else float(r[np.argmax(cs)])
+    return f
+def braid_paths(P,heads,names,seed=7,scalp_idx=None):
     """33 braid centre lines: roots in rows from the crown toward the temples and nape, hanging to jaw or neck"""
     rng=np.random.default_rng(seed);c=head_frame(P,heads,names);R=.112
     roots=[]
@@ -33,7 +40,8 @@ def braid_paths(P,heads,names,seed=7):
     paths=[]
     for a,el in roots:
         d=np.array([np.sin(a)*np.cos(el),np.sin(el),np.cos(a)*np.cos(el)])
-        root=c+d*R;pts=[root];p=root.copy()
+        rad=(lambda dd:R) if scalp_idx is None else scalp_radius(P,c,scalp_idx)
+        root=c+d*(rad(d)+.002);pts=[root];p=root.copy()
         front=np.cos(a)>.3
         side=abs(np.sin(a))>.6
         yend=c[1]-(.075 if front else .095 if side else .12)+rng.uniform(-.018,.018)
@@ -41,15 +49,15 @@ def braid_paths(P,heads,names,seed=7):
         # follow the head surface down to the widest point, then hang
         e=el
         while e>np.radians(-5) and len(pts)<60:
-            e-=np.radians(6);dd=np.array([np.sin(a)*np.cos(e),np.sin(e),np.cos(a)*np.cos(e)]);p=c+dd*(R+.004);pts.append(p)
+            e-=np.radians(6);dd=np.array([np.sin(a)*np.cos(e),np.sin(e),np.cos(a)*np.cos(e)]);p=c+dd*(rad(dd)+.004);pts.append(p)
         while p[1]>yend:
             k=len(pts);out=dd*np.array([1,0,1]);out/=np.linalg.norm(out)+1e-9
             p=p+np.array([0,-.010,0])+out*.0016*flare+np.cross(out,[0,1,0])*.0012*np.sin(k*.9+wig);pts.append(p)
         pts=np.array(pts);L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(pts,axis=0),axis=1))]
         paths.append((pts,L))
     return paths
-def apply_braids(m,P,heads,layout=None):
-    P=P.copy();layout=layout or tube_layout(m);paths=braid_paths(P,heads,m.names)
+def apply_braids(m,P,heads,layout=None,scalp_idx=None):
+    P=P.copy();layout=layout or tube_layout(m);paths=braid_paths(P,heads,m.names,scalp_idx=scalp_idx)
     for (idx,ring,ang),(pts,L) in zip(layout,paths):
         s=np.linspace(0,L[-1],NR);C=np.stack([np.interp(s,L,pts[:,k]) for k in range(3)],1)
         for k in range(NR):

@@ -34,7 +34,7 @@
     },
     {
       "path": "anatomy-rig.ts",
-      "blob": "1e555cd45a6fd3d06f1aead4efacac692675c368",
+      "blob": "8d61e9d7eb278e83dc1a7291c2c43b8b3b122364",
       "features": [
         "V03"
       ]
@@ -594,7 +594,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "0f14dee4c25b60f02e607d16b776b6c94394d53e",
+      "blob": "aeca33cf445d5de17c3037db0dc19d4ad76367cd",
       "features": [
         "A09",
         "A10",
@@ -917,7 +917,7 @@
     },
     {
       "path": "sculpt-record.mjs",
-      "blob": "fe6a4043e020c99cf800ca863b96158178cf1e0a",
+      "blob": "63b727564e0f1ab7264807678c94d068401c5079",
       "features": [
         "V10"
       ]
@@ -1077,7 +1077,7 @@
     },
     {
       "path": "tools/sculpt/combo2.py",
-      "blob": "eda5567304dfbca12932c885dbd136f16e8183b1",
+      "blob": "4b61440b0fa904a7781b1ec799fd19bce383f0f7",
       "features": [
         "V10"
       ]
@@ -1098,7 +1098,7 @@
     },
     {
       "path": "tools/sculpt/export_glb.py",
-      "blob": "6a55dc7f7501a33aa41c01a59e86625a70000f8c",
+      "blob": "51de8e9c3cad9c1f1526427b0b99173af57050f0",
       "features": [
         "V10"
       ]
@@ -1112,7 +1112,7 @@
     },
     {
       "path": "tools/sculpt/hair.py",
-      "blob": "0b8e626d56cabdad1f2a0f1be7a653abf8dfdafb",
+      "blob": "73f90150428861bdf7c6f0ee89727fed3fada0e9",
       "features": [
         "V10"
       ]
@@ -1175,7 +1175,7 @@
     },
     {
       "path": "tools/sculpt/sheet.py",
-      "blob": "590ab71ddf9bc1a64534d923f1c173bd7811224f",
+      "blob": "c4403e93205dd850f449bfa6bf5fa46dd063b48e",
       "features": [
         "V10"
       ]

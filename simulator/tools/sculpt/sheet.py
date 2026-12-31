@@ -1,5 +1,6 @@
 import os,sys;HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
 WORK=os.environ.get('SCULPT_WORK','/tmp/tttc-sculpt');REFS=os.environ.get('SCULPT_REFS','');os.makedirs(WORK,exist_ok=True)
+import os
 import sys;
 from paint import *
 from raster import shade
@@ -78,6 +79,7 @@ def dress(m,P,heads,log=print):
     N=_vn(P,m.F0);P2=P.copy()
     chin=np.clip((1.62-R[:,1])/.06,0,1)   # fuller under the chin
     P2+=N*(bf*(.006+.008*chin))[:,None]+N*(sc*.007)[:,None]
-    P2=apply_braids(m,P2,heads)
+    sidx=np.nonzero(lk.scalp&~hair)[0]
+    P2=apply_braids(m,P2,heads,scalp_idx=sidx if os.environ.get('BRAID_ON_SCALP','1')=='1' else None)
     log('beard verts',beard.sum(),'scalp verts',lk.scalp.sum())
     return P2,beard,lk.scalp

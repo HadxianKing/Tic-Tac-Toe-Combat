@@ -5,7 +5,8 @@
 - Versions: MakeHuman (only its CC0 sliders, fitted to the outline and face points), Blender (Laplacian
   Deform sculpt to the outline, including the loose shorts) and Combined (MakeHuman proportions and face,
   then the Blender sculpt). Combined is the one in the game, mixed as the owner picked: the MakeHuman face above the nose, the
-  Blender version from the nose down with a slightly fuller chin, and the Blender version's braids. MetaHuman needs an Epic account and Unreal
+  Blender version from the nose down with a fuller chin (MakeHuman chin targets at 1.2), and the Blender
+  version's skull and braids, scaled and placed on the brow so the braids sit on the scalp as they do there. MetaHuman needs an Epic account and Unreal
   Engine 5.6+ on a PC with a graphics card, so it was not built here.
 - Model: `public/models/king-sculpt/king-sculpt.glb`, same 17,062-point layout and 163 joints as Model A,
   bones at his proportions, 33 braids weighted to the head. The rig uses the 'sculpt' profile (torso and
