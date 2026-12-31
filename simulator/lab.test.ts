@@ -2187,6 +2187,39 @@ test('NAME-003 names are cut to length and stripped of anything unsafe to show',
  assert.equal(profile.last,"O'Neil");assert.ok(profile.first.includes('José'));
  assert.ok(cleanProfile({first:'123',last:'',fight:''}).errors.length,'a name needs a letter');
 });
+// SCULPT-001 (owner 2026-12-31): the owner's fighter sculpted from his photos (king-sculpt.ts, tools/sculpt).
+test('SCULPT-001 the sculpted owner model keeps the Model A layout, carries its own proportions and paints from its photo atlas',async()=>{
+ const {ANATOMY_ASSETS:A,calibrateAnatomy:cal}=await import('./anatomy-rig');const {restBones}=await import('./avatar-overlay');const {KING_BRAIDS,KING_ATLAS}=await import('./king-sculpt');
+ const raw=readFileSync(new URL('./public/'+A.king.path,import.meta.url));assert.equal(raw.length,A.king.bytes);
+ const {createHash}=await import('node:crypto');assert.equal(createHash('sha1').update('blob '+raw.length+'\0').update(raw).digest('hex'),A.king.blob);
+ // Atlas: 2048 colour JPEG and 1024 depth PNG laid out as the shader expects.
+ const jpg=readFileSync(new URL('./public/models/king-sculpt/king-atlas-colour.jpg',import.meta.url)),png=readFileSync(new URL('./public/models/king-sculpt/king-atlas-depth.png',import.meta.url));
+ let o=2,size:number[]=[];while(o<jpg.length){const marker=jpg[o+1],len=jpg.readUInt16BE(o+2);if(marker>=0xc0&&marker<=0xc2){size=[jpg.readUInt16BE(o+7),jpg.readUInt16BE(o+5)];break;}o+=2+len;}
+ assert.deepEqual(size,[KING_ATLAS.size,KING_ATLAS.size]);assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[KING_ATLAS.size/2,KING_ATLAS.size/2]);
+ for(const [,,,,[x,y,w,h]] of KING_ATLAS.views)assert.ok(x+w<=KING_ATLAS.size&&y+h<=KING_ATLAS.size);
+ const jl=raw.readUInt32LE(12),gj=JSON.parse(raw.subarray(20,20+jl).toString());
+ delete gj.images;delete gj.textures;delete gj.samplers;for(const m of gj.materials??[])delete m.pbrMetallicRoughness?.baseColorTexture;
+ let js=Buffer.from(JSON.stringify(gj));while(js.length%4)js=Buffer.concat([js,Buffer.from(' ')]);const bin=raw.subarray(20+jl),head=Buffer.alloc(20);
+ head.writeUInt32LE(0x46546C67,0);head.writeUInt32LE(2,4);head.writeUInt32LE(20+js.length+bin.length,8);head.writeUInt32LE(js.length,12);head.writeUInt32LE(0x4E4F534A,16);
+ const data=Buffer.concat([head,js,bin]);const {scene}=await new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'');
+ let body:any=null;scene.traverse((n:any)=>{if(n.isSkinnedMesh&&n.geometry.getAttribute('color'))body=n;});
+ assert.equal(body.geometry.getAttribute('position').count,17062);assert.equal(body.skeleton.bones.length,163);
+ // Every point has a unit normal, the front shorts panel's too (the atlas weights views by it).
+ const nrm=body.geometry.getAttribute('normal');for(let i=0;i<nrm.count;i++)assert.ok(Math.abs(Math.hypot(nrm.getX(i),nrm.getY(i),nrm.getZ(i))-1)<1e-3,'normal '+i);
+ // Braids hang from the head bone only.
+ const si=body.geometry.getAttribute('skinIndex'),sw=body.geometry.getAttribute('skinWeight'),headIndex=body.skeleton.bones.findIndex((b:any)=>b.name==='head');
+ for(let i=KING_BRAIDS[0];i<KING_BRAIDS[1];i+=97){assert.equal(si.getX(i),headIndex);assert.ok(sw.getX(i)>.999);}
+ // Its bones carry his proportions: the 'sculpt' profile leaves torso and limbs at their own length.
+ const rest=restBones(scene),own=new HumanoidRig(rest,'native'),sculpt=new HumanoidRig(rest,'sculpt');
+ for(const [a,b] of [['leftUpperArm','leftLowerArm'],['rightLowerLeg','rightFoot']]){const i=sculpt.index.get(a)!,j=sculpt.index.get(b)!;assert.ok(Math.abs(sculpt.restVector(i,j).length()-own.restVector(i,j).length())<1e-6);}
+ // Attached as the owner's likeness it draws from the atlas on the sculpt's own skeleton.
+ scene.userData.kingSculpt=true;const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{
+  for(let i=0;i<10;i++)l.step();l.sync();const f=l.avatarFighters()[0];const entry=attachAvatar(f,{root:scene,cal:cal(scene),identity:'Model A · Hadxian',modelHash:'test'},'likeness');try{
+   let painted=0,flag:any=null;f.meshGroup.traverse((n:any)=>{if(n.isSkinnedMesh&&n.material?.userData?.kingSculpt){painted++;flag??=n.geometry.getAttribute('aKingAtlas');}});
+   assert.ok(painted>=2,'body and front shorts panel paint from the atlas');assert.equal(flag.getX(KING_BRAIDS[0]),0);assert.equal(flag.getX(100),1);
+  }finally{entry.dispose();}
+ }finally{l.dispose();}
+});
 // LOOK-022 (owner 2026-12-31): every opponent sculpted from MakeHuman's CC0 targets; hair and beards per pixel.
 import {loadSculpt,sculptWeights,applySculpt,STYLE_SCULPT,HAIR_GLSL} from './sculpt';
 test('LOOK-022 the sculpt basis carries MakeHuman sliders onto Model A, leaves the hands alone and gives every fighter its own face',async()=>{

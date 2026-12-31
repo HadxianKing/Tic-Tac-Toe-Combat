@@ -160,6 +160,7 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-231 | Online | A friend on their own phone plays their fighter with their own stick and buttons, with the same rules as yours; their fighter waits for them and never moves by itself | lab:NET-002 a fighter played over the link; lab:NET-003 the person over the link throws their own strikes |
 | PF-232 | Online | Each person sees the fight from their own fighter: their camera, controls, life bar and stats screen show them as "you", with the players' names | lab:NET-004 the guest's copy of the fight draws the host's picture |
 | PF-233 | Online | If a friend leaves mid-fight the computer fights on for them; if the host leaves, friends are told and go back to Play | lab:once they leave the computer fights for them; manual |
+| PF-220 | Characters | Your fighter is sculpted from your own photos with free tools (MakeHuman proportions and face, then a Blender sculpt to your outline): your face, beard, braids, AR tattoo and sponsor shorts painted from your photos, on the skeleton at your proportions | lab:SCULPT-001 |
 | PF-234 | Characters | Every opponent is sculpted from free CC0 MakeHuman shape sliders: each style has its own build and face, and every fighter its own variation; hair has strands, colour variation and highlights, beards and stubble are drawn per pixel with beard volume | lab:LOOK-022 |
 
 ## Retired on purpose
