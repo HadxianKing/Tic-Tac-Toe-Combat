@@ -2072,3 +2072,50 @@ test('LOOK-020 the glove runs into its strap with no skin gap at the wrist, and 
  assert.equal(gloveColors(owner,'likeness').strap,0xb3271f,'no teams: your red strap');assert.equal(gloveColors(opp,'skeleton').strap,0x123456,'no teams: kit strap');
  for(const t of [owner,opp]){assert.equal(gloveColors(t,t===owner?'likeness':'skeleton',0).strap,TEAM_STRAPS[0]);assert.equal(gloveColors(t,t===owner?'likeness':'skeleton',1).strap,TEAM_STRAPS[1]);}
 });
+import {NODE_FLOATS,roomCode,cleanCode,cleanName,swapPerm,readNodes,writeNodes,encodeDelta,applyDelta,blendNodes,permuteReport,permuteMatch,reorderParts,quantInput,cleanGesture,cleanAction,ROOM_CHARS} from './net-codec';
+test('NET-001 Online wire format: room codes, only changed parts are sent, the guest rebuilds the picture',()=>{
+ for(let k=0;k<50;k++){const c=roomCode();assert.equal(c.length,4);assert.ok([...c].every(ch=>ROOM_CHARS.includes(ch)));}
+ assert.equal(cleanCode(' ab-c1d9 '),'ABCD','1 is not a room letter, and codes stop at 4');assert.equal(cleanCode('xy'),'XY');assert.equal(cleanName('  <b>King</b>  '),'bKing/b');assert.equal(cleanName('',"Friend"),'Friend');
+ const objs=Array.from({length:5},(_,i)=>{const o=new T.Object3D();o.position.set(i,i*2,-i);o.quaternion.setFromAxisAngle(new T.Vector3(0,1,0),i*.3);o.scale.set(1,1+i,1);o.visible=i%2===0;return o;});
+ const first=readNodes(objs as any),key=encodeDelta(first,null),back=applyDelta(key,null)!;assert.deepEqual([...back],[...first],'a full picture comes back as it was');
+ assert.equal(applyDelta(encodeDelta(first,first),null),null,'a change list needs a picture to apply to');
+ objs[3].position.x=9;const second=readNodes(objs as any),delta=encodeDelta(second,first);assert.ok(delta.byteLength<key.byteLength/3,'one moved part sends far less than the whole picture');assert.deepEqual([...applyDelta(delta,back)!],[...second]);
+ assert.equal(applyDelta(delta,new Float32Array(3*NODE_FLOATS)),null,'parts that do not line up are refused');
+ const mid=blendNodes(first,second,.5);assert.ok(Math.abs(mid[3*NODE_FLOATS]-6)<1e-5,'halfway between 3 and 9');
+ const copies=objs.map(()=>new T.Object3D()),keep=[false,true,false,false,false];copies[1].visible=true;writeNodes(copies as any,second,keep);assert.ok(copies[3].position.x===9&&copies[1].visible===true&&copies[2].visible===true&&copies[1].scale.y===2);
+ assert.deepEqual(swapPerm(3,2),[2,1,0]);assert.deepEqual(swapPerm(2,1),[1,0]);
+ const r=permuteReport({winner:1,rows:[{fighter:0,eliminatedBy:1,lastAttacker:1},{fighter:1,eliminatedBy:null,lastAttacker:0}]},[1,0]);assert.equal(r.winner,0,'the guest won: they are 0 on their own screen');assert.equal(r.rows[0].fighter,1);assert.equal(r.rows[0].eliminatedBy,0);
+ assert.deepEqual(permuteMatch({winner:0,eliminated:[true,false],knockdowns:[3,1],scored:[1,3],teams:null,standings:[{fighter:1}]},[1,0]).eliminated,[false,true]);
+ const parts=new Float32Array((2+3+1)*NODE_FLOATS).map((_,i)=>Math.floor(i/NODE_FLOATS));const moved=reorderParts(parts,[2,3],[1,0]);assert.deepEqual([...moved].filter((_,i)=>i%NODE_FLOATS===0),[2,3,4,0,1,5],'fighter 1\'s parts come first on the guest\'s screen, shared parts stay last');
+ assert.deepEqual(quantInput(.12345,NaN),{x:.124,z:0});assert.equal(cleanGesture('down'),'down');assert.equal(cleanGesture('<x>'),'neutral');assert.equal(cleanAction('jab'),'jab');assert.equal(cleanAction('fly'),null);
+});
+test('NET-002 a fighter played over the link stands still without input and walks where the stick points',()=>{
+ const run=(humans:number[]|undefined,stick:{x:number,z:number}|null)=>{const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'hunt',{humans});try{const a=l.position(0).clone(),b=(l as any).metricsFor(1),start=new T.Vector3(...l.metrics().positions[1]);for(let k=0;k<45;k++){if(stick)(l as any).setRemoteInput(1,stick,'neutral');l.step();}const end=new T.Vector3(...l.metrics().positions[1]);void a;void b;return end.sub(start);}finally{l.dispose();}};
+ const ai=run(undefined,null),still=run([1],null),walk=run([1],{x:0,z:1});
+ assert.ok(ai.length()>.3,'a computer fighter in Approach + strike walks in ('+ai.length().toFixed(2)+' m)');
+ assert.ok(still.length()<.2,'the person\'s fighter waits for their stick ('+still.length().toFixed(2)+' m)');
+ assert.ok(walk.z>.4,'stick down walks the person\'s fighter toward +z ('+walk.z.toFixed(2)+' m)');
+});
+test('NET-003 the person over the link throws their own strikes; once they leave the computer fights for them',()=>{
+ const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'hunt',{humans:[1],duration:300});try{(l as any).debugPlace(0,{x:-.42,z:0},0);(l as any).debugPlace(1,{x:.42,z:0},Math.PI);
+  const thrown=()=>l.matchStats().rows.find((r:any)=>r.fighter===1)!.strikesThrown;l.step();assert.equal(thrown(),0);
+  (l as any).actionFor(1,'jab','neutral',false);for(let k=0;k<20;k++)l.step();assert.ok(thrown()>=1,'the jab sent over the link was thrown');
+  (l as any).actionFor(5,'jab');(l as any).setHuman(1,false);const before=thrown();(l as any).actionFor(1,'cross');
+  for(let k=0;k<240;k++)l.step();assert.ok(thrown()>before,'the computer took over and keeps striking');
+  const v=(l as any).metricsFor(1);assert.equal(v.playerTarget,0,'their HUD faces the host');assert.equal(v.practice.health[0],l.metrics().allHealth[1],'their own life bar comes first');
+ }finally{l.dispose();}
+});
+test('NET-004 the guest\'s copy of the fight draws the host\'s picture with the guest as fighter 0',()=>{
+ const pool=SKINS.map(s=>s.id),A=pool[0],B=pool[1];
+ const host=createCrowd(new T.Scene(),1,'classic',A,pool,'hunt',{humans:[1],roster:[{skin:A,toughness:1},{skin:B,toughness:1}]});
+ const guest=createCrowd(new T.Scene(),1,'classic',B,pool,'hunt',{roster:[{skin:B,toughness:1},{skin:A,toughness:1}]});
+ try{(host as any).setRemoteInput(1,{x:-1,z:0},'neutral');for(let k=0;k<30;k++)host.step();host.sync();
+  const hl=(host as any).netNodes(),gl=(guest as any).netNodes(),perm=swapPerm(2,1);
+  assert.equal(hl.fighters[0].length,gl.fighters[1].length);assert.equal(hl.shared.length,gl.shared.length);
+  const counts=hl.fighters.map((f:any[])=>f.length),v=reorderParts(applyDelta(encodeDelta(readNodes([...hl.fighters.flat(),...hl.shared]),null),null)!,counts,perm);
+  writeNodes([...gl.fighters.flat(),...gl.shared] as any,v);
+  const hp=hl.fighters[1][1].position,gp=gl.fighters[0][1].position;assert.ok(hp.distanceTo(gp)<1e-5,'the host\'s fighter 1 is the guest\'s own fighter');
+  assert.ok(hl.fighters[0][1].position.distanceTo(gl.fighters[1][1].position)<1e-5,'and the host is the guest\'s opponent');
+  const meta=(host as any).netMeta();assert.equal(meta.length,2);assert.ok(meta.every((m:any)=>m.p.every(Number.isFinite)));
+ }finally{host.dispose();guest.dispose();}
+});

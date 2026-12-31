@@ -4,7 +4,7 @@ Generated from FEATURE-REGISTER.json. Update JSON then run `node audit-register.
 
 Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c57fb09c42063b17ff0d2acf23a4b26f`; Avatar test `a6356414c57fb09c42063b17ff0d2acf23a4b26f`. Active simulator + published generic and isolated Avatar branch + review policies + Studio/legacy boundary. Not exhaustive historical chat access; unknowns stay open. I is code presence, not proof of parity.
 
-**144 feature groups** (not a count of individual tests). I: 29 · mixed: 18 · O: 31 · P: 58 · R: 6 · X: 2. No full parity signoff claimed.
+**145 feature groups** (not a count of individual tests). I: 29 · mixed: 19 · O: 31 · P: 58 · R: 6 · X: 2. No full parity signoff claimed.
 
 - I = Implemented (candidate)
 - P = Partial / discrepancy
@@ -28,6 +28,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 | M09 | Classic, realistic, Fight Lab, Academy product tracks | P | P | P1 | Shared engine, no separate mechanical fork; adjustable lab rules and product navigation. |
 | M10 | Original TTTC conceptual board / push-pull philosophy | O | O | P3 | Historical owner concept above techniques; board/game variants exploratory, not mandatory redesign. |
 | M11 | 3, 2, 1 match start, 5 minute match clock, end-of-match stats screen and the tally across matches | N | I | P1 | Every match ends at 5:00 of match time, or sooner when one fighter or one team is left; the stats screen then shows every fighter by name with place, lives remaining, knockouts, revives and time survived, sortable, with details a tap away (strikes thrown and landed by kind, accuracy, damage, takedowns, reversals, ground control, clinch, defenses); the All matches tally adds every finished match by style with wins, win rate and what each style does better; the next match can run by itself after each one. With Teams ticked the screen also totals each team (still in, lives, knockouts, damage, takedowns, ground control, defenses, top fighter) and can sort fighters by team. Every match starts with a 3, 2, 1 count and runs by itself (Watch included); the clock starts when the count ends. In Play mode, after the player has lost every life the fight goes on to watch with a Skip to results button that ends the match there and cuts the stats. No Place column: time alive comes first and the whole list scrolls on a phone. A winner celebrates for about 3 seconds before the stats screen. |
+| M12 | Online mode: people on their own phones fight each other live through the game link | N | I | P1 | Mode Online opens the Online panel: Host a fight gives a 4-letter room code and a share link (?room=CODE); a friend who opens the link joins that room, or types the code; up to 4 people; no account. The host presses Start fight and everyone gets a fight between the people in the room, each on their own device seeing it from their own fighter (camera, controls, life bar, clock, stats screen with names). The host's game runs the fight; guests send their stick and buttons and get the moving parts back about 20 times a second, drawn 0.1 s behind for smooth motion. A friend who leaves is replaced by the computer; if the host leaves, guests are told and go back to Play. Connection: WebRTC through the free PeerJS service with its free relay, no account. |
 
 ## Controls
 
@@ -289,7 +290,7 @@ These identifiers are present in source, not proof of actual contact, animation,
 
 | Setting ID | Static options (dynamic selectors marked separately) |
 |---|---|
-| `gameMode` | play, watch, mma |
+| `gameMode` | play, watch, online, mma |
 | `engine` | cannon, rapier |
 | `crowdCount` | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, all |
 | `arenaSize` | small, medium, large |
@@ -324,7 +325,7 @@ These identifiers are present in source, not proof of actual contact, animation,
 - Duel-only local imports: `./vendor/rfc/src/ai/FighterAI.js`, `./vendor/stick-steel/lib/rig/physics`.
 - Crowd-only local imports: `./celebrations`, `./core`, `./defense-brain`, `./defense-pose`, `./fighter-brain`, `./ground-ai`, `./looks`, `./match-stats`, `./referee-blast`, `./roster`, `./skeleton/humanoid`, `./stance-brain`.
 - Duel named functions (50): boundedInput, relativeInput, seekInput, createLab, setSkin, setVisualStyle, rootRotation, rootPoint, initGait, gaitFeet, cannonGait, cameraBodyPoints, bodyPoints, cameraFocus, fighterEye, footPositions, sync, handPositions, targetPair, attackState, sideIndex, toward, kickGoal, cannonClinch, cannonPush, rapierHands, bodyAt, strikeSample, fall, capturePose, applyRise, recover, advanceRise, checkPose, impact, sequenceTargetValid, sequenceStrike, action, beginGround, finishGround, refereeGround, startRefBreak, stepRefBreak, groundStep, step, release, perturb, pose, metrics, dispose.
-- Crowd named functions (35): crowdRoster, nearestTarget, bound, createCrowd, finishDefense, startVictory, knockDown, unlink, link, direction, resetStrikeContacts, gripAllows, begin, startGround, rearEntry, sequenceTargetValid, beginSequence, endSequence, sequenceStrike, action, groundStrikeArm, poseStrike, step, knockdownPose, sync, faceBars, metrics, setVisualStyle, setSkin, cameraBodyPoints, bodyPoints, cameraFocus, fighterEye, dispose, fadeOfficial.
+- Crowd named functions (38): crowdRoster, nearestTarget, bound, createCrowd, finishDefense, startVictory, knockDown, unlink, link, direction, resetStrikeContacts, gripAllows, begin, startGround, rearEntry, sequenceTargetValid, beginSequence, endSequence, sequenceStrike, action, actionFor, groundStrikeArm, poseStrike, step, knockdownPose, sync, faceBars, metrics, setVisualStyle, setSkin, cameraBodyPoints, bodyPoints, cameraFocus, fighterEye, dispose, fadeOfficial, metricsFor, netMeta.
 
 ### Per-mode acceptance matrix
 
@@ -341,7 +342,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (259 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (263 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -602,4 +603,8 @@ Source-derived literal-name extraction (259 simulator literals, 1 asset literals
 - BRAIN-003 pure grapplers throw a cross and a hook on their feet and strike less often than every striker
 - LOOK-019 gloves pad the knuckles and back of the hand, leave the fingertips open and end in a wrist strap
 - LOOK-020 the glove runs into its strap with no skin gap at the wrist, and straps show the team
+- NET-001 Online wire format: room codes, only changed parts are sent, the guest rebuilds the picture
+- NET-002 a fighter played over the link stands still without input and walks where the stick points
+- NET-003 the person over the link throws their own strikes; once they leave the computer fights for them
+- NET-004 the guest\
 - all 17 registered CC0 clips match source manifest and contain humanoid animation
