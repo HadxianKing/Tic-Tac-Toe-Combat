@@ -342,7 +342,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (266 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (268 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -604,6 +604,8 @@ Source-derived literal-name extraction (266 simulator literals, 1 asset literals
 - BRAIN-003 pure grapplers throw a cross and a hook on their feet and strike less often than every striker
 - LOOK-019 gloves pad the knuckles and back of the hand, leave the fingertips open and end in a wrist strap
 - LOOK-020 the glove runs into its strap with no skin gap at the wrist, and straps show the team
+- LOOK-021 every Model A skin and eye vertex has a texture coordinate, and the detail shader chains onto the outfit
+- LOOK-021 the face shader snippets carry no line comments, which would swallow the code after them
 - SETUP-002 without Teams your life bar is green and every other fighter red; with Teams team 1 green, team 2 red
 - REF-002 the referee moves fighters back half as far from a downed fighter (1.5 m, was 3 m); the chaos blast keeps its 6 m reach
 - REF-003 while the referee moves the player back from a downed fighter, the player steers sideways and can still strike, but never closes in

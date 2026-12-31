@@ -3,6 +3,7 @@ import {clone} from 'three/addons/utils/SkeletonUtils.js';
 import {skinById,type Appearance} from './skins';
 import {GEAR_CODE,outfitMaterial,type OutfitAttributes,type OutfitParams} from './outfit-shader';
 import type {LocalCalibration} from './vanguard-local';
+import {faceUvData} from './face-detail';
 
 // Pinned Model A asset: body/shorts/eyes are vertices 0..13629, then
 // thirty-three independent 104-vertex loc tubes. Remove their triangles,
@@ -127,9 +128,11 @@ export function deriveRosterAnatomy(source:Source,a:Appearance,slot:number):Sour
     // FACE-001: stock fighters read as having faces at game distance: brows, a lid
     // line above each eye and fuller lips, painted on the skin around the native eyes.
     const ax=Math.abs(x);
-    if(skinSurface&&z>.10&&y>1.727&&y<1.744&&ax>.008&&ax<.056)c.lerp(t.copy(hair).multiplyScalar(.55),.82*(1-smooth(.046,.056,ax)));
-    if(skinSurface&&z>.11&&y>1.714&&y<1.723&&ax>.010&&ax<.048)c.multiplyScalar(.62);
-    if(z>.12&&y>1.649&&y<1.669&&ax<.031)c.lerp(lip,.55*(1-smooth(.022,.031,ax)));
+    // LOOK-021: with the per-pixel skin detail the brows, lids and lips take their shape from the skin art; the painted brow only tints it in the hair colour.
+    const detail=!!faceUvData();
+    if(skinSurface&&z>.10&&y>1.727&&y<1.744&&ax>.008&&ax<.056)c.lerp(t.copy(hair).multiplyScalar(.55),(detail?.3:.82)*(1-smooth(.046,.056,ax)));
+    if(!detail&&skinSurface&&z>.11&&y>1.714&&y<1.723&&ax>.010&&ax<.048)c.multiplyScalar(.62);
+    if(z>.12&&y>1.649&&y<1.669&&ax<.031)c.lerp(lip,(detail?.22:.55)*(1-smooth(.022,.031,ax)));
     const blend=hairBlend(a.style,y,z,x);
     if(blend>0){c.lerp(hair,blend);const depth=hairDepth(a.style,y)*blend*blend;positions.setXYZ(i,x+normals.getX(i)*depth,y+normals.getY(i)*depth,z+normals.getZ(i)*depth);}
     // LOOK-001 gear and the gloves are drawn by the outfit shader (LOOK-015) from GARMENT.
