@@ -27,6 +27,10 @@ export function coupleClinch(red:Motion,blue:Motion,axis:T.Vector3){
 export const strikePhase=(t:number)=>Math.sin(Math.PI*T.MathUtils.clamp(t,0,1));
 
 export const CLINCH_ENTRY_RANGE=1.25;
+/** LOCK-001 (owner 2026-12-31): the player locks onto an opponent only within twice the clinch range (2.5 m, hip to hip).
+ * Farther out the player moves freely, facing where he walks, locked onto nobody; an opponent already locked stays locked
+ * until he is LOCK_SLACK beyond the range, so the lock does not flicker at the edge. */
+export const LOCK_RANGE=CLINCH_ENTRY_RANGE*2,LOCK_SLACK=.25;
 export class ClinchContest {
  retreat=0;follow=0;angle=0;leader=-1;previous=new T.Vector3();changed=false;drive=0;
  reset(){this.retreat=this.follow=this.angle=this.drive=0;this.leader=-1;this.previous.set(0,0,0);this.changed=false;}

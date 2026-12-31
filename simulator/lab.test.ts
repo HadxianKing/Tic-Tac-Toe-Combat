@@ -132,7 +132,7 @@ test('close fixed focus in 1v1 through 1v20 follows the live pair rather than th
  for(const count of [1,2,5,20]){
   const l=createCrowd(new T.Scene(),count,'classic','classic',['classic'],'idle');
   try{
-   for(let i=0;i<24;i++)l.step();l.sync();const metrics=l.metrics(),focus=l.cameraFocus(),all=l.bodyPoints(),head=l.fighterEye();
+   for(let i=0;i<24;i++)l.step();{/* LOCK-001: the close camera only shows an opponent the player is locked on to, within 2.5 m */const tp=l.position(l.metrics().playerTarget);(l as any).debugPlace(0,{x:tp.x-1.6,z:tp.z},0);for(let i=0;i<3;i++)l.step();}l.sync();const metrics=l.metrics(),focus=l.cameraFocus(),all=l.bodyPoints(),head=l.fighterEye();
    assert.equal(focus.target,metrics.playerTarget);assert.ok(focus.target!==null);assert.equal(focus.points.length,34,'only two canonical body chains');
    assert.equal(all.length,17*(count+1));assert.ok(head.position.y>1.3&&head.position.y<2.05);assert.ok(head.position.distanceTo(l.rigPose()!.head.p)<.15);
    for(const aspect of [.65,1.8]){
@@ -1719,10 +1719,10 @@ test('DEF-010 the guard follows the opponent and the camera: straight away and 4
 test('MOVE-010 backing away runs at 90% of forward speed, guarding or not; sideways and forward are full speed',async()=>{
  const {retreatScale,BACK_SPEED}=await import('./actions');
  assert.equal(BACK_SPEED,.9);assert.equal(retreatScale({x:-1,z:0},{x:1,z:0}),.9);assert.equal(retreatScale({x:1,z:0},{x:1,z:0}),1);assert.equal(retreatScale({x:0,z:1},{x:1,z:0}),1);
- const speed=(dir:(t:T.Vector3)=>T.Vector3,gesture:any,px:number,ox:number)=>{const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{(l as any).debugPlace(0,{x:px,z:0},0);(l as any).debugPlace(1,{x:ox,z:0},Math.PI);const v:number[]=[];
-  for(let n=0;n<60*1.4;n++){const p=l.position(0).clone(),t=l.position(1).clone().sub(p).setY(0).normalize(),d=dir(t);l.step({x:d.x,z:d.z},'idle',.6,gesture);const q=l.position(0);if(n>=12&&Math.hypot(p.x,p.z)<2.9&&p.distanceTo(l.position(1))>1.1)v.push(Math.hypot(q.x-p.x,q.z-p.z)*60);}
-  assert.ok(v.length>20,'enough open-floor samples '+v.length);return v.reduce((a,b)=>a+b,0)/v.length;}finally{l.dispose();}};
- const up=new T.Vector3(0,1,0),fwd=speed(t=>t,'neutral',-2.8,2.8),back=speed(t=>t.clone().negate(),'guard',2.0,3.2),diag=speed(t=>t.clone().negate().applyAxisAngle(up,Math.PI/4),'guard',1.2,2.4);
+ const speed=(dir:(t:T.Vector3)=>T.Vector3,gesture:any,px:number,ox:number,maxGap=1.95)=>{const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{(l as any).debugPlace(0,{x:px,z:0},0);(l as any).debugPlace(1,{x:ox,z:0},Math.PI);const v:number[]=[];
+  for(let n=0;n<60*1.4;n++){const p=l.position(0).clone(),t=l.position(1).clone().sub(p).setY(0).normalize(),d=dir(t);l.step({x:d.x,z:d.z},'idle',.6,gesture);const q=l.position(0);if(n>=6&&Math.hypot(p.x,p.z)<2.9&&p.distanceTo(l.position(1))>1.1&&p.distanceTo(l.position(1))<maxGap)v.push(Math.hypot(q.x-p.x,q.z-p.z)*60);}
+  assert.ok(v.length>10,'enough open-floor samples '+v.length);return v.reduce((a,b)=>a+b,0)/v.length;}finally{l.dispose();}};
+ const up=new T.Vector3(0,1,0),fwd=speed(t=>t.clone().applyAxisAngle(up,Math.PI/2),'neutral',-.75,.75,1.95),back=speed(t=>t.clone().negate(),'guard',-.5,.4),diag=speed(t=>t.clone().negate().applyAxisAngle(up,Math.PI/4),'guard',-.5,.4);
  assert.ok(Math.abs(back/fwd-.9)<.04,JSON.stringify({fwd,back}));assert.ok(diag/fwd>.88&&diag/fwd<.97,'backing at 45 with the guard is not slowed to a crawl '+JSON.stringify({fwd,diag}));
 });
 // MOVE-011 (owner 2026-12-30): 5 o'clock steps around the opponent the way 2 o'clock does, mirrored, with no block.
@@ -1766,6 +1766,21 @@ test('CAM-007 the close camera in a crowd holds its heading through small change
 test('CAM-008 Fixed (close) is the default camera',()=>{
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8'),main=readFileSync(new URL('./main.ts',import.meta.url),'utf8');
  assert.match(html,/<option value="fixed" selected>Fixed \(close\)<\/option>/);assert.match(main,/mode:CameraMode='fixed'/);
+});
+// LOCK-001 (owner 2026-12-31): lock on only within twice the clinch range; beyond it the player moves freely.
+test('LOCK-001 the player locks on only within 2.5 m, twice the clinch range, and moves freely and fast beyond it',async()=>{
+ const {LOCK_RANGE,LOCK_SLACK,CLINCH_ENTRY_RANGE}=await import('./clinch-motion');const {OPEN_RANGE,OPEN_SPEED,freeGesture}=await import('./actions');
+ assert.equal(LOCK_RANGE,CLINCH_ENTRY_RANGE*2);assert.equal(LOCK_RANGE,2.5);assert.equal(OPEN_RANGE,LOCK_RANGE,'a free player is already at open speed');assert.equal(freeGesture(.6,.6),'neutral');
+ const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle');try{const at=(x:number)=>{(l as any).debugPlace(0,{x,z:0},0);(l as any).debugPlace(1,{x:0,z:0},Math.PI);l.step({x:0,z:0},'idle',.6,'neutral');};
+  at(-3.2);assert.equal((l as any).playerLock(),-1,'3.2 m away: no lock');assert.equal(l.metrics().lockOn,false);assert.equal(l.cameraFocus().target,null,'the close camera shows only the player');
+  l.step({x:.7,z:.7},'idle',.6,'guard');assert.equal(l.metrics().guarding,false,'a free player never guards');
+  at(-2.2);assert.equal((l as any).playerLock(),1,'2.2 m: locked on');assert.equal(l.cameraFocus().target,1);
+  at(-2.5-LOCK_SLACK/2);assert.equal((l as any).playerLock(),1,'just past 2.5 m an existing lock holds');at(-2.5-LOCK_SLACK-.1);assert.equal((l as any).playerLock(),-1,'farther out the lock drops');
+  at(-2.6);assert.equal((l as any).playerLock(),-1,'and does not come back until 2.5 m');
+  // free: walks at open speed and faces where he walks
+  at(-3.0);const v:number[]=[];for(let k=0;k<30;k++){const p=l.position(0).clone();l.step({x:0,z:1},'idle',.6,'neutral');const q=l.position(0);if(k>=8)v.push(Math.hypot(q.x-p.x,q.z-p.z)*30);}
+  const free=v.reduce((a,b)=>a+b,0)/v.length;assert.ok(free>1.33*OPEN_SPEED*.9&&free<1.33*OPEN_SPEED*1.1,'free speed '+free);
+ }finally{l.dispose();}
 });
 test('LOOK-005 three lives is the default and Teams sits at the top of the Fighters list',()=>{
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
