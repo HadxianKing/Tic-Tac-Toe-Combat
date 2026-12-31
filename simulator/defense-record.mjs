@@ -53,6 +53,9 @@ try{
     const untie=async()=>{for(let k=0;k<8&&await page.evaluate(()=>window.__TTTC_STATE__().metrics.ties?.[0]>=0);k++){const b=await page.locator('#knob').boundingBox();for(let t=0;t<2;t++){await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2,id:93}]});await page.waitForTimeout(60);await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(90);}await page.waitForTimeout(900);}};
     try{for(const az of [90,0,160]){for(const off of [45,-45,0]){
      await untie();
+     // LOCK-001: the guard follows a locked-on opponent, and the last check may have backed out past 2.5 m, so walk back in first.
+     for(let k=0;k<3&&!(await page.evaluate(()=>window.__TTTC_STATE__().metrics.lockOn));k++){const s=await page.evaluate(()=>{const t=window.__TTTC_STATE__();return {az:t.azimuth,p:t.metrics.positions};}),p=s.p[0],q=s.p[1],dx=q[0]-p[0],dz=q[2]-p[2],dd=Math.hypot(dx,dz),c=Math.cos(s.az),sn=Math.sin(s.az),jr=await page.locator('#joystick').boundingBox();
+      await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:jr.x+jr.width*(.5+(dx*c-dz*sn)/dd*.40),y:jr.y+jr.height*(.5+(dx*sn+dz*c)/dd*.40),id:95}]});await page.waitForFunction(()=>{const t=window.__TTTC_STATE__();return t.metrics.lockOn&&t.metrics.arenaGap<1.9;},{},{timeout:6000}).catch(()=>{});await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(300);}
      await page.evaluate(a=>window.__TTTC_VIEW__(a,3,1.3),az);await page.waitForTimeout(200);
      const a=(await page.evaluate(()=>window.__TTTC_STATE__().awayScreen)),q=Math.atan2(a.z,a.x)+off*Math.PI/180,r=await page.locator('#joystick').boundingBox();
      await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width*(.5+Math.cos(q)*.40),y:r.y+r.height*(.5+Math.sin(q)*.40),id:92}]});
