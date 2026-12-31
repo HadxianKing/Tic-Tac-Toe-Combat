@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "df186174cba0e4c04a3165b531528f5ed18141ee",
+  "registerBlob": "ce5e351edeb85cf575ad454f19a5c391ddace5d6",
   "files": [
     {
       "path": "academy.ts",
@@ -15,7 +15,7 @@
     },
     {
       "path": "actions.ts",
-      "blob": "1631448d38bcc2cbb8007ff0a7f19adacb4c6569",
+      "blob": "ff09ec43102500d0e2add647050495e572ed5148",
       "features": [
         "C01",
         "C02",
@@ -231,7 +231,7 @@
     },
     {
       "path": "clinch-motion.ts",
-      "blob": "e5b2220157ec636ae0f8e08e21a1a88813a85f78",
+      "blob": "17f90d1f9a521a104b7887ed66f58eb2ade591ec",
       "features": [
         "K01",
         "K02",
@@ -324,7 +324,7 @@
     },
     {
       "path": "crowd.ts",
-      "blob": "f33714683b4a73b8c16b657c62455ffc5266d90d",
+      "blob": "36a30d2a6adcf3e7c88a68c61bcd22fb0b4c0a41",
       "features": [
         "A01",
         "A02",
@@ -415,7 +415,7 @@
     },
     {
       "path": "defense-record.mjs",
-      "blob": "b2f65760580fc2b089c1f7632c3787b2de3ca468",
+      "blob": "c796c477d706c27398232efb5f67c613d65ffe03",
       "features": [
         "S14"
       ]
@@ -571,7 +571,7 @@
     },
     {
       "path": "index.html",
-      "blob": "c4688664d242285408ac65fa3388b57c46990b0f",
+      "blob": "18def4fd1438c2205e67a2dd9d273c4cb017e8ec",
       "features": [
         "A09",
         "A10",
@@ -601,7 +601,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "2f23f4b0a23cf1d3d78d05e49b7dfcdde377ccbf",
+      "blob": "82ac535470fae2199f1c994c79c90eb5294a7945",
       "features": [
         "A09",
         "A10",
@@ -641,7 +641,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "de680e87a75a13df17b0cea5c5c01a4546cef851",
+      "blob": "2db7f4aa8d0e9320d1884296acb5965aad764516",
       "features": [
         "A03",
         "A05",
@@ -740,7 +740,7 @@
     },
     {
       "path": "names-record.mjs",
-      "blob": "ba86f1b723ce7034cd54a6690ea2893416675d53",
+      "blob": "de1a2dd095d3ea4c0007fea200c728183ab1f93e",
       "features": [
         "U08"
       ]
@@ -1027,7 +1027,7 @@
     },
     {
       "path": "stats-screen.ts",
-      "blob": "e6a6baabb1d2a87659dd844f75e119791f1e56ab",
+      "blob": "26461f75ad9e37b1eb24216145c6da7195bfd36c",
       "features": [
         "M11"
       ]

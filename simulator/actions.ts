@@ -30,9 +30,11 @@ export function standingGesture(x:number,z:number,away:{x:number,z:number}):Gest
 export const BACK_SPEED=.9;
 /** MOVE-012 (owner 2026-12-30): an invisible stance range, like the clinch range. Inside STANCE_RANGE (a step
  * outside the longest kick) fighters move carefully in their stance as before; farther out, where nobody can
- * touch anybody, they move up to OPEN_SPEED times faster, blending in over the next 0.8 m. */
-export const STANCE_RANGE=2.0,OPEN_RANGE=2.8,OPEN_SPEED=1.35;
+ * touch anybody, they move up to OPEN_SPEED times faster, blending in up to the 2.5 m lock range (owner 2026-12-31). */
+export const STANCE_RANGE=2.0,OPEN_RANGE=2.5,OPEN_SPEED=1.35;// OPEN_RANGE is the lock range (LOCK-001), so a free player is already at full open speed
 export function rangeSpeed(gap:number):number{if(!Number.isFinite(gap))return 1;const t=Math.max(0,Math.min(1,(gap-STANCE_RANGE)/(OPEN_RANGE-STANCE_RANGE)));return 1+(OPEN_SPEED-1)*t*t*(3-2*t);}
+/** LOCK-001: free movement (locked onto nobody) never guards or blocks; the stick just walks. */
+export function freeGesture(x:number,z:number):Gesture{const g=stickGesture(x,z);return g==='guard'?'neutral':g;}
 export function retreatScale(v:{x:number,z:number},toward:{x:number,z:number}):number{
  const n=Math.hypot(v.x,v.z),t=Math.hypot(toward.x,toward.z);if(n<1e-6||t<1e-6)return 1;
  const back=Math.max(0,-(v.x*toward.x+v.z*toward.z)/(n*t));return 1-(1-BACK_SPEED)*back;}
