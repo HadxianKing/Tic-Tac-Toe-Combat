@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "ffd32f40e47a1549ba3f707eed89f7493c759b31",
+  "registerBlob": "38655ea8c6ec5159f21bf73c6d3a5d1ac7bf255b",
   "files": [
     {
       "path": "academy.ts",
@@ -491,7 +491,7 @@
     },
     {
       "path": "gloves.ts",
-      "blob": "c0f80ebb0e97276a28dd5fc79fa5e1b723485870",
+      "blob": "c9bf930ef1d6eb175ddf69dcff48a2965a7ded6b",
       "features": [
         "V20"
       ]
@@ -612,7 +612,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "c50417a853cd7565477bc8cc4f5203bd747c05ef",
+      "blob": "c4b0b42bd258696ed998c03a3ac8fde118647c34",
       "features": [
         "A09",
         "A10",
@@ -920,7 +920,7 @@
     },
     {
       "path": "roster-anatomy.ts",
-      "blob": "3a801607bc13a0ef32f4b50909ee6932f519f90a",
+      "blob": "d8ab002a3b3df4e0be6abc4038e5d2b5060d9f65",
       "features": [
         "V01",
         "V03",
@@ -965,14 +965,14 @@
     },
     {
       "path": "sculpt-roster-record.mjs",
-      "blob": "bebed4f963ca3b43343c8bbc24da2fdb18825624",
+      "blob": "0c4bd78ae01546298d49031007a8372f305d8d33",
       "features": [
         "V20"
       ]
     },
     {
       "path": "sculpt.ts",
-      "blob": "fe3e832ff23b64a1b6def45d96afe6bcebff2f7d",
+      "blob": "bbcd129bd224e3eddac0c11edf814f5b84f3fa3c",
       "features": [
         "V20"
       ]

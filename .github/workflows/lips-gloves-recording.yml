@@ -1,0 +1,68 @@
+name: Lips, gloves and Mustache before and after
+# LOOK-023/024/025 review: every style in the Customize preview at phone size (face, face side, body),
+# recorded from the live base (before) and this branch (after), saved to evidence/lips-gloves. Never deploys.
+on:
+  push:
+    branches: ['looks/glove-thumb-gap']
+    paths: ['.github/workflows/lips-gloves-recording.yml', 'simulator/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: lips-gloves-recording
+  cancel-in-progress: true
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: after
+      - uses: actions/checkout@v4
+        with:
+          ref: 923313b3bb85fd8192c8207c7b1077f97c5ecd4b
+          persist-credentials: false
+          path: before
+      - name: Checkout pinned original game asset source
+        uses: actions/checkout@v4
+        with:
+          ref: dbaa0ebaaac11e283286da0e687c0ab2ba3b2274
+          path: vanguard-source
+          persist-credentials: false
+          sparse-checkout: character-library/characters/vanguard/models
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install numpy scipy scikit-image vtk trimesh pillow
+      - name: Build before and after
+        run: |
+          for side in before after; do
+            (cd $side/simulator && python build-avatar001.py && node build-hadxian-reference.mjs && npm install --ignore-scripts --no-audit --no-fund && npm run build -- --base=./)
+          done
+        env:
+          TTTC_VANGUARD_GLB: ${{ github.workspace }}/vanguard-source/character-library/characters/vanguard/models/fighter.glb
+      - name: Record before and after
+        working-directory: after/simulator
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          (cd ../../before/simulator && npm run preview -- --port 4174 >/tmp/before.log 2>&1 &)
+          npm run preview -- --port 4173 >/tmp/after.log 2>&1 &
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:4173/ >/dev/null && curl -fsS http://127.0.0.1:4174/ >/dev/null && break; sleep 1; done
+          SKIP_CROWD=1 PORT=4174 OUT=avatar-evidence/lips-gloves/before node sculpt-roster-record.mjs
+          SKIP_CROWD=1 PORT=4173 OUT=avatar-evidence/lips-gloves/after node sculpt-roster-record.mjs
+      - name: Save to the evidence branch
+        run: |
+          src="$(pwd)/after/simulator/avatar-evidence/lips-gloves"
+          cd "$RUNNER_TEMP"
+          git init -q evidence && cd evidence
+          git checkout -q -b evidence/lips-gloves
+          cp -a "$src"/. .
+          printf 'Recorded from %s (%s), before = 923313b\n' "$GITHUB_SHA" "$(date -u +%FT%TZ)" > SOURCE.txt
+          git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Lips and gloves before and after for $GITHUB_SHA"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" evidence/lips-gloves

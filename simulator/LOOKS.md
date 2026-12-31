@@ -146,3 +146,8 @@ Gloves were paint on bare hands, and on the owner's fighter the projected sheet 
 - sculpt.ts: STYLE_SCULPT gives each style its build and face tendencies (boxer's flatter nose and lean V-taper, wrestler's thick neck, heavier build and flattened ears, and so on). Every fighter adds variation from its id, so faces never repeat. Normals are rebuilt after the sculpt.
 - Hair and beards are drawn per pixel in the outfit shader from the same shapes as before: a broken hairline, strands, colour variation and a soft highlight, stubble dots and full beards, with beard volume on the mesh. Detail fades out at a distance so it never shimmers.
 - ?noSculpt=1 shows the earlier look. For the Unreal port: import morph-basis as morph targets on the same topology and drive them with STYLE_SCULPT plus the seeded variation.
+
+## LOOK-023 to LOOK-025 (owner 2026-12-31)
+- LOOK-023: the glove shell includes the thumb's first two segments, so the web between the thumb and the hand is covered. Its only openings are the fingers, the thumb tip and the strap end.
+- LOOK-024: the Mustache preset (id `mustache`) skips the sculpt and keeps its earlier head, moustache and hair paint.
+- LOOK-025: a lip mask (rest-pose y 1.613 to 1.641 m, out to the mouth corners) keeps every beard and stubble off the lips, the moustache band runs from 1.638 to 1.657 m to meet the nose base, and the lips are tinted slightly pinker and darker.

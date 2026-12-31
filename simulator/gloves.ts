@@ -6,7 +6,7 @@ import * as T from 'three';
 // wrist strap that ends about 7 cm up the forearm. The shell uses the body's skin weights, so it
 // follows the hand however the rig closes it. The hand's shape itself is not changed.
 type Cat='hand'|'prox'|'tip'|'thumb'|'fore1'|'fore2'|'none';
-const catOf=(n:string):Cat=>/^wrist/i.test(n)||/^metacarpal/i.test(n)?'hand':/^finger1-1/i.test(n)?'thumb':/^finger[2-5]-1/i.test(n)?'prox':/^finger\d-[23]/i.test(n)?'tip':/^lowerarm02/i.test(n)?'fore2':/^lowerarm01/i.test(n)?'fore1':'none';
+const catOf=(n:string):Cat=>/^wrist/i.test(n)||/^metacarpal/i.test(n)?'hand':/^finger1-[12]/i.test(n)?'thumb':/^finger[2-5]-1/i.test(n)?'prox':/^finger\d-[23]/i.test(n)?'tip':/^lowerarm02/i.test(n)?'fore2':/^lowerarm01/i.test(n)?'fore1':'none';
 const cache=new Map<string,T.BufferGeometry|null>();
 const STRAP_END=.47; // fraction of the wrist-to-mid-forearm joint distance (about 7 cm)
 function joint(s:T.Skeleton,name:string){const i=s.bones.findIndex(b=>b.name===name);return i<0?null:new T.Vector3().setFromMatrixPosition(s.boneInverses[i].clone().invert());}
