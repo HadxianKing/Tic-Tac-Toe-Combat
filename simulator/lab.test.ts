@@ -994,7 +994,7 @@ test('head-kick balance doubles clean and intercepted damage only',()=>{
  }
 });
 
-import {deriveRosterAnatomy,ANATOMY_BODY_VERTICES,ANATOMY_TOTAL_VERTICES,rosterAppearanceKey,KEEP_EARLIER_LOOK,beardBlend,lipMask} from './roster-anatomy';
+import {deriveRosterAnatomy,ANATOMY_BODY_VERTICES,ANATOMY_TOTAL_VERTICES,rosterAppearanceKey,KEEP_EARLIER_LOOK,beardBlend,lipMask,lipTop,moustacheBand} from './roster-anatomy';
 import {HADXIAN_SKIN,registerSkin} from './skins';
 test('approved anatomical roster derives ten independent appearances without locs or changing body rig and strategy',async()=>{
  const bytes=readFileSync(new URL('./public/'+ANATOMY_ASSETS.base.path,import.meta.url));
@@ -2263,13 +2263,27 @@ test('LOOK-024 only the Mustache fighter skips the sculpt',()=>{
 test('LOOK-025 no beard or moustache covers the lips, and the moustache meets the nose base',()=>{
  const beards=['STUBBLE','MUSTACHE_STUBBLE','LEAN_GOATEE','TRIMMED_GOATEE','SAMURAI_TUFT','RUGGED_TRIMMED','FULL_GINGER_BEARD','DAGESTANI_CHINSTRAP'];
  for(const beard of beards){const a={id:'look:classic:1',beard} as any;
-  for(const y of [1.620,1.625,1.630,1.635])for(const x of [0,.01,.018])assert.equal(beardBlend(a,x,y,.16),0,beard+' covers the lips at '+x+','+y);
+  for(const y of [1.620,1.625,1.630,1.635])for(const x of [0,.01])assert.equal(beardBlend(a,x,y,.16),0,beard+' covers the lips at '+x+','+y);
   if(!/CHINSTRAP|^STUBBLE|TUFT/.test(beard))assert.ok(beardBlend(a,0,1.648,.16)>.9,beard+' moustache reaches the nose base');
   assert.ok(beardBlend(a,0,1.665,.17)===0,beard+' stays off the nose');}
  assert.ok(lipMask(0,1.628)>.99&&lipMask(0,1.60)===0&&lipMask(.04,1.628)===0);
  assert.ok(beardBlend({id:'look:classic:1',beard:'FULL_GINGER_BEARD'} as any,0,1.60,.15)>.9,'the beard still covers the chin below the lip');
- assert.match(HAIR_GLSL,/float lip=smoothstep\(1\.613,1\.618,p\.y\)/);
- assert.ok(beardBlend({id:'mustache',beard:'MUSTACHE_STUBBLE'} as any,0,1.633,.16)>.4,'the Mustache fighter keeps its earlier moustache');
+ assert.match(HAIR_GLSL,/float lip=smoothstep\(lb-\.0015,lb\+\.001,p\.y\)/);
+ assert.equal(beardBlend({id:'mustache',beard:'MUSTACHE_STUBBLE'} as any,0,1.633,.16),0,'the Mustache fighter has the new moustache, clear of his lip (LOOK-027)');
+ assert.ok(beardBlend({id:'mustache',beard:'MUSTACHE_STUBBLE'} as any,0,1.6535,.16)>.9,'his moustache reaches the nose base');
+});
+// LOOK-026 (owner 2026-12-31): moustaches are thin, touch the nose base, run flat or down at the ends, and leave the whole upper lip clear.
+test('LOOK-026 the moustache touches the nose, clears the upper lip and never turns up at the ends',()=>{
+ for(const ax of [0,.006,.012,.018,.024]){
+  const t=lipTop(ax);assert.equal(moustacheBand(ax,t-.0012),0,'no moustache on the upper lip at '+ax);
+  for(const beard of ['MUSTACHE_STUBBLE','FULL_GINGER_BEARD','TRIMMED_GOATEE'])assert.equal(beardBlend({id:'look:boxer:2',beard} as any,ax,t-.0015,.16),0,beard+' clears the upper lip at '+ax);}
+ assert.ok(moustacheBand(0,1.6555)>.9&&moustacheBand(.008,1.654)>.9,'the moustache reaches the nose base');
+ // the band's lowest covered height never rises with distance from the middle
+ const low=(ax:number)=>{for(let y=1.625;y<1.66;y+=.0002)if(moustacheBand(ax,y)>.5)return y;return 9;};
+ let prev=9;for(const ax of [0,.006,.012,.018,.022]){const l=low(ax);assert.ok(l<=prev+1e-9,'ends do not turn up at '+ax);prev=l;}
+ const high=(ax:number)=>{for(let y=1.66;y>1.62;y-=.0002)if(moustacheBand(ax,y)>.5)return y;return 0;};
+ assert.ok(high(.022)<high(0),'the top edge comes down at the sides');
+ assert.ok(high(0)-low(0)<.012,'the moustache is thin');
 });
 // BUILD-001..005 (owner 2026-12-31): every fighter's look can be rebuilt from every look in the game; King is the default fighter.
 import * as Look from './custom-look';

@@ -4176,7 +4176,7 @@
     "tools/build-morph-basis.py"
    ],
    "acceptance": "Each style wears its own gear (trunks, Muay Thai shorts and wraps, singlet and shoes, rash guard, kickboxing pants, spats) and every opponent has its own skin tone, hair, beard, eyes and face shape; player 1 stays the player; Random slots get a new style and look each match; Customize picks stay for their size until made random; the Fighters sheet offers Customize beside each size; tapping a Customize card previews that fighter. Teams sits at the top of the Fighters list (unticked = no teams); a match starts with 3 lives. With Teams ticked, Customize cards take the team colour (team 1 red, team 2 green). Customize picks for one size never copy into other sizes; All skins draws every style with its own look. Customize lists odd-numbered fighters left and even right, cards at normal size. The Fighters list and Customize scroll right away; big lineups load without freezing the page. The cage size follows the fighter count (4 or fewer small, 5 to 10 medium, more than 10 large) and a later Arena pick stays. The Fighters list and Customize scroll with a finger on any button. The Fighters button and Customize only say whether Teams is ticked. With Teams on, the Team switch on a Customize card moves that fighter to the other team, keeping number and pick, and the match uses the new team sizes; Teams starts ticked. Team 1 is green and Team 2 red in Customize, the Team switches and the life bars. Outfits are drawn per pixel with clean edges and no skin under the shorts, bodies show lean muscle definition, and fabric, leather and skin read differently. Every fighter wears open-finger MMA gloves with a wrist strap that ends at the wrist.",
-   "verification": "lab LOOK-001, LOOK-002; browser Fighters sheet; looks-record.mjs stills (LOOK-004) pending owner review; lab LOOK-005; browser LOOK-005; browser LOOK-006; browser LOOK-007; browser LOOK-008, LOOK-009; lab CAGE-001; browser CAGE-001; browser LOOK-010; browser LOOK-011; lab LOOK-012; browser LOOK-012 Team switch; browser LOOK-014 team colours; lab LOOK-015; outfit-record.mjs before and after stills; lab LOOK-019; lab LOOK-020; lab LOOK-021; lab LOOK-022; lab LOOK-023; lab LOOK-024; lab LOOK-025",
+   "verification": "lab LOOK-001, LOOK-002; browser Fighters sheet; looks-record.mjs stills (LOOK-004) pending owner review; lab LOOK-005; browser LOOK-005; browser LOOK-006; browser LOOK-007; browser LOOK-008, LOOK-009; lab CAGE-001; browser CAGE-001; browser LOOK-010; browser LOOK-011; lab LOOK-012; browser LOOK-012 Team switch; browser LOOK-014 team colours; lab LOOK-015; outfit-record.mjs before and after stills; lab LOOK-019; lab LOOK-020; lab LOOK-021; lab LOOK-022; lab LOOK-023; lab LOOK-024; lab LOOK-025; lab LOOK-026",
    "evidence": "King 2026-12-28 (opponent looks thread); LOOKS.md",
    "modeEvidence": {
     "duel-1v1": "not certified",
@@ -4214,11 +4214,12 @@
       "online.ts",
       "king-sculpt.ts",
       "player-profile.ts",
-      "builder-record.mjs"
+      "builder-record.mjs",
+      "roster-preview.ts"
     ],
-    "acceptance": "Hadxian King stays the default fighter. Customize beside every fighter picker (and in Your fighter) opens a step-by-step builder: face and build (his sculpt or any style), skin (his photo skin or ten tones), haircut (his braids or nine cuts), hair colour, beard and moustache (his own or nine), eyes, outfit (his shorts or seven outfits), colours, gloves, wraps and shoes, with Back/Next, a live 3D preview, Random from every part and Default back to that fighter's own look. Edited looks are saved on the device per fighter and used wherever that fighter is picked, computer opponents included; random opponents keep their own variety. A look never changes how a fighter fights. Built looks travel in the fighter id, so Online guests show their own look. Offensive names are refused (NAME-004); the same name twice is fine.",
+    "acceptance": "Hadxian King stays the default fighter. Customize beside every fighter picker (and in Your fighter) opens a step-by-step builder: face and build (his sculpt or any style), skin (his photo skin or ten tones), haircut (his braids or nine cuts), hair colour, beard and moustache (his own or nine), eyes, outfit (his shorts or seven outfits), colours, gloves, wraps and shoes, with Back/Next, a live 3D preview, Random from every part and Default back to that fighter's own look. Edited looks are saved on the device per fighter and used wherever that fighter is picked, computer opponents included; random opponents keep their own variety. A look never changes how a fighter fights. Built looks travel in the fighter id, so Online guests show their own look. Your card reads You and its name box shows your fight name. The card preview plays the card's celebration now and then, and the celebration picker names it. Offensive names are refused (NAME-004); the same name twice is fine.",
     "verification": "lab BUILD-001, BUILD-002, NAME-004; builder-record.mjs stills (owner review)",
-    "evidence": "Owner 2026-12-31 requests (Customize any fighter, Random, Default, saved on device, You on the card, no offensive names)",
+    "evidence": "Owner 2026-12-31 requests (Customize any fighter, Random, Default, saved on device, You on the card, no offensive names, card celebrations)",
     "modeEvidence": {
       "duel-1v1": "not certified",
       "crowd-1v1": "not certified",
@@ -5242,6 +5243,7 @@
    "LOOK-023 the glove covers the thumb web: its only openings are the fingers, the thumb tip and the strap end",
    "LOOK-024 only the Mustache fighter skips the sculpt",
    "LOOK-025 no beard or moustache covers the lips, and the moustache meets the nose base",
+   "LOOK-026 the moustache touches the nose, clears the upper lip and never turns up at the ends",
    "BUILD-001 a built look lives in its fighter id, keeps the fighter it came from, parts that only go together stay together and Random draws every part",
    "BUILD-001 edited looks are saved on this device per fighter, play wherever that fighter is picked and Default puts the fighter back",
    "BUILD-002 a built fighter takes its body from the sculpt or a style and its hair, beard and outfit masks from Model A",

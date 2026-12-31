@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "3226ec622befebfbf0cae1ae8af7a4efef50257e",
+  "registerBlob": "61f9b0fb4515c6c53205132f279b91a911af26ac",
   "files": [
     {
       "path": "academy.ts",
@@ -410,7 +410,7 @@
     },
     {
       "path": "custom-fighter.ts",
-      "blob": "2274c8a346fd6637d7e1b99a68acddfc2073e804",
+      "blob": "2d3b1c5cd4eb066dc7cf49c07e105465a03b2b13",
       "features": [
         "V21"
       ]
@@ -636,7 +636,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "1aa9a75ab93696812a121c38efef2b963b464ef0",
+      "blob": "fcf772aec1569dbed375b2a28fc1dee666698068",
       "features": [
         "A09",
         "A10",
@@ -955,7 +955,7 @@
     },
     {
       "path": "roster-anatomy.ts",
-      "blob": "bcec7908da758893d1028d41e5cb9bdfceef2dca",
+      "blob": "271142a37a87a94be5efea2492b5a56f8ec8886b",
       "features": [
         "V01",
         "V03",
@@ -976,7 +976,8 @@
       "features": [
         "M03",
         "V03",
-        "V20"
+        "V20",
+        "V21"
       ]
     },
     {
@@ -1008,7 +1009,7 @@
     },
     {
       "path": "sculpt.ts",
-      "blob": "bbcd129bd224e3eddac0c11edf814f5b84f3fa3c",
+      "blob": "ab824ed19eac385536b1317c6c2d8f3fb628dc97",
       "features": [
         "V20"
       ]
