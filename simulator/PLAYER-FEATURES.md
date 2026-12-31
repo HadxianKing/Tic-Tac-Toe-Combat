@@ -166,6 +166,7 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-236 | Characters | The Mustache fighter keeps its earlier, unsculpted head and moustache while every other style stays sculpted | lab:LOOK-024 |
 | PF-237 | Characters | Lips show on bearded fighters: moustaches run up to the nose base, beards stop below the lower lip, and the lips are slightly pinker than the skin | lab:LOOK-025 |
 | PF-238 | Characters | Moustaches are thin, touch the nose base, run flat or slightly down at the ends, and leave the whole upper lip showing in a colour close to the skin | lab:LOOK-026 |
+| PF-239 | Characters | The Mustache fighter keeps his earlier, smoother head but has the new thin moustache, with his whole upper lip showing | lab:LOOK-025 |
 
 ## Retired on purpose
 
