@@ -54,6 +54,12 @@ sit closer to the head, so the back doesn't puff out. The hair versions use thei
 (king-atlas-colour-hair.jpg, tools/sculpt/rescalp.py): the scalp painted as dense dark-brown root hair
 with a soft even hairline, and the old hairline's small triangles replaced with forehead skin.
 
+Baked hairstyle (owner 12-31): the 3x look drew about a fifth slower, so `?hair=baked` bakes it into one
+light hairstyle: three nested shells that follow the hair's own volume (outermost twists, the layer
+under them, and the one under that, found by depth peeling), each carrying colour, cut-out and normal
+maps baked from the twists themselves (tools/sculpt/bakehair.py). About 16,000 points instead of 78,000
+and no see-through frizz to sort.
+
 The owner picked the corrected 3x mix (`m3`) on 12-31; it is the fighter's hair. `?hair=` with `a`, `b`,
 `c`, `m1` or `m2` previews another version, and `?hair=braids` shows the earlier braids.
 Built with tools/sculpt/hair2.py, hairtex.py and export_hair.py; bl_hair_preview.py renders a quick

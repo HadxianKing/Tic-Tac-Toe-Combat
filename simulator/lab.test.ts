@@ -2199,13 +2199,15 @@ test('SCULPT-002 each realistic hair version sits on the head, stays light enoug
   scene.traverse((o:any)=>{if(!o.isMesh)return;const g=o.geometry;verts+=g.getAttribute('position').count;tris+=g.getIndex().count/3;g.computeBoundingBox();box.union(g.boundingBox);
    assert.ok(g.getAttribute('color'),v+' hair carries its colour');names.push(o.name);});
   // The owner's mix (m1-m3) carries all three kinds: twisted geometry, MakeHuman twist cards and the frizz halo.
-  if(v.startsWith('m'))assert.deepEqual(names.sort(),['core','frizz','twist'],v+' mixes all three kinds');else assert.ok(names.includes('cards'),v+' has its cards');
+  if(v.startsWith('m'))assert.deepEqual(names.sort(),['core','frizz','twist'],v+' mixes all three kinds');
+  else if(v==='baked'){assert.deepEqual(names,['baked']);assert.ok(verts<20000&&tris<40000,'the baked hairstyle is a fraction of the 3x mix: '+verts+' points');}
+  else assert.ok(names.includes('cards'),v+' has its cards');
   assert.ok(verts<80000&&tris<130000,v+' hair stays light: '+verts+' points, '+tris+' triangles');
   // On the head: from the crown down to about the jaw, no wider than the shoulders' top.
   assert.ok(box.max.y<1.92&&box.min.y>1.45&&box.max.x<.2&&box.min.x>-.2,v+' hair sits on the head');
   assert.ok(raw.length<2.5e6,v+' hair download stays small');twists[v]=verts;
  }
- assert.ok(twists.m1<twists.m2&&twists.m2<twists.m3,'double and triple carry more hair');
+ assert.ok(twists.m1<twists.m2&&twists.m2<twists.m3,'double and triple carry more hair');assert.ok(twists.baked*4<twists.m3,'baking the 3x look cuts its points to under a quarter');
  // Their atlas: same size as the live one, the scalp painted as root hair (tools/sculpt/rescalp.py).
  const hj=readFileSync(new URL('./public/models/king-sculpt/king-atlas-colour-hair.jpg',import.meta.url));let o=2,size:number[]=[];
  while(o<hj.length){const mk=hj[o+1],len=hj.readUInt16BE(o+2);if(mk>=0xc0&&mk<=0xc2){size=[hj.readUInt16BE(o+7),hj.readUInt16BE(o+5)];break;}o+=2+len;}

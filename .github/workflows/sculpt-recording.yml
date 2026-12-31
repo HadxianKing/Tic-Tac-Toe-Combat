@@ -1,7 +1,7 @@
 name: Sculpted owner fighter before and after
 # SCULPT-001 review: the owner's fighter in Customize (front, side, back, face) and in a match at phone
 # size, before (?noKing=1, the earlier likeness body) and after (the sculpt), saved to
-# evidence/sculpt-recording: before = the earlier braids (?hair=braids), after = the owner's 3x hair mix (SCULPT-002). Never deploys.
+# evidence/sculpt-recording: before = the earlier braids (?hair=braids), after = the owner's 3x hair mix, baked = the same look baked into one light hairstyle (SCULPT-002). Never deploys.
 on:
   push:
     branches: ['sculpt/**']
@@ -57,6 +57,7 @@ jobs:
           for i in $(seq 1 40); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           OUT=avatar-evidence/sculpt/before QUERY='&hair=braids' node sculpt-record.mjs
           OUT=avatar-evidence/sculpt/after node sculpt-record.mjs
+          OUT=avatar-evidence/sculpt/baked QUERY='&hair=baked' node sculpt-record.mjs
       - name: Save to the evidence branch
         if: always()
         run: |

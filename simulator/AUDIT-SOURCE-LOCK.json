@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "ad90544642ca3133ac61ed85d6770f5e9ffdb673",
+  "registerBlob": "cfc159d55bf4449ec7108cc63463107588be494f",
   "files": [
     {
       "path": "academy.ts",
@@ -628,7 +628,7 @@
     },
     {
       "path": "king-sculpt.ts",
-      "blob": "9fa7ded027b61a9fecb3861796d9f115b15b4499",
+      "blob": "7187cf42cefc63f1618da62f35d29781208c5cde",
       "features": [
         "V10",
         "V21"
@@ -636,7 +636,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "e423ab39e29fa5a5ba3aca2a6fa844bd0f59691d",
+      "blob": "6c99ffb57f7329d923ed9a4a162a7e4d7b8eca85",
       "features": [
         "A09",
         "A10",
@@ -1176,6 +1176,13 @@
       ]
     },
     {
+      "path": "tools/sculpt/bakehair.py",
+      "blob": "363a79ce66a270227c53690a7024e914b02361af",
+      "features": [
+        "V10"
+      ]
+    },
+    {
       "path": "tools/sculpt/bl_hair_preview.py",
       "blob": "594712a9e26138a88e09df7e8f7f3352db73edfc",
       "features": [
@@ -1233,7 +1240,7 @@
     },
     {
       "path": "tools/sculpt/export_hair.py",
-      "blob": "fb1158bb7b2e7d900e15501c24bb4aac4ff86151",
+      "blob": "fb6ec0286e8cc2824e9e2979b5b38ce9c23e58ff",
       "features": [
         "V10"
       ]

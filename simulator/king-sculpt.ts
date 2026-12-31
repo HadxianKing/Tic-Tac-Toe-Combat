@@ -66,7 +66,9 @@ export function kingAtlasAttribute(count:number){const a=new Float32Array(count)
 //  c  Loose and fine: like a, thinner and more twists, more frizz, shorter ends
 //  m1, m2, m3  the owner's mix (12-31): a, b and c side by side on one head, each twist drawn at random
 //              from the three, at today's number of twists (about 120), double (240) and triple (360)
-export const KING_HAIR_VERSIONS=['a','b','c','m1','m2','m3'] as const;
+//  baked       the m3 look baked into one light hairstyle (owner 12-31): three nested shells following the
+//              hair's volume, carrying colour, cut-out and normal maps baked from the twists (tools/sculpt/bakehair.py)
+export const KING_HAIR_VERSIONS=['a','b','c','m1','m2','m3','baked'] as const;
 export type KingHair=typeof KING_HAIR_VERSIONS[number];
 /** The owner picked the corrected 3x mix for his fighter (12-31): it is the default. ?hair= with another
  *  version previews that one, and ?hair=braids shows the earlier braids. */
@@ -76,7 +78,8 @@ export function kingHairChoice():KingHair|null{
  if(h==='braids')return null;
  return (KING_HAIR_VERSIONS as readonly string[]).includes(h??'')?h as KingHair:KING_HAIR_DEFAULT;
 }
-type HairAsset={core:T.BufferGeometry|null,twist:T.BufferGeometry|null,frizz:T.BufferGeometry|null,twistMap:T.Texture|null,frizzMap:T.Texture|null};
+type HairAsset={core:T.BufferGeometry|null,twist:T.BufferGeometry|null,frizz:T.BufferGeometry|null,twistMap:T.Texture|null,frizzMap:T.Texture|null,
+ baked?:{geometry:T.BufferGeometry,map:T.Texture,alpha:T.Texture,normal:T.Texture}|null};
 const hairCache=new Map<KingHair,Promise<HairAsset|null>>();let hairReady:HairAsset|null=null;
 const loadTex=(file:string)=>new Promise<T.Texture|null>(done=>new T.TextureLoader().load(base()+'models/king-sculpt/'+file,t=>{t.colorSpace=T.SRGBColorSpace;t.wrapT=T.RepeatWrapping;t.anisotropy=4;done(t);},undefined,()=>done(null)));
 /** Loads one hair version (geometry and its fibre textures); resolves null where there is no page or a file is missing. */
@@ -89,6 +92,12 @@ export function loadKingHair(v:KingHair){
    g.scene.traverse((o:any)=>{if(o.isMesh)parts[o.name]=o.geometry;});
    // a, b and c hold one card mesh: b's cards are whole twists, a's and c's are the frizz halo.
    const twist=parts.twist??(v==='b'?parts.cards:null)??null,frizz=parts.frizz??(v==='a'||v==='c'?parts.cards:null)??null;
+   if(parts.baked){
+    const raw=(file:string,srgb:boolean)=>new Promise<T.Texture|null>(done=>new T.TextureLoader().load(base()+'models/king-sculpt/'+file,t=>{t.flipY=false;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=4;done(t);},undefined,()=>done(null)));
+    const [map,alpha,normal]=await Promise.all([raw('king-hair-baked-colour.jpg',true),raw('king-hair-baked-alpha.jpg',false),raw('king-hair-baked-normal.jpg',false)]);
+    if(!map||!alpha||!normal)return null;
+    const a:HairAsset={core:null,twist:null,frizz:null,twistMap:null,frizzMap:null,baked:{geometry:parts.baked,map,alpha,normal}};hairReady=a;return a;
+   }
    if(!twist&&!frizz&&!parts.core)return null;
    const [twistMap,frizzMap]=await Promise.all([twist?loadTex('king-hair-twist.png'):null,frizz?loadTex('king-hair-frizz.png'):null]);
    const a:HairAsset={core:parts.core??null,twist,frizz,twistMap,frizzMap};hairReady=a;return a;
@@ -106,6 +115,11 @@ export function kingHairMeshes(body:T.SkinnedMesh):T.SkinnedMesh[]{
   const s=new T.SkinnedMesh(geo,m);s.name='kingHair';s.frustumCulled=false;s.castShadow=body.castShadow;s.receiveShadow=body.receiveShadow;s.renderOrder=order;
   s.position.copy(body.position);s.quaternion.copy(body.quaternion);s.scale.copy(body.scale);s.bind(body.skeleton,body.bindMatrix);return s;};
  const out:T.SkinnedMesh[]=[];
+ if(a.baked){
+  // One light hairstyle: colour, cut-out and normal maps baked from the twists, drawn without blending.
+  const m=new T.MeshStandardMaterial({map:a.baked.map,alphaMap:a.baked.alpha,normalMap:a.baked.normal,alphaTest:.45,alphaToCoverage:true,side:T.DoubleSide,roughness:.8,metalness:0});
+  out.push(make(a.baked.geometry,m));return out;
+ }
  // Matte like real coily hair: high roughness, no metal, colour from the photo in the vertex colours.
  if(a.core)out.push(make(a.core,new T.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0})));
  if(a.twist){const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0,map:a.twistMap,side:T.DoubleSide,alphaTest:.4,alphaToCoverage:true});
