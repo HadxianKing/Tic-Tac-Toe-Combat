@@ -16,7 +16,7 @@ try{
  for(const [slot,style] of Object.entries(styles)){await page.locator(`.rosterCard[data-slot="${slot}"] select`).first().selectOption(style);}
  for(const [slot,label] of [[0,'you'],[1,'boxer'],[2,'muay-thai'],[3,'wrestler']]){
   await page.locator(`.rosterCard[data-slot="${slot}"] .rosterName`).click();
-  await page.waitForFunction(s=>{const st=document.querySelector('#rosterPreviewStatus');return st.dataset.slot===String(s)&&!!st.dataset.identity;},slot,{timeout:60000});
+  await page.waitForFunction(s=>{const st=document.querySelector('#rosterPreviewStatus');return st.dataset.slot===String(s)&&!!st.dataset.identity;},slot,{timeout:60000}).catch(async e=>{console.log('preview status:',await page.locator('#rosterPreviewStatus').evaluate(st=>JSON.stringify({text:st.textContent,...st.dataset})),'errors:',errors.join(' | '));throw e;});
   await page.waitForTimeout(2500);
   await page.locator('#rosterFace').click();await page.waitForTimeout(400);
   for(const [view,btn] of [['three-quarter',null],['side','#rosterSide']]){if(btn)await page.locator(btn).click();await page.locator('#rosterPreviewView').evaluate(e=>e.scrollIntoView({block:'center'}));await page.waitForTimeout(400);await page.locator('#rosterPreviewView').screenshot({path:`${out}/${label}-face-${view}.png`});log.push(label+'-'+view);}
