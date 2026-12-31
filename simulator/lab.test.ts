@@ -1854,7 +1854,7 @@ test('CAM-006 ground Fighter POV eye sits in front of the own head along the vie
 });
 test('GUIDE-002 Opponent menu follows the owner order; Approach + clinch and Active clinch are gone',()=>{
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8'),sel=html.slice(html.indexOf('<select id="ai">'),html.indexOf('</select>',html.indexOf('<select id="ai">')));
- const v=[...sel.matchAll(/value="([^"]+)"/g)].map(m=>m[1]);assert.deepEqual(v,['idle','defensive','grappler','ground-pound','clinch-attacker','hunt','pressure','nearest','refhunt']);assert.ok(sel.includes('<option value="nearest">Characters Default style</option>'));
+ const v=[...sel.matchAll(/value="([^"]+)"/g)].map(m=>m[1]);assert.deepEqual(v,['idle','defensive','grappler','ground-pound','clinch-attacker','hunt','pressure','nearest','refhunt']);assert.ok(sel.includes('<option value="nearest" selected>Characters Default style</option>'),'SETUP-001: the default');
  assert.ok(!v.includes('seek')&&!v.includes('active'));assert.equal(crowdBehaviorFor('seek'),'clinch-attacker');
 });
 test('CLN-006 Clinch attacker drives the pair in spells and still never shoots',()=>{
