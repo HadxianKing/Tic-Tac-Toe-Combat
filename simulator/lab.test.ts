@@ -1854,7 +1854,7 @@ test('CAM-006 ground Fighter POV eye sits in front of the own head along the vie
 });
 test('GUIDE-002 Opponent menu follows the owner order; Approach + clinch and Active clinch are gone',()=>{
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8'),sel=html.slice(html.indexOf('<select id="ai">'),html.indexOf('</select>',html.indexOf('<select id="ai">')));
- const v=[...sel.matchAll(/value="([^"]+)"/g)].map(m=>m[1]);assert.deepEqual(v,['idle','defensive','grappler','ground-pound','clinch-attacker','hunt','pressure','nearest','refhunt']);assert.ok(sel.includes('<option value="nearest">Characters Default style</option>'));
+ const v=[...sel.matchAll(/value="([^"]+)"/g)].map(m=>m[1]);assert.deepEqual(v,['idle','defensive','grappler','ground-pound','clinch-attacker','hunt','pressure','nearest','refhunt']);assert.ok(sel.includes('<option value="nearest" selected>Characters Default style</option>'),'SETUP-001: the default');
  assert.ok(!v.includes('seek')&&!v.includes('active'));assert.equal(crowdBehaviorFor('seek'),'clinch-attacker');
 });
 test('CLN-006 Clinch attacker drives the pair in spells and still never shoots',()=>{
@@ -2118,6 +2118,11 @@ test('NET-004 the guest\'s copy of the fight draws the host\'s picture with the 
   assert.ok(hl.fighters[0][1].position.distanceTo(gl.fighters[1][1].position)<1e-5,'and the host is the guest\'s opponent');
   const meta=(host as any).netMeta();assert.equal(meta.length,2);assert.ok(meta.every((m:any)=>m.p.every(Number.isFinite)));
  }finally{host.dispose();guest.dispose();}
+// SETUP-002 (owner 2026-12-31): life bar colours.
+import {lifeBarColor} from './crowd';
+test('SETUP-002 without Teams your life bar is green and every other fighter red; with Teams team 1 green, team 2 red',()=>{
+ assert.equal(lifeBarColor(null,0),0x7bd7a3);for(const i of [1,2,5])assert.equal(lifeBarColor(undefined,i),0xff615a);
+ assert.equal(lifeBarColor([0,1,0,1],0),0x7bd7a3);assert.equal(lifeBarColor([0,1,0,1],2),0x7bd7a3);assert.equal(lifeBarColor([0,1,0,1],1),0xff615a);
 });
 test('REF-002 the referee moves fighters back half as far from a downed fighter (1.5 m, was 3 m); the chaos blast keeps its 6 m reach',()=>{const r=new RefereePolicy(),p=[new T.Vector3(0,0,0),new T.Vector3(1.2,0,0),new T.Vector3(-1.8,0,.4)],down=[true,false,false],live=[false,true,true];for(let k=0;k<300;k++)r.update(1/60,p,down,5);assert.ok(r.waving);assert.equal(r.target,0);assert.equal(REF_CLEARANCE_RADIUS,1.5);assert.ok(r.retreat(1,p,live),'1.2 m away still steps back');assert.equal(r.retreat(2,p,live),null,'1.8 m away is already clear');assert.equal(BLAST_RADIUS,6);});
 test('REF-003 while the referee moves the player back from a downed fighter, the player steers sideways and can still strike, but never closes in',()=>{const l=createCrowd(new T.Scene(),2,'all','classic',SKINS.map(s=>s.id),'idle',{referee:true,lives:3});try{l.step();assert.ok(l.debugKnockdown(1,{x:.9,z:0},Math.PI,false));let k=0;while(!l.metrics().referee?.waving&&k++<240)l.step();assert.ok(l.metrics().referee.waving,'the referee reached the downed fighter');const down=new T.Vector3(...l.metrics().positions[1]).setY(0),start=new T.Vector3(...l.metrics().positions[0]).setY(0);let dist=start.distanceTo(down),closer=0;
