@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "380af7d183b45fb90ab9d96d39bb84d6e470ef85",
+  "registerBlob": "4a3c24bde06a63f5c9677a21ea632b9eabeccaf9",
   "files": [
     {
       "path": "academy.ts",
@@ -881,6 +881,13 @@
         "M03",
         "S09",
         "V01",
+        "V20"
+      ]
+    },
+    {
+      "path": "setup-record.mjs",
+      "blob": "8f0e192a4478eb5489d59e924e513d143032f15b",
+      "features": [
         "V20"
       ]
     },
