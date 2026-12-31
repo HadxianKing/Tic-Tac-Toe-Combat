@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {loadFaceDetail,attachFaceUv} from './face-detail';
+import {loadKingAtlas} from './king-sculpt';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {CANONICAL_BODY_PARTS,RIG_LENGTHS} from './rig-schema';
 import type {LocalCalibration} from './vanguard-local';
@@ -10,7 +11,10 @@ import {handFrame,curlDigits,type GirdleBinding} from './visual-rig';
 // stay intact. This is the reusable athletic base, not a new collision rig.
 export const ANATOMY_ASSETS={
  base:{path:'models/avatar001-hero/hero-anatomy.glb',bytes:1527340,blob:'7161b632377c8b9dfa21cccb009ee994fef4a17c',identity:'Model A · Athletic base'},
- personal:{path:'models/hadxian-hero-reference/hadxian-hero.glb',bytes:2072328,blob:'f45511fe1b3b06a893e0cbc531c4992f48be7882',identity:'Model A · Hadxian'}
+ personal:{path:'models/hadxian-hero-reference/hadxian-hero.glb',bytes:2072328,blob:'f45511fe1b3b06a893e0cbc531c4992f48be7882',identity:'Model A · Hadxian'},
+ // SCULPT-001: the owner's fighter sculpted from his photos (king-sculpt.ts, tools/sculpt). Same mesh
+ // layout and 163 joints as Model A, bones moved to his proportions, braids weighted to the head.
+ king:{path:'models/king-sculpt/king-sculpt.glb',bytes:2073408,blob:'ea2f96460493c39ba6477cf261d211822d03b69c',identity:'Model A · Hadxian'}
 } as const;
 export type AnatomyVariant=keyof typeof ANATOMY_ASSETS;
 const normalized=(name:string)=>name.replace(/[^a-zA-Z0-9]/g,'').toLowerCase();
@@ -80,6 +84,7 @@ export async function loadAnatomy(variant:AnatomyVariant){
  const gltf=await new GLTFLoader().parseAsync(data,'');
  // LOOK-021: MakeHuman's texture layout for the skin and eye detail.
  await loadFaceDetail();attachFaceUv(gltf.scene);
+ if(variant==='king'){gltf.scene.userData.kingSculpt=true;await loadKingAtlas();}
  const cal=calibrateAnatomy(gltf.scene);
  return {root:gltf.scene,cal,identity:spec.identity,modelHash:hex(await crypto.subtle.digest('SHA-256',data))};
 }

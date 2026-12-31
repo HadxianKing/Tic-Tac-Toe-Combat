@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "d192515537d6d97f70313f5b57f628457bf952bd",
+  "registerBlob": "c5e5ed24c0a2cfd7982711545baef48c4f817f5d",
   "files": [
     {
       "path": "academy.ts",
@@ -34,7 +34,7 @@
     },
     {
       "path": "anatomy-rig.ts",
-      "blob": "1c27c55803865b169b87c5742e3f670bc89cfef8",
+      "blob": "9648736de527a92a5c1bae96930dfe9b113a48d3",
       "features": [
         "V03"
       ]
@@ -109,7 +109,7 @@
     },
     {
       "path": "avatar-overlay.ts",
-      "blob": "ad8eb19578c60b81ee21508420d2aa4d1ca02360",
+      "blob": "e672626fee25634e32d2bd67731e3349bebe7b26",
       "features": [
         "M12",
         "V03",
@@ -120,7 +120,7 @@
     },
     {
       "path": "avatar-record-test.mjs",
-      "blob": "a73ca183f322f574e98c79a1f8b5329c4124a94d",
+      "blob": "9d524f15f4259152081a5650ef8ed5603d216ef7",
       "features": [
         "Q04"
       ]
@@ -604,8 +604,15 @@
       ]
     },
     {
+      "path": "king-sculpt.ts",
+      "blob": "c0a38a208329204480e19f2262e63cfc6bef54f9",
+      "features": [
+        "V10"
+      ]
+    },
+    {
       "path": "lab.test.ts",
-      "blob": "ab63c71b3ff06ba709ce1f194600a746845f3812",
+      "blob": "e8ad02a4d51c026cc3e8789a5da9ad65720d9144",
       "features": [
         "A09",
         "A10",
@@ -950,6 +957,13 @@
       ]
     },
     {
+      "path": "sculpt-record.mjs",
+      "blob": "63b727564e0f1ab7264807678c94d068401c5079",
+      "features": [
+        "V10"
+      ]
+    },
+    {
       "path": "setup-record.mjs",
       "blob": "696b9324ca479e6b0a63d9bacc87bb5338cb57ce",
       "features": [
@@ -994,7 +1008,7 @@
     },
     {
       "path": "skeleton/humanoid.ts",
-      "blob": "033a68e5c938452073095966ba3f3c583b8357bb",
+      "blob": "fed3b9fa0f20468b5391b76ffaca06e2f00e3245",
       "features": [
         "V15"
       ]
@@ -1022,7 +1036,7 @@
     },
     {
       "path": "skeleton/rig.ts",
-      "blob": "cf5f3d7593b4b27875818c438d74248405bcb067",
+      "blob": "0793dd154ff2c7e72878f33e9055df55245fee3f",
       "features": [
         "V15"
       ]
@@ -1079,6 +1093,153 @@
       "blob": "eb387acd91df85820526a72b01c801b10ede1103",
       "features": [
         "V20"
+      ]
+    },
+    {
+      "path": "tools/sculpt/atlas_check.py",
+      "blob": "aafc47c0af6e9d65a14f3799cb046e17ea755dff",
+      "features": [
+        "V10"
+      ]
+    },
+    {
+      "path": "tools/sculpt/bake.py",
+      "blob": "53f898bf6b11962709cd4affeeb972f2c0098d7c",
+      "features": [
+        "V10"
+      ]
+    },
+    {
+      "path": "tools/sculpt/bl_laplace.py",
+      "blob": "24bf7ceff14b88669ce4650e3df7f2957c98cc23",
+      "features": [
+        "V10"
+      ]
+    },
+    {
+      "path": "tools/sculpt/bvfit.py",
+      "blob": "e2908dac2c400826ad9ea560d8e91893df116d6f",
+      "features": [
+        "V10"
+      ]
+    },
+    {
+      "path": "tools/sculpt/combo.py",
+      "blob": "56bc35f421e753a53cae915c112699bb41699fd4",
+      "features": [
+        "V10"
+      ]
+    },
+    {
+      "path": "tools/sculpt/combo2.py",
+      "blob": "4b61440b0fa904a7781b1ec799fd19bce383f0f7",
+      "features": [
+        "V10"
+      ]
+    },
+    {
+      "path": "tools/sculpt/common.py",
+      "blob": "5000aaebacba67cba3d894b571b865670a704317",
+      "features": [
+        "V10"
+      ]
+    },
+    {
+      "path": "tools/sculpt/contour.py",
+      "blob": "9057d14a280e33106b0f1ed6ad40e34b5441c09d",
+      "features": [
+        "V10"
+      ]
+    },
+    {
+      "path": "tools/sculpt/export_glb.py",
+      "blob": "51de8e9c3cad9c1f1526427b0b99173af57050f0",
+      "features": [
+        "V10"
+      ]
+    },
+    {
+      "path": "tools/sculpt/glb.py",
+      "blob": "1d9c41cdaeed550880337edef4402b0377c31f76",
+      "features": [
+        "V10"
+      ]
+    },
+    {
+      "path": "tools/sculpt/hair.py",
+      "blob": "73f90150428861bdf7c6f0ee89727fed3fada0e9",
+      "features": [
+        "V10"
+      ]
+    },
+    {
+      "path": "tools/sculpt/headfit.py",
+      "blob": "5e98397d45a1fd7eb8da461cb70f3848b5330b17",
+      "features": [
+        "V10"
+      ]
+    },
+    {
+      "path": "tools/sculpt/make_sheet.py",
+      "blob": "fa7d025499547bf3ff910d62ead7f8e0a56bee71",
+      "features": [
+        "V10"
+      ]
+    },
+    {
+      "path": "tools/sculpt/mh.py",
+      "blob": "9eec530852c5f73c4349be2adc9d92e711e5690a",
+      "features": [
+        "V10"
+      ]
+    },
+    {
+      "path": "tools/sculpt/mhfit.py",
+      "blob": "2f26ec00948692b4dd9ebf74622da585df338f28",
+      "features": [
+        "V10"
+      ]
+    },
+    {
+      "path": "tools/sculpt/paint.py",
+      "blob": "1a1c957605994d2354282ab0f7eedfb4043d7708",
+      "features": [
+        "V10"
+      ]
+    },
+    {
+      "path": "tools/sculpt/posefit.py",
+      "blob": "73384fe5e160c221cf7706706108df0867a35136",
+      "features": [
+        "V10"
+      ]
+    },
+    {
+      "path": "tools/sculpt/raster.py",
+      "blob": "a28734ade6118c8fc76a533ffcdeffecc95df001",
+      "features": [
+        "V10"
+      ]
+    },
+    {
+      "path": "tools/sculpt/refs.py",
+      "blob": "65bb771719cd31c90dc09b543a06be4675998511",
+      "features": [
+        "V10"
+      ]
+    },
+    {
+      "path": "tools/sculpt/sheet.py",
+      "blob": "c4403e93205dd850f449bfa6bf5fa46dd063b48e",
+      "features": [
+        "V10"
+      ]
+    },
+    {
+      "path": "tools/sculpt/viz.py",
+      "blob": "a4edc84e5e85e0169d4e7e4bf3b879b800b480df",
+      "features": [
+        "V10"
       ]
     },
     {

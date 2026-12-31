@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {applyFaceDetail} from './face-detail';
+import {kingMaterial,kingAtlasAttribute} from './king-sculpt';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
 import {CANONICAL_BODY_PARTS,RIG_LENGTHS} from './rig-schema';
@@ -86,9 +87,14 @@ function bareLikenessHands(colors:Float32Array,g:T.BufferGeometry,s:T.Skeleton){
   const t=T.MathUtils.smoothstep(d,.05,.16)*T.MathUtils.smoothstep(wArm[i],.3,.7);for(let k=0;k<3;k++)colors[i*3+k]=c[k]+(ref[k]-c[k])*t;}
 }
 function prepareSkin(root:T.Object3D,drive:RigDrive){
- let changed=false;
+ let changed=false;const king=!!root.userData.kingSculpt;
  root.traverse(o=>{if(!(o instanceof T.SkinnedMesh))return;const g=o.geometry as T.BufferGeometry,c=g.getAttribute('color'),index=g.getIndex();
   const m=o.material as T.MeshStandardMaterial;
+  // SCULPT-001: the owner's sculpt paints itself from its photo atlas (body and front shorts panel).
+  if(king&&m instanceof T.MeshStandardMaterial&&g.getAttribute('position')?.count===modelASeams.vertexCount){
+   const geometry=g.clone();geometry.setAttribute('aKingAtlas',kingAtlasAttribute(geometry.getAttribute('position').count));
+   if(c&&index){const seams=modelASeams.triangles,out=new Uint32Array(index.count+seams.length);out.set(index.array as ArrayLike<number>);out.set(seams,index.count);geometry.setIndex(new T.BufferAttribute(out,1));}
+   o.geometry=geometry;o.material=kingMaterial(m);changed=true;return;}
   if(drive==='likeness'&&likenessShorts&&!c&&g.getAttribute('position')?.count===modelASeams.vertexCount&&m&&!Array.isArray(m)){const material=m.clone();material.map=likenessShorts;o.material=material;changed=true;return;}
   if(!c||c.count!==modelASeams.vertexCount||!index)return;const geometry=g.clone();
   const seams=modelASeams.triangles,out=new Uint32Array(index.count+seams.length);out.set(index.array as ArrayLike<number>);out.set(seams,index.count);
@@ -99,7 +105,7 @@ function prepareSkin(root:T.Object3D,drive:RigDrive){
   o.geometry=geometry;changed=true;});
  return changed;
 }
-function templateRig(t:Template,proportions:'combat'|'likeness'){
+function templateRig(t:Template,proportions:'combat'|'likeness'|'sculpt'){
  if(!restCache.has(t)){let rest:RestBone[]|null=null;try{if(t.cal.joints.length===163){const r=restBones(t.root);if(r.length===163)rest=r;}}catch{rest=null;}restCache.set(t,rest);}
  const rest=restCache.get(t);if(!rest)return null;
  try{return new HumanoidRig(rest,proportions);}catch{return null;}
@@ -131,7 +137,7 @@ export function attachAvatar(f:any,t:Template,drive:RigDrive=rigDrive()):Entry{
  const partIndex=t.cal.joints.map(j=>t.cal.parts.indexOf(j.part)),visible=groups.map(g=>g.visible);
  const inverse=new T.Matrix4(),q=new T.Quaternion(),unit=new T.Vector3(1,1,1);
  const facing=new T.Vector3(),UP=new T.Vector3(0,1,0);
- const rig=drive==='blocks'?null:templateRig(t,drive==='likeness'?'likeness':'combat'),skeletonOrder=rig?bones.map(b=>rig.attachments.findIndex(a=>name(a.bone)===name(b.name))):[];
+ const rig=drive==='blocks'?null:templateRig(t,drive==='likeness'?(t.root.userData.kingSculpt?'sculpt':'likeness'):'combat'),skeletonOrder=rig?bones.map(b=>rig.attachments.findIndex(a=>name(a.bone)===name(b.name))):[];
  if(rig&&skeletonOrder.some(i=>i<0))throw Error('Skeleton does not cover every avatar bone');
  const skeletonTargets:T.Matrix4[]=[],segments:SegmentPose={};
  if(drive!=='blocks'){prepareSkin(root,drive);addGloves(root,gloveColors(t,drive,f.tttcTeam));}
@@ -205,7 +211,9 @@ export class AvatarOverlay{
  loadRoster(){
   if(this.rosterPromise)return this.rosterPromise;
   this.show('Loading shared anatomical roster…');
-  this.rosterPromise=Promise.all([loadAnatomy('base'),loadAnatomy('personal')]).then(([base,personal])=>{this.rosterBase=base;this.rosterPersonal=personal;this.show('Shared anatomical roster ready');return true;}).catch(e=>{this.rosterPromise=null;this.show('Shared anatomical roster unavailable: '+String(e));return false;});
+  // SCULPT-001: the owner plays his sculpt; ?noKing=1 shows the earlier likeness body for comparisons.
+  const noKing=typeof location!=='undefined'&&new URLSearchParams(location.search).get('noKing')==='1';
+  this.rosterPromise=Promise.all([loadAnatomy('base'),noKing?loadAnatomy('personal'):loadAnatomy('king').catch(()=>loadAnatomy('personal'))]).then(([base,personal])=>{this.rosterBase=base;this.rosterPersonal=personal;this.show('Shared anatomical roster ready');return true;}).catch(e=>{this.rosterPromise=null;this.show('Shared anatomical roster unavailable: '+String(e));return false;});
   return this.rosterPromise;
  }
  private install(player:Template,opponent:Template|null=null){this.detach();if(this.template)releaseTemplate(this.template);if(this.opponentTemplate)releaseTemplate(this.opponentTemplate);this.template=player;this.opponentTemplate=opponent;this.scope=opponent?'compare':'player';}

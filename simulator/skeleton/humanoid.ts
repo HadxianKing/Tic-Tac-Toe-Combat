@@ -154,7 +154,9 @@ export function nativeBasis(bones:RestBone[]){
 // 'combat' stretches limbs to the physics rig lengths (and bulks torso and
 // limbs as the Build 61 calibration did), so contact volumes, reach and every
 // gameplay number stay exactly as they are while the skeleton takes over.
-export type Proportions='native'|'combat'|'likeness';
+// 'sculpt' (SCULPT-001): the sculpted owner model already carries his proportions in its bones, so
+// torso and limbs stay native; only the hand fix (FIST-002) applies.
+export type Proportions='native'|'combat'|'likeness'|'sculpt';
 // 'likeness': the owner's proportions measured from the Dec 26 turnaround
 // sheet (front, side and back views, ~7 heads tall), as length factors on the
 // avatar's own bones and radial bulk. Estimates from one generated image,
