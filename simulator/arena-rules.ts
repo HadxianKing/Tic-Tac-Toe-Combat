@@ -3,7 +3,7 @@ import {slotTeams,type Slot} from './roster';
 export type ArenaSize='small'|'medium'|'large';
 export const arenaRadius=(size:ArenaSize)=>size==='small'?2.65:size==='large'?5.15:3.5;
 export type MatchFormat='solo'|'melee'|'teams';
-export type ArenaOptions={size?:ArenaSize,lives?:number,teams?:boolean,referee?:boolean,arcadeReferee?:boolean,watch?:boolean,roster?:Slot[],toughness?:number[],refHunt?:boolean,duration?:number,/* GAI-001 */groundSeed?:number,/* STAT-011: the winner celebrates before the match freezes */celebrate?:boolean,groundAI?:'fixed'|'varied'};
+export type ArenaOptions={size?:ArenaSize,lives?:number,teams?:boolean,referee?:boolean,arcadeReferee?:boolean,watch?:boolean,roster?:Slot[],toughness?:number[],refHunt?:boolean,duration?:number,/* GAI-001 */groundSeed?:number,/* STAT-011: the winner celebrates before the match freezes */celebrate?:boolean,groundAI?:'fixed'|'varied',/* NET-001: fighters played by people over the Online link (0, this device, always is) */humans?:number[]};
 export function eligibleEnemy(i:number,j:number,live:boolean[],teams?:number[]){return i!==j&&!!live[j]&&(!teams||teams[i]!==teams[j]);}
 export class ArenaMatch {
  readonly knockdowns:number[];readonly scored:number[];readonly eliminated:boolean[];readonly teams?:number[];readonly lives:number;done=false;winner:number|null=null;/* STAT-009: why the match ended early: the player ran out of lives in Play mode */playerOut=false;

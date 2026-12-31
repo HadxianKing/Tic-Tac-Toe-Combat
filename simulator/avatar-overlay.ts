@@ -141,7 +141,7 @@ export function attachAvatar(f:any,t:Template,drive:RigDrive=rigDrive()):Entry{
  if(rig&&skeletonOrder.some(i=>i<0))throw Error('Skeleton does not cover every avatar bone');
  const skeletonTargets:T.Matrix4[]=[],segments:SegmentPose={};
  if(drive!=='blocks'){prepareSkin(root,drive);addGloves(root,gloveColors(t,drive,f.tttcTeam));}
- f.meshGroup.add(root);root.visible=false;
+ root.userData.netLocal=true;/* NET-001: each device builds its own skin over the moving parts, so the Online link never sends it */f.meshGroup.add(root);root.visible=false;
  let disposed=false,poseValid=false;const saved=new Float64Array(groups.length*7+16);
  function fallback(){poseValid=false;root.visible=false;groups.forEach((g,i)=>g.visible=visible[i]);}
  function sync(){if(disposed)return false;try{

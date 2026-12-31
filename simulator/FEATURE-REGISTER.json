@@ -4428,6 +4428,42 @@
     "rapier-diagnostic": "not certified",
     "physical-mobile": "not certified"
    }
+  },
+  {
+   "id": "M12",
+   "domain": "Modes",
+   "title": "Online mode: people on their own phones fight each other live through the game link",
+   "duel": "N",
+   "crowd": "I",
+   "priority": "P1",
+   "files": [
+    "online.ts",
+    "net-codec.ts",
+    "crowd.ts",
+    "main.ts",
+    "index.html",
+    "avatar-overlay.ts",
+    "arena-rules.ts",
+    "online-record.mjs",
+    "ONLINE.md"
+   ],
+   "acceptance": "Mode Online opens the Online panel: Host a fight gives a 4-letter room code and a share link (?room=CODE); a friend who opens the link joins that room, or types the code; up to 4 people; no account. The host presses Start fight and everyone gets a fight between the people in the room, each on their own device seeing it from their own fighter (camera, controls, life bar, clock, stats screen with names). The host's game runs the fight; guests send their stick and buttons and get the moving parts back about 20 times a second, drawn 0.1 s behind for smooth motion. A friend who leaves is replaced by the computer; if the host leaves, guests are told and go back to Play. Connection: WebRTC through the free PeerJS service with its free relay, no account.",
+   "verification": "lab NET-001..004; online-record.mjs two-window phone test (NET-005)",
+   "evidence": "King 2026-12-31 (Online mode thread); ONLINE.md",
+   "modeEvidence": {
+    "duel-1v1": "not certified",
+    "crowd-1v1": "not certified",
+    "crowd-1v2": "not certified",
+    "teams-3v3": "not certified",
+    "teams-10v10": "not certified",
+    "crowd-1v20": "not certified",
+    "watch": "not certified",
+    "lives/chaos": "not certified",
+    "training": "not certified",
+    "avatar001": "not certified",
+    "rapier-diagnostic": "not certified",
+    "physical-mobile": "not certified"
+   }
   }
  ],
  "sourceCatalog": {
@@ -4540,6 +4576,7 @@
     "staticOptions": [
      "play",
      "watch",
+     "online",
      "mma"
     ]
    },
@@ -4863,6 +4900,7 @@
    "endSequence",
    "sequenceStrike",
    "action",
+   "actionFor",
    "groundStrikeArm",
    "poseStrike",
    "step",
@@ -4877,7 +4915,9 @@
    "cameraFocus",
    "fighterEye",
    "dispose",
-   "fadeOfficial"
+   "fadeOfficial",
+   "metricsFor",
+   "netMeta"
   ],
   "testNames": [
    "input bounded and invalid values rejected",
@@ -5140,6 +5180,10 @@
    "BRAIN-003 pure grapplers throw a cross and a hook on their feet and strike less often than every striker",
    "LOOK-019 gloves pad the knuckles and back of the hand, leave the fingertips open and end in a wrist strap",
    "LOOK-020 the glove runs into its strap with no skin gap at the wrist, and straps show the team",
+   "NET-001 Online wire format: room codes, only changed parts are sent, the guest rebuilds the picture",
+   "NET-002 a fighter played over the link stands still without input and walks where the stick points",
+   "NET-003 the person over the link throws their own strikes; once they leave the computer fights for them",
+   "NET-004 the guest\\",
    "LOOK-021 every Model A skin and eye vertex has a texture coordinate, and the detail shader chains onto the outfit",
    "LOOK-021 the face shader snippets carry no line comments, which would swallow the code after them",
    "SETUP-002 without Teams your life bar is green and every other fighter red; with Teams team 1 green, team 2 red",
