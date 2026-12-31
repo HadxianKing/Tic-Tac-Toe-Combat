@@ -18,9 +18,10 @@ try{
  await page.waitForFunction(()=>{const st=document.querySelector('#rosterPreviewStatus');return st.dataset.slot==='0'&&!!st.dataset.identity;},{},{timeout:60000});
  await page.waitForTimeout(3500);await page.locator('#rosterPreviewView').scrollIntoViewIfNeeded();
  for(const [view,btn] of [['front','#rosterFront'],['side','#rosterSide'],['back','#rosterBack']]){await page.locator(btn).click();await page.waitForTimeout(500);await page.locator('#rosterPreviewView').screenshot({path:`${out}/you-${view}.png`});log.push(view);}
- await page.locator('#rosterFace').click();await page.waitForTimeout(500);
+ // Face close-up: the Face button where this build has it, otherwise Zoom in.
+ const faceBtn=(await page.locator('#rosterFace').count())?'#rosterFace':'#rosterZoom';await page.locator(faceBtn).click();await page.waitForTimeout(500);
  for(const [view,btn] of [['front','#rosterFront'],['side','#rosterSide']]){await page.locator(btn).click();await page.waitForTimeout(500);await page.locator('#rosterPreviewView').screenshot({path:`${out}/you-face-${view}.png`});log.push('face-'+view);}
- await page.locator('#rosterFace').click();
+ await page.locator(faceBtn).click();
  await page.locator('#applyRoster').click();await page.waitForTimeout(800);
  await page.locator('#play').click();await page.waitForTimeout(4000);await page.locator('#view').screenshot({path:`${out}/match.png`});log.push('match');
  const fps=await page.evaluate(()=>new Promise(r=>{let n=0;const t0=performance.now();const f=()=>{n++;if(performance.now()-t0<3000)requestAnimationFrame(f);else r(n/3);};requestAnimationFrame(f);}));
