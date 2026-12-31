@@ -435,7 +435,7 @@ test('Cannon head kick posture raises support foot and pelvis and leans rearward
  }finally{l.dispose();}}});
 test('Cannon top ground punches make real contact without requiring a knockout',async()=>{const l=await createLab('cannon');try{enterOrRelease(l);for(let n=0;n<600&&l.metrics().action.mode!=='clinch';n++)l.step();approachTie(l);for(let n=0;n<600&&!l.metrics().grapple.active;n++)l.step({x:0,z:1},'idle',.6,'down');for(let n=0;n<60;n++)l.step();assert.equal(l.metrics().grapple.stage,'half-guard');l.action('jab');for(let n=0;n<80;n++)l.step();assert.ok(l.metrics().practice.hits[0]>0,JSON.stringify(l.metrics()));assert.ok(l.metrics().practice.health[1]<100);assert.ok(l.metrics().grapple.active);}finally{l.dispose();}});
 
-import {ArenaMatch,RefereePolicy,arenaRadius,turnDamageScale} from './arena-rules';
+import {ArenaMatch,RefereePolicy,arenaRadius,turnDamageScale,REF_CLEARANCE_RADIUS} from './arena-rules';
 import {attackGesture} from './actions';
 test('upwards and forward diagonal select leaping attacks while neutral retains extensions',()=>{
  assert.equal(attackGesture(.7,-.7,1),'upForward');assert.equal(attackGesture(-.7,-.7,1),'neutral');assert.equal(attackGesture(-.7,-.7,-1),'upForward');
@@ -2072,3 +2072,4 @@ test('LOOK-020 the glove runs into its strap with no skin gap at the wrist, and 
  assert.equal(gloveColors(owner,'likeness').strap,0xb3271f,'no teams: your red strap');assert.equal(gloveColors(opp,'skeleton').strap,0x123456,'no teams: kit strap');
  for(const t of [owner,opp]){assert.equal(gloveColors(t,t===owner?'likeness':'skeleton',0).strap,TEAM_STRAPS[0]);assert.equal(gloveColors(t,t===owner?'likeness':'skeleton',1).strap,TEAM_STRAPS[1]);}
 });
+test('REF-002 the referee moves fighters back half as far from a downed fighter (1.5 m, was 3 m); the chaos blast keeps its 6 m reach',()=>{const r=new RefereePolicy(),p=[new T.Vector3(0,0,0),new T.Vector3(1.2,0,0),new T.Vector3(-1.8,0,.4)],down=[true,false,false],live=[false,true,true];for(let k=0;k<300;k++)r.update(1/60,p,down,5);assert.ok(r.waving);assert.equal(r.target,0);assert.equal(REF_CLEARANCE_RADIUS,1.5);assert.ok(r.retreat(1,p,live),'1.2 m away still steps back');assert.equal(r.retreat(2,p,live),null,'1.8 m away is already clear');assert.equal(BLAST_RADIUS,6);});

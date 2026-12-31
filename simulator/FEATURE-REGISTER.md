@@ -134,7 +134,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 
 | ID | Feature | Duel | Crowd | Priority | Acceptance / next action |
 |---|---|---|---|---|---|
-| R03 | Live ordinary referee toggle and independent Ref Cam | I | I | P1 | No reset; actual viewpoint and exclusion, local movement. |
+| R03 | Live ordinary referee toggle and independent Ref Cam | I | I | P1 | No reset; actual viewpoint and exclusion, local movement. REF-002 (owner 2026-12-31): at a knockdown the referee moves the other fighters back to 1.5 m from the downed fighter (was 3 m); the chaos shockwave keeps its 6 m reach. |
 | R04 | Queued KO protection, low health, clearance, wall avoidance | P | P | P0 | Most recent vs distance priority, speed ratio, 4 steps, actual clearance after arrival. |
 | R05 | Stalemate warning, temporary official, separation animation | P | P | P0 | Genuine resistance only, correct warning and state, no passive reset. |
 | R06 | Incidental official contact, visible 50 HP and target | P | P | P1 | Physical contact all relevant modes; normal referee distinct from chaos. |
@@ -341,7 +341,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (259 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (260 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -602,4 +602,5 @@ Source-derived literal-name extraction (259 simulator literals, 1 asset literals
 - BRAIN-003 pure grapplers throw a cross and a hook on their feet and strike less often than every striker
 - LOOK-019 gloves pad the knuckles and back of the hand, leave the fingertips open and end in a wrist strap
 - LOOK-020 the glove runs into its strap with no skin gap at the wrist, and straps show the team
+- REF-002 the referee moves fighters back half as far from a downed fighter (1.5 m, was 3 m); the chaos blast keeps its 6 m reach
 - all 17 registered CC0 clips match source manifest and contain humanoid animation

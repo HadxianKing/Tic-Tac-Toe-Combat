@@ -2342,10 +2342,12 @@
     "arena-rules.ts",
     "core.ts",
     "crowd.ts",
-    "camera.ts"
+    "camera.ts",
+    "referee-blast.ts",
+    "ref-record.mjs"
    ],
-   "acceptance": "No reset; actual viewpoint and exclusion, local movement.",
-   "verification": "Open for complete acceptance",
+   "acceptance": "No reset; actual viewpoint and exclusion, local movement. REF-002 (owner 2026-12-31): at a knockdown the referee moves the other fighters back to 1.5 m from the downed fighter (was 3 m); the chaos shockwave keeps its 6 m reach.",
+   "verification": "Open for complete acceptance; lab REF-002; ref-record.mjs before and after stills",
    "evidence": "V021\u2013V025; MASTER-REQUIREMENTS; issue #2",
    "modeEvidence": {
     "duel-1v1": "not certified",
@@ -5072,7 +5074,8 @@
    "LOOK-015 garments cover cleanly: straps reach the shoulder, nothing shows skin under the shorts, sleeves end round the arm",
    "BRAIN-003 pure grapplers throw a cross and a hook on their feet and strike less often than every striker",
    "LOOK-019 gloves pad the knuckles and back of the hand, leave the fingertips open and end in a wrist strap",
-   "LOOK-020 the glove runs into its strap with no skin gap at the wrist, and straps show the team"
+   "LOOK-020 the glove runs into its strap with no skin gap at the wrist, and straps show the team",
+   "REF-002 the referee moves fighters back half as far from a downed fighter (1.5 m, was 3 m); the chaos blast keeps its 6 m reach"
   ],
   "assetTestNames": [
    "all 17 registered CC0 clips match source manifest and contain humanoid animation"

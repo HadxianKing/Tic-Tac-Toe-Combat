@@ -60,7 +60,7 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-38 | Ground | No body part goes inside the other fighter, and the pair never goes through the cage | lab:VOL-002 every ground position; lab:VOL-002 live arena; lab:CAGE-001 |
 | PF-39 | Ground | Wall assist on escapes and the referee's stand-up after inactivity | lab:wall-assisted escape; lab:passive paired ground never triggers referee |
 | PF-40 | Fight | Knockdowns, getting back up, and recovery while the other fighter keeps moving | lab:practice hit deduplication, recovery delay and knockdown; lab:Cannon repeated recovery |
-| PF-41 | Fight | Referee breaks stalemates, separates fighters and calls the next downed fighter | lab:referee travels before clearing fighters; lab:Cannon resisting stalemate referee |
+| PF-41 | Fight | Referee breaks stalemates, separates fighters and calls the next downed fighter; at a knockdown he moves the others back to 1.5 m from the downed fighter (halved from 3 m, owner 2026-12-31), while the chaos shockwave keeps its 6 m reach | lab:referee travels before clearing fighters; lab:Cannon resisting stalemate referee; lab:REF-002 the referee moves fighters back half as far |
 | PF-42 | Fight | Arcade referee with health, blast and five-second down | lab:arcade official 50 health |
 | PF-43 | Fight | Crowd of up to 20 fighters picking their own targets | lab:crowd 12 opponents spawn; lab:20-fighter large arena |
 | PF-44 | Fight | Celebrations after a win, chosen per fighter | ui:celebrationChoices; lab:RIG-SKEL backflip celebration |

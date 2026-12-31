@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "380af7d183b45fb90ab9d96d39bb84d6e470ef85",
+  "registerBlob": "8943f48508bb9f9148b6c08e0c97a27b7cef7071",
   "files": [
     {
       "path": "academy.ts",
@@ -48,7 +48,7 @@
     },
     {
       "path": "arena-rules.ts",
-      "blob": "2818a0b71be240ba92f66c726bff3eb904583393",
+      "blob": "c523b138ad887e7061e5f824955814ba82dd4a9b",
       "features": [
         "A06",
         "A09",
@@ -586,7 +586,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "2b5f7de9c1cc8de63fc11231d7de36a5d4256684",
+      "blob": "7df070a25dcd45bdf8455e6e48446349e4b69160",
       "features": [
         "A09",
         "A10",
@@ -822,9 +822,17 @@
       ]
     },
     {
-      "path": "referee-blast.ts",
-      "blob": "cbc724cc6a9b5c5ce0312777669e026e8dcf3803",
+      "path": "ref-record.mjs",
+      "blob": "c4ae3182f7f3a02b12e7fe236e6fd58785b66429",
       "features": [
+        "R03"
+      ]
+    },
+    {
+      "path": "referee-blast.ts",
+      "blob": "698e3805a3043c33ff38391ce3000d5ac0f7e4af",
+      "features": [
+        "R03",
         "R07"
       ]
     },
