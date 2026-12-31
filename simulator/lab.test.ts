@@ -2099,3 +2099,24 @@ test('REF-003 while the referee moves the player back from a downed fighter, the
  const moved=new T.Vector3(...l.metrics().positions[0]).setY(0);assert.ok(Math.abs(moved.z-start.z)>.15,'the joystick steered sideways: '+(moved.z-start.z).toFixed(2));assert.equal(closer,0,'never carried toward the downed fighter');
  l.action('jab');l.step({x:0,z:0});assert.ok(l.metrics().action.punch,'a strike still goes out while being moved back');
  let least=Infinity;for(let t=0;t<45;t++){l.step({x:1,z:0});if(l.metrics().referee.waving)least=Math.min(least,new T.Vector3(...l.metrics().positions[0]).setY(0).distanceTo(down));}assert.ok(least>REF_CLEARANCE_RADIUS-.25,'pushing toward the downed fighter stops at the clearance line: '+least.toFixed(2));}finally{l.dispose();}});
+
+import {cleanProfile,displayName,shortName,loadProfile,saveProfile,resetProfile,onlinePayload,DEFAULT_PROFILE,NAME_LIMITS,PROFILE_KEY} from './player-profile';
+test('NAME-001 your fighter is Hadxian "The Almighty" King by default',()=>{
+ assert.equal(displayName(DEFAULT_PROFILE),'Hadxian "The Almighty" King');assert.equal(shortName(DEFAULT_PROFILE),'The Almighty');
+ const mem=new Map<string,string>(),s={getItem:(k:string)=>mem.get(k)??null,setItem:(k:string,v:string)=>{mem.set(k,v);},removeItem:(k:string)=>{mem.delete(k);}};
+ assert.deepEqual(loadProfile(s),DEFAULT_PROFILE);mem.set(PROFILE_KEY,'{broken');assert.deepEqual(loadProfile(s),DEFAULT_PROFILE);
+});
+test('NAME-002 first, last and fight name are saved on the device and come back',()=>{
+ const mem=new Map<string,string>(),s={getItem:(k:string)=>mem.get(k)??null,setItem:(k:string,v:string)=>{mem.set(k,v);},removeItem:(k:string)=>{mem.delete(k);}};
+ const r=saveProfile({first:'Mia',last:'Santos',fight:'Storm'},s);assert.deepEqual(r.errors,[]);
+ assert.equal(displayName(loadProfile(s)),'Mia "Storm" Santos');assert.equal(displayName(saveProfile({first:'Mia',last:'',fight:''},s).profile),'Mia');assert.equal(shortName(loadProfile(s)),'Mia');
+ assert.ok(saveProfile({first:'',last:'X',fight:'Y'},s).errors.length);assert.equal(loadProfile(s).first,'Mia','a rejected name is not saved');
+ assert.deepEqual(resetProfile(s),DEFAULT_PROFILE);assert.deepEqual(loadProfile(s),DEFAULT_PROFILE);
+ assert.deepEqual(onlinePayload(loadProfile(s)),{v:1,first:'Hadxian',last:'King',fight:'The Almighty'});
+});
+test('NAME-003 names are cut to length and stripped of anything unsafe to show',()=>{
+ const {profile,errors}=cleanProfile({first:'  <b>José</b>\u200b ',last:'O\u2019Neil',fight:'"The   Hammer" \u{1F525}'.padEnd(60,'x')});assert.deepEqual(errors,[]);
+ for(const k of ['first','last','fight'] as const){assert.ok(Array.from(profile[k]).length<=NAME_LIMITS[k],k);assert.doesNotMatch(profile[k],/[<>"&\u0000-\u001f\u200b]/);}
+ assert.equal(profile.last,"O'Neil");assert.ok(profile.first.includes('José'));
+ assert.ok(cleanProfile({first:'123',last:'',fight:''}).errors.length,'a name needs a letter');
+});
