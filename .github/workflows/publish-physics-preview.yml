@@ -20,7 +20,7 @@ jobs:
         with:
           # Explicitly pinned test build; update only after review.
           # Owner approved 2026-12-27: the merged skeleton and likeness build (PR 10).
-          ref: 1a21feb5fea3fc5f1bc9ee93caf2a0d65ab4ccc7
+          ref: 283c9a09cd010dd4f8d9e33e37eda70de495f9ce
           persist-credentials: false
       - name: Checkout pinned original Vanguard game asset
         uses: actions/checkout@v4
@@ -59,7 +59,7 @@ jobs:
           cp vendor/ekza/LICENSE dist/licenses/Ekza.txt
           cp public/motions/manifest.json dist/licenses/Quaternius-CC0-manifest.json
           cp vendor-manifest.json dist/licenses/
-          for pkg in three cannon-es yuka @dimforge/rapier3d-compat; do
+          for pkg in three cannon-es yuka @dimforge/rapier3d-compat peerjs; do
             dest="dist/licenses/$pkg"
             mkdir -p "$dest"
             find "node_modules/$pkg" -maxdepth 1 -type f \( -iname 'license*' -o -iname 'notice*' -o -iname 'copying*' \) -exec cp {} "$dest/" \;
