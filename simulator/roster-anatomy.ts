@@ -146,7 +146,7 @@ export function deriveRosterAnatomy(source:Source,a:Appearance,slot:number):Sour
     if(skinSurface&&z>.10&&y>1.727&&y<1.744&&ax>.008&&ax<.056)c.lerp(t.copy(hair).multiplyScalar(.55),(detail?.3:.82)*(1-smooth(.046,.056,ax)));
     if(!detail&&skinSurface&&z>.11&&y>1.714&&y<1.723&&ax>.010&&ax<.048)c.multiplyScalar(.62);
     // LOOK-025: the lips are a little pinker and darker than the skin around them, not overly pink.
-    if(detail&&!KEEP_EARLIER_LOOK.has(a.id)){const lm=z>.12?lipMask(x,y):0;if(lm>0)c.lerp(t.setRGB(c.r*1.02,c.g*.8,c.b*.82),.55*lm);}
+    if(detail&&!KEEP_EARLIER_LOOK.has(a.id)){const lm=z>.12?lipMask(x,y):0;if(lm>0)c.lerp(t.setRGB(c.r*.97,c.g*.8,c.b*.82),.38*lm);}
     else if(z>.12&&y>(detail?1.614:1.649)&&y<(detail?1.632:1.669)&&ax<.031)c.lerp(lip,(detail?.22:.55)*(1-smooth(.022,.031,ax)));
     const blend=hairBlend(a.style,y,z,x);
     if(blend>0){if(!sculpt)c.lerp(hair,blend);const depth=hairDepth(a.style,y)*blend*blend;positions.setXYZ(i,x+normals.getX(i)*depth,y+normals.getY(i)*depth,z+normals.getZ(i)*depth);}
