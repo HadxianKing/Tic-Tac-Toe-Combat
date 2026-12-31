@@ -2122,6 +2122,8 @@ test('SCULPT-001 the sculpted owner model keeps the Model A layout, carries its 
  const data=Buffer.concat([head,js,bin]);const {scene}=await new GLTFLoader().parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'');
  let body:any=null;scene.traverse((n:any)=>{if(n.isSkinnedMesh&&n.geometry.getAttribute('color'))body=n;});
  assert.equal(body.geometry.getAttribute('position').count,17062);assert.equal(body.skeleton.bones.length,163);
+ // Every point has a unit normal, the front shorts panel's too (the atlas weights views by it).
+ const nrm=body.geometry.getAttribute('normal');for(let i=0;i<nrm.count;i++)assert.ok(Math.abs(Math.hypot(nrm.getX(i),nrm.getY(i),nrm.getZ(i))-1)<1e-3,'normal '+i);
  // Braids hang from the head bone only.
  const si=body.geometry.getAttribute('skinIndex'),sw=body.geometry.getAttribute('skinWeight'),headIndex=body.skeleton.bones.findIndex((b:any)=>b.name==='head');
  for(let i=KING_BRAIDS[0];i<KING_BRAIDS[1];i+=97){assert.equal(si.getX(i),headIndex);assert.ok(sw.getX(i)>.999);}

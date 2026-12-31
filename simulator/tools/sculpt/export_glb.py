@@ -12,7 +12,7 @@ def export(m,P,heads,VC,out):
     def put(acc,arr):
         a=g['accessors'][acc];v=g['bufferViews'][a['bufferView']];off=binoff+v.get('byteOffset',0)+a.get('byteOffset',0)
         raw=np.ascontiguousarray(arr).tobytes();assert len(raw)==v['byteLength'],(acc,len(raw),v['byteLength']);b[off:off+len(raw)]=raw
-    N=vnormals(P,m.F0).astype(np.float32)
+    N=vnormals(P,m.F).astype(np.float32)
     # front shorts panel shares the vertices; keep its normals consistent with the body
     put(0,P.astype(np.float32));put(1,N)
     C=np.c_[srgb2lin(VC),np.ones(len(VC))].astype(np.float32);put(2,C)
