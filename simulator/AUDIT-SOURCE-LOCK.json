@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "38655ea8c6ec5159f21bf73c6d3a5d1ac7bf255b",
+  "registerBlob": "3c257cc1a2de41dac3b6bab89590727172bef2d8",
   "files": [
     {
       "path": "academy.ts",
@@ -612,7 +612,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "c4b0b42bd258696ed998c03a3ac8fde118647c34",
+      "blob": "34b2343a643dda83362e4ab748d2c871eed80324",
       "features": [
         "A09",
         "A10",
@@ -920,7 +920,7 @@
     },
     {
       "path": "roster-anatomy.ts",
-      "blob": "698d14e8df57dc9ef153ec5b3de59782916b477d",
+      "blob": "97ae67664ee46e7ddaf16aabb384296c537a4868",
       "features": [
         "V01",
         "V03",
@@ -972,7 +972,7 @@
     },
     {
       "path": "sculpt.ts",
-      "blob": "bbcd129bd224e3eddac0c11edf814f5b84f3fa3c",
+      "blob": "ab824ed19eac385536b1317c6c2d8f3fb628dc97",
       "features": [
         "V20"
       ]

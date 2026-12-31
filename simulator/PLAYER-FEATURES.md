@@ -165,6 +165,7 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-235 | Characters | The glove covers the web between the thumb and the hand, so no skin shows on the side of the glove | lab:LOOK-023 |
 | PF-236 | Characters | The Mustache fighter keeps its earlier, unsculpted head and moustache while every other style stays sculpted | lab:LOOK-024 |
 | PF-237 | Characters | Lips show on bearded fighters: moustaches run up to the nose base, beards stop below the lower lip, and the lips are slightly pinker than the skin | lab:LOOK-025 |
+| PF-238 | Characters | Moustaches are thin, touch the nose base, run flat or slightly down at the ends, and leave the whole upper lip showing in a colour close to the skin | lab:LOOK-026 |
 
 ## Retired on purpose
 
