@@ -4,6 +4,7 @@
 import {chromium} from 'playwright-core';import fs from 'node:fs/promises';
 const out=process.env.OUT||'avatar-evidence/sculpt-roster',port=process.env.PORT||'4173',query=process.env.QUERY||'';await fs.mkdir(out,{recursive:true});
 const STYLES=['classic','boxer','muay-thai','kickboxer','bjj','wrestler','topknot','undercut','chinstrap','mustache'];
+const SKIP_CROWD=!!process.env.SKIP_CROWD;
 const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
 const log=[],errors=[];
 try{
@@ -26,6 +27,7 @@ try{
   await page.locator('#rosterSide').click();await page.waitForTimeout(400);await page.locator('#rosterPreviewView').screenshot({path:`${out}/${style}-face-side.png`});
   await page.locator('#rosterFace').click();log.push(style);
  }
+ if(SKIP_CROWD){await fs.writeFile(out+'/log.json',JSON.stringify({log,errors},null,1));if(errors.some(e=>e.startsWith('shader')))throw Error('shader failed: '+errors.join(' | '));console.log('Recorded '+log.length+' styles to '+out);}else{
  await page.locator('#rosterPanel').evaluate(d=>d.close());
  await page.locator('#countPicker').click();await page.waitForFunction(()=>document.querySelector('#countPanel').open);
  await page.getByRole('button',{name:'10 v 11 · 21 · random opponents',exact:true}).click();
@@ -36,4 +38,5 @@ try{
  await fs.writeFile(out+'/log.json',JSON.stringify({log,errors,fps},null,1));
  if(errors.some(e=>e.startsWith('shader')))throw Error('shader failed: '+errors.join(' | '));
  console.log('Sculpt roster recording saved to '+out+': '+log.length+' styles, '+Math.round(fps)+' fps with 21 fighters in software rendering'+(errors.length?' · page errors: '+errors.join(' | '):''));
+}
 }finally{await browser.close();}

@@ -994,7 +994,7 @@ test('head-kick balance doubles clean and intercepted damage only',()=>{
  }
 });
 
-import {deriveRosterAnatomy,ANATOMY_BODY_VERTICES,ANATOMY_TOTAL_VERTICES,rosterAppearanceKey} from './roster-anatomy';
+import {deriveRosterAnatomy,ANATOMY_BODY_VERTICES,ANATOMY_TOTAL_VERTICES,rosterAppearanceKey,KEEP_EARLIER_LOOK,beardBlend,lipMask} from './roster-anatomy';
 import {HADXIAN_SKIN,registerSkin} from './skins';
 test('approved anatomical roster derives ten independent appearances without locs or changing body rig and strategy',async()=>{
  const bytes=readFileSync(new URL('./public/'+ANATOMY_ASSETS.base.path,import.meta.url));
@@ -2061,7 +2061,7 @@ test('LOOK-019 gloves pad the knuckles and back of the hand, leave the fingertip
  let body:T.SkinnedMesh|undefined;scene.traverse(o=>{if(o instanceof T.SkinnedMesh)body=o;});assert.ok(body);
  const g=gloveGeometry(body!)!;assert.ok(g,'glove built');
  const si=g.getAttribute('skinIndex'),sw=g.getAttribute('skinWeight'),strap=g.getAttribute('aStrap'),p=g.getAttribute('position'),names=body!.skeleton.bones.map(b=>b.name);
- let left=0,right=0,tips=0,straps=0;for(let i=0;i<p.count;i++){if(p.getX(i)>0)left++;else right++;let tip=0;for(let k=0;k<4;k++)if(/^finger\d-[23]/.test(names[si.getComponent(i,k)]))tip+=sw.getComponent(i,k);if(tip>.5)tips++;if(strap.getX(i)>.5)straps++;}
+ let left=0,right=0,tips=0,straps=0;for(let i=0;i<p.count;i++){if(p.getX(i)>0)left++;else right++;let tip=0;for(let k=0;k<4;k++)if(/^finger[2-5]-[23]|^finger1-3/.test(names[si.getComponent(i,k)]))tip+=sw.getComponent(i,k);if(tip>.5)tips++;if(strap.getX(i)>.5)straps++;}
  assert.ok(left>100&&right>100,'a glove on each hand');assert.equal(tips,0,'fingertips stay open');assert.ok(straps>40,'wrist strap');
  // The strap stays within about 8 cm of the wrist.
  const wrist=new T.Vector3().setFromMatrixPosition(body!.skeleton.boneInverses[names.indexOf('wristL')].clone().invert());
@@ -2242,4 +2242,32 @@ test('LOOK-022 the sculpt basis carries MakeHuman sliders onto Model A, leaves t
  assert.equal(handMoved,0,'hands keep their shape so the gloves fit');assert.ok(headMoved>500,'the face is sculpted '+headMoved);assert.ok(maxMove<.08,'no wild moves '+maxMove);
  for(let i=13630;i<pos.count*3/3;i++)if(i<17062)assert.equal(pos.getX(i),before[i*3]);
  assert.ok(!/\/\//.test(HAIR_GLSL),'no line comments in the shader');
+});
+// LOOK-023 (owner 2026-12-31): no skin shows in the web between the thumb and the hand.
+test('LOOK-023 the glove covers the thumb web: its only openings are the fingers, the thumb tip and the strap end',async()=>{
+ const bytes=readFileSync(new URL('./public/'+ANATOMY_ASSETS.base.path,import.meta.url));
+ const {scene}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
+ let body:T.SkinnedMesh|undefined;scene.traverse(o=>{if(o instanceof T.SkinnedMesh)body=o;});
+ const g=gloveGeometry(body!)!,p=g.getAttribute('position'),ix=g.getIndex()!,si=g.getAttribute('skinIndex'),sw=g.getAttribute('skinWeight'),names=body!.skeleton.bones.map(b=>b.name);
+ const key=(i:number)=>[p.getX(i),p.getY(i),p.getZ(i)].map(v=>Math.round(v*1e4)).join(','),ids=new Map<string,number>(),vid:number[]=[];for(let i=0;i<p.count;i++){const k=key(i);if(!ids.has(k))ids.set(k,i);vid[i]=ids.get(k)!;}
+ const E=new Map<string,number>();for(let k=0;k<ix.count;k+=3){const t=[0,1,2].map(j=>vid[ix.getX(k+j)]);for(let j=0;j<3;j++){const a=t[j],c=t[(j+1)%3],e=a<c?a+'_'+c:c+'_'+a;E.set(e,(E.get(e)||0)+1);}}
+ for(const [e,c] of E){if(c!==1)continue;const a=Number(e.split('_')[0]);let best='',bw=0;for(let k=0;k<4;k++){const w=sw.getComponent(a,k);if(w>bw){bw=w;best=names[si.getComponent(a,k)];}}
+  assert.match(best,/^(finger[2-5]-1|finger1-2|lowerarm0[12])[LR]$/,'an opening only at the fingers, the thumb tip or the strap end, not at '+best);}
+});
+// LOOK-024 (owner 2026-12-31): the Mustache fighter keeps its earlier head and moustache; the other styles stay sculpted.
+test('LOOK-024 only the Mustache fighter skips the sculpt',()=>{
+ assert.deepEqual([...KEEP_EARLIER_LOOK],['mustache']);
+ assert.equal(KEEP_EARLIER_LOOK.has('classic'),false);assert.equal(KEEP_EARLIER_LOOK.has('look:mustache:1'),false);
+});
+// LOOK-025 (owner 2026-12-31): moustaches touch the nose base and stop above the upper lip; beards stop below the lower lip.
+test('LOOK-025 no beard or moustache covers the lips, and the moustache meets the nose base',()=>{
+ const beards=['STUBBLE','MUSTACHE_STUBBLE','LEAN_GOATEE','TRIMMED_GOATEE','SAMURAI_TUFT','RUGGED_TRIMMED','FULL_GINGER_BEARD','DAGESTANI_CHINSTRAP'];
+ for(const beard of beards){const a={id:'look:classic:1',beard} as any;
+  for(const y of [1.620,1.625,1.630,1.635])for(const x of [0,.01,.018])assert.equal(beardBlend(a,x,y,.16),0,beard+' covers the lips at '+x+','+y);
+  if(!/CHINSTRAP|^STUBBLE|TUFT/.test(beard))assert.ok(beardBlend(a,0,1.648,.16)>.9,beard+' moustache reaches the nose base');
+  assert.ok(beardBlend(a,0,1.665,.17)===0,beard+' stays off the nose');}
+ assert.ok(lipMask(0,1.628)>.99&&lipMask(0,1.60)===0&&lipMask(.04,1.628)===0);
+ assert.ok(beardBlend({id:'look:classic:1',beard:'FULL_GINGER_BEARD'} as any,0,1.60,.15)>.9,'the beard still covers the chin below the lip');
+ assert.match(HAIR_GLSL,/float lip=smoothstep\(1\.613,1\.618,p\.y\)/);
+ assert.ok(beardBlend({id:'mustache',beard:'MUSTACHE_STUBBLE'} as any,0,1.633,.16)>.4,'the Mustache fighter keeps its earlier moustache');
 });
