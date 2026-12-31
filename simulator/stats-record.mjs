@@ -16,7 +16,7 @@ try{
   await page.goto('http://127.0.0.1:4173/?diagnostics=1&clock='+clock+(label==='phone'?'&countdown=1':''));
   const ready=()=>page.waitForFunction(()=>window.__TTTC_STATE__?.()?.ready,{},{timeout:120000});await ready();
   const set=async(id,value)=>{await page.locator('#'+id).evaluate((e,v)=>{e.value=v;e.dispatchEvent(new Event('change'));},value);};
-  if(label==='phone'){await set('gameMode','watch');await ready();await set('blueSkin','all');}
+  if(label==='phone'){/* free-for-all: Teams is now ticked by default */await page.locator('#matchTeams').evaluate(e=>{if(e.checked){e.checked=false;e.dispatchEvent(new Event('change'));}});await ready();await set('gameMode','watch');await ready();await set('blueSkin','all');}
   else{await set('crowdCount','3');await ready();await page.locator('#matchTeams').evaluate(e=>{e.checked=true;e.dispatchEvent(new Event('change'));});await ready();}
   await page.waitForFunction(()=>{const s=window.__TTTC_STATE__();return s.ready&&s.metrics.remainingSeconds!==null&&s.metrics.count>=(document.querySelector('#blueSkin').value==='all'?11:4);},{},{timeout:120000});
   await set('speed','4');
@@ -49,6 +49,7 @@ try{
  {/* STAT-012: Play 1 v 2, the player loses every life, the fight goes on with Skip to results; tapping it ends the match there. */
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});errors=[];page.on('pageerror',e=>errors.push(e.message));current=page;
   await page.goto('http://127.0.0.1:4173/?diagnostics=1&clock=120');await page.waitForFunction(()=>window.__TTTC_STATE__?.()?.ready,{},{timeout:120000});
+  await page.locator('#matchTeams').evaluate(e=>{if(e.checked){e.checked=false;e.dispatchEvent(new Event('change'));}});await page.waitForFunction(()=>window.__TTTC_STATE__().ready,{},{timeout:120000});
   await page.locator('#speed').evaluate(e=>{e.value='4';e.dispatchEvent(new Event('change'));});await page.locator('#play').click();
   await page.waitForFunction(()=>{const s=window.__TTTC_STATE__();if(s.metrics.match.eliminated[0])return true;window.__TTTC_KNOCK_PLAYER__();return false;},{},{timeout:150000,polling:500});
   await page.waitForFunction(()=>!document.querySelector('#skipResults').hidden,{},{timeout:20000});await page.waitForTimeout(1500);
