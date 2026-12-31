@@ -56,17 +56,28 @@ export function beardBlend(a:Appearance,x:number,y:number,z:number){
   default:return 0;
  }
 }
-const topologyCache=new WeakMap<T.BufferGeometry,{triangles:Uint32Array,shortsMask:Uint8Array,outfit?:OutfitAttributes}>();
-export function deriveRosterAnatomy(source:Source,a:Appearance,slot:number):Source{
- const root=clone(source.root);let mesh:T.SkinnedMesh|undefined;root.traverse(o=>{if(o instanceof T.SkinnedMesh)mesh=o;});
+const topologyCache=new WeakMap<T.BufferGeometry,{triangles:Uint32Array,shortsMask:Uint8Array,outfit?:OutfitAttributes,outfitLocs?:OutfitAttributes}>();
+// BUILD-002 (owner 2026-12-31): the builder's options. `shape` lends its body (positions, normals and bones: the
+// owner's sculpt) while every mask, zone and colour test still reads the shared Model A source, so hair, beards and
+// outfits land in the same places on any body. `keepLocs` keeps the locs (the owner's braids on his sculpt),
+// `locColour` tints them, `sculpt` names the style face and build for a Model A body.
+export type DeriveOptions={shape?:Source,keepLocs?:boolean,locColour?:number,sculpt?:{style:string,id:string}|null};
+const colourMesh=(r:T.Object3D)=>{let m:T.SkinnedMesh|undefined;r.traverse(o=>{if(o instanceof T.SkinnedMesh&&(!m||o.geometry.getAttribute('color')))m=o;});return m;};
+export function deriveRosterAnatomy(source:Source,a:Appearance,slot:number,opts:DeriveOptions={}):Source{
+ const root=clone((opts.shape??source).root);const mesh=colourMesh(root);
  if(!mesh)throw Error('Shared anatomical skin missing');
- const original=mesh.geometry,pos=original.getAttribute('position'),colors=original.getAttribute('color'),normals=original.getAttribute('normal'),index=original.index;
- if(pos.count!==ANATOMY_TOTAL_VERTICES||!colors||colors.itemSize!==4||!normals||!index)throw Error('Unexpected pinned anatomy topology');
+ // The owner's sculpt carries its front shorts panel as a second part; the built fighter draws it from the body.
+ if(opts.shape){const extra:T.Object3D[]=[];root.traverse(o=>{if(o instanceof T.SkinnedMesh&&o!==mesh)extra.push(o);});extra.forEach(o=>o.parent?.remove(o));}
+ const shapeGeometry=mesh.geometry,sp=shapeGeometry.getAttribute('position'),sn=shapeGeometry.getAttribute('normal');
+ const baseMesh=opts.shape?colourMesh(source.root):mesh;if(!baseMesh)throw Error('Shared anatomical skin missing');
+ const original=baseMesh.geometry,pos=original.getAttribute('position'),colors=original.getAttribute('color'),normals=original.getAttribute('normal'),index=original.index;
+ if(pos.count!==ANATOMY_TOTAL_VERTICES||!colors||colors.itemSize!==4||!normals||!index||sp.count!==ANATOMY_TOTAL_VERTICES||!sn)throw Error('Unexpected pinned anatomy topology');
+ const N=opts.keepLocs?ANATOMY_TOTAL_VERTICES:ANATOMY_BODY_VERTICES;
  const geometry=new T.BufferGeometry();
  // Keep all non-loc vertex data and four original influences. Compact buffers
  // so unused loc vertices never enter the generic skinning draw.
- for(const [name,attribute] of Object.entries(original.attributes)){
-  const typed=attribute.array.slice(0,ANATOMY_BODY_VERTICES*attribute.itemSize);
+ for(const [name,attribute] of Object.entries(shapeGeometry.attributes)){
+  const src=attribute.array as ArrayLike<number>&{constructor:any},typed=new src.constructor(N*attribute.itemSize);typed.set((src as any).subarray(0,Math.min(src.length,N*attribute.itemSize)));
   geometry.setAttribute(name,new T.BufferAttribute(typed,attribute.itemSize,attribute.normalized));
  }
  // LOOK-009: the garment and loc topology is the same for every fighter, so it is worked out once per source mesh.
@@ -104,8 +115,15 @@ export function deriveRosterAnatomy(source:Source,a:Appearance,slot:number):Sour
   }
   topo.outfit={rest:new T.BufferAttribute(rest,4),zone:new T.BufferAttribute(zone,4),zone2:new T.BufferAttribute(zone2,4),kind:new T.BufferAttribute(kind,3)};
  }
- const outfit=topo.outfit;
- geometry.setIndex(new T.BufferAttribute(topo.triangles,1));
+ let outfit=topo.outfit;
+ if(opts.keepLocs){
+  // BUILD-002: the locs are no body and no garment; their rest position is their own, for the per-pixel hair.
+  if(!topo.outfitLocs){const pad=(b:T.BufferAttribute,fill?:(i:number,out:Float32Array)=>void)=>{const out=new Float32Array(ANATOMY_TOTAL_VERTICES*b.itemSize);out.set(b.array as Float32Array);if(fill)for(let i=ANATOMY_BODY_VERTICES;i<ANATOMY_TOTAL_VERTICES;i++)fill(i,out);return new T.BufferAttribute(out,b.itemSize);};
+   topo.outfitLocs={rest:pad(outfit.rest,(i,o)=>{o.set([pos.getX(i),pos.getY(i),pos.getZ(i),normals.getX(i)],i*4);}),zone:pad(outfit.zone),zone2:pad(outfit.zone2),kind:pad(outfit.kind)};}
+  outfit=topo.outfitLocs;
+  const locs:number[]=[],si=shapeGeometry.index!;for(let i=0;i<si.count;i+=3){const u=si.getX(i),v=si.getX(i+1),w=si.getX(i+2);if(u>=ANATOMY_BODY_VERTICES&&v>=ANATOMY_BODY_VERTICES&&w>=ANATOMY_BODY_VERTICES)locs.push(u,v,w);}
+  const all=new Uint32Array(topo.triangles.length+locs.length);all.set(topo.triangles);all.set(locs,topo.triangles.length);geometry.setIndex(new T.BufferAttribute(all,1));
+ }else geometry.setIndex(new T.BufferAttribute(topo.triangles,1));
  const output=geometry.getAttribute('color'),positions=geometry.getAttribute('position'),skin=new T.Color(a.skin),hair=new T.Color(a.hair),shorts=new T.Color(a.id==='classic'?(slot===0?0xb74b45:0x457bb7):a.shorts);
  const trim=new T.Color(0x171c22),accent=shorts.clone().lerp(new T.Color(0xdce1e3),.63);
  const c=new T.Color(),t=new T.Color(),lip=new T.Color(0x543028);
@@ -114,6 +132,8 @@ export function deriveRosterAnatomy(source:Source,a:Appearance,slot:number):Sour
  // LOOK-022: with the sculpt data loaded, hair and beards are drawn per pixel by the outfit shader.
  // LOOK-024 (owner 2026-12-31): the Mustache fighter keeps its earlier, unsculpted head and moustache.
  const sculpt=!!sculptBasis()&&!KEEP_EARLIER_LOOK.has(a.id);
+ // BUILD-002: the owner's sculpt keeps its own face and build; a Model A body takes the face and build it was given.
+ const morph=opts.shape?null:opts.sculpt===undefined?{style:baseStyle(a.id),id:a.id}:opts.sculpt;
  const params:OutfitParams={gear:GEAR_CODE[gear]??0,shorts,kit,trim,accent,spats,glove,wraps,shoes,sole,hair:sculpt?{style:HAIR_CODE[a.style]??2,beard:BEARD_CODE[a.beard]??0,colour:hair.clone()}:undefined};
  const oKind=outfit.kind.array;
  for(let i=0;i<ANATOMY_BODY_VERTICES;i++){
@@ -135,7 +155,7 @@ export function deriveRosterAnatomy(source:Source,a:Appearance,slot:number):Sour
     const beard=beardBlend(a,x,y,z);
     t.copy(hair).multiplyScalar(.78);
     if(!sculpt)c.lerp(t,beard);
-    else if(beard>0&&BEARD_DEPTH[a.beard]){const depth=BEARD_DEPTH[a.beard]*beard*beard;positions.setXYZ(i,x+normals.getX(i)*depth,y+normals.getY(i)*depth,z+normals.getZ(i)*depth);}
+    else if(beard>0&&BEARD_DEPTH[a.beard]){const depth=BEARD_DEPTH[a.beard]*beard*beard;positions.setXYZ(i,sp.getX(i)+sn.getX(i)*depth,sp.getY(i)+sn.getY(i)*depth,sp.getZ(i)+sn.getZ(i)*depth);}
     // Preserve a small mouth line, not the original broad facial-hair paint.
     if(!faceUvData()&&facePaint&&y>1.657&&y<1.663&&Math.abs(x)<.032)c.lerp(lip,.38);
     // FACE-001: stock fighters read as having faces at game distance: brows, a lid
@@ -149,18 +169,22 @@ export function deriveRosterAnatomy(source:Source,a:Appearance,slot:number):Sour
     if(detail&&!KEEP_EARLIER_LOOK.has(a.id)){const lm=z>.12?lipMask(x,y):0;if(lm>0)c.lerp(t.setRGB(c.r*.97,c.g*.8,c.b*.82),.38*lm);}
     else if(z>.12&&y>(detail?1.614:1.649)&&y<(detail?1.632:1.669)&&ax<.031)c.lerp(lip,(detail?.22:.55)*(1-smooth(.022,.031,ax)));
     const blend=hairBlend(a.style,y,z,x);
-    if(blend>0){if(!sculpt)c.lerp(hair,blend);const depth=hairDepth(a.style,y)*blend*blend;positions.setXYZ(i,x+normals.getX(i)*depth,y+normals.getY(i)*depth,z+normals.getZ(i)*depth);}
+    if(blend>0){if(!sculpt)c.lerp(hair,blend);const depth=hairDepth(a.style,y)*blend*blend;positions.setXYZ(i,sp.getX(i)+sn.getX(i)*depth,sp.getY(i)+sn.getY(i)*depth,sp.getZ(i)+sn.getZ(i)*depth);}
     // LOOK-001 gear and the gloves are drawn by the outfit shader (LOOK-015) from GARMENT.
    }
   }
   // The corner colour is the fighter's base (skin, hair, face, shorts); the outfit shader draws the gear over it per pixel.
   output.setXYZW(i,c.r,c.g,c.b,1);
  }
+ // BUILD-002: kept locs keep their own shading, tinted toward the chosen hair colour.
+ if(opts.keepLocs){const sc=shapeGeometry.getAttribute('color'),tint=opts.locColour===undefined?null:new T.Color(opts.locColour);let mean=0;if(tint){for(let i=ANATOMY_BODY_VERTICES;i<ANATOMY_TOTAL_VERTICES;i++)mean+=sc.getX(i)+sc.getY(i)+sc.getZ(i);mean/=3*(ANATOMY_TOTAL_VERTICES-ANATOMY_BODY_VERTICES);}
+  for(let i=ANATOMY_BODY_VERTICES;i<ANATOMY_TOTAL_VERTICES;i++){if(!tint){output.setXYZW(i,sc.getX(i),sc.getY(i),sc.getZ(i),1);continue;}const k=(sc.getX(i)+sc.getY(i)+sc.getZ(i))/3/Math.max(mean,1e-4);output.setXYZW(i,tint.r*k,tint.g*k,tint.b*k,1);}}
  geometry.setAttribute('aRest',outfit.rest);geometry.setAttribute('aZone',outfit.zone);geometry.setAttribute('aZone2',outfit.zone2);geometry.setAttribute('aKind',outfit.kind);
  // LOOK-001 face shape: small smooth offsets by position, so seams never open; eyes stay put.
  // LOOK-022: a sculpted face and build from MakeHuman's CC0 targets, per style and per fighter.
- if(sculpt){applySculpt(positions as T.BufferAttribute,sculptWeights(baseStyle(a.id),a.id,a.face??null));geometry.computeVertexNormals();}
- else if(a.face){const f=a.face;for(let i=0;i<ANATOMY_BODY_VERTICES;i++){
+ if(sculpt&&morph){applySculpt(positions as T.BufferAttribute,sculptWeights(morph.style,morph.id,a.face??null));geometry.computeVertexNormals();}
+ else if(sculpt&&opts.shape)geometry.computeVertexNormals();
+ else if(a.face&&!opts.shape){const f=a.face;for(let i=0;i<ANATOMY_BODY_VERTICES;i++){
   const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);if(y<1.54||y>1.76||z<-.03)continue;
   let eye=0;for(let k=0;k<4;k++)if(eyeBone[joints.getComponent(i,k)])eye+=weights.getComponent(i,k);if(eye>.01)continue;
   const ax=Math.abs(x),sx=Math.sign(x);
@@ -182,8 +206,9 @@ export function deriveRosterAnatomy(source:Source,a:Appearance,slot:number):Sour
   // same native head bone without introducing an additional physical body.
   const knot=new T.Mesh(new T.SphereGeometry(1,12,8),new T.MeshStandardMaterial({color:a.hair,roughness:.9}));
   knot.name='TTTC topknot accessory';knot.scale.set(.036,.040,.037);
-  knot.position.copy(head.worldToLocal(new T.Vector3(0,1.825,.004)));head.add(knot);
+  let top=1.825;if(opts.shape){top=0;for(let i=0;i<ANATOMY_BODY_VERTICES;i++)if(Math.abs(sp.getX(i))<.03)top=Math.max(top,sp.getY(i));top+=.01;}
+  knot.position.copy(head.worldToLocal(new T.Vector3(0,top,.004)));head.add(knot);
  }
  root.userData.rosterAppearance={id:a.id,skin:a.skin,shorts:a.shorts,hair:a.hair,style:a.style,beard:a.beard,gear,face:a.face??null,locVerticesRemoved:ANATOMY_TOTAL_VERTICES-ANATOMY_BODY_VERTICES};
- return {root,cal:source.cal,identity:'Model A · '+a.label,modelHash:source.modelHash};
+ return {root,cal:(opts.shape??source).cal,identity:'Model A · '+a.label,modelHash:source.modelHash};
 }

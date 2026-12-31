@@ -40,11 +40,11 @@ function viewGlsl([,axis,sign,reg,[x0,y0,w,h]]:readonly [string,number,number,st
  float dt=texture2D(uKingDepth,st).r;float k=pow(max(dot(n,${v3(ax)}),0.0),4.0)*step(abs(d-dt),${reg==='head'?'0.06':'0.03'})*${reg==='head'?'6.0':'1.0'};
  if(k>0.0){acc+=texture2D(uKingColour,st).rgb*k;wsum+=k;}}}`;
 }
-const KING_FRAG=`uniform sampler2D uKingColour;uniform sampler2D uKingDepth;uniform float uKingOn;varying vec3 vKingP;varying vec3 vKingN;varying float vKingA;
+export const KING_FRAG=`uniform sampler2D uKingColour;uniform sampler2D uKingDepth;uniform float uKingOn;varying vec3 vKingP;varying vec3 vKingN;varying float vKingA;
 vec4 kingAtlas(vec3 p,vec3 n){vec3 acc=vec3(0.0);float wsum=0.0;
 ${KING_ATLAS.views.map(viewGlsl).join('\n')}
 return vec4(acc/max(wsum,1e-5),wsum);}`;
-const KING_COLOUR=`if(uKingOn>0.5&&vKingA>0.5){vec4 ka=kingAtlas(vKingP,normalize(vKingN));diffuseColor.rgb=mix(diffuseColor.rgb,ka.rgb,clamp(ka.a*400.0,0.0,1.0));}`;
+export const KING_COLOUR=`if(uKingOn>0.5&&vKingA>0.5){vec4 ka=kingAtlas(vKingP,normalize(vKingN));diffuseColor.rgb=mix(diffuseColor.rgb,ka.rgb,clamp(ka.a*400.0,0.0,1.0));}`;
 /** Teaches a standard material to paint the owner's sculpt from the atlas. */
 export function kingMaterial(m:T.MeshStandardMaterial){
  const k=m.clone();k.map=null;k.userData={...m.userData,kingSculpt:true,faceDetail:true};

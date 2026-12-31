@@ -2,6 +2,7 @@ import {buildAthleticParts} from './original-athletic';
 import * as T from 'three';
 import {HumanFighterMesh} from './vendor/rfc/src/fighter/HumanFighterMesh.js';
 import {lookAppearance,PRESET_GEAR,type LookParts} from './looks';
+import {customAppearance,type FighterLook} from './custom-look';
 
 // Original generic appearance presets; no fighter likenesses or external model assets.
 export const SKINS=[
@@ -18,14 +19,18 @@ export const SKINS=[
 ] as const;
 export type VisualStyle='arcade'|'athletic';
 export type SkinId=typeof SKINS[number]['id'];
-export type Appearance={id:string,label:string,skin:number,shorts:number,hair:number,style:string,beard:string}&LookParts;
+export type Appearance={id:string,label:string,skin:number,shorts:number,hair:number,style:string,beard:string,/* BUILD-001: a look built in Customize, and its glove strap */custom?:FighterLook,strap?:number}&LookParts;
 export const HADXIAN_SKIN:Appearance={id:'hadxian',label:'Hadxian · Personal',skin:0x9d6343,shorts:0xe4ded4,hair:0x261b17,style:'SLICK_FADE',beard:'LEAN_GOATEE'};
 const custom=new Map<string,Appearance>();
 export function registerSkin(i:number,options:Omit<Appearance,'id'|'label'>){const id='custom-'+i;const s={...options,id,label:'Custom fighter'};custom.set(id,s);return id;}
 // Presets wear their style's gear (LOOK-001); generated look ids (look:style:seed) build their own.
 const dressed=new Map<string,Appearance>();
 function preset(s:typeof SKINS[number]):Appearance{let d=dressed.get(s.id);if(!d){d={...s,...PRESET_GEAR[s.id]};dressed.set(s.id,d);}return d;}
-export function skinById(id:string):Appearance{return custom.get(id)??(id==='hadxian'?HADXIAN_SKIN:undefined)??lookAppearance(id)??preset(SKINS.find(s=>s.id===id)??SKINS[0]);}
+// BUILD-005: a built look keeps the name of the fighter it was edited from.
+const built=new Map<string,Appearance>();
+function builtAppearance(id:string):Appearance|undefined{let b=built.get(id);if(b)return b;const c=customAppearance(id);if(!c)return undefined;
+ const from=c.custom.base==='hadxian'?HADXIAN_SKIN.label:SKINS.find(s=>s.id===c.custom.base)?.label??'Fighter';b={...c,label:from+' · customized'};if(built.size>64)built.clear();built.set(id,b);return b;}
+export function skinById(id:string):Appearance{return custom.get(id)??(id==='hadxian'?HADXIAN_SKIN:undefined)??builtAppearance(id)??lookAppearance(id)??preset(SKINS.find(s=>s.id===id)??SKINS[0]);}
 export function disposeVisual(obj:T.Object3D){const materials=new Set<T.Material>(),geometries=new Set<T.BufferGeometry>();obj.traverse(o=>{if(o instanceof T.Mesh){geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])materials.add(m);}});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());}
 export function applyCannonSkin(f:any,id:string,i:number,visual:VisualStyle='arcade'){
  const s=skinById(id),corner=i===0?'RED':'BLUE',base=i===0?0xb74b45:0x457bb7;

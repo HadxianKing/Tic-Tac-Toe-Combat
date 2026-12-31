@@ -4194,6 +4194,47 @@
    }
   },
   {
+    "id": "V21",
+    "domain": "Characters",
+    "title": "Customize any fighter's look from every part in the game (Hadxian default, Random, Default)",
+    "duel": "I",
+    "crowd": "I",
+    "priority": "P1",
+    "files": [
+      "custom-look.ts",
+      "custom-fighter.ts",
+      "style-looks.ts",
+      "look-builder.ts",
+      "main.ts",
+      "index.html",
+      "skins.ts",
+      "looks.ts",
+      "roster-anatomy.ts",
+      "avatar-overlay.ts",
+      "online.ts",
+      "king-sculpt.ts",
+      "player-profile.ts",
+      "builder-record.mjs"
+    ],
+    "acceptance": "Hadxian King stays the default fighter. Customize beside every fighter picker (and in Your fighter) opens a step-by-step builder: face and build (his sculpt or any style), skin (his photo skin or ten tones), haircut (his braids or nine cuts), hair colour, beard and moustache (his own or nine), eyes, outfit (his shorts or seven outfits), colours, gloves, wraps and shoes, with Back/Next, a live 3D preview, Random from every part and Default back to that fighter's own look. Edited looks are saved on the device per fighter and used wherever that fighter is picked, computer opponents included; random opponents keep their own variety. A look never changes how a fighter fights. Built looks travel in the fighter id, so Online guests show their own look. Offensive names are refused (NAME-004); the same name twice is fine.",
+    "verification": "lab BUILD-001, BUILD-002, NAME-004; builder-record.mjs stills (owner review)",
+    "evidence": "Owner 2026-12-31 requests (Customize any fighter, Random, Default, saved on device, You on the card, no offensive names)",
+    "modeEvidence": {
+      "duel-1v1": "not certified",
+      "crowd-1v1": "not certified",
+      "crowd-1v2": "not certified",
+      "teams-3v3": "not certified",
+      "teams-10v10": "not certified",
+      "crowd-1v20": "not certified",
+      "watch": "not certified",
+      "lives/chaos": "not certified",
+      "training": "not certified",
+      "avatar001": "not certified",
+      "rapier-diagnostic": "not certified",
+      "physical-mobile": "not certified"
+    }
+  },
+  {
    "id": "A09",
    "domain": "AI",
    "title": "Varied ground decisions and every opponent mode at every fighter count",
@@ -5200,7 +5241,11 @@
    "LOOK-022 the sculpt basis carries MakeHuman sliders onto Model A, leaves the hands alone and gives every fighter its own face",
    "LOOK-023 the glove covers the thumb web: its only openings are the fingers, the thumb tip and the strap end",
    "LOOK-024 only the Mustache fighter skips the sculpt",
-   "LOOK-025 no beard or moustache covers the lips, and the moustache meets the nose base"
+   "LOOK-025 no beard or moustache covers the lips, and the moustache meets the nose base",
+   "BUILD-001 a built look lives in its fighter id, keeps the fighter it came from, parts that only go together stay together and Random draws every part",
+   "BUILD-001 edited looks are saved on this device per fighter, play wherever that fighter is picked and Default puts the fighter back",
+   "BUILD-002 a built fighter takes its body from the sculpt or a style and its hair, beard and outfit masks from Model A",
+   "NAME-004 offensive names are refused, also spaced out, joined, stretched or with look-alike symbols, while real names pass"
   ],
   "assetTestNames": [
    "all 17 registered CC0 clips match source manifest and contain humanoid animation"
