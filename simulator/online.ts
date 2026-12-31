@@ -149,7 +149,7 @@ export function initOnlinePanel(hooks:OnlineHooks&{defaultName():string}){online
  $('onlineShare').onclick=()=>{(navigator as any).share?.({title:'Fight me online',text:'Join my fight, room '+online.code,url:online.shareLink()}).catch(()=>{});};
  $('onlineStart').onclick=()=>{if(!online.guests.length)return;d.close();hooks.start({});};
  $('onlineLeave').onclick=async()=>{await online.leave();render();hooks.left('');};
- const prev=hooks.changed;online.setHooks({...hooks,changed:()=>{render();prev();}});
+ const prev=hooks.changed;online.setHooks({...hooks,changed:()=>{render();prev();},start:ui=>{/* the fight starts: the panel gets out of the way on every screen */if(d.open)d.close();hooks.start(ui);}});
  const code=cleanCode(params().get('room')??'');
  return {open,render,code};
 }

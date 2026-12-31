@@ -4,7 +4,7 @@
 // two windows (?net=local) and once over the real free internet service (PeerJS). Never deploys anything.
 import {chromium} from 'playwright-core';import fs from 'node:fs/promises';
 const out='avatar-evidence/online-record';await fs.mkdir(out,{recursive:true});
-const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--disable-features=WebRtcHideLocalIpsWithMdns']});
+const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--disable-features=WebRtcHideLocalIpsWithMdns','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
 const facts={},log=[];const fail=m=>{throw new Error(m);};
 const phone={viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2};
 const base='http://127.0.0.1:4173/?diagnostics=1&countdown=1';
