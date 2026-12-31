@@ -2072,3 +2072,9 @@ test('LOOK-020 the glove runs into its strap with no skin gap at the wrist, and 
  assert.equal(gloveColors(owner,'likeness').strap,0xb3271f,'no teams: your red strap');assert.equal(gloveColors(opp,'skeleton').strap,0x123456,'no teams: kit strap');
  for(const t of [owner,opp]){assert.equal(gloveColors(t,t===owner?'likeness':'skeleton',0).strap,TEAM_STRAPS[0]);assert.equal(gloveColors(t,t===owner?'likeness':'skeleton',1).strap,TEAM_STRAPS[1]);}
 });
+// SETUP-002 (owner 2026-12-31): life bar colours.
+import {lifeBarColor} from './crowd';
+test('SETUP-002 without Teams your life bar is green and every other fighter red; with Teams team 1 green, team 2 red',()=>{
+ assert.equal(lifeBarColor(null,0),0x7bd7a3);for(const i of [1,2,5])assert.equal(lifeBarColor(undefined,i),0xff615a);
+ assert.equal(lifeBarColor([0,1,0,1],0),0x7bd7a3);assert.equal(lifeBarColor([0,1,0,1],2),0x7bd7a3);assert.equal(lifeBarColor([0,1,0,1],1),0xff615a);
+});

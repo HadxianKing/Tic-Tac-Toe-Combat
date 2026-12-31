@@ -151,6 +151,7 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-192 | Fighters | In stance the guard covers the face down the middle seen from the opponent, lead glove just inside the lead side and rear glove at the rear jaw, both inside the shoulders, in both stances | lab:GUARD-001 stance guard covers the face down the middle, each hand on its own side |
 | PF-197 | Characters | Each glove runs into its wrist strap with no skin showing at the wrist; with Teams on the strap is blue on Team 1 (green) and red on Team 2 (red), your fighter included; without Teams the straps keep their colours | lab:LOOK-020 |
 | PF-198 | Setup | The opponent menu is called Opponent's Style and starts on Characters Default style; Opponent skin starts on All skins, which draws opponents from every style at any size (a 1 v 1 gets one random opponent) | ui:ai; ui:blueSkin; browser:Setup defaults |
+| PF-199 | Fighters | Without Teams your life bar is green and every other fighter's is red; with Teams, Team 1 is green and Team 2 red | lab:SETUP-002 |
 
 ## Retired on purpose
 
