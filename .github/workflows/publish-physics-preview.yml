@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           # Explicitly pinned test build; update only after review.
-          # Owner approved 2026-12-31: their sculpted fighter as the default (PR 66).
+          # Owner approved 2026-12-31: their sculpted fighter as the default (PR 66) and its brown braids (PR 67, before the opponents update).
           ref: cc2606edc835f1bc2daf9daa7499237f689b376b
           persist-credentials: false
       - name: Checkout pinned original Vanguard game asset
