@@ -59,5 +59,5 @@ export function deriveCustomAnatomy(base:Source,king:Source|null,a:CustomAppeara
   withPhoto(mesh.material as T.MeshStandardMaterial,{uCoverHair:{value:braids?0:1},uCoverBeard:{value:l.beard===OWN?0:1},uBrowP:{value:v(kp,ref.brow)},uBrowN:{value:v(kn,ref.brow).normalize()},uCheekP:{value:v(kp,ref.cheek)},uCheekN:{value:v(kn,ref.cheek).normalize()}});
  }
  // His sculpt plays at its own proportions, like his own fighter; a style body plays like the opponents.
- return {root,cal:t.cal,identity:kingBody?'Model A · Hadxian · built':'Model A · Your fighter',modelHash:t.modelHash};
+ return {root,cal:t.cal,identity:kingBody?'Model A · Hadxian · built':'Model A · built look',modelHash:t.modelHash};
 }

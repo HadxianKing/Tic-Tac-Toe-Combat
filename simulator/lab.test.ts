@@ -2346,10 +2346,10 @@ test('BUILD-002 a built fighter takes its body from the sculpt or a style and it
  assert.equal((body(t2.root).material as T.Material).userData.outfitParams.gear,GEAR_CODE.thai);
  // A style body: Model A's bones, that style's sculpted face for the seed, the opponent's calibration.
  const wl=Look.withPart(Look.withPart(presetLook('hadxian')!,'body','wrestler'),'seed',42),t3=deriveCustomAnatomy(base,king,skinById(Look.lookToId(wl)) as any,0),g3=body(t3.root).geometry;
- assert.equal(t3.identity,'Model A · Your fighter');assert.equal(t3.cal,base.cal);
+ assert.equal(t3.identity,'Model A · built look');assert.equal(t3.cal,base.cal);
  let moved=0;for(let i=0;i<ANATOMY_BODY_VERTICES;i+=37)if(Math.abs(g3.getAttribute('position').getX(i)-bg.getAttribute('position').getX(i))>.002)moved++;assert.ok(moved>20,'sculpted for the style');
  // Without the sculpt template King's body falls back to Model A.
- assert.equal(deriveCustomAnatomy(base,null,skinById(mohawk) as any,0).identity,'Model A · Your fighter');
+ assert.equal(deriveCustomAnatomy(base,null,skinById(mohawk) as any,0).identity,'Model A · built look');
  // Played: the sculpt body on his own proportions with the gloves picked for it.
  const gl=Look.withPart(Look.withPart(presetLook('hadxian')!,'beard','STUBBLE'),'glove',0x24459c),t4=deriveCustomAnatomy(base,king,skinById(Look.lookToId(gl)) as any,0);
  assert.deepEqual(gloveColors(t4,'likeness'),{glove:0x24459c,strap:Look.KING_SHORTS},'picked gloves with a strap in the shorts colour');
