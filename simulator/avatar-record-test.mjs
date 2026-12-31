@@ -1,6 +1,9 @@
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+// SCULPT-001: the default fighter is the owner's sculpted model, so the expected hash is that file's own hash
+const kingHash=createHash('sha256').update(await fs.readFile(new URL('./public/models/king-sculpt/king-sculpt.glb',import.meta.url))).digest('hex');
 const out='avatar-evidence';await fs.mkdir(out,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
 try{
@@ -16,7 +19,7 @@ try{
    assert.equal(initial.count,3);assert.deepEqual(initial.match.teams,[0,1,1]);
    assert.equal(await page.locator('#avatarScope').inputValue(),'roster');
    await page.waitForFunction(()=>document.querySelector('#avatarLiveStatus')?.dataset.avatarIdentity==='Model A · Hadxian');
-   assert.equal(await page.locator('#avatarLiveStatus').getAttribute('data-model-hash'),'cbf638c189544ca9ad05bc383521606e1c5562bd70830336bd777f40e744f59d');
+   assert.equal(await page.locator('#avatarLiveStatus').getAttribute('data-model-hash'),kingHash);
    if(label!=='default-1v2'){
     await page.locator('#matchTeams').evaluate(e=>{e.checked=false;e.dispatchEvent(new Event('change'))});
     await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready&&!window.__TTTC_STATE__().metrics.match.teams);
@@ -26,7 +29,7 @@ try{
    await page.waitForFunction(()=>Number(document.querySelector('#avatarLiveStatus').dataset.rosterVisible)===window.__TTTC_STATE__().metrics.count);
    assert.equal(await page.locator('#avatarScope').inputValue(),'roster');
    await page.waitForFunction(()=>document.querySelector('#avatarLiveStatus')?.dataset.avatarIdentity==='Model A · Hadxian');
-   assert.equal(await page.locator('#avatarLiveStatus').getAttribute('data-model-hash'),'cbf638c189544ca9ad05bc383521606e1c5562bd70830336bd777f40e744f59d');
+   assert.equal(await page.locator('#avatarLiveStatus').getAttribute('data-model-hash'),kingHash);
    await page.locator('#referee').uncheck();await page.selectOption('#ai',label==='duel'?'idle':'hunt');
    const sample=async(action)=>events.push({action,ms:Date.now(),state:await page.evaluate(()=>window.__TTTC_STATE__())});
    await sample('start');if(!(await page.evaluate(()=>window.__TTTC_STATE__().playing)))await page.locator('#play').click();
