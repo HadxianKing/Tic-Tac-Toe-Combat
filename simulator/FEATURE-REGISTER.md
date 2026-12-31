@@ -343,7 +343,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (270 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (272 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -609,6 +609,8 @@ Source-derived literal-name extraction (270 simulator literals, 1 asset literals
 - NET-002 a fighter played over the link stands still without input and walks where the stick points
 - NET-003 the person over the link throws their own strikes; once they leave the computer fights for them
 - NET-004 the guest\
+- LOOK-021 every Model A skin and eye vertex has a texture coordinate, and the detail shader chains onto the outfit
+- LOOK-021 the face shader snippets carry no line comments, which would swallow the code after them
 - SETUP-002 without Teams your life bar is green and every other fighter red; with Teams team 1 green, team 2 red
 - REF-002 the referee moves fighters back half as far from a downed fighter (1.5 m, was 3 m); the chaos blast keeps its 6 m reach
 - REF-003 while the referee moves the player back from a downed fighter, the player steers sideways and can still strike, but never closes in

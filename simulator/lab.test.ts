@@ -2134,6 +2134,26 @@ test('NET-004 the guest\'s copy of the fight draws the host\'s picture with the 
   const meta=(host as any).netMeta();assert.equal(meta.length,2);assert.ok(meta.every((m:any)=>m.p.every(Number.isFinite)));
  }finally{host.dispose();guest.dispose();}
 });
+// LOOK-021 (owner 2026-12-31): MakeHuman's CC0 texture layout recovered for Model A, with CC0 skin and eye detail.
+import {loadFaceDetail,attachFaceUv,applyFaceDetail,FACE_UV_VERTICES} from './face-detail';
+test('LOOK-021 every Model A skin and eye vertex has a texture coordinate, and the detail shader chains onto the outfit',async()=>{
+ const f=await loadFaceDetail(async p=>{const b=readFileSync(new URL('./public/'+p,import.meta.url));return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);});assert.ok(f&&f.length===FACE_UV_VERTICES*4);
+ let skin=0,eye=0;for(let i=0;i<FACE_UV_VERTICES;i++){if(f![i*4+2]>.5)skin++;if(f![i*4+3]>.5){eye++;assert.ok(Math.hypot(f![i*4]-723/1024,f![i*4+1]-(1-302/1024))<.28,'eye vertex inside the eye texture');}}
+ assert.ok(skin>11000,'skin vertices '+skin);assert.ok(eye>100&&eye<300,'eye vertices '+eye);
+ const bytes=readFileSync(new URL('./public/'+ANATOMY_ASSETS.base.path,import.meta.url));
+ const {scene}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
+ assert.equal(attachFaceUv(scene),1);let body:T.SkinnedMesh|undefined;scene.traverse(o=>{if(o instanceof T.SkinnedMesh)body=o;});assert.equal(body!.geometry.getAttribute('aFaceUv').count,FACE_UV_VERTICES);
+ // The face lines of the eyes and mouth sit in MakeHuman's face island: eye vertices near the eye centres are tagged as eyes.
+ const p=body!.geometry.getAttribute('position');for(let i=0;i<FACE_UV_VERTICES;i++)if(f![i*4+3]>.5)assert.ok(p.getY(i)>1.68&&p.getY(i)<1.73&&p.getZ(i)>.1,'eye vertex at the eyes');
+ const m=outfitMaterial({gear:0,shorts:new T.Color(),kit:new T.Color(),trim:new T.Color(),accent:new T.Color(),spats:new T.Color(),glove:new T.Color(),wraps:null,shoes:null,sole:new T.Color()});assert.ok(m.userData.faceDetail);
+ const s={uniforms:{} as any,vertexShader:'void main() {\n#include <begin_vertex>\n}',fragmentShader:'void main() {\n#include <color_fragment>\n#include <roughnessmap_fragment>\n#include <normal_fragment_maps>\n#include <opaque_fragment>\n}'};
+ m.onBeforeCompile(s as any,{} as any);assert.ok(s.uniforms.uFdSkin&&s.uniforms.uGear,'both sets of uniforms');
+ const fs=s.fragmentShader;assert.ok(fs.indexOf('uFdOn*uFdAmount')<fs.indexOf('outfitColor(diffuseColor.rgb)'),'detail goes under the outfit');assert.ok(fs.includes('fdPerturb('));assert.ok(s.vertexShader.includes('vFaceUv=aFaceUv'));
+ assert.notEqual(m.customProgramCacheKey(),'tttc-outfit-v3');const plain=applyFaceDetail(new T.MeshStandardMaterial());assert.equal(applyFaceDetail(plain),plain);
+});
+test('LOOK-021 the face shader snippets carry no line comments, which would swallow the code after them',async()=>{
+ const src=readFileSync(new URL('./face-detail.ts',import.meta.url),'utf8');for(const m of src.matchAll(/const (FRAG|COLOR|NORMAL)=`([^`]*)`/g))assert.ok(!m[2].includes('//'),m[1]);
+});
 // SETUP-002 (owner 2026-12-31): life bar colours.
 import {lifeBarColor} from './crowd';
 test('SETUP-002 without Teams your life bar is green and every other fighter red; with Teams team 1 green, team 2 red',()=>{

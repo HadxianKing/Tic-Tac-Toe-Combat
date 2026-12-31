@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "527c8e2de8d1334a14e553aa53aae5b25125b531",
+  "registerBlob": "d192515537d6d97f70313f5b57f628457bf952bd",
   "files": [
     {
       "path": "academy.ts",
@@ -34,7 +34,7 @@
     },
     {
       "path": "anatomy-rig.ts",
-      "blob": "1a0dfc7e77e4269ea9e8ba25d2cd995ab05b5f0f",
+      "blob": "1c27c55803865b169b87c5742e3f670bc89cfef8",
       "features": [
         "V03"
       ]
@@ -109,7 +109,7 @@
     },
     {
       "path": "avatar-overlay.ts",
-      "blob": "0f90a7a7e7ab933b67b8805ad0f52c4e2c1c546c",
+      "blob": "ad8eb19578c60b81ee21508420d2aa4d1ca02360",
       "features": [
         "M12",
         "V03",
@@ -438,6 +438,20 @@
       ]
     },
     {
+      "path": "face-detail.ts",
+      "blob": "1a9640e492003c4f68345a7e6a525b26710ecd1e",
+      "features": [
+        "V20"
+      ]
+    },
+    {
+      "path": "face-record.mjs",
+      "blob": "3c056dbe550c13153d2b3e49ed30500c4a1ffdba",
+      "features": [
+        "V20"
+      ]
+    },
+    {
       "path": "fighter-brain.ts",
       "blob": "d9e3d3c50a668a5bfbdddefb18b9dcd455d5b434",
       "features": [
@@ -560,7 +574,7 @@
     },
     {
       "path": "index.html",
-      "blob": "5134e2764070f66656b668b1bde8e542dbed10f4",
+      "blob": "49946036790ba4440231766ecfbf92a65615f91c",
       "features": [
         "A09",
         "A10",
@@ -591,7 +605,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "c8a7f201dc6a87d6ba0ee7b36640f8634b961608",
+      "blob": "ab63c71b3ff06ba709ce1f194600a746845f3812",
       "features": [
         "A09",
         "A10",
@@ -631,7 +645,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "759b95bc5324fa951f409ceeba198a8e75e6b1cc",
+      "blob": "60dc6c4ddd6114743de75b1053fec59113b15287",
       "features": [
         "A03",
         "A05",
@@ -796,7 +810,7 @@
     },
     {
       "path": "outfit-shader.ts",
-      "blob": "d8cbcb4971ce964d91443c4ad3411507d4f947ac",
+      "blob": "7e524311988f37407dbfe43a0e998c9e43f21f0d",
       "features": [
         "V20"
       ]
@@ -899,7 +913,7 @@
     },
     {
       "path": "roster-anatomy.ts",
-      "blob": "2fd72dbb232f0b72ab89a0251bb59938db054628",
+      "blob": "047e723d13cf7afaf1fbfb495606e586d7d475a2",
       "features": [
         "V01",
         "V03",
@@ -915,10 +929,11 @@
     },
     {
       "path": "roster-preview.ts",
-      "blob": "03ef43534d20aa9fda8fd3ef2f805c41ed25682f",
+      "blob": "94b189af1934bb3c9c8c725a23e0af223c076d54",
       "features": [
         "M03",
-        "V03"
+        "V03",
+        "V20"
       ]
     },
     {
@@ -1050,6 +1065,20 @@
         "C12",
         "E04",
         "K10"
+      ]
+    },
+    {
+      "path": "tools/build-face-uv.py",
+      "blob": "b3aaeb1d5185de62b2d1af124cbb6abf2ebf21be",
+      "features": [
+        "V20"
+      ]
+    },
+    {
+      "path": "tools/build-skin-detail.py",
+      "blob": "eb387acd91df85820526a72b01c801b10ede1103",
+      "features": [
+        "V20"
       ]
     },
     {

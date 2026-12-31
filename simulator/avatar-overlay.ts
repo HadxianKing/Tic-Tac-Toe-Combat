@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {applyFaceDetail} from './face-detail';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
 import {CANONICAL_BODY_PARTS,RIG_LENGTHS} from './rig-schema';
@@ -93,6 +94,8 @@ function prepareSkin(root:T.Object3D,drive:RigDrive){
   const seams=modelASeams.triangles,out=new Uint32Array(index.count+seams.length);out.set(index.array as ArrayLike<number>);out.set(seams,index.count);
   geometry.setIndex(new T.BufferAttribute(out,1));
   if(drive==='likeness'&&likenessColors&&likenessColors.length===c.count*3){const colors=likenessColors.slice();bareLikenessHands(colors,geometry,o.skeleton);geometry.setAttribute('color',new T.BufferAttribute(colors,3));}
+  // LOOK-021: every Model A body draws the skin and eye detail (roster outfit materials already do).
+  if(geometry.getAttribute('aFaceUv')&&m instanceof T.MeshStandardMaterial&&!m.userData.faceDetail)o.material=applyFaceDetail(m.userData.outfit?m:m.clone());
   o.geometry=geometry;changed=true;});
  return changed;
 }
