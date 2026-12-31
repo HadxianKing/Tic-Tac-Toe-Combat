@@ -4781,6 +4781,7 @@
    "crowdRoster",
    "nearestTarget",
    "bound",
+   "lifeBarColor",
    "createCrowd",
    "finishDefense",
    "startVictory",
@@ -5073,7 +5074,8 @@
    "LOOK-015 garments cover cleanly: straps reach the shoulder, nothing shows skin under the shorts, sleeves end round the arm",
    "BRAIN-003 pure grapplers throw a cross and a hook on their feet and strike less often than every striker",
    "LOOK-019 gloves pad the knuckles and back of the hand, leave the fingertips open and end in a wrist strap",
-   "LOOK-020 the glove runs into its strap with no skin gap at the wrist, and straps show the team"
+   "LOOK-020 the glove runs into its strap with no skin gap at the wrist, and straps show the team",
+   "SETUP-002 without Teams your life bar is green and every other fighter red; with Teams team 1 green, team 2 red"
   ],
   "assetTestNames": [
    "all 17 registered CC0 clips match source manifest and contain humanoid animation"
