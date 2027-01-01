@@ -127,6 +127,11 @@ fighters' own styles, the mode sets the guard level instead (`MODE_GUARD` in def
   while locked keeps the lock; a strike thrown while free turns him to the nearest opponent for that
   strike only. The close camera stays calm for 2 s after the lock drops or comes back. Computer fighters
   still go for their nearest opponent at any distance. Unreal: same rule on the player's target.
+- Controls (2027-01-01): CTL-010 the joystick is shifted left by half its gap to the screen edge
+  (`placeJoystick` in main.ts, on every resize). CTL-011 taps in the fight area can't double-tap zoom
+  (touch-action manipulation on the page, touchend and gesture guards), and a zoomed page snaps back while
+  playing. KICK-010 back and up on the stick (`upBack` in attackGesture) turns a kick into the head kick;
+  punches and hooks treat it as neutral. Unreal: map back-up plus kick to the head kick.
 - Earlier rule (DEF-008, 2026-12-28): the two lower diagonals and, while standing free, the upper
   diagonal away from the opponent (`standingGesture` in actions.ts, stick ratio .7 to 1.9 so near
   straight up stays 'up'). Pulling straight away only backs off. Unreal: same rule in the input map.

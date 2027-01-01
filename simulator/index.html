@@ -27,7 +27,7 @@
 @media (orientation:landscape) and (max-height:650px){.camera-settings{margin:1px 0}.camera-settings label{min-height:24px}#cameraHint{font-size:11px}}
 
 /* Keep browser page stationary; settings scroll inside the app only. */
-html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}/* CTL-011: no double-tap zoom */
 body{position:fixed;inset:0;display:flex;flex-direction:column;height:100svh}
 header{flex:0 0 auto;width:100%}main{flex:1 1 auto;min-height:0;width:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable}
 #stage,#controller,#actions,#joystick,#joystick *,#view canvas,.fightbtn{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}

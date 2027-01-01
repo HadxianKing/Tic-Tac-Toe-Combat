@@ -438,7 +438,7 @@ test('Cannon top ground punches make real contact without requiring a knockout',
 import {ArenaMatch,RefereePolicy,arenaRadius,turnDamageScale,REF_CLEARANCE_RADIUS} from './arena-rules';
 import {attackGesture} from './actions';
 test('upwards and forward diagonal select leaping attacks while neutral retains extensions',()=>{
- assert.equal(attackGesture(.7,-.7,1),'upForward');assert.equal(attackGesture(-.7,-.7,1),'neutral');assert.equal(attackGesture(-.7,-.7,-1),'upForward');
+ assert.equal(attackGesture(.7,-.7,1),'upForward');assert.equal(attackGesture(-.7,-.7,1),'upBack','back and up (KICK-010)');assert.equal(attackGesture(-.7,-.7,-1),'upForward');
  for(const g of ['up','upForward'] as const){assert.equal(contextualStrike('jab',false,false,g),'leadLeap');assert.equal(contextualStrike('cross',false,false,g),'rearLeap');assert.equal(contextualStrike('leadHook',false,false,g),'leadUppercut');assert.equal(contextualStrike('rearHook',false,false,g),'rearUppercut');assert.equal(contextualStrike('leadKick',false,false,g),'leadHighKick');}
  assert.equal(contextualStrike('jab',false,false,'neutral',true),'leadExtended');
 });
@@ -534,7 +534,7 @@ import {attackDrive,strikeContactRadius} from './combat-shared';
 test('shared strike drive preserves calibrated lead teep parity and original remaining coefficients',()=>{const base={x:.2,z:0},d={x:1,z:0};assert.deepEqual(attackDrive(base,'rearLeap',.1,true,d),{x:1.8,z:0});assert.deepEqual(attackDrive(base,'leadKick',.1,true,d),{x:.20,z:0});assert.deepEqual(attackDrive(base,'rearKick',.1,true,d),{x:1.25,z:0});assert.ok(Math.abs(attackDrive(base,'rearExtended',.1,true,d).x-.98)<1e-9);assert.equal(attackDrive(base,'rearExtended',.1,true,d,false),base);assert.equal(attackDrive(base,'rearLeap',.1,false,d),base);assert.equal(attackDrive(base,'rearLeap',.36,true,d),base);assert.deepEqual(attackDrive(base,'rearHighKick',.5,false,d),{x:0,z:0});assert.equal(strikeContactRadius('leadElbow'),.095);assert.equal(strikeContactRadius('leadKnee'),.12);assert.equal(strikeContactRadius('jab'),.105);});
 for(const count of [1,2,20])test('crowd '+count+' opponents buffers second strike with same action queue',()=>{const l=createCrowd(new T.Scene(),count,'classic','classic',SKINS.map(s=>s.id),'idle');try{l.step();l.action('jab');const first=l.metrics().action.count;l.action('cross');assert.ok(l.metrics().action.queued,JSON.stringify(l.metrics().action));for(let i=0;i<Math.ceil(.48/l.fixed);i++)l.step();assert.equal(l.metrics().action.count,first+1);assert.equal(l.metrics().action.queued,null);}finally{l.dispose();}});
 
-import {unassignedBinding} from './loadouts';
+import {unassignedBinding,loadoutKey} from './loadouts';
 import {sequenceStrikeAllowed} from './combinations';
 test('unassigned manual slots preserve independent universal sequence IDs',()=>{const m=cleanLoadout({...defaultLoadout(),'rearKick:tap':'none','rearKick:up':'none'});assert.ok(unassignedBinding(m,'rearKick','neutral',false));assert.equal(customStrike(m,'rearKick','up',false,true),undefined);assert.ok(validateCombo({id:'independent',name:'Kick sequence',button:'rearKick',directions:['L','R'],steps:['rearHighKick','leadLowKick']}));assert.ok(sequenceStrikeAllowed('rearHighKick','free',false,false));assert.equal(sequenceStrikeAllowed('rearHighKick','clinch',false,false),false);});
 for(const count of [1,2,20])test('crowd '+count+' sequence locks opponent and starts exact technique outside contact range',()=>{const l=createCrowd(new T.Scene(),count,'classic','classic',SKINS.map(s=>s.id),'idle');try{l.step();assert.ok(l.beginSequence());const target=l.metrics().sequenceTarget;assert.equal(target,l.metrics().playerTarget);assert.ok(l.sequenceStrike('rearHighKick'));assert.equal(l.metrics().action.punch,'rearHighKick');const before=l.metrics().totalHits;l.step({x:0,z:0});assert.equal(l.metrics().totalHits,before);assert.equal(l.metrics().playerTarget,target);l.endSequence();assert.equal(l.metrics().sequenceTarget,null);}finally{l.dispose();}});
@@ -1787,6 +1787,22 @@ test('LOCK-001 the player locks on only within 2.5 m, twice the clinch range, an
   at(-3.0);const v:number[]=[];for(let k=0;k<30;k++){const p=l.position(0).clone();l.step({x:0,z:1},'idle',.6,'neutral');const q=l.position(0);if(k>=8)v.push(Math.hypot(q.x-p.x,q.z-p.z)*30);}
   const free=v.reduce((a,b)=>a+b,0)/v.length;assert.ok(free>1.33*OPEN_SPEED*.9&&free<1.33*OPEN_SPEED*1.1,'free speed '+free);
  }finally{l.dispose();}
+});
+// KICK-010 (owner 2027-01-01): back and up on the stick plus a kick button throws the head kick.
+test('KICK-010 back and up plus a kick throws the head kick; punches and hooks are unchanged',()=>{
+ for(const toward of [1,-1]){const g=attackGesture(-toward*.7,-.7,toward);assert.equal(g,'upBack');
+  assert.equal(contextualStrike('leadKick',false,false,g),'leadHighKick');assert.equal(contextualStrike('rearKick',false,false,g),'rearHighKick');
+  assert.equal(contextualStrike('jab',false,false,g),'jab','no leaping jab');assert.equal(contextualStrike('leadHook',false,false,g),'leadHook','no uppercut');
+  assert.equal(contextualStrike('leadHook',false,false,g,true),'leadGazelleHook','a held hook still works');assert.equal(contextualStrike('leadKick',true,false,g),'leadKnee','inside range a kick is still a knee');
+  assert.equal(contextualStrike('leadKick',false,true,g),'leadKnee','in the clinch a kick is still a knee');}
+ assert.equal(attackGesture(0,-.9,1),'up','straight up keeps its job');
+ assert.equal(loadoutKey('leadKick','upBack',false),'leadKick:up','the kick buttons read back and up as up');assert.equal(customStrike(defaultLoadout(),'leadKick','upBack',false,true)??contextualStrike('leadKick',false,false,'upBack'),'leadHighKick','the default buttons throw it');assert.equal(loadoutKey('jab','upBack',false),'jab:tap','punches read it as a plain tap');
+});
+// CTL-010/011 (owner 2027-01-01): the joystick sits halfway closer to the left edge; taps in the fight area never zoom the page.
+test('CTL-010/011 the joystick moves halfway to the left edge and the fight area blocks tap zoom and snaps back from zoom',()=>{
+ const html=readFileSync(new URL('./index.html',import.meta.url),'utf8'),main=readFileSync(new URL('./main.ts',import.meta.url),'utf8');
+ assert.match(html,/html,body\{[^}]*touch-action:manipulation/);assert.match(main,/function placeJoystick\(\)/);assert.match(main,/\(-gap\/2\)/);
+ assert.match(main,/addEventListener\('touchend'/);assert.match(main,/maximum-scale=1/);assert.match(main,/addEventListener\('gesturestart'/);
 });
 test('LOOK-005 three lives is the default and Teams sits at the top of the Fighters list',()=>{
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');

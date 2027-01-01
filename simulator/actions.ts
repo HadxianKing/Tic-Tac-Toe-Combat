@@ -5,7 +5,7 @@ export function stickVector(x:number,y:number,dead=.10){
  const scale=(Math.min(1,n)-dead)/(1-dead);return {x:x/n*scale,z:y/n*scale};
 }
 export const strikeLabels:Record<Strike,string>={jab:'Jab',cross:'Cross',leadElbow:'Lead elbow',rearElbow:'Rear elbow',hook:'Hook',uppercut:'Uppercut',shortPunch:'Short punch',knee:'Knee',leadKnee:'Lead knee',rearKnee:'Rear knee',leadKick:'Lead kick',rearKick:'Rear kick',leadUppercut:'Lead uppercut',rearUppercut:'Rear uppercut',leadBodyPunch:'Lead body punch',rearBodyPunch:'Rear body punch',leadHighKick:'Lead high kick',rearHighKick:'Rear high kick',leadBodyKick:'Lead body kick',rearBodyKick:'Rear body kick',leadLowKick:'Lead low kick',rearLowKick:'Rear low kick',leadHook:'Lead hook',rearHook:'Rear hook',leadBodyHook:'Lead body hook',rearBodyHook:'Rear body hook',leadExtended:'Stiff jab',rearExtended:'Stiff cross',leadLeap:'Leaping jab',rearLeap:'Leaping cross',leadGazelleHook:'Gazelle hook',rearOverhand:'Rear overhand'};
-export type Gesture='neutral'|'up'|'down'|'guard'|'upForward';
+export type Gesture='neutral'|'up'|'down'|'guard'|'upForward'|'upBack';
 // DEF-008 (owner request 2026-12-28): the upper diagonal away from the opponent also defends while
 // standing free, like the two lower diagonals. Only the band that was plain movement changes: near
 // straight up stays 'up' (circle, upward attacks), and the upper diagonal toward the opponent stays
@@ -47,12 +47,12 @@ export function contextualStrike(a:Exclude<Action,'clinch'>,close:boolean,clinch
  }
  if(a==='leadHook'||a==='rearHook'){
   if(!clinch&&(gesture==='up'||gesture==='upForward'))return a==='leadHook'?'leadUppercut':'rearUppercut';
-  if(!clinch&&!close&&held&&(gesture==='neutral'||gesture==='guard'))return a==='leadHook'?'leadGazelleHook':'rearOverhand';
+  if(!clinch&&!close&&held&&(gesture==='neutral'||gesture==='guard'||gesture==='upBack'))return a==='leadHook'?'leadGazelleHook':'rearOverhand';
   if(gesture==='down')return a==='leadHook'?'leadBodyHook':'rearBodyHook';
   return a;
  }
  if(a==='jab'||a==='cross'){if(gesture==='up'||gesture==='upForward')return a==='jab'?'leadLeap':'rearLeap';if(gesture==='down')return a==='jab'?'leadBodyPunch':'rearBodyPunch';}
- if(!close&&(a==='leadKick'||a==='rearKick')){if(gesture==='up'||gesture==='upForward')return a==='leadKick'?'leadHighKick':'rearHighKick';if(gesture==='down')return a==='leadKick'?'leadLowKick':'rearLowKick';if(held)return a==='leadKick'?'leadBodyKick':'rearBodyKick';}
+ if(!close&&(a==='leadKick'||a==='rearKick')){if(gesture==='up'||gesture==='upForward'||gesture==='upBack')return a==='leadKick'?'leadHighKick':'rearHighKick';if(gesture==='down')return a==='leadKick'?'leadLowKick':'rearLowKick';if(held)return a==='leadKick'?'leadBodyKick':'rearBodyKick';}
  if(close){if(a==='jab')return 'leadElbow';if(a==='cross')return 'rearElbow';if(a==='leadKick')return 'leadKnee';if(a==='rearKick')return 'rearKnee';}
  if(held&&(a==='jab'||a==='cross'))return a==='jab'?'leadExtended':'rearExtended';
  return a;
@@ -105,4 +105,5 @@ export class Actions {
 }
 
 export const leapingStrike=(s:string|null)=>!!s&&/Leap|Gazelle|Overhand/.test(s);
-export function attackGesture(x:number,z:number,towardSign:number):Gesture{if(z<-.38&&x*towardSign>.28&&Math.abs(x/z)>.48&&Math.abs(x/z)<1.9)return 'upForward';return stickGesture(x,z);}
+/** KICK-010 (owner 2027-01-01): the upper diagonal away from the opponent (back and up) picks 'upBack', which turns a kick into a head kick; punches and hooks treat it as neutral. */
+export function attackGesture(x:number,z:number,towardSign:number):Gesture{if(z<-.38&&Math.abs(x)>.28&&Math.abs(x/z)>.48&&Math.abs(x/z)<1.9){if(x*towardSign>.28)return 'upForward';if(x*towardSign<-.28)return 'upBack';}return stickGesture(x,z);}

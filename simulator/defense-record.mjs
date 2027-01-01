@@ -25,6 +25,16 @@ try{
    await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready&&window.__TTTC_STATE__().metrics.count===2,{},{timeout:60000});
    await page.selectOption('#ai','hunt',{force:true});
    if(!(await page.evaluate(()=>window.__TTTC_STATE__().playing)))await page.evaluate(()=>document.getElementById('play').click());
+   // CTL-010 / KICK-010: phone-size before and after of the controls: the joystick where it was, then halfway closer to the
+   // left edge; then back and up on the stick, which turns the kick buttons into head kicks.
+   if(size==='phone'){await page.locator('#controller').scrollIntoViewIfNeeded();await page.evaluate(()=>{document.getElementById('joystick').style.left='0px';});await page.waitForTimeout(150);
+    const area=async()=>{const a=await page.locator('#controller').boundingBox(),b=await page.locator('#actions').boundingBox(),v=await page.locator('#view').boundingBox();const top=Math.max(0,v.y+v.height-120),bottom=Math.max(a.y+a.height,b.y+b.height)+6;return {x:0,y:top,width:390,height:Math.min(844,bottom)-top};};
+    await page.screenshot({path:`${out}/phone-controls-before.png`,clip:await area()});await page.evaluate(()=>dispatchEvent(new Event('resize')));await page.waitForTimeout(300);await page.screenshot({path:`${out}/phone-controls-after.png`,clip:await area()});
+    await page.selectOption('#ai','idle',{force:true});await page.waitForTimeout(300);
+    const s=await page.evaluate(()=>{const t=window.__TTTC_STATE__();return {az:t.azimuth,p:t.metrics.positions};}),p0=s.p[0],q0=s.p[1],dx=q0[0]-p0[0],dz=q0[2]-p0[2],c=Math.cos(s.az),sn=Math.sin(s.az),tx=Math.sign(dx*c-dz*sn)||1,back=tx>0?'a':'d';
+    await page.evaluate(()=>document.activeElement?.blur?.());await page.keyboard.down('w');await page.keyboard.down(back);await page.waitForTimeout(350);
+    const label=await page.locator('#leadKick').textContent(),held=await page.evaluate(()=>window.__TTTC_STATE__().input);await page.screenshot({path:`${out}/phone-controls-headkick.png`,clip:await area()});await page.keyboard.up('w');await page.keyboard.up(back);await page.selectOption('#ai','hunt',{force:true});
+    note(`phone back and up: lead kick button reads "${label}"`);if(!/high kick/i.test(label))throw new Error('KICK-010 back and up did not make the kick a head kick: '+label+' (stick '+JSON.stringify(held)+', toward '+tx+')');}
    // Pull back: the lower diagonal (down + left) is the guard gesture.
    await page.evaluate(()=>document.activeElement?.blur?.());await page.keyboard.down('s');await page.keyboard.down('a');
    for(const cam of CAMERAS){
@@ -54,7 +64,7 @@ try{
     try{for(const az of [90,0,160]){for(const off of [45,-45,0]){
      await untie();
      // LOCK-001: the guard follows a locked-on opponent, and the last check may have backed out past 2.5 m, so walk back in first.
-     for(let k=0;k<3&&!(await page.evaluate(()=>window.__TTTC_STATE__().metrics.lockOn));k++){const s=await page.evaluate(()=>{const t=window.__TTTC_STATE__();return {az:t.azimuth,p:t.metrics.positions};}),p=s.p[0],q=s.p[1],dx=q[0]-p[0],dz=q[2]-p[2],dd=Math.hypot(dx,dz),c=Math.cos(s.az),sn=Math.sin(s.az),jr=await page.locator('#joystick').boundingBox();
+     for(let k=0;k<3&&!(await page.evaluate(()=>{const m=window.__TTTC_STATE__().metrics;return m.lockOn&&m.arenaGap<2.0;}));k++){const s=await page.evaluate(()=>{const t=window.__TTTC_STATE__();return {az:t.azimuth,p:t.metrics.positions};}),p=s.p[0],q=s.p[1],dx=q[0]-p[0],dz=q[2]-p[2],dd=Math.hypot(dx,dz),c=Math.cos(s.az),sn=Math.sin(s.az),jr=await page.locator('#joystick').boundingBox();
       await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:jr.x+jr.width*(.5+(dx*c-dz*sn)/dd*.40),y:jr.y+jr.height*(.5+(dx*sn+dz*c)/dd*.40),id:95}]});await page.waitForFunction(()=>{const t=window.__TTTC_STATE__();return t.metrics.lockOn&&t.metrics.arenaGap<1.9;},{},{timeout:6000}).catch(()=>{});await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(300);}
      await page.evaluate(a=>window.__TTTC_VIEW__(a,3,1.3),az);await page.waitForTimeout(200);
      const a=(await page.evaluate(()=>window.__TTTC_STATE__().awayScreen)),q=Math.atan2(a.z,a.x)+off*Math.PI/180,r=await page.locator('#joystick').boundingBox();
