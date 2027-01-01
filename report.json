@@ -1,0 +1,1064 @@
+{
+ "when": "2027-01-01T12:43:14.348Z",
+ "note": "Software drawing in headless Chrome on a cloud computer, not a phone. Compare rows with each other.",
+ "sizes": {
+  "1 v 1 · 2": {
+   "fighters": 2,
+   "census": {
+    "arena": {
+     "meshes": 68,
+     "triangles": 1456,
+     "vertices": 2624,
+     "bones": 0,
+     "materials": [
+      "MeshStandardMaterial",
+      "MeshBasicMaterial",
+      "LineBasicMaterial"
+     ],
+     "textures": 0
+    },
+    "audience": {
+     "meshes": 3,
+     "triangles": 40320,
+     "vertices": 90,
+     "bones": 0,
+     "materials": [
+      "MeshStandardMaterial"
+     ],
+     "textures": 0
+    },
+    "bodies": {
+     "meshes": 2,
+     "triangles": 53786,
+     "vertices": 30692,
+     "bones": 326,
+     "materials": [
+      "MeshStandardMaterial:face",
+      "MeshStandardMaterial:outfit:face"
+     ],
+     "textures": 0
+    },
+    "shorts": {
+     "meshes": 1,
+     "triangles": 498,
+     "vertices": 17062,
+     "bones": 163,
+     "materials": [
+      "MeshStandardMaterial:face"
+     ],
+     "textures": 0
+    },
+    "king-hair": {
+     "meshes": 1,
+     "triangles": 29528,
+     "vertices": 15326,
+     "bones": 163,
+     "materials": [
+      "MeshStandardMaterial"
+     ],
+     "textures": 3
+    },
+    "gloves": {
+     "meshes": 3,
+     "triangles": 7736,
+     "vertices": 4130,
+     "bones": 489,
+     "materials": [
+      "MeshStandardMaterial"
+     ],
+     "textures": 0
+    },
+    "markers": {
+     "meshes": 10,
+     "triangles": 112,
+     "vertices": 132,
+     "bones": 0,
+     "materials": [
+      "MeshBasicMaterial"
+     ],
+     "textures": 2
+    },
+    "referee": {
+     "meshes": 26,
+     "triangles": 3076,
+     "vertices": 2085,
+     "bones": 0,
+     "materials": [
+      "MeshStandardMaterial"
+     ],
+     "textures": 0
+    }
+   },
+   "skins": [
+    "hadxian",
+    "look:muay-thai:jhcams"
+   ],
+   "playing": {
+    "frames": 71,
+    "fps": 410.7981220657417,
+    "frameMs": {
+     "mean": 2.434285714285631,
+     "p50": 1.3000000000029104,
+     "p95": 5.69999999999709,
+     "worst": 27.69999999999709
+    },
+    "partsMs": {
+     "game": 0.22394366197113413,
+     "camera": 0.08028169014059912,
+     "avatars": 0.19718309859175426,
+     "render": 0.7225352112676466,
+     "ui": 0.028169014084507043
+    },
+    "drawCalls": 102.07042253521126,
+    "triangles": 135972.84507042254,
+    "programs": 14,
+    "geometries": 120,
+    "textures": 17,
+    "pixelRatio": 1.5,
+    "drawingBuffer": [
+     618,
+     459
+    ],
+    "sync": false,
+    "hidden": [],
+    "plain": false
+   },
+   "drawMs": {
+    "as live": {
+     "ms": 163.29999999998836,
+     "runs": [
+      159.5,
+      163.29999999998836
+     ],
+     "calls": 102,
+     "triangles": 135972
+    },
+    "no king hair": {
+     "ms": 142.29999999998836,
+     "runs": [
+      127.79999999998836,
+      142.29999999998836
+     ],
+     "calls": 100,
+     "triangles": 106432
+    },
+    "no gloves": {
+     "ms": 157.90000000002328,
+     "runs": [
+      154.70000000001164,
+      157.90000000002328
+     ],
+     "calls": 98,
+     "triangles": 128224
+    },
+    "no audience": {
+     "ms": 142.59999999997672,
+     "runs": [
+      139.09999999997672,
+      142.59999999997672
+     ],
+     "calls": 98,
+     "triangles": 95640
+    },
+    "no arena or audience": {
+     "ms": 123.79999999998836,
+     "runs": [
+      123.29999999998836,
+      123.79999999998836
+     ],
+     "calls": 47,
+     "triangles": 94836
+    },
+    "no referee": {
+     "ms": 160,
+     "runs": [
+      156.40000000002328,
+      160
+     ],
+     "calls": 75,
+     "triangles": 132884
+    },
+    "no life bars or rings": {
+     "ms": 161.29999999998836,
+     "runs": [
+      160.10000000009313,
+      161.29999999998836
+     ],
+     "calls": 87,
+     "triangles": 135748
+    },
+    "no per-pixel hair and beards": {
+     "ms": 156.40000000002328,
+     "runs": [
+      155.5,
+      156.40000000002328
+     ],
+     "calls": 101,
+     "triangles": 135960
+    },
+    "no face and skin detail": {
+     "ms": 153.79999999998836,
+     "runs": [
+      153,
+      153.79999999998836
+     ],
+     "calls": 101,
+     "triangles": 135960
+    },
+    "plain fighter materials": {
+     "ms": 71.70000000001164,
+     "runs": [
+      71.5,
+      71.70000000001164
+     ],
+     "calls": 101,
+     "triangles": 135960
+    },
+    "fighters hidden": {
+     "ms": 38.90000000002328,
+     "runs": [
+      36.79999999998836,
+      38.90000000002328
+     ],
+     "calls": 94,
+     "triangles": 44412
+    },
+    "pixel ratio 1": {
+     "ms": 129.5,
+     "runs": [
+      120.90000000002328,
+      129.5
+     ],
+     "calls": 101,
+     "triangles": 135960
+    }
+   }
+  },
+  "10 v 11 · 21": {
+   "fighters": 21,
+   "census": {
+    "arena": {
+     "meshes": 68,
+     "triangles": 1456,
+     "vertices": 2624,
+     "bones": 0,
+     "materials": [
+      "MeshStandardMaterial",
+      "MeshBasicMaterial",
+      "LineBasicMaterial"
+     ],
+     "textures": 0
+    },
+    "audience": {
+     "meshes": 3,
+     "triangles": 40320,
+     "vertices": 90,
+     "bones": 0,
+     "materials": [
+      "MeshStandardMaterial"
+     ],
+     "textures": 0
+    },
+    "bodies": {
+     "meshes": 21,
+     "triangles": 567470,
+     "vertices": 289662,
+     "bones": 3423,
+     "materials": [
+      "MeshStandardMaterial:face",
+      "MeshStandardMaterial:outfit:face"
+     ],
+     "textures": 0
+    },
+    "shorts": {
+     "meshes": 1,
+     "triangles": 498,
+     "vertices": 17062,
+     "bones": 163,
+     "materials": [
+      "MeshStandardMaterial:face"
+     ],
+     "textures": 0
+    },
+    "king-hair": {
+     "meshes": 1,
+     "triangles": 29528,
+     "vertices": 15326,
+     "bones": 163,
+     "materials": [
+      "MeshStandardMaterial"
+     ],
+     "textures": 3
+    },
+    "gloves": {
+     "meshes": 22,
+     "triangles": 56718,
+     "vertices": 30274,
+     "bones": 3586,
+     "materials": [
+      "MeshStandardMaterial"
+     ],
+     "textures": 0
+    },
+    "hair-accessory": {
+     "meshes": 2,
+     "triangles": 336,
+     "vertices": 234,
+     "bones": 0,
+     "materials": [
+      "MeshStandardMaterial"
+     ],
+     "textures": 0
+    },
+    "markers": {
+     "meshes": 86,
+     "triangles": 1138,
+     "vertices": 1310,
+     "bones": 0,
+     "materials": [
+      "MeshBasicMaterial"
+     ],
+     "textures": 21
+    },
+    "referee": {
+     "meshes": 26,
+     "triangles": 3076,
+     "vertices": 2085,
+     "bones": 0,
+     "materials": [
+      "MeshStandardMaterial"
+     ],
+     "textures": 0
+    }
+   },
+   "skins": [
+    "hadxian",
+    "look:muay-thai:5478ly",
+    "look:classic:scqm3o",
+    "look:wrestler:yeum1i",
+    "look:topknot:imausk",
+    "look:kickboxer:imy4h4",
+    "look:boxer:n0tzvg",
+    "look:mustache:r1rglo",
+    "look:chinstrap:80bz59",
+    "look:undercut:55ofr9",
+    "look:bjj:cl09vy",
+    "look:topknot:cidtit",
+    "look:classic:xct3it",
+    "look:mustache:17f0d",
+    "look:bjj:ymsl8q",
+    "look:boxer:7yb9ba",
+    "look:undercut:oqmb7p",
+    "look:kickboxer:awcyk7",
+    "look:muay-thai:txay2w",
+    "look:chinstrap:m6zao0",
+    "look:wrestler:qb3gr7"
+   ],
+   "playing": {
+    "frames": 34,
+    "fps": 99.36766034327707,
+    "frameMs": {
+     "mean": 10.063636363635657,
+     "p50": 4.599999999976717,
+     "p95": 41.699999999953434,
+     "worst": 54.10000000009313
+    },
+    "partsMs": {
+     "game": 1.4852941176744507,
+     "camera": 0.0705882353016504,
+     "avatars": 2.5852941176408955,
+     "render": 604.0058823529192,
+     "ui": 0.1029411764774362
+    },
+    "drawCalls": 202.94117647058823,
+    "triangles": 699899.4117647059,
+    "programs": 17,
+    "geometries": 807,
+    "textures": 61,
+    "pixelRatio": 1.5,
+    "drawingBuffer": [
+     618,
+     459
+    ],
+    "sync": false,
+    "hidden": [],
+    "plain": false
+   },
+   "drawMs": {
+    "as live": {
+     "ms": 488.80000000004657,
+     "runs": [
+      450.19999999995343,
+      488.80000000004657
+     ],
+     "calls": 133,
+     "triangles": 696108
+    },
+    "no king hair": {
+     "ms": 425.70000000006985,
+     "runs": [
+      417.30000000004657,
+      425.70000000006985
+     ],
+     "calls": 132,
+     "triangles": 666502
+    },
+    "no gloves": {
+     "ms": 424.80000000004657,
+     "runs": [
+      422.30000000004657,
+      424.80000000004657
+     ],
+     "calls": 111,
+     "triangles": 639312
+    },
+    "no audience": {
+     "ms": 432.9000000001397,
+     "runs": [
+      421.5999999999767,
+      432.9000000001397
+     ],
+     "calls": 130,
+     "triangles": 655710
+    },
+    "no arena or audience": {
+     "ms": 431.80000000004657,
+     "runs": [
+      406,
+      431.80000000004657
+     ],
+     "calls": 98,
+     "triangles": 655222
+    },
+    "no referee": {
+     "ms": 465.20000000018626,
+     "runs": [
+      450.5999999999767,
+      465.20000000018626
+     ],
+     "calls": 133,
+     "triangles": 696030
+    },
+    "no life bars or rings": {
+     "ms": 470.30000000004657,
+     "runs": [
+      435.5999999999767,
+      470.30000000004657
+     ],
+     "calls": 81,
+     "triangles": 695190
+    },
+    "no per-pixel hair and beards": {
+     "ms": 462.0999999998603,
+     "runs": [
+      452.10000000009313,
+      462.0999999998603
+     ],
+     "calls": 133,
+     "triangles": 696030
+    },
+    "no face and skin detail": {
+     "ms": 437.69999999995343,
+     "runs": [
+      415.9000000001397,
+      437.69999999995343
+     ],
+     "calls": 133,
+     "triangles": 696030
+    },
+    "plain fighter materials": {
+     "ms": 208,
+     "runs": [
+      207.30000000004657,
+      208
+     ],
+     "calls": 133,
+     "triangles": 696030
+    },
+    "fighters hidden": {
+     "ms": 40.199999999953434,
+     "runs": [
+      35.39999999990687,
+      40.199999999953434
+     ],
+     "calls": 87,
+     "triangles": 41648
+    },
+    "pixel ratio 1": {
+     "ms": 375.9000000001397,
+     "runs": [
+      374.5,
+      375.9000000001397
+     ],
+     "calls": 133,
+     "triangles": 696030
+    }
+   }
+  }
+ },
+ "pages": {
+  "block fighters (no skins)": {
+   "fighters": 21,
+   "census": {
+    "arena": {
+     "meshes": 68,
+     "triangles": 1456,
+     "vertices": 2624,
+     "bones": 0,
+     "materials": [
+      "MeshStandardMaterial",
+      "MeshBasicMaterial",
+      "LineBasicMaterial"
+     ],
+     "textures": 0
+    },
+    "audience": {
+     "meshes": 3,
+     "triangles": 40320,
+     "vertices": 90,
+     "bones": 0,
+     "materials": [
+      "MeshStandardMaterial"
+     ],
+     "textures": 0
+    },
+    "bodies": {
+     "meshes": 21,
+     "triangles": 573990,
+     "vertices": 289662,
+     "bones": 3423,
+     "materials": [
+      "MeshStandardMaterial",
+      "MeshStandardMaterial:outfit:face"
+     ],
+     "textures": 0
+    },
+    "shorts": {
+     "meshes": 1,
+     "triangles": 498,
+     "vertices": 17062,
+     "bones": 163,
+     "materials": [
+      "MeshStandardMaterial"
+     ],
+     "textures": 1
+    },
+    "hair-accessory": {
+     "meshes": 2,
+     "triangles": 336,
+     "vertices": 234,
+     "bones": 0,
+     "materials": [
+      "MeshStandardMaterial"
+     ],
+     "textures": 0
+    },
+    "markers": {
+     "meshes": 86,
+     "triangles": 1138,
+     "vertices": 1310,
+     "bones": 0,
+     "materials": [
+      "MeshBasicMaterial"
+     ],
+     "textures": 21
+    },
+    "referee": {
+     "meshes": 26,
+     "triangles": 3076,
+     "vertices": 2085,
+     "bones": 0,
+     "materials": [
+      "MeshStandardMaterial"
+     ],
+     "textures": 0
+    }
+   },
+   "playing": {
+    "frames": 40,
+    "fps": 154.5166402536228,
+    "frameMs": {
+     "mean": 6.471794871792484,
+     "p50": 4,
+     "p95": 17.800000000046566,
+     "worst": 51.89999999990687
+    },
+    "partsMs": {
+     "game": 0.5599999999976717,
+     "camera": 0.07249999998603016,
+     "avatars": 0.7199999999895226,
+     "render": 450.0750000000291,
+     "ui": 0.05749999999534339
+    },
+    "drawCalls": 155.425,
+    "triangles": 619819.35,
+    "programs": 13,
+    "geometries": 791,
+    "textures": 49,
+    "pixelRatio": 1.5,
+    "drawingBuffer": [
+     618,
+     459
+    ],
+    "sync": false,
+    "hidden": [],
+    "plain": false
+   },
+   "drawMs": {
+    "as live": {
+     "ms": 334.30000000004657,
+     "runs": [
+      312.19999999995343,
+      334.30000000004657
+     ],
+     "calls": 114,
+     "triangles": 616464
+    },
+    "fighters hidden": {
+     "ms": 35.39999999990687,
+     "runs": [
+      35.199999999953434,
+      35.39999999990687
+     ],
+     "calls": 92,
+     "triangles": 41848
+    }
+   }
+  },
+  "earlier opponent looks (no sculpt)": {
+   "fighters": 21,
+   "census": {
+    "arena": {
+     "meshes": 68,
+     "triangles": 1456,
+     "vertices": 2624,
+     "bones": 0,
+     "materials": [
+      "MeshStandardMaterial",
+      "MeshBasicMaterial",
+      "LineBasicMaterial"
+     ],
+     "textures": 0
+    },
+    "audience": {
+     "meshes": 3,
+     "triangles": 40320,
+     "vertices": 90,
+     "bones": 0,
+     "materials": [
+      "MeshStandardMaterial"
+     ],
+     "textures": 0
+    },
+    "bodies": {
+     "meshes": 21,
+     "triangles": 567470,
+     "vertices": 289662,
+     "bones": 3423,
+     "materials": [
+      "MeshStandardMaterial:face",
+      "MeshStandardMaterial:outfit:face"
+     ],
+     "textures": 0
+    },
+    "shorts": {
+     "meshes": 1,
+     "triangles": 498,
+     "vertices": 17062,
+     "bones": 163,
+     "materials": [
+      "MeshStandardMaterial:face"
+     ],
+     "textures": 0
+    },
+    "king-hair": {
+     "meshes": 1,
+     "triangles": 29528,
+     "vertices": 15326,
+     "bones": 163,
+     "materials": [
+      "MeshStandardMaterial"
+     ],
+     "textures": 3
+    },
+    "gloves": {
+     "meshes": 22,
+     "triangles": 56718,
+     "vertices": 30274,
+     "bones": 3586,
+     "materials": [
+      "MeshStandardMaterial"
+     ],
+     "textures": 0
+    },
+    "hair-accessory": {
+     "meshes": 2,
+     "triangles": 336,
+     "vertices": 234,
+     "bones": 0,
+     "materials": [
+      "MeshStandardMaterial"
+     ],
+     "textures": 0
+    },
+    "markers": {
+     "meshes": 86,
+     "triangles": 1138,
+     "vertices": 1310,
+     "bones": 0,
+     "materials": [
+      "MeshBasicMaterial"
+     ],
+     "textures": 21
+    },
+    "referee": {
+     "meshes": 26,
+     "triangles": 3076,
+     "vertices": 2085,
+     "bones": 0,
+     "materials": [
+      "MeshStandardMaterial"
+     ],
+     "textures": 0
+    }
+   },
+   "playing": {
+    "frames": 41,
+    "fps": 106.86615014692767,
+    "frameMs": {
+     "mean": 9.357500000001163,
+     "p50": 4.199999999953434,
+     "p95": 33.10000000009313,
+     "worst": 60.199999999953434
+    },
+    "partsMs": {
+     "game": 0.9243902439058463,
+     "camera": 0.09024390243220984,
+     "avatars": 2.7682926829211505,
+     "render": 553.0878048780737,
+     "ui": 0.0975609756097561
+    },
+    "drawCalls": 167.3170731707317,
+    "triangles": 698894.1951219512,
+    "programs": 15,
+    "geometries": 737,
+    "textures": 53,
+    "pixelRatio": 1.5,
+    "drawingBuffer": [
+     618,
+     459
+    ],
+    "sync": false,
+    "hidden": [],
+    "plain": false
+   },
+   "drawMs": {
+    "as live": {
+     "ms": 456.69999999995343,
+     "runs": [
+      390.5999999998603,
+      456.69999999995343
+     ],
+     "calls": 133,
+     "triangles": 695934
+    },
+    "fighters hidden": {
+     "ms": 35.800000000046566,
+     "runs": [
+      33.200000000186265,
+      35.800000000046566
+     ],
+     "calls": 90,
+     "triangles": 41684
+    }
+   }
+  },
+  "king old braids": {
+   "fighters": 21,
+   "census": {
+    "arena": {
+     "meshes": 68,
+     "triangles": 1456,
+     "vertices": 2624,
+     "bones": 0,
+     "materials": [
+      "MeshStandardMaterial",
+      "MeshBasicMaterial",
+      "LineBasicMaterial"
+     ],
+     "textures": 0
+    },
+    "audience": {
+     "meshes": 3,
+     "triangles": 40320,
+     "vertices": 90,
+     "bones": 0,
+     "materials": [
+      "MeshStandardMaterial"
+     ],
+     "textures": 0
+    },
+    "bodies": {
+     "meshes": 21,
+     "triangles": 574202,
+     "vertices": 289662,
+     "bones": 3423,
+     "materials": [
+      "MeshStandardMaterial:face",
+      "MeshStandardMaterial:outfit:face"
+     ],
+     "textures": 0
+    },
+    "shorts": {
+     "meshes": 1,
+     "triangles": 498,
+     "vertices": 17062,
+     "bones": 163,
+     "materials": [
+      "MeshStandardMaterial:face"
+     ],
+     "textures": 0
+    },
+    "gloves": {
+     "meshes": 22,
+     "triangles": 56718,
+     "vertices": 30274,
+     "bones": 3586,
+     "materials": [
+      "MeshStandardMaterial"
+     ],
+     "textures": 0
+    },
+    "hair-accessory": {
+     "meshes": 2,
+     "triangles": 336,
+     "vertices": 234,
+     "bones": 0,
+     "materials": [
+      "MeshStandardMaterial"
+     ],
+     "textures": 0
+    },
+    "markers": {
+     "meshes": 86,
+     "triangles": 1138,
+     "vertices": 1310,
+     "bones": 0,
+     "materials": [
+      "MeshBasicMaterial"
+     ],
+     "textures": 21
+    },
+    "referee": {
+     "meshes": 26,
+     "triangles": 3076,
+     "vertices": 2085,
+     "bones": 0,
+     "materials": [
+      "MeshStandardMaterial"
+     ],
+     "textures": 0
+    }
+   },
+   "playing": {
+    "frames": 33,
+    "fps": 131.79571663931034,
+    "frameMs": {
+     "mean": 7.587499999994179,
+     "p50": 3.4000000001396984,
+     "p95": 41.699999999953434,
+     "worst": 43.699999999953434
+    },
+    "partsMs": {
+     "game": 0.7454545454503122,
+     "camera": 0.07878787879070098,
+     "avatars": 2.084848484849896,
+     "render": 583.854545454551,
+     "ui": 0.07272727273150602
+    },
+    "drawCalls": 209.3939393939394,
+    "triangles": 677235.2121212122,
+    "programs": 14,
+    "geometries": 803,
+    "textures": 54,
+    "pixelRatio": 1.5,
+    "drawingBuffer": [
+     618,
+     459
+    ],
+    "sync": false,
+    "hidden": [],
+    "plain": false
+   },
+   "drawMs": {
+    "as live": {
+     "ms": 445.69999999995343,
+     "runs": [
+      415.69999999995343,
+      445.69999999995343
+     ],
+     "calls": 193,
+     "triangles": 676942
+    },
+    "fighters hidden": {
+     "ms": 41.300000000046566,
+     "runs": [
+      33.89999999990687,
+      41.300000000046566
+     ],
+     "calls": 92,
+     "triangles": 41848
+    }
+   }
+  },
+  "king 3x twists (not baked)": {
+   "fighters": 21,
+   "census": {
+    "arena": {
+     "meshes": 68,
+     "triangles": 1456,
+     "vertices": 2624,
+     "bones": 0,
+     "materials": [
+      "MeshStandardMaterial",
+      "MeshBasicMaterial",
+      "LineBasicMaterial"
+     ],
+     "textures": 0
+    },
+    "audience": {
+     "meshes": 3,
+     "triangles": 40320,
+     "vertices": 90,
+     "bones": 0,
+     "materials": [
+      "MeshStandardMaterial"
+     ],
+     "textures": 0
+    },
+    "bodies": {
+     "meshes": 21,
+     "triangles": 567470,
+     "vertices": 289662,
+     "bones": 3423,
+     "materials": [
+      "MeshStandardMaterial:face",
+      "MeshStandardMaterial:outfit:face"
+     ],
+     "textures": 0
+    },
+    "shorts": {
+     "meshes": 1,
+     "triangles": 498,
+     "vertices": 17062,
+     "bones": 163,
+     "materials": [
+      "MeshStandardMaterial:face"
+     ],
+     "textures": 0
+    },
+    "king-hair": {
+     "meshes": 3,
+     "triangles": 122008,
+     "vertices": 77156,
+     "bones": 489,
+     "materials": [
+      "MeshStandardMaterial"
+     ],
+     "textures": 2
+    },
+    "gloves": {
+     "meshes": 22,
+     "triangles": 56718,
+     "vertices": 30274,
+     "bones": 3586,
+     "materials": [
+      "MeshStandardMaterial"
+     ],
+     "textures": 0
+    },
+    "hair-accessory": {
+     "meshes": 2,
+     "triangles": 336,
+     "vertices": 234,
+     "bones": 0,
+     "materials": [
+      "MeshStandardMaterial"
+     ],
+     "textures": 0
+    },
+    "markers": {
+     "meshes": 86,
+     "triangles": 1138,
+     "vertices": 1310,
+     "bones": 0,
+     "materials": [
+      "MeshBasicMaterial"
+     ],
+     "textures": 21
+    },
+    "referee": {
+     "meshes": 26,
+     "triangles": 3076,
+     "vertices": 2085,
+     "bones": 0,
+     "materials": [
+      "MeshStandardMaterial"
+     ],
+     "textures": 0
+    }
+   },
+   "playing": {
+    "frames": 32,
+    "fps": 154.15216310304095,
+    "frameMs": {
+     "mean": 6.487096774189042,
+     "p50": 4,
+     "p95": 17.199999999953434,
+     "worst": 27.899999999906868
+    },
+    "partsMs": {
+     "game": 0.4562499999665306,
+     "camera": 0.06875000000582077,
+     "avatars": 1.578125000007276,
+     "render": 650.4937499999942,
+     "ui": 0.08437499999854481
+    },
+    "drawCalls": 210.46875,
+    "triangles": 805771.0625,
+    "programs": 18,
+    "geometries": 805,
+    "textures": 55,
+    "pixelRatio": 1.5,
+    "drawingBuffer": [
+     618,
+     459
+    ],
+    "sync": false,
+    "hidden": [],
+    "plain": false
+   },
+   "drawMs": {
+    "as live": {
+     "ms": 505.39999999990687,
+     "runs": [
+      443.8000000002794,
+      505.39999999990687
+     ],
+     "calls": 197,
+     "triangles": 805542
+    },
+    "fighters hidden": {
+     "ms": 34.700000000186265,
+     "runs": [
+      34.60000000009313,
+      34.700000000186265
+     ],
+     "calls": 88,
+     "triangles": 41748
+    }
+   }
+  }
+ },
+ "errors": []
+}

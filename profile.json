@@ -1,0 +1,288 @@
+{
+ "when": "2027-01-01T13:19:21.774Z",
+ "note": "Software drawing in headless Chrome on a cloud computer, not a phone. Compare rows with each other.",
+ "sizes": {},
+ "pages": {},
+ "profile": {
+  "size": "10 v 11 · 21",
+  "seconds": 8,
+  "samples": 35469,
+  "byFile": [
+   {
+    "name": "(native)",
+    "percent": 98.9
+   },
+   {
+    "name": "three.module-XjyKWFyL.js",
+    "percent": 0.7
+   },
+   {
+    "name": "rig.ts",
+    "percent": 0.1
+   },
+   {
+    "name": "drive.ts",
+    "percent": 0.1
+   },
+   {
+    "name": "avatar-overlay.ts",
+    "percent": 0
+   },
+   {
+    "name": "main.ts",
+    "percent": 0
+   },
+   {
+    "name": "crowd.ts",
+    "percent": 0
+   },
+   {
+    "name": "RagdollFighter.js",
+    "percent": 0
+   },
+   {
+    "name": "LimbKinematics.js",
+    "percent": 0
+   },
+   {
+    "name": "combat-shared.ts",
+    "percent": 0
+   },
+   {
+    "name": "actions.ts",
+    "percent": 0
+   },
+   {
+    "name": "roster-anatomy.ts",
+    "percent": 0
+   },
+   {
+    "name": "impact.ts",
+    "percent": 0
+   },
+   {
+    "name": "MMAStrikerStyle.js",
+    "percent": 0
+   },
+   {
+    "name": "skins.ts",
+    "percent": 0
+   },
+   {
+    "name": "clinch-motion.ts",
+    "percent": 0
+   },
+   {
+    "name": "looks.ts",
+    "percent": 0
+   },
+   {
+    "name": "official-contact.ts",
+    "percent": 0
+   }
+  ],
+  "functions": [
+   {
+    "name": "drawElements (native):0",
+    "percent": 98.5
+   },
+   {
+    "name": "(program) (native):0",
+    "percent": 0.2
+   },
+   {
+    "name": "updateMatrixWorld three.module-XjyKWFyL.js:10046",
+    "percent": 0.2
+   },
+   {
+    "name": "multiplyMatrices three.module-XjyKWFyL.js:8252",
+    "percent": 0.2
+   },
+   {
+    "name": "(garbage collector) (native):0",
+    "percent": 0.1
+   },
+   {
+    "name": "forward rig.ts:305",
+    "percent": 0.1
+   },
+   {
+    "name": "projectObject three.module-XjyKWFyL.js:52061",
+    "percent": 0.1
+   },
+   {
+    "name": "uniformMatrix4fv (native):0",
+    "percent": 0
+   },
+   {
+    "name": "getParameters three.module-XjyKWFyL.js:46070",
+    "percent": 0
+   },
+   {
+    "name": "swingTwist rig.ts:16",
+    "percent": 0
+   },
+   {
+    "name": "setProgram three.module-XjyKWFyL.js:52309",
+    "percent": 0
+   },
+   {
+    "name": "sync avatar-overlay.ts:337",
+    "percent": 0
+   },
+   {
+    "name": "applyHandShape drive.ts:346",
+    "percent": 0
+   },
+   {
+    "name": "setFromAxisAngle three.module-XjyKWFyL.js:3650",
+    "percent": 0
+   },
+   {
+    "name": "update three.module-XjyKWFyL.js:18277",
+    "percent": 0
+   },
+   {
+    "name": "(idle) (native):0",
+    "percent": 0
+   },
+   {
+    "name": "frame main.ts:2358",
+    "percent": 0
+   },
+   {
+    "name": "upload three.module-XjyKWFyL.js:45399",
+    "percent": 0
+   },
+   {
+    "name": "setValueV3f three.module-XjyKWFyL.js:44922",
+    "percent": 0
+   },
+   {
+    "name": "update three.module-XjyKWFyL.js:42087",
+    "percent": 0
+   },
+   {
+    "name": "uniform3f (native):0",
+    "percent": 0
+   },
+   {
+    "name": "clamp rig.ts:342",
+    "percent": 0
+   },
+   {
+    "name": "step crowd.ts:679",
+    "percent": 0
+   },
+   {
+    "name": "driveFromSegments drive.ts:505",
+    "percent": 0
+   },
+   {
+    "name": "applyQuaternion three.module-XjyKWFyL.js:4371",
+    "percent": 0
+   },
+   {
+    "name": "setValueM4 three.module-XjyKWFyL.js:44988",
+    "percent": 0
+   },
+   {
+    "name": "setAngles rig.ts:367",
+    "percent": 0
+   },
+   {
+    "name": "solveArm drive.ts:558",
+    "percent": 0
+   },
+   {
+    "name": "getProgram three.module-XjyKWFyL.js:52208",
+    "percent": 0
+   },
+   {
+    "name": "WebGLRenderer.renderBufferDirect three.module-XjyKWFyL.js:51770",
+    "percent": 0
+   },
+   {
+    "name": "(anonymous) rig.ts:386",
+    "percent": 0
+   },
+   {
+    "name": "setup three.module-XjyKWFyL.js:42874",
+    "percent": 0
+   },
+   {
+    "name": "refreshUniformsCommon three.module-XjyKWFyL.js:50068",
+    "percent": 0
+   },
+   {
+    "name": "useProgram (native):0",
+    "percent": 0
+   },
+   {
+    "name": "(anonymous) rig.ts:415",
+    "percent": 0
+   },
+   {
+    "name": "get rig.ts:285",
+    "percent": 0
+   },
+   {
+    "name": "getTextureCacheKey three.module-XjyKWFyL.js:48354",
+    "percent": 0
+   },
+   {
+    "name": "renderObjects three.module-XjyKWFyL.js:52181",
+    "percent": 0
+   },
+   {
+    "name": "stanceFeet drive.ts:372",
+    "percent": 0
+   },
+   {
+    "name": "multiplyQuaternions three.module-XjyKWFyL.js:3859",
+    "percent": 0
+   },
+   {
+    "name": "(anonymous) drive.ts:609",
+    "percent": 0
+   },
+   {
+    "name": "fitCamera main.ts:238",
+    "percent": 0
+   },
+   {
+    "name": "safeLimbQuat LimbKinematics.js:35",
+    "percent": 0
+   },
+   {
+    "name": "lerp three.module-XjyKWFyL.js:2244",
+    "percent": 0
+   },
+   {
+    "name": "J drive.ts:506",
+    "percent": 0
+   },
+   {
+    "name": "show avatar-overlay.ts:496",
+    "percent": 0
+   },
+   {
+    "name": "bindVertexArray (native):0",
+    "percent": 0
+   },
+   {
+    "name": "needsUpdate three.module-XjyKWFyL.js:42945",
+    "percent": 0
+   },
+   {
+    "name": "getProgramCacheKey three.module-XjyKWFyL.js:46289",
+    "percent": 0
+   },
+   {
+    "name": "markUniformsLightsNeedsUpdate three.module-XjyKWFyL.js:52472",
+    "percent": 0
+   }
+  ]
+ },
+ "errors": []
+}
