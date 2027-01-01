@@ -4395,7 +4395,7 @@
     "lab.test.ts",
     "profiles.ts"
    ],
-   "acceptance": "Owner direction 2026-12-29. REV-001: the bottom fighter can reverse every ground position: half guard and knee on belly sweeps land on top in half guard; the mount upa lands in the guard and passes to half guard (no full guard pose yet, so the pass is immediate); turning in from back control lands on top in half guard; the turtle switch ends on top of a turtle; the switch from one knee and the standing switch take the back in the rear body lock. GU-001: a fighter left alone on the mat (the top fighter neither holds down nor strikes) gets up on his own after the usual 10 s stall window, in every mode (owner moved it from 3 s). GAI-002: BJJ sweeps hardest from the guard positions, wrestlers and the control grappler switch and stand up from turtle, one knee and the rear body lock, and both still get up.",
+   "acceptance": "Owner direction 2026-12-29. REV-001: the bottom fighter can reverse every ground position: half guard and knee on belly sweeps land on top in half guard; the mount upa lands in the guard and passes to half guard (no full guard pose yet, so the pass is immediate); turning in from back control lands on top in half guard; the turtle switch ends on top of a turtle; the switch from one knee and the standing switch take the back in the rear body lock. GU-001: a fighter left alone on the mat (the top fighter neither holds down nor strikes) gets up on his own after the usual 10 s stall window, in every mode (owner moved it from 3 s). GAI-002: BJJ sweeps hardest from the guard positions, wrestlers and the control grappler switch and stand up from turtle, one knee and the rear body lock, and both still get up. DIS-001 (owner 2027-01-01): holding up on top gets up and breaks away completely from every mat position, standing in 0.8 s while the bottom fighter takes 2 s, so the top fighter can step in and strike him while he is still rising; the bottom fighter's escape no longer drags both through turtle, one knee and the rear body lock (the cause of the owner's report). Replaces GRP-018's step back one position.",
    "verification": "Local lab tests GAI-001, GAI-001/CLN-005, MODE-001/002, EVA-001, TEAM-001/002, GUIDE-001 plus the existing MAT-001/VOL-004 and VOL-002 skin and overlap tests; headless tallies of 20-fighter and 1 v 1 crowd fights.",
    "evidence": "ground-ai.ts; opponent-guide.ts; lab.test.ts GAI-001 MODE-001 EVA-001 TEAM-001 GUIDE-001; owner messages 2026-12-28",
    "modeEvidence": {
@@ -5167,7 +5167,7 @@
    "VOL-002 every ground position on both sides, with strikes from either fighter, ends with nothing inside the other body",
    "VOL-002 live arena: holding half guard and switching mount to knee on belly keeps limbs out of the other body",
    "CAGE-001 ground pairs stay inside the cage while turning at the fence",
-   "GRP-018 joystick up steps back through every ground sequence",
+   "DIS-001 getting up from top breaks away first from every mat position, with a strike window",
    "MAT-001/VOL-004 grappling skin stays above the mat and a third fighter stays out of the pair",
    "CLN-004 clinch stick side follows the live camera with a small dead band",
    "CLN-004 a mostly sideways stick in a clinch pulls straight away instead of circling",

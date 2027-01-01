@@ -48,18 +48,18 @@ export class Grapple {
   this.defense=b.striking?'none':b.groundDefense??'none';
   // Actual paired reversal pilot. Top hits do not reset; top UP cancels pending reversal.
   // Independent top release, vulnerable solo posture and full guard remain separate open features.
-  // GRP-018 (owner review): the top fighter holding UP steps back one position in every
-  // sequence: knee on belly or mount to half guard, back control to turtle, turtle or one
-  // knee back to the rear body lock, the rear body lock back to the standing clinch, and
-  // from half guard he stands up and leaves the bottom fighter on the mat.
+  // GRP-018 / DIS-001: the top fighter holding UP gets up and breaks away (see DIS-001 below).
   // RBL-003 (owner 2026-12-29): the back fighter letting go of the rear body lock pushes off into
   // open space, no clinch; the front fighter defending (escape) still turns into the close clinch.
   if(t.release&&this.stage===3&&this.transition>=1){this.regress=0;this.last='Push off';this.reset();return true;}
   if(t.up&&!t.striking&&this.transition>=1){this.regress+=dt;if(this.regress>=REGRESS_SECONDS-1e-8){this.regress=0;const s=this.stage;
-   if(s===4){this.move(0);this.last='Back to half guard';return false;}if(s===5){this.move(1);this.last='Back to turtle';return false;}
-   if(s===1||s===2){this.move(3);this.last='Back to the rear body lock';return false;}
+   /* DIS-001 (owner 2027-01-01): choosing to get up from top on the mat breaks away completely, from any
+      mat position: the top fighter stands first and the bottom fighter is left to get up behind him
+      (GRP-018 used to step back one position at a time). The rear body lock still pushes off. */
    if(s===3){this.last='Push off';this.reset();return true;}
-   if(s===0){this.last='Stood up — opponent left down';this.reset();return true;}}}else this.regress=0;
+   this.last='Stood up — opponent left down';this.reset();return true;}}else this.regress=0;
+  /* DIS-001: while the top fighter is getting up, the bottom fighter's escape cannot race him into turtle */
+  const disengaging=t.up&&!t.striking&&this.stage!==3;
   if(t.up){this.sweep=0;}else if(b.down&&!b.striking&&this.sweepLanding>=0&&this.transition>=1){this.sweep+=dt;this.quiet=0;this.passive=0;this.contested=0;this.progress=0;if(this.sweep>=GRAPPLE_TIMING.sweep-1e-8){const next=this.sweepLanding,from=this.position??'';this.top=1-this.top;this.move(next);this.last=(Grapple.REVERSAL_LABEL[from]??'Ground reversal')+' — roles swapped';}return false;}else this.sweep=0;
   // GU-001 (owner 2026-12-29): a fighter left alone on the mat gets up on his own. When the top fighter
   // neither holds him down nor strikes, the bottom fighter stands up, whatever his mode, after the usual
@@ -72,7 +72,7 @@ export class Grapple {
   if((this.stage===0||this.stage===1||this.stage===3)&&hold&&!rise&&this.defense!=='hold'&&!damage)this.passive+=dt;else this.passive=0;
   if(this.passive>=1-1e-8&&this.transition>=1){this.move(this.stage===0?4:this.stage===1?5:1);return false;}
   if(this.stage!==0&&hold&&rise)this.contested+=dt;else this.contested=0;
-  if(rise&&!hold)this.progress+=dt*wallMultiplier;else if(!rise)this.progress=Math.max(0,this.progress-dt*.6);
+  if(disengaging){this.progress=0;this.contested=0;}else if(rise&&!hold)this.progress+=dt*wallMultiplier;else if(!rise)this.progress=Math.max(0,this.progress-dt*.6);
   // A landed strike grants one opportunity, not an automatic escape for an idle player.
   if(this.hitOpening&&rise)this.progress=ESCAPE_SECONDS;
   if(this.transition>=1&&(this.progress>=ESCAPE_SECONDS-1e-8||this.contested>=CONTESTED_ESCAPE_SECONDS-1e-8))return this.escape(this.contested>=CONTESTED_ESCAPE_SECONDS-1e-8);

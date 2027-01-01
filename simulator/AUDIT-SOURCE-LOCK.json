@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "a2ad8f10ea8bb1d8319816c8265765b516c74514",
+  "registerBlob": "13ca7649fdf2c1b434da1fb3330ab778603099ae",
   "files": [
     {
       "path": "academy.ts",
@@ -135,7 +135,7 @@
     },
     {
       "path": "browser-test.mjs",
-      "blob": "f5dbda6a1a735670102f1e65f1df36e8a6647565",
+      "blob": "c26a7346733afde6fc31f76776ebbb63b4d6aae3",
       "features": [
         "A10",
         "Q01",
@@ -334,7 +334,7 @@
     },
     {
       "path": "crowd.ts",
-      "blob": "553a6a9ac9d24f68ff5ae079b9930875f366a28b",
+      "blob": "70b933fa3c0161ff597598dc0f1ee82e312f6d7b",
       "features": [
         "A01",
         "A02",
@@ -543,7 +543,7 @@
     },
     {
       "path": "grapple.ts",
-      "blob": "39da47cea20c96b84f09faa952a6ae846e7d6dfa",
+      "blob": "571712e270a92bfc40c1848792cfe5adb91aa4a0",
       "features": [
         "A11",
         "G01",
@@ -636,7 +636,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "556fcc5a0cfb334c0003f070d390caa5eef19acd",
+      "blob": "de211b982d8269f4d0d1dd28461c3b741b984f3d",
       "features": [
         "A09",
         "A10",

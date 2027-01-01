@@ -52,7 +52,7 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-30 | Ground | Takedown from the clinch by holding down, contested by the opponent | lab:grapple contested takedown; lab:one-second shot |
 | PF-31 | Ground | Takedowns land on either side at random; in half guard the bottom's same-side leg crosses over the top's trapped calf, knee up | lab:GRP-011/013 |
 | PF-32 | Ground | Holding down moves forward a position (half guard to knee on belly or mount, turtle to back control) | lab:knee on belly shares the advanced tier; lab:grapple contested takedown |
-| PF-33 | Ground | Holding up steps back a position in every sequence; from half guard you stand up and leave the opponent down | lab:GRP-018 |
+| PF-33 | Ground | Holding up on top gets you up first from every mat position: you break away and can strike while the opponent is still getting up (the rear body lock still pushes off) | lab:DIS-001 getting up from top breaks away first |
 | PF-34 | Ground | Pick mount or knee on belly as your favourite (ground menu, or the knob's label) | ui:preGround; browser:Ground mode |
 | PF-35 | Ground | Knee on belly: shin across the belly, near hand on the torso, other leg posted out in a T, mirrored | lab:GRP-001/002/005 ground and get-up legs |
 | PF-36 | Ground | Ground strikes from the top, mount elbows on the second button row, strikes land on the body's surface | lab:Cannon top ground punches make real contact; lab:GRP-016 |

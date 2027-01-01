@@ -1397,14 +1397,20 @@ test('CAGE-001 ground pairs stay inside the cage while turning at the fence',()=
   assert.ok(worst<limit+.12,'furthest body part from the centre '+worst.toFixed(2)+' m, cage at '+(limit+.196).toFixed(2));
  }finally{l.dispose();}
 });
-// GRP-018 (owner review): holding UP steps back one ground position; from half guard the top stands up.
-test('GRP-018 joystick up steps back through every ground sequence',()=>{
- const run=(st:number,adv?:string)=>{const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'idle',{referee:true} as any) as any;try{for(let i=0;i<30;i++)l.step();l.debugGround(st,adv,1,true);for(let i=0;i<20;i++)l.step();const seq=[l.metrics().grapple?.stage];
-  for(let k=0;k<90;k++){l.step({x:0,z:-1},undefined,.6,'up');const g=l.metrics().grapple,s=g?g.stage:'standing';if(s!==seq[seq.length-1])seq.push(s);}return seq.filter(Boolean).join(' > ');}finally{l.dispose();}};
- assert.equal(run(4,'knee-on-belly'),'knee-on-belly > half-guard');
- assert.equal(run(4,'mount'),'mount > half-guard');
- assert.equal(run(5),'back-control > turtle > rear-body-lock > standing');
- assert.equal(run(2),'one-knee > rear-body-lock > standing');
+// GRP-018 / DIS-001 (owner 2027-01-01): holding UP on top gets up and breaks away from every mat position,
+// even while the bottom fighter is trying to get up too; he stands first and can strike while the other is still rising.
+test('DIS-001 getting up from top breaks away first from every mat position, with a strike window',()=>{
+ const run=(st:number,adv?:string)=>{const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'hunt',{referee:true} as any) as any;try{for(let i=0;i<30;i++)l.step();l.debugGround(st,adv,1,true);for(let i=0;i<20;i++)l.step();const seq=[l.metrics().grapple?.stage];let freeAt=-1,downAt=-1;
+  for(let k=0;k<120;k++){l.step({x:0,z:-1},undefined,.6,'up');const m=l.metrics(),g=m.grapple,s=g?.active?g.stage:'standing';if(s!==seq[seq.length-1])seq.push(s);if(freeAt<0&&!g?.active)freeAt=k;if(freeAt>=0&&downAt<0&&!m.grapple)downAt=k;}
+  return {seq:seq.filter(Boolean).join(' > '),freeAt,downAt};}finally{l.dispose();}};
+ for(const [st,adv,name] of [[0,undefined,'half-guard'],[4,'knee-on-belly','knee-on-belly'],[4,'mount','mount'],[5,undefined,'back-control'],[1,undefined,'turtle'],[2,undefined,'one-knee']] as const){const r=run(st,adv);assert.equal(r.seq,name+' > standing','from '+name);}
+ // the top player stands first: the opponent is still getting up for over a second after he is free
+ const l=createCrowd(new T.Scene(),1,'classic','classic',['classic'],'hunt',{referee:true} as any) as any;try{for(let i=0;i<30;i++)l.step();l.debugGround(0,undefined,1,true);for(let i=0;i<20;i++)l.step();
+  let k=0;for(;k<60&&l.metrics().grapple?.active;k++)l.step({x:0,z:-1},undefined,.6,'up');assert.ok(!l.metrics().grapple?.active,'stood up');
+  let t=0;while(t<40&&l.metrics().groundPairs>=1)t++,l.step();assert.equal(l.metrics().groundPairs,.5,'the top fighter is free while the other is still down');
+  const hp0=l.metrics().arenaEvents.health[1];let hit=false;for(let n=0;n<60&&!hit&&l.metrics().groundPairs>0;n++){const m=l.metrics(),dd=m.positions[1][0]-m.positions[0][0];if(n%6===0)l.action('cross');l.step({x:dd>.75?1:0,z:0},'hunt',.6,'neutral');hit=l.metrics().arenaEvents.health[1]<hp0;}
+  assert.ok(hit,'a strike lands on the opponent while he is still getting up');assert.ok(l.metrics().groundPairs>0,'he was still getting up when it landed');
+ }finally{l.dispose();}
 });
 
 // MAT-001 / VOL-004 (owner review 2026-12-27): checked on the visible skin, not just the blocks.
