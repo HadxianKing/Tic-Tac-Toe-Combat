@@ -171,6 +171,7 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | PF-241 | Characters | An edited look is saved on this device for that fighter and plays wherever that fighter is picked, computer opponents included, until Default; random opponents keep their own variety and a look never changes how a fighter fights | lab:BUILD-001 edited looks; lab:BUILD-002 |
 | PF-242 | Characters | Your Customize card reads ★ You, and its name box shows your fight name | manual |
 | PF-243 | Online | Offensive first, last and fight names are refused (also spaced out, joined, stretched or with look-alike symbols) with a short message to pick another; online guests with one show as Friend N; the same name twice is fine | lab:NAME-004 |
+| PF-244 | Characters | Every fighter in the picker is named by how it fights (MMA all-rounder, Muay Thai clinch striker, Counter striker, Pressure boxer, Control grappler, Counter grappler...), with no look words | lab:NAMES-001 |
 
 ## Retired on purpose
 

@@ -139,7 +139,7 @@ try{
  await page.selectOption('#redSkin','boxer');await page.selectOption('#blueSkin','topknot');
  await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.skins.join(',')==='boxer,topknot');
  await page.selectOption('#engine','cannon');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.engine==='cannon'&&window.__TTTC_STATE__().metrics.skins.join(',')==='boxer,topknot');
- await page.waitForFunction(()=>JSON.parse(document.querySelector('#avatarLiveStatus').dataset.rosterIdentities??'[]').join(',')==='Model A · Boxer,Model A · Topknot');
+ await page.waitForFunction(()=>JSON.parse(document.querySelector('#avatarLiveStatus').dataset.rosterIdentities??'[]').join(',')==='Model A · Boxer,Model A · Counter striker');
  await page.screenshot({path:'landscape-skins.png'});
  await page.selectOption('#customSide','0');await page.locator('#customTone').fill('#8d5538');await page.selectOption('#customStyle','SAMURAI_TOPKNOT');await page.locator('#applyCustom').click();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.skins[0]==='custom-0');assert.equal(await page.locator('#redSkin').inputValue(),'custom-0');
  await page.screenshot({path:'landscape-custom-skin.png'});
