@@ -1,7 +1,7 @@
 name: Speed check
 # PERF-001: where a fight's frame time goes, at phone size in headless Chrome with software drawing
 # (perf-record.mjs), plus a processor profile of the 21-fighter fight on the dev server, saved to
-# evidence/speed-check. Software drawing is far slower than a phone: compare the rows with each other.
+# evidence/speed-check (other perf/ branches: evidence/speed-<name>). Software drawing is far slower than a phone: compare the rows with each other.
 # Never deploys.
 on:
   push:
@@ -68,9 +68,10 @@ jobs:
           src="$(pwd)/avatar-evidence/speed"
           cd "$RUNNER_TEMP"
           git init -q evidence && cd evidence
-          git checkout -q -b evidence/speed-check
+          dest="evidence/speed-check"; [ "$GITHUB_REF_NAME" = perf/speed-check ] || dest="evidence/speed-${GITHUB_REF_NAME#perf/}"
+          git checkout -q -b "$dest"
           cp -a "$src"/. . || true
           printf 'Measured from %s (%s) on %s\n' "$GITHUB_SHA" "$(date -u +%FT%TZ)" "$GITHUB_REF_NAME" > SOURCE.txt
           git add -A
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Speed check for $GITHUB_SHA"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" evidence/speed-check
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$dest"
