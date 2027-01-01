@@ -84,7 +84,7 @@ try{
   }
   await page.close();
   // Switches that need a fresh page (opponents are random, so each page is compared with its own 'as live').
-  for(const [name,query] of Object.entries({'block fighters (no skins)':'&rig=blocks','earlier opponent looks (no sculpt)':'&noSculpt=1','king old braids':'&hair=braids','king 3x twists (not baked)':'&hair=m3'})){
+  for(const [name,query] of Object.entries({'every fighter full body (lighter bodies off)':'&lod=0','lighter bodies from closer':'&lod=near','block fighters (no skins)':'&rig=blocks','earlier opponent looks (no sculpt)':'&noSculpt=1','king old braids':'&hair=braids','king 3x twists (not baked)':'&hair=m3'})){
    const page=await open(query);const size=SIZES.at(-1);const n=await fight(page,size);
    report.pages[name]={fighters:n,census:await page.evaluate(()=>__TTTC_PERF__.census()),playing:await measure(page,()=>{},SECONDS)};await pause(page);
    report.pages[name].drawMs=await benchAll(page,{'as live':VARIANTS['as live'],'fighters hidden':VARIANTS['fighters hidden']});console.log(name,Math.round(report.pages[name].drawMs['as live'].ms),'ms to draw');
