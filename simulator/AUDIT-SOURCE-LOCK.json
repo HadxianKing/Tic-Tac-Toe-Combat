@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "ff74e8feeacb1798902fc07a50db6acaf9f05603",
+  "registerBlob": "a3b7c565d74e2563aa713f7cda0cdb7ea28c6f1a",
   "files": [
     {
       "path": "academy.ts",
@@ -34,7 +34,7 @@
     },
     {
       "path": "anatomy-rig.ts",
-      "blob": "50fe34f778b4fbb8e9aa6d93800a6e8ba3c203d2",
+      "blob": "0d5d18155d09b98ec260a2398fae43e5b9f28a89",
       "features": [
         "V03"
       ]
@@ -109,7 +109,7 @@
     },
     {
       "path": "avatar-overlay.ts",
-      "blob": "3c52eded1253788d409dfaa9b125ab9a90d0fe0d",
+      "blob": "a57366249f3f4fe2066262fdcaae88104cf8be47",
       "features": [
         "M12",
         "V03",
@@ -135,7 +135,7 @@
     },
     {
       "path": "browser-test.mjs",
-      "blob": "f8821fb76b4163c8712b6054f842e3209b0887c2",
+      "blob": "f5dbda6a1a735670102f1e65f1df36e8a6647565",
       "features": [
         "A10",
         "Q01",
@@ -596,7 +596,7 @@
     },
     {
       "path": "index.html",
-      "blob": "1c6b1af5a42eeefd88a9c1907cf07c87acb60902",
+      "blob": "796ef171dfd5c31a57c25982c9a040ae47a26058",
       "features": [
         "A09",
         "A10",
@@ -628,7 +628,7 @@
     },
     {
       "path": "king-sculpt.ts",
-      "blob": "b02c9ccd5cdd2495cab68dc73395e46443de5017",
+      "blob": "528d56fffc54fadcf4949d3ed96d1f4fc245b5a3",
       "features": [
         "V10",
         "V21"
@@ -636,7 +636,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "2cc2716d13e16a21008ffd601452936cdf5073ff",
+      "blob": "556fcc5a0cfb334c0003f070d390caa5eef19acd",
       "features": [
         "A09",
         "A10",
@@ -684,7 +684,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "dc1d4fe3d29971a4498663b22add77e957df22ce",
+      "blob": "133341fca36873ff6feed3b95957ee77c6a8f9cc",
       "features": [
         "A03",
         "A05",
@@ -785,7 +785,7 @@
     },
     {
       "path": "names-record.mjs",
-      "blob": "e89e7c078039bddbb7231c5f76ad3e502f0bb9a3",
+      "blob": "a4b191fa55a19d0ce12d1b176bd88c5d545599b1",
       "features": [
         "U08"
       ]
@@ -1176,6 +1176,20 @@
       ]
     },
     {
+      "path": "tools/sculpt/bakehair.py",
+      "blob": "363a79ce66a270227c53690a7024e914b02361af",
+      "features": [
+        "V10"
+      ]
+    },
+    {
+      "path": "tools/sculpt/bl_hair_preview.py",
+      "blob": "594712a9e26138a88e09df7e8f7f3352db73edfc",
+      "features": [
+        "V10"
+      ]
+    },
+    {
       "path": "tools/sculpt/bl_laplace.py",
       "blob": "24bf7ceff14b88669ce4650e3df7f2957c98cc23",
       "features": [
@@ -1225,6 +1239,13 @@
       ]
     },
     {
+      "path": "tools/sculpt/export_hair.py",
+      "blob": "aef559787be07af69a296f7a69c1701806ef6beb",
+      "features": [
+        "V10"
+      ]
+    },
+    {
       "path": "tools/sculpt/glb.py",
       "blob": "1d9c41cdaeed550880337edef4402b0377c31f76",
       "features": [
@@ -1239,8 +1260,22 @@
       ]
     },
     {
+      "path": "tools/sculpt/hair2.py",
+      "blob": "21b7a1db321ce0e22dc8e144333af039c4ed8e96",
+      "features": [
+        "V10"
+      ]
+    },
+    {
       "path": "tools/sculpt/haircolour.py",
       "blob": "c4dcfd18ecfbe2ed35f0aff0bb8c64b7dab11d92",
+      "features": [
+        "V10"
+      ]
+    },
+    {
+      "path": "tools/sculpt/hairtex.py",
+      "blob": "38d03851d9336a3c924ee3b15e4f5621bbcffec4",
       "features": [
         "V10"
       ]
@@ -1297,6 +1332,13 @@
     {
       "path": "tools/sculpt/refs.py",
       "blob": "65bb771719cd31c90dc09b543a06be4675998511",
+      "features": [
+        "V10"
+      ]
+    },
+    {
+      "path": "tools/sculpt/rescalp.py",
+      "blob": "cc36b0b494531cc88ba4ddc8937d916065694b39",
       "features": [
         "V10"
       ]
