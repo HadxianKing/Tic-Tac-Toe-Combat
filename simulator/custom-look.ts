@@ -155,6 +155,9 @@ export function lookSteps(l:FighterLook):LookStep[]{
 /** Sets one part, keeping the rest. 'none' clears wraps or shoes. */
 export function withPart(l:FighterLook,key:keyof FighterLook,value:string|number):FighterLook{
  const next={...l,[key]:value==='none'?null:value} as FighterLook;
+ // CURRENT-001 (owner 2027-01-01): picking Hadxian King's face and build brings back his photographed skin, beard
+ // and shorts (moving to another body had swapped them for drawn ones), so tapping back to him shows him as he plays.
+ if(key==='body'&&value==='king'&&l.body!=='king'){next.skin='photo';next.beard=OWN;next.gear=OWN;}
  // Moving off King's body or photo skin swaps his photographed parts for their drawn versions (normaliseLook).
  return normaliseLook(next);
 }

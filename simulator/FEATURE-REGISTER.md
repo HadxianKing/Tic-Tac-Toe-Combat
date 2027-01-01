@@ -344,7 +344,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (286 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (287 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -632,4 +632,5 @@ Source-derived literal-name extraction (286 simulator literals, 1 asset literals
 - BUILD-002 a built fighter takes its body from the sculpt or a style and its hair, beard and outfit masks from Model A
 - NAME-004 offensive names are refused, also spaced out, joined, stretched or with look-alike symbols, while real names pass
 - NAMES-001 every fighter in the picker is named by its fighting style, with no look words
+- CURRENT-001 picking Hadxian King again in Customize brings back his own sculpt, photo skin, beard and shorts
 - all 17 registered CC0 clips match source manifest and contain humanoid animation

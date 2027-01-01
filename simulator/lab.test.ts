@@ -2434,3 +2434,10 @@ test('NAMES-001 every fighter in the picker is named by its fighting style, with
  assert.deepEqual([HADXIAN_SKIN,...SKINS].map(s=>s.label),['Hadxian King · Balanced MMA','MMA all-rounder','Boxer','Muay Thai clinch striker','Kickboxer · outside striker','BJJ grappler','Wrestler','Counter striker','Pressure boxer','Control grappler','Counter grappler']);
  for(const s of SKINS)assert.ok(!/topknot|undercut|chinstrap|mustache|moustache/i.test(s.label),s.label);
 });
+// CURRENT-001 (owner 2027-01-01): tapping another face and back to Hadxian King shows him exactly as he plays.
+test('CURRENT-001 picking Hadxian King again in Customize brings back his own sculpt, photo skin, beard and shorts',()=>{
+ const king=presetLook('hadxian')!;
+ for(const other of ['boxer','wrestler','classic']){const away=Look.withPart(king,'body',other);assert.ok(!Look.sameLook(away,king));assert.ok(Look.sameLook(Look.withPart(away,'body','king'),king),other);}
+ // A part changed on purpose stays: a mohawk survives the trip.
+ const mohawk=Look.withPart(king,'hair','MOHAWK'),back=Look.withPart(Look.withPart(mohawk,'body','bjj'),'body','king');assert.equal(back.hair,'MOHAWK');assert.equal(back.skin,'photo');
+});

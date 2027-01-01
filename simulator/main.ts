@@ -53,7 +53,7 @@ $('restoreAvatar').onclick=async()=>{if(await avatarOverlay.loadDefault()){$('av
 $('avatarScope').onchange=()=>avatarOverlay.setScope($('avatarScope').value);
 $('avatarScope').value='roster';
 // Optional full skeleton for the anatomical body (V15); the block rig stays the default.
-{const saved=(()=>{try{return localStorage.getItem('tttc.avatarRig');}catch{return null;}})(),query=new URLSearchParams(location.search).get('rig');const rig=query??saved??'likeness';$('avatarRig').value=rig==='skeleton'||rig==='blocks'?rig:'likeness';avatarOverlay.setRig($('avatarRig').value);}
+{const saved=(()=>{try{return localStorage.getItem('tttc.avatarRig');}catch{return null;}})(),query=new URLSearchParams(location.search).get('rig');/* CURRENT-001 (owner 2027-01-01): players always see the current fighters; the older block rig and imported models stay for ?diagnostics only */const diag=new URLSearchParams(location.search).has('diagnostics');if(!diag)$('fighterVisualPanel').hidden=true;const rig=query??(diag?saved:null)??'likeness';$('avatarRig').value=rig==='skeleton'||rig==='blocks'?rig:'likeness';avatarOverlay.setRig($('avatarRig').value);}
 $('avatarRig').onchange=()=>{avatarOverlay.setRig($('avatarRig').value);try{localStorage.setItem('tttc.avatarRig',$('avatarRig').value);}catch{/* private mode */}};
 const rosterReady=avatarOverlay.loadRoster();
 if(compareRequested){$('fighterVisualPanel').open=true;void rosterReady.then(()=>selectImportedMatchup()).then(ok=>{if(!ok)$('avatarScope').value='roster';});}
