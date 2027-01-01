@@ -8,7 +8,7 @@
 // processor profile of the biggest fight (best run against the dev server, so each file shows by name).
 import {chromium} from 'playwright-core';import fs from 'node:fs/promises';
 const out=process.env.OUT||'avatar-evidence/speed',base=process.env.BASE||'http://127.0.0.1:4173/',profileOnly=!!process.env.PROFILE;
-const SIZES=(process.env.SIZES||'1 v 1 · 2,2 v 2 · 4,10 v 11 · 21').split(',');
+const SIZES=(process.env.SIZES||'1 v 1 · 2,10 v 11 · 21').split(',');
 const SECONDS=Number(process.env.SECONDS||4);
 await fs.mkdir(out,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--disable-gpu-vsync','--disable-frame-rate-limit']});
