@@ -8,7 +8,7 @@ const save=async(name,url)=>{if(!url)return;await fs.writeFile(`${out}/${name}.j
 try{
  for(const [size,n] of [['1 v 1 · 2',2],['10 v 11 · 21',21]]){
   const page=await browser.newPage({viewport:{width:430,height:932},isMobile:true,hasTouch:true,deviceScaleFactor:3});
-  await page.goto(base+'?diagnostics=1&perf=1'+(process.env.QUERY||''));
+  await page.goto(base+'?diagnostics=1&perf=1&res=fixed'+(process.env.QUERY||''));
   await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready&&window.__TTTC_PERF__,{},{timeout:180000});
   await page.locator('#countPicker').click();await page.waitForFunction(()=>document.querySelector('#countPanel').open);
   await page.getByRole('button',{name:size+' · random opponents',exact:true}).click();

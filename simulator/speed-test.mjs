@@ -20,7 +20,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/us
 try{
  const page=await browser.newPage({viewport:{width:430,height:932},isMobile:true,hasTouch:true,deviceScaleFactor:3});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('http://127.0.0.1:'+port+'/?diagnostics=1&perf=1');
+ await page.goto('http://127.0.0.1:'+port+'/?diagnostics=1&perf=1&res=fixed');
  await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready&&window.__TTTC_PERF__,{},{timeout:180000});
  await page.locator('#countPicker').click();await page.waitForFunction(()=>document.querySelector('#countPanel').open);
  await page.getByRole('button',{name:'10 v 11 · 21 · random opponents',exact:true}).click();

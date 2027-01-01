@@ -17,7 +17,7 @@ const errors=[];
 async function open(query){
  const page=await browser.newPage({viewport:{width:430,height:932},isMobile:true,hasTouch:true,deviceScaleFactor:3});
  page.on('pageerror',e=>errors.push(e.message));
- await page.goto(base+'?diagnostics=1&perf=1'+query);
+ await page.goto(base+'?diagnostics=1&perf=1&res=fixed'+query);
  await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready&&window.__TTTC_PERF__,{},{timeout:180000});
  return page;
 }
