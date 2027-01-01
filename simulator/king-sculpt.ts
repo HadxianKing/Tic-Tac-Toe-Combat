@@ -22,7 +22,8 @@ export function loadKingAtlas(){
   if(typeof document==='undefined')return false;
   const load=(file:string,colour:boolean)=>new Promise<T.Texture|null>(done=>new T.TextureLoader().load(base()+'models/king-sculpt/'+file,t=>{t.flipY=false;
    if(colour){t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;}else{t.colorSpace=T.NoColorSpace;t.magFilter=T.NearestFilter;t.minFilter=T.NearestFilter;t.generateMipmaps=false;}done(t);},undefined,()=>done(null)));
-  const [c,d]=await Promise.all([load('king-atlas-colour.jpg',true),load('king-atlas-depth.png',false)]);
+  // SCULPT-002: the hair versions use an atlas whose scalp is dense root hair with a soft hairline.
+  const [c,d]=await Promise.all([load(kingHairChoice()?'king-atlas-colour-hair.jpg':'king-atlas-colour.jpg',true),load('king-atlas-depth.png',false)]);
   if(!c||!d)return false;kingUniforms.uKingColour.value=c;kingUniforms.uKingDepth.value=d;kingUniforms.uKingOn.value=1;return true;
  })();
  return loading;
@@ -58,3 +59,78 @@ export function kingMaterial(m:T.MeshStandardMaterial){
 }
 /** 1 where the atlas paints the skin and shorts, 0 on the braids (they keep their vertex colour). */
 export function kingAtlasAttribute(count:number){const a=new Float32Array(count).fill(1);if(count===KING_SCULPT_VERTICES)a.fill(0,KING_BRAIDS[0],KING_BRAIDS[1]);return new T.BufferAttribute(a,1);}
+// SCULPT-002 (owner 2026-12-31): realistic hair versions (tools/sculpt/hair2.py). The owner picked 'baked';
+// ?hair=... in the page address previews another version:
+//  a  Blender strands: guide curves turned into twisted two-strand geometry, with a frizz halo of cards
+//  b  MakeHuman cards: MakeHuman proxy-hair style, each twist a pair of crossed alpha-textured cards
+//  c  Loose and fine: like a, thinner and more twists, more frizz, shorter ends
+//  m1, m2, m3  the owner's mix (12-31): a, b and c side by side on one head, each twist drawn at random
+//              from the three, at today's number of twists (about 120), double (240) and triple (360)
+//  baked       the m3 look baked into one light hairstyle (owner 12-31): three nested shells following the
+//              hair's volume, carrying colour, cut-out and normal maps baked from the twists (tools/sculpt/bakehair.py)
+export const KING_HAIR_VERSIONS=['a','b','c','m1','m2','m3','baked'] as const;
+export type KingHair=typeof KING_HAIR_VERSIONS[number];
+/** The owner picked the 3x mix baked into one light hairstyle for his fighter (01-01): it is the default.
+ *  ?hair= with another version previews that one, and ?hair=braids shows the earlier braids. */
+export const KING_HAIR_DEFAULT:KingHair='baked';
+export function kingHairChoice():KingHair|null{
+ let h:string|null=null;try{h=new URLSearchParams(globalThis.location?.search??'').get('hair');}catch{}
+ if(h==='braids')return null;
+ return (KING_HAIR_VERSIONS as readonly string[]).includes(h??'')?h as KingHair:KING_HAIR_DEFAULT;
+}
+type HairAsset={core:T.BufferGeometry|null,twist:T.BufferGeometry|null,frizz:T.BufferGeometry|null,twistMap:T.Texture|null,frizzMap:T.Texture|null,
+ baked?:{geometry:T.BufferGeometry,map:T.Texture,alpha:T.Texture,normal:T.Texture}|null};
+const hairCache=new Map<KingHair,Promise<HairAsset|null>>();let hairReady:HairAsset|null=null;
+const loadTex=(file:string)=>new Promise<T.Texture|null>(done=>new T.TextureLoader().load(base()+'models/king-sculpt/'+file,t=>{t.colorSpace=T.SRGBColorSpace;t.wrapT=T.RepeatWrapping;t.anisotropy=4;done(t);},undefined,()=>done(null)));
+/** Loads one hair version (geometry and its fibre textures); resolves null where there is no page or a file is missing. */
+export function loadKingHair(v:KingHair){
+ if(!hairCache.has(v))hairCache.set(v,(async()=>{
+  if(typeof document==='undefined')return null;
+  const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
+  try{
+   const g=await new GLTFLoader().loadAsync(base()+'models/king-sculpt/king-hair-'+v+'.glb');const parts:Record<string,T.BufferGeometry>={};
+   g.scene.traverse((o:any)=>{if(o.isMesh)parts[o.name]=o.geometry;});
+   // a, b and c hold one card mesh: b's cards are whole twists, a's and c's are the frizz halo.
+   const twist=parts.twist??(v==='b'?parts.cards:null)??null,frizz=parts.frizz??(v==='a'||v==='c'?parts.cards:null)??null;
+   if(parts.baked){
+    const raw=(file:string,srgb:boolean)=>new Promise<T.Texture|null>(done=>new T.TextureLoader().load(base()+'models/king-sculpt/'+file,t=>{t.flipY=false;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=4;done(t);},undefined,()=>done(null)));
+    const [map,alpha,normal]=await Promise.all([raw('king-hair-baked-colour.jpg',true),raw('king-hair-baked-alpha.jpg',false),raw('king-hair-baked-normal.jpg',false)]);
+    if(!map||!alpha||!normal)return null;
+    const a:HairAsset={core:null,twist:null,frizz:null,twistMap:null,frizzMap:null,baked:{geometry:parts.baked,map,alpha,normal}};hairReady=a;return a;
+   }
+   if(!twist&&!frizz&&!parts.core)return null;
+   const [twistMap,frizzMap]=await Promise.all([twist?loadTex('king-hair-twist.png'):null,frizz?loadTex('king-hair-frizz.png'):null]);
+   const a:HairAsset={core:parts.core??null,twist,frizz,twistMap,frizzMap};hairReady=a;return a;
+  }catch{return null;}
+ })());
+ return hairCache.get(v)!;
+}
+/** The chosen hair, once loaded: skinned to the head bone of the body it is added beside. */
+export function kingHairMeshes(body:T.SkinnedMesh):T.SkinnedMesh[]{
+ const a=hairReady;if(!a||!kingHairChoice())return [];
+ const head=body.skeleton.bones.findIndex(b=>b.name==='head');if(head<0)return [];
+ const make=(g:T.BufferGeometry,m:T.Material,order=0)=>{const geo=g.clone(),n=geo.getAttribute('position').count;
+  const si=new Uint16Array(n*4),sw=new Float32Array(n*4);for(let i=0;i<n;i++){si[i*4]=head;sw[i*4]=1;}
+  geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(si,4));geo.setAttribute('skinWeight',new T.Float32BufferAttribute(sw,4));if(!geo.getAttribute('normal'))geo.computeVertexNormals();
+  const s=new T.SkinnedMesh(geo,m);s.name='kingHair';s.frustumCulled=false;s.castShadow=body.castShadow;s.receiveShadow=body.receiveShadow;s.renderOrder=order;
+  s.position.copy(body.position);s.quaternion.copy(body.quaternion);s.scale.copy(body.scale);s.bind(body.skeleton,body.bindMatrix);return s;};
+ const out:T.SkinnedMesh[]=[];
+ if(a.baked){
+  // One light hairstyle: colour, cut-out and normal maps baked from the twists, drawn without blending.
+  const m=new T.MeshStandardMaterial({map:a.baked.map,alphaMap:a.baked.alpha,normalMap:a.baked.normal,alphaTest:.45,alphaToCoverage:true,side:T.DoubleSide,roughness:.8,metalness:0});
+  out.push(make(a.baked.geometry,m));return out;
+ }
+ // Matte like real coily hair: high roughness, no metal, colour from the photo in the vertex colours.
+ if(a.core)out.push(make(a.core,new T.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0})));
+ if(a.twist){const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0,map:a.twistMap,side:T.DoubleSide,alphaTest:.4,alphaToCoverage:true});
+  m.color.setScalar(1.45);/* the fibre texture is light grey */out.push(make(a.twist,m));}
+ if(a.frizz){const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.8,metalness:0,map:a.frizzMap,side:T.DoubleSide,transparent:true,depthWrite:false,alphaTest:.04});
+  out.push(make(a.frizz,m,1));}   // the frizz halo stays a touch darker than the twists so it never looks ashy
+ return out;
+}
+/** Index without the old braid tubes, for when a hair version replaces them. */
+export function withoutBraids(index:ArrayLike<number>){
+ const out:number[]=[];for(let i=0;i<index.length;i+=3){const a=index[i],b=index[i+1],c=index[i+2];
+  if((a>=KING_BRAIDS[0]&&a<KING_BRAIDS[1])||(b>=KING_BRAIDS[0]&&b<KING_BRAIDS[1])||(c>=KING_BRAIDS[0]&&c<KING_BRAIDS[1]))continue;out.push(a,b,c);}
+ return new Uint32Array(out);
+}

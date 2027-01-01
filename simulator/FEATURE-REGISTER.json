@@ -89,7 +89,7 @@
     "roster.ts",
     "roster-preview.ts"
    ],
-   "acceptance": "All 2\u201321 total; preserve smaller player team and no friendly fire. Tested compact roster editor and actual 360-degree preview merged.",
+   "acceptance": "All 2–21 total; preserve smaller player team and no friendly fire. Tested compact roster editor and actual 360-degree preview merged.",
    "verification": "Open for complete acceptance",
    "evidence": "MASTER-REQUIREMENTS; ROADMAP; V022; issue #2",
    "modeEvidence": {
@@ -1128,8 +1128,8 @@
     "melee-contact.ts",
     "motion-audit.ts"
    ],
-   "acceptance": "Lead teep jab reach, rear longer, support pivot/high hip and head/shin contact; same timing. Shared full reference Cannon leg trajectory, support foot and hip rotation, nearest low-kick target, target eligibility and radii; sampling frequency/physical pose and measured effective range remain open. KP-HK-001: at head-kick apex, mirrored side-on chest, counter-swing of kicking-side arm, target-facing head, articulated kicking foot, and contact-capped rotation; verify visual deformation. Dec 21 owner amendment: nearly straight apex knee, counter arm beside hip in rotated torso frame; connected spine. Lead-teep automatic advance recalibrated 0.53\u21920.20 to maintain earlier jab/teep effective-range requirement after removing artificial jab reach. Build 57: preserve upward hip-knee-shin-toe line in true head-kick impact window even out of range; same-side wrist outside and slightly behind/below hip. Build 58 KP-HK-002: step and coil before lift, hips lead chest/arm release, same-side hand crosses face then arcs to low hip, return kicking foot before support-step recovery. Build 60: head-kick clean damage 40 and blocked 10; previous step, coil and apex tested.",
-   "verification": "Shared Cannon key-position candidate: local 179/179 tests passed, including mirrored apex, opponent gaze, arm reach, contact cap, recovery, and clean/blocked high kicks in standard 1v1 and 1v2; hosted browser and owner visual review pending. Build 56 standing trajectory anatomy review candidate; mobile mesh approval remains open. Controlled legacy contact measurement: jab 1.23 m, lead teep 1.27 m, rear teep 1.74 m. Build 57 candidate: real rendered A base (1v1/1v2 close and far), pinned personal A and exact Vanguard native joints/toes pass 36\u201364% strike-window criteria; real clean/blocked head contacts and distant misses preserved. Build 58: 190/190 local tests, live mirrored 1v1/1v2 sequence assertions, exact native Hadxian/Vanguard cross-face wrist and planted toe during load, existing native apex and hit/miss tests; Vite build passes. Mobile visual approval pending.",
+   "acceptance": "Lead teep jab reach, rear longer, support pivot/high hip and head/shin contact; same timing. Shared full reference Cannon leg trajectory, support foot and hip rotation, nearest low-kick target, target eligibility and radii; sampling frequency/physical pose and measured effective range remain open. KP-HK-001: at head-kick apex, mirrored side-on chest, counter-swing of kicking-side arm, target-facing head, articulated kicking foot, and contact-capped rotation; verify visual deformation. Dec 21 owner amendment: nearly straight apex knee, counter arm beside hip in rotated torso frame; connected spine. Lead-teep automatic advance recalibrated 0.53→0.20 to maintain earlier jab/teep effective-range requirement after removing artificial jab reach. Build 57: preserve upward hip-knee-shin-toe line in true head-kick impact window even out of range; same-side wrist outside and slightly behind/below hip. Build 58 KP-HK-002: step and coil before lift, hips lead chest/arm release, same-side hand crosses face then arcs to low hip, return kicking foot before support-step recovery. Build 60: head-kick clean damage 40 and blocked 10; previous step, coil and apex tested.",
+   "verification": "Shared Cannon key-position candidate: local 179/179 tests passed, including mirrored apex, opponent gaze, arm reach, contact cap, recovery, and clean/blocked high kicks in standard 1v1 and 1v2; hosted browser and owner visual review pending. Build 56 standing trajectory anatomy review candidate; mobile mesh approval remains open. Controlled legacy contact measurement: jab 1.23 m, lead teep 1.27 m, rear teep 1.74 m. Build 57 candidate: real rendered A base (1v1/1v2 close and far), pinned personal A and exact Vanguard native joints/toes pass 36–64% strike-window criteria; real clean/blocked head contacts and distant misses preserved. Build 58: 190/190 local tests, live mirrored 1v1/1v2 sequence assertions, exact native Hadxian/Vanguard cross-face wrist and planted toe during load, existing native apex and hit/miss tests; Vite build passes. Mobile visual approval pending.",
    "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2; KEY-POSITIONS.md (KP-HK-001, owner reference); KP-HK-002 owner Dec 22 video; KEY-POSITIONS.md KP-GUARD-001 (Dec 22 owner recording and regression)",
    "modeEvidence": {
     "duel-1v1": "not certified",
@@ -1281,7 +1281,7 @@
     "roster.ts",
     "arena-rules.ts"
    ],
-   "acceptance": "Common base damage, equal abilities, abs damage at 100\u2013500% HP; compare clean/blocked. Build 60: both high kicks 40 clean and 10 active guard chip, prior clean/chip ratio retained; all other values unchanged.",
+   "acceptance": "Common base damage, equal abilities, abs damage at 100–500% HP; compare clean/blocked. Build 60: both high kicks 40 clean and 10 active guard chip, prior clean/chip ratio retained; all other values unchanged.",
    "verification": "Open for complete acceptance",
    "evidence": "COMBAT-v0.19; ROADMAP; MASTER-REQUIREMENTS; issue #2; KEY-POSITIONS.md KP-GUARD-001 (Dec 22 owner recording and regression)",
    "modeEvidence": {
@@ -1422,7 +1422,7 @@
   {
    "id": "K01",
    "domain": "Clinch",
-   "title": "Range-gated entry extended\u2192close, frame and release",
+   "title": "Range-gated entry extended→close, frame and release",
    "duel": "P",
    "crowd": "P",
    "priority": "P0",
@@ -1791,7 +1791,7 @@
     "core.ts",
     "crowd.ts"
    ],
-   "acceptance": "Escape/advance graph and pair animation; preserve mount\u2192turtle.",
+   "acceptance": "Escape/advance graph and pair animation; preserve mount→turtle.",
    "verification": "Open for complete acceptance",
    "evidence": "GRAPPLE-ACADEMY-ROADMAP; issue #2 comments 7615722398/7616039313/7646918991; Dec 12 owner follow-up",
    "modeEvidence": {
@@ -2185,7 +2185,7 @@
   {
    "id": "G16",
    "domain": "Ground",
-   "title": "Third-party top-fighter clinch\u2192bottom turtle/top control",
+   "title": "Third-party top-fighter clinch→bottom turtle/top control",
    "duel": "N",
    "crowd": "O",
    "priority": "P0",
@@ -2284,7 +2284,7 @@
    ],
    "acceptance": "Duel phased getup vs crowd fall/reset; attacker can continue, no damage or re-clinch until eligible. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial.",
    "verification": "Shared-rule candidate; CI and matched gameplay review required",
-   "evidence": "V021\u2013V025; MASTER-REQUIREMENTS; issue #2",
+   "evidence": "V021–V025; MASTER-REQUIREMENTS; issue #2",
    "modeEvidence": {
     "duel-1v1": "not certified",
     "crowd-1v1": "not certified",
@@ -2314,7 +2314,7 @@
    ],
    "acceptance": "Duel ordinary KO stages; crowd referee break uses frames, ordinary KO not equivalent. Dec 12: common directional transform, anatomical strike side, swept guard helper/reaction duration and staged crowd KO render path as applicable; still partial.",
    "verification": "Shared-rule candidate; CI and matched gameplay review required",
-   "evidence": "V021\u2013V025; MASTER-REQUIREMENTS; issue #2",
+   "evidence": "V021–V025; MASTER-REQUIREMENTS; issue #2",
    "modeEvidence": {
     "duel-1v1": "not certified",
     "crowd-1v1": "not certified",
@@ -2348,7 +2348,7 @@
    ],
    "acceptance": "No reset; actual viewpoint and exclusion, local movement. REF-002 (owner 2026-12-31): at a knockdown the referee moves the other fighters back to 1.5 m from the downed fighter (was 3 m); the chaos shockwave keeps its 6 m reach. REF-003 (owner 2026-12-31): while the referee moves the player back, the joystick still steers sideways and strikes still go out, but nothing carries the player toward the downed fighter.",
    "verification": "Open for complete acceptance; lab REF-002; ref-record.mjs before and after stills; lab REF-003",
-   "evidence": "V021\u2013V025; MASTER-REQUIREMENTS; issue #2",
+   "evidence": "V021–V025; MASTER-REQUIREMENTS; issue #2",
    "modeEvidence": {
     "duel-1v1": "not certified",
     "crowd-1v1": "not certified",
@@ -2378,7 +2378,7 @@
    ],
    "acceptance": "Most recent vs distance priority, speed ratio, 4 steps, actual clearance after arrival.",
    "verification": "Open for complete acceptance",
-   "evidence": "V021\u2013V025; MASTER-REQUIREMENTS; issue #2",
+   "evidence": "V021–V025; MASTER-REQUIREMENTS; issue #2",
    "modeEvidence": {
     "duel-1v1": "not certified",
     "crowd-1v1": "not certified",
@@ -2409,7 +2409,7 @@
    ],
    "acceptance": "Genuine resistance only, correct warning and state, no passive reset.",
    "verification": "Open for complete acceptance",
-   "evidence": "V021\u2013V025; MASTER-REQUIREMENTS; issue #2",
+   "evidence": "V021–V025; MASTER-REQUIREMENTS; issue #2",
    "modeEvidence": {
     "duel-1v1": "not certified",
     "crowd-1v1": "not certified",
@@ -2440,7 +2440,7 @@
    ],
    "acceptance": "Physical contact all relevant modes; normal referee distinct from chaos.",
    "verification": "Open for complete acceptance",
-   "evidence": "V021\u2013V025; MASTER-REQUIREMENTS; issue #2",
+   "evidence": "V021–V025; MASTER-REQUIREMENTS; issue #2",
    "modeEvidence": {
     "duel-1v1": "not certified",
     "crowd-1v1": "not certified",
@@ -2470,7 +2470,7 @@
    ],
    "acceptance": "Current blastHealth .5 vs owner 70% reduction; near-KO rule clarify; no ordinary blast.",
    "verification": "Open for complete acceptance",
-   "evidence": "V021\u2013V025; MASTER-REQUIREMENTS; issue #2",
+   "evidence": "V021–V025; MASTER-REQUIREMENTS; issue #2",
    "modeEvidence": {
     "duel-1v1": "not certified",
     "crowd-1v1": "not certified",
@@ -2499,7 +2499,7 @@
    ],
    "acceptance": "Avoid downed ref pursuit; repeat loop, random respawn targets; crawl/mat return.",
    "verification": "Open for complete acceptance",
-   "evidence": "V021\u2013V025; MASTER-REQUIREMENTS; issue #2",
+   "evidence": "V021–V025; MASTER-REQUIREMENTS; issue #2",
    "modeEvidence": {
     "duel-1v1": "not certified",
     "crowd-1v1": "not certified",
@@ -2680,7 +2680,7 @@
     "celebrations.ts",
     "arena-rules.ts"
    ],
-   "acceptance": "5s/5\u20137 steps, interrupt on contact, same two-fighter support when applicable.",
+   "acceptance": "5s/5–7 steps, interrupt on contact, same two-fighter support when applicable.",
    "verification": "Open for complete acceptance",
    "evidence": "MASTER-REQUIREMENTS; V022; GRAPPLE-ACADEMY-ROADMAP; issue #2",
    "modeEvidence": {
@@ -3079,10 +3079,16 @@
     "tools/sculpt/export_glb.py",
     "tools/sculpt/make_sheet.py",
     "tools/sculpt/viz.py",
-    "tools/sculpt/combo2.py"
+    "tools/sculpt/combo2.py",
+    "tools/sculpt/hair2.py",
+    "tools/sculpt/hairtex.py",
+    "tools/sculpt/export_hair.py",
+    "tools/sculpt/bl_hair_preview.py",
+    "tools/sculpt/rescalp.py",
+    "tools/sculpt/bakehair.py"
    ],
    "acceptance": "Multi-view mesh/textures, optimization, consent, not talking avatar only. Local reference and replacement GLB comparison implemented; photo-to-mesh reconstruction still open. Private multi-view intake and explicit local job export added; automatic generation, retarget and activation still open. The owner's own fighter is sculpted from his photos with free tools (MakeHuman CC0 sliders, then a Blender outline sculpt), painted from his photos, plays on the skeleton at his proportions and is the default player fighter.",
-   "verification": "Open for complete acceptance; lab SCULPT-001; sculpt-record.mjs before and after stills (owner review)",
+   "verification": "Open for complete acceptance; lab SCULPT-001, SCULPT-002; sculpt-record.mjs before and after stills and hair versions a, b, c (owner review)",
    "evidence": "CHARACTER-ASSET-REGISTER; MOTION-INTEGRATION; SEQUENCE-RIG-BATCH; Avatar001 branch; Dec 12 owner",
    "modeEvidence": {
     "duel-1v1": "not certified",
@@ -3456,7 +3462,7 @@
   {
    "id": "E02",
    "domain": "Academy",
-   "title": "Intro lessons strike\u2192clinch\u2192takedown actual events",
+   "title": "Intro lessons strike→clinch→takedown actual events",
    "duel": "I",
    "crowd": "I",
    "priority": "P1",
@@ -4063,7 +4069,7 @@
     "PLAYER-FEATURES.md",
     "joint-limits.ts"
    ],
-   "acceptance": "Owner direction 2026-12-26: replace the 17 glued rigid blocks with a detailed humanoid skeleton that can take any human motion. 105 joints from the 163-bone Model A bind pose (clavicle, scapula, 5 spine, 3 neck, jaw, eyes, upper/lower arm and leg twist, 4 metacarpals and 15 finger joints per hand, 14 toe joints per foot) with anatomical swing/twist joint limits; hips are a free root. The combat 17-part pose steers the skeleton (spine distribution, clavicle carry, two-bone IK with hinge axes, thorax turn for reach, twist sharing, outward elbows, knees over planted toes, hand shapes, toe floor contact); skin bones are placed hierarchically from it. Combat proportions keep physics lengths, reach and contact unchanged. Physics blocks are placed from the skeleton (hit volumes) for moves authored on the skeleton: backflip and handstand celebrations, and imported VRMA/KayKit clips retargeted full-body. Opt-in: the Build 61 block glue stays the default; the skeleton is chosen in Fighter settings > Body rig (saved in the browser) or with ?rig=skeleton. Full-body playback of imported celebration clips applies only with the skeleton chosen; backflip and handstand are new celebration options in both rigs. Owner visual approval, browser/mobile performance and gameplay authored on the skeleton (strikes from motion capture) remain open. Owner request 2026-12-26: a likeness body option (Body rig: Likeness body) uses proportions measured from the owner turnaround sheet (upper arm x1.24, forearm x0.865, thigh x1.064, shin x0.88 of the Model A bones, slightly fuller limbs) and vertex colours projected from its front, side and back views (public/models/hadxian-hero-reference/likeness-colors.bin, sRGB). Gameplay keeps the physics lengths, so the likeness fist can stop up to about 8 cm short of the hit glove on a full straight punch. It is a painted likeness, not a photoreal scan. Owner review 2026-12-26 fixes: planted feet turn into a fighting stance on the skin (lead toes ~15 degrees, rear toes ~45 degrees toward the rear side, from the fighter facing) so knees track over the toes instead of caving in; skeleton drives bridge the 6 mm see-through slits between the Model A shorts shell and the skin at the waistband and both leg hems (skeleton/model-a-seams.json, 212 triangles, mesh closed); the likeness front shorts panel uses a 512 px texture rebaked from the sheet instead of the 96 px original. Owner review 2026-12-26 (robotic stance): a living layer on the skin (RIG-LIFE-001: breathing, trunk sway and head micro-motion on unrelated frequencies, a 5.5 degree hip hinge with the gaze kept level, rear heel raised 14 degrees onto the ball of the foot). skeleton-record.mjs plays the built game in headless Chrome and saves stills and videos from front, side, three-quarter and rear-side views for review. RIG-STANCE-002: with a skeleton body chosen (skeleton or likeness), fighters guard 7 cm taller through MMAStrikerStyle tttcStanceLift (knees about 25-45 degrees instead of 50-60); the block rig keeps the published stance. Game modes: the likeness applies to the owner fighter (Model A \u00b7 Hadxian) only; other skeleton-capable bodies run on the full skeleton with their own look and Vanguard stays on its block glue. Stance and living layer fade out when the fighter is not upright (clinch drops, ground, knockdowns).",
+   "acceptance": "Owner direction 2026-12-26: replace the 17 glued rigid blocks with a detailed humanoid skeleton that can take any human motion. 105 joints from the 163-bone Model A bind pose (clavicle, scapula, 5 spine, 3 neck, jaw, eyes, upper/lower arm and leg twist, 4 metacarpals and 15 finger joints per hand, 14 toe joints per foot) with anatomical swing/twist joint limits; hips are a free root. The combat 17-part pose steers the skeleton (spine distribution, clavicle carry, two-bone IK with hinge axes, thorax turn for reach, twist sharing, outward elbows, knees over planted toes, hand shapes, toe floor contact); skin bones are placed hierarchically from it. Combat proportions keep physics lengths, reach and contact unchanged. Physics blocks are placed from the skeleton (hit volumes) for moves authored on the skeleton: backflip and handstand celebrations, and imported VRMA/KayKit clips retargeted full-body. Opt-in: the Build 61 block glue stays the default; the skeleton is chosen in Fighter settings > Body rig (saved in the browser) or with ?rig=skeleton. Full-body playback of imported celebration clips applies only with the skeleton chosen; backflip and handstand are new celebration options in both rigs. Owner visual approval, browser/mobile performance and gameplay authored on the skeleton (strikes from motion capture) remain open. Owner request 2026-12-26: a likeness body option (Body rig: Likeness body) uses proportions measured from the owner turnaround sheet (upper arm x1.24, forearm x0.865, thigh x1.064, shin x0.88 of the Model A bones, slightly fuller limbs) and vertex colours projected from its front, side and back views (public/models/hadxian-hero-reference/likeness-colors.bin, sRGB). Gameplay keeps the physics lengths, so the likeness fist can stop up to about 8 cm short of the hit glove on a full straight punch. It is a painted likeness, not a photoreal scan. Owner review 2026-12-26 fixes: planted feet turn into a fighting stance on the skin (lead toes ~15 degrees, rear toes ~45 degrees toward the rear side, from the fighter facing) so knees track over the toes instead of caving in; skeleton drives bridge the 6 mm see-through slits between the Model A shorts shell and the skin at the waistband and both leg hems (skeleton/model-a-seams.json, 212 triangles, mesh closed); the likeness front shorts panel uses a 512 px texture rebaked from the sheet instead of the 96 px original. Owner review 2026-12-26 (robotic stance): a living layer on the skin (RIG-LIFE-001: breathing, trunk sway and head micro-motion on unrelated frequencies, a 5.5 degree hip hinge with the gaze kept level, rear heel raised 14 degrees onto the ball of the foot). skeleton-record.mjs plays the built game in headless Chrome and saves stills and videos from front, side, three-quarter and rear-side views for review. RIG-STANCE-002: with a skeleton body chosen (skeleton or likeness), fighters guard 7 cm taller through MMAStrikerStyle tttcStanceLift (knees about 25-45 degrees instead of 50-60); the block rig keeps the published stance. Game modes: the likeness applies to the owner fighter (Model A · Hadxian) only; other skeleton-capable bodies run on the full skeleton with their own look and Vanguard stays on its block glue. Stance and living layer fade out when the fighter is not upright (clinch drops, ground, knockdowns).",
    "verification": "205/205 local lab tests, including RIG-SKEL tests: coverage of all 163 bones, joint-limit enforcement, straight/bent hinges, live combat frames within limits with outward elbows and wrists/ankles reached, backflip and handstand, clip retarget, skin wrist reach and celebration hand-off. Software-rendered stills compared against the block glue for idle, jab, cross, hook and head kick. RIG-SKEL likeness test: length ratios, colour asset size, painted copy without touching the shared template, live combat frames finite. Seam test (indices valid, mesh closed offline); likeness test checks the seam triangles and the rebaked shorts texture on a copied material. Earlier software pictures that seemed to show a missing chin, abs and front shorts were artefacts of the picture tool (painter order and the front panel left out), re-checked with a depth-buffer renderer.",
    "evidence": "skeleton/*.ts; lab.test.ts RIG-SKEL; owner message 2026-12-26 (skeleton direction)",
    "modeEvidence": {
@@ -4194,46 +4200,46 @@
    }
   },
   {
-    "id": "V21",
-    "domain": "Characters",
-    "title": "Customize any fighter's look from every part in the game (Hadxian default, Random, Default)",
-    "duel": "I",
-    "crowd": "I",
-    "priority": "P1",
-    "files": [
-      "custom-look.ts",
-      "custom-fighter.ts",
-      "style-looks.ts",
-      "look-builder.ts",
-      "main.ts",
-      "index.html",
-      "skins.ts",
-      "looks.ts",
-      "roster-anatomy.ts",
-      "avatar-overlay.ts",
-      "online.ts",
-      "king-sculpt.ts",
-      "player-profile.ts",
-      "builder-record.mjs",
-      "roster-preview.ts"
-    ],
-    "acceptance": "Hadxian King stays the default fighter. Customize beside every fighter picker (and in Your fighter) opens a step-by-step builder: face and build (his sculpt or any style), skin (his photo skin or ten tones), haircut (his braids or nine cuts), hair colour, beard and moustache (his own or nine), eyes, outfit (his shorts or seven outfits), colours, gloves, wraps and shoes, with Back/Next, a live 3D preview, Random from every part and Default back to that fighter's own look. Edited looks are saved on the device per fighter and used wherever that fighter is picked, computer opponents included; random opponents keep their own variety. A look never changes how a fighter fights. Built looks travel in the fighter id, so Online guests show their own look. Your card reads You and its name box shows your fight name. The card preview plays the card's celebration now and then, and the celebration picker names it. Offensive names are refused (NAME-004); the same name twice is fine.",
-    "verification": "lab BUILD-001, BUILD-002, NAME-004; builder-record.mjs stills (owner review)",
-    "evidence": "Owner 2026-12-31 requests (Customize any fighter, Random, Default, saved on device, You on the card, no offensive names, card celebrations)",
-    "modeEvidence": {
-      "duel-1v1": "not certified",
-      "crowd-1v1": "not certified",
-      "crowd-1v2": "not certified",
-      "teams-3v3": "not certified",
-      "teams-10v10": "not certified",
-      "crowd-1v20": "not certified",
-      "watch": "not certified",
-      "lives/chaos": "not certified",
-      "training": "not certified",
-      "avatar001": "not certified",
-      "rapier-diagnostic": "not certified",
-      "physical-mobile": "not certified"
-    }
+   "id": "V21",
+   "domain": "Characters",
+   "title": "Customize any fighter's look from every part in the game (Hadxian default, Random, Default)",
+   "duel": "I",
+   "crowd": "I",
+   "priority": "P1",
+   "files": [
+    "custom-look.ts",
+    "custom-fighter.ts",
+    "style-looks.ts",
+    "look-builder.ts",
+    "main.ts",
+    "index.html",
+    "skins.ts",
+    "looks.ts",
+    "roster-anatomy.ts",
+    "avatar-overlay.ts",
+    "online.ts",
+    "king-sculpt.ts",
+    "player-profile.ts",
+    "builder-record.mjs",
+    "roster-preview.ts"
+   ],
+   "acceptance": "Hadxian King stays the default fighter. Customize beside every fighter picker (and in Your fighter) opens a step-by-step builder: face and build (his sculpt or any style), skin (his photo skin or ten tones), haircut (his braids or nine cuts), hair colour, beard and moustache (his own or nine), eyes, outfit (his shorts or seven outfits), colours, gloves, wraps and shoes, with Back/Next, a live 3D preview, Random from every part and Default back to that fighter's own look. Edited looks are saved on the device per fighter and used wherever that fighter is picked, computer opponents included; random opponents keep their own variety. A look never changes how a fighter fights. Built looks travel in the fighter id, so Online guests show their own look. Your card reads You and its name box shows your fight name. The card preview plays the card's celebration now and then, and the celebration picker names it. Offensive names are refused (NAME-004); the same name twice is fine.",
+   "verification": "lab BUILD-001, BUILD-002, NAME-004; builder-record.mjs stills (owner review)",
+   "evidence": "Owner 2026-12-31 requests (Customize any fighter, Random, Default, saved on device, You on the card, no offensive names, card celebrations)",
+   "modeEvidence": {
+    "duel-1v1": "not certified",
+    "crowd-1v1": "not certified",
+    "crowd-1v2": "not certified",
+    "teams-3v3": "not certified",
+    "teams-10v10": "not certified",
+    "crowd-1v20": "not certified",
+    "watch": "not certified",
+    "lives/chaos": "not certified",
+    "training": "not certified",
+    "avatar001": "not certified",
+    "rapier-diagnostic": "not certified",
+    "physical-mobile": "not certified"
+   }
   },
   {
    "id": "A09",
@@ -5238,6 +5244,7 @@
    "NAME-001 your fighter is Hadxian ",
    "NAME-002 first, last and fight name are saved on the device and come back",
    "NAME-003 names are cut to length and stripped of anything unsafe to show",
+   "SCULPT-002 each realistic hair version sits on the head, stays light enough for phones and replaces the old braids; the baked 3x hairstyle is the default",
    "SCULPT-001 the sculpted owner model keeps the Model A layout, carries its own proportions and paints from its photo atlas",
    "LOOK-022 the sculpt basis carries MakeHuman sliders onto Model A, leaves the hands alone and gives every fighter its own face",
    "LOOK-023 the glove covers the thumb web: its only openings are the fingers, the thumb tip and the strap end",
