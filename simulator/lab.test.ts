@@ -438,7 +438,7 @@ test('Cannon top ground punches make real contact without requiring a knockout',
 import {ArenaMatch,RefereePolicy,arenaRadius,turnDamageScale,REF_CLEARANCE_RADIUS} from './arena-rules';
 import {attackGesture} from './actions';
 test('upwards and forward diagonal select leaping attacks while neutral retains extensions',()=>{
- assert.equal(attackGesture(.7,-.7,1),'upForward');assert.equal(attackGesture(-.7,-.7,1),'neutral');assert.equal(attackGesture(-.7,-.7,-1),'upForward');
+ assert.equal(attackGesture(.7,-.7,1),'upForward');assert.equal(attackGesture(-.7,-.7,1),'upBack','back and up (KICK-010)');assert.equal(attackGesture(-.7,-.7,-1),'upForward');
  for(const g of ['up','upForward'] as const){assert.equal(contextualStrike('jab',false,false,g),'leadLeap');assert.equal(contextualStrike('cross',false,false,g),'rearLeap');assert.equal(contextualStrike('leadHook',false,false,g),'leadUppercut');assert.equal(contextualStrike('rearHook',false,false,g),'rearUppercut');assert.equal(contextualStrike('leadKick',false,false,g),'leadHighKick');}
  assert.equal(contextualStrike('jab',false,false,'neutral',true),'leadExtended');
 });
@@ -1781,6 +1781,21 @@ test('LOCK-001 the player locks on only within 2.5 m, twice the clinch range, an
   at(-3.0);const v:number[]=[];for(let k=0;k<30;k++){const p=l.position(0).clone();l.step({x:0,z:1},'idle',.6,'neutral');const q=l.position(0);if(k>=8)v.push(Math.hypot(q.x-p.x,q.z-p.z)*30);}
   const free=v.reduce((a,b)=>a+b,0)/v.length;assert.ok(free>1.33*OPEN_SPEED*.9&&free<1.33*OPEN_SPEED*1.1,'free speed '+free);
  }finally{l.dispose();}
+});
+// KICK-010 (owner 2027-01-01): back and up on the stick plus a kick button throws the head kick.
+test('KICK-010 back and up plus a kick throws the head kick; punches and hooks are unchanged',()=>{
+ for(const toward of [1,-1]){const g=attackGesture(-toward*.7,-.7,toward);assert.equal(g,'upBack');
+  assert.equal(contextualStrike('leadKick',false,false,g),'leadHighKick');assert.equal(contextualStrike('rearKick',false,false,g),'rearHighKick');
+  assert.equal(contextualStrike('jab',false,false,g),'jab','no leaping jab');assert.equal(contextualStrike('leadHook',false,false,g),'leadHook','no uppercut');
+  assert.equal(contextualStrike('leadHook',false,false,g,true),'leadGazelleHook','a held hook still works');assert.equal(contextualStrike('leadKick',true,false,g),'leadKnee','inside range a kick is still a knee');
+  assert.equal(contextualStrike('leadKick',false,true,g),'leadKnee','in the clinch a kick is still a knee');}
+ assert.equal(attackGesture(0,-.9,1),'up','straight up keeps its job');
+});
+// CTL-010/011 (owner 2027-01-01): the joystick sits halfway closer to the left edge; taps in the fight area never zoom the page.
+test('CTL-010/011 the joystick moves halfway to the left edge and the fight area blocks tap zoom and snaps back from zoom',()=>{
+ const html=readFileSync(new URL('./index.html',import.meta.url),'utf8'),main=readFileSync(new URL('./main.ts',import.meta.url),'utf8');
+ assert.match(html,/html,body\{[^}]*touch-action:manipulation/);assert.match(main,/function placeJoystick\(\)/);assert.match(main,/\(-gap\/2\)/);
+ assert.match(main,/addEventListener\('touchend'/);assert.match(main,/maximum-scale=1/);assert.match(main,/addEventListener\('gesturestart'/);
 });
 test('LOOK-005 three lives is the default and Teams sits at the top of the Fighters list',()=>{
  const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');

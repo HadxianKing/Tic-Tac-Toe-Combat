@@ -25,6 +25,16 @@ try{
    await page.waitForFunction(()=>window.__TTTC_STATE__?.().ready&&window.__TTTC_STATE__().metrics.count===2,{},{timeout:60000});
    await page.selectOption('#ai','hunt',{force:true});
    if(!(await page.evaluate(()=>window.__TTTC_STATE__().playing)))await page.evaluate(()=>document.getElementById('play').click());
+   // CTL-010 / KICK-010: phone-size before and after of the controls: the joystick where it was, then halfway closer to the
+   // left edge; then back and up on the stick, which turns the kick buttons into head kicks.
+   if(size==='phone'){await page.locator('#controller').scrollIntoViewIfNeeded();await page.evaluate(()=>{document.getElementById('joystick').style.left='0px';});await page.waitForTimeout(150);
+    const area=async()=>{const a=await page.locator('#controller').boundingBox(),b=await page.locator('#actions').boundingBox(),v=await page.locator('#view').boundingBox();const top=Math.max(0,v.y+v.height-120),bottom=Math.max(a.y+a.height,b.y+b.height)+6;return {x:0,y:top,width:390,height:Math.min(844,bottom)-top};};
+    await page.screenshot({path:`${out}/phone-controls-before.png`,clip:await area()});await page.evaluate(()=>dispatchEvent(new Event('resize')));await page.waitForTimeout(300);await page.screenshot({path:`${out}/phone-controls-after.png`,clip:await area()});
+    const kt=await context.newCDPSession(page);for(let k=0;k<3&&!(await page.evaluate(()=>window.__TTTC_STATE__().metrics.lockOn));k++){await page.waitForTimeout(300);}
+    const s=await page.evaluate(()=>{const t=window.__TTTC_STATE__();return {az:t.azimuth,p:t.metrics.positions};}),p0=s.p[0],q0=s.p[1],dx=q0[0]-p0[0],dz=q0[2]-p0[2],c=Math.cos(s.az),sn=Math.sin(s.az),tx=Math.sign(dx*c-dz*sn)||1,jr=await page.locator('#joystick').boundingBox();
+    await kt.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:jr.x+jr.width*(.5-tx*.28),y:jr.y+jr.height*(.5-.28),id:97}]});await page.waitForTimeout(350);
+    const label=await page.locator('#leadKick').textContent();await page.screenshot({path:`${out}/phone-controls-headkick.png`,clip:await area()});await kt.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await kt.detach();
+    note(`phone back and up: lead kick button reads "${label}"`);if(!/high kick/i.test(label))throw new Error('KICK-010 back and up did not make the kick a head kick: '+label);}
    // Pull back: the lower diagonal (down + left) is the guard gesture.
    await page.evaluate(()=>document.activeElement?.blur?.());await page.keyboard.down('s');await page.keyboard.down('a');
    for(const cam of CAMERAS){
