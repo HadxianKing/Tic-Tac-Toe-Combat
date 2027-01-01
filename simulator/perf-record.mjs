@@ -46,11 +46,21 @@ const VARIANTS={
  'no arena or audience':()=>__TTTC_PERF__.hide(['arena','audience']),
  'no referee':()=>__TTTC_PERF__.hide(['referee']),
  'no life bars or rings':()=>__TTTC_PERF__.hide(['markers']),
+ 'no per-pixel hair and beards':()=>__TTTC_PERF__.uniform('uSculptHair',0),
+ 'no face and skin detail':()=>__TTTC_PERF__.uniform('uFdOn',0),
  'plain fighter materials':()=>__TTTC_PERF__.plainMaterials(true),
  'fighters hidden':()=>__TTTC_PERF__.hide(['bodies','shorts','king-hair','gloves','hair-accessory']),
  'pixel ratio 1':()=>__TTTC_PERF__.setPixelRatio(1),
 };
-const reset=()=>{__TTTC_PERF__.hide([]);__TTTC_PERF__.plainMaterials(false);__TTTC_PERF__.setPixelRatio(Math.min(devicePixelRatio,1.5));};
+const reset=()=>{__TTTC_PERF__.hide([]);__TTTC_PERF__.plainMaterials(false);__TTTC_PERF__.uniform('uSculptHair',null);__TTTC_PERF__.uniform('uFdOn',null);__TTTC_PERF__.setPixelRatio(Math.min(devicePixelRatio,1.5));};
+const ROUNDS=Number(process.env.ROUNDS||3);
+async function benchAll(page,variants){
+ // The fight is paused, so every variant draws the same frame; rounds alternate the variants and the median is kept.
+ const runs={};for(let r=0;r<ROUNDS;r++)for(const [name,setup] of Object.entries(variants)){await page.evaluate(setup);await page.waitForTimeout(150);const b=await page.evaluate(()=>__TTTC_PERF__.bench(5));await page.evaluate(reset);await page.waitForTimeout(100);(runs[name]??=[]).push(b);}
+ const out={};for(const [name,list] of Object.entries(runs)){const ms=list.map(b=>b.ms).sort((a,b)=>a-b);out[name]={ms:ms[Math.floor(ms.length/2)],runs:ms,calls:list[0].calls,triangles:list[0].triangles};}
+ return out;
+}
+async function pause(page){await page.locator('#stop').click().catch(()=>{});await page.waitForFunction(()=>!window.__TTTC_STATE__().playing,{},{timeout:20000}).catch(()=>{});await page.waitForTimeout(500);}
 try{
  if(profileOnly){
   const page=await open('');const size=SIZES.at(-1);await fight(page,size);
@@ -63,21 +73,21 @@ try{
   report.profile={size,seconds:SECONDS*2,samples:total,byFile:top(byFile,30),functions:top(self,50)};
   await page.close();
  }else{
-  for(const sync of [false,true]){
-   const page=await open('');
-   for(const size of SIZES){
-    const n=await fight(page,size);const key=size+(sync?' · waiting for drawing':'');
-    await page.evaluate(s=>__TTTC_PERF__.setSync(s),sync);
-    const row=report.sizes[key]={fighters:n,census:await page.evaluate(()=>__TTTC_PERF__.census()),skins:await page.evaluate(()=>__TTTC_STATE__().metrics.skins),variants:{}};
-    if(!sync)await page.locator('#view').screenshot({path:`${out}/${n}-fighters.png`}).catch(()=>{});
-    for(const [name,setup] of Object.entries(sync?VARIANTS:{'as live':VARIANTS['as live']})){row.variants[name]=await measure(page,setup,n>10?SECONDS+3:SECONDS);await page.evaluate(reset);console.log(key,'·',name,'·',Math.round(row.variants[name].fps*10)/10,'fps');}
-   }
-   await page.close();
+  const page=await open('');
+  for(const size of SIZES){
+   const n=await fight(page,size);
+   const row=report.sizes[size]={fighters:n,census:await page.evaluate(()=>__TTTC_PERF__.census()),skins:await page.evaluate(()=>__TTTC_STATE__().metrics.skins)};
+   row.playing=await measure(page,()=>{},SECONDS);console.log(size,'playing',Math.round(row.playing.fps*10)/10,'fps');
+   await page.locator('#view').screenshot({path:`${out}/${n}-fighters.png`}).catch(()=>{});
+   await pause(page);row.drawMs=await benchAll(page,VARIANTS);
+   for(const [k,v] of Object.entries(row.drawMs))console.log(size,'·',k,'·',Math.round(v.ms),'ms to draw');
   }
-  // Switches that need a fresh page: block fighters, the earlier opponent looks, no face detail, other king hair.
-  for(const [name,query] of Object.entries({'block fighters (no skins)':'&rig=blocks','earlier opponent looks (no sculpt)':'&noSculpt=1','no face and skin detail':'&noFaceDetail=1','king old braids':'&hair=braids','king 3x twists (not baked)':'&hair=m3'})){
-   const page=await open(query);const size=SIZES.at(-1);const n=await fight(page,size);await page.evaluate(()=>__TTTC_PERF__.setSync(true));
-   report.pages[name]={fighters:n,census:await page.evaluate(()=>__TTTC_PERF__.census()),result:await measure(page,()=>{},SECONDS+3)};console.log(name,Math.round(report.pages[name].result.fps*10)/10,'fps');
+  await page.close();
+  // Switches that need a fresh page (opponents are random, so each page is compared with its own 'as live').
+  for(const [name,query] of Object.entries({'block fighters (no skins)':'&rig=blocks','earlier opponent looks (no sculpt)':'&noSculpt=1','king old braids':'&hair=braids','king 3x twists (not baked)':'&hair=m3'})){
+   const page=await open(query);const size=SIZES.at(-1);const n=await fight(page,size);
+   report.pages[name]={fighters:n,census:await page.evaluate(()=>__TTTC_PERF__.census()),playing:await measure(page,()=>{},SECONDS)};await pause(page);
+   report.pages[name].drawMs=await benchAll(page,{'as live':VARIANTS['as live'],'fighters hidden':VARIANTS['fighters hidden']});console.log(name,Math.round(report.pages[name].drawMs['as live'].ms),'ms to draw');
    await page.close();
   }
  }

@@ -27,7 +27,7 @@ export function perfKind(o:T.Object3D):PerfKind{
 }
 function visibleInScene(o:T.Object3D){for(let p:T.Object3D|null=o;p;p=p.parent)if(!p.visible)return false;return true;}
 function triangles(g:T.BufferGeometry,o:T.Object3D){const n=g.index?g.index.count:g.getAttribute('position')?.count??0;const d=g.drawRange.count;const c=Math.min(n,Number.isFinite(d)?d:n);const k=o instanceof T.InstancedMesh?o.count:1;return (o instanceof T.LineSegments||o instanceof T.Line?c/2:c/3)*k;}
-export function createPerfProbe(renderer:T.WebGLRenderer,scene:T.Scene,resize:()=>void=()=>{}){
+export function createPerfProbe(renderer:T.WebGLRenderer,scene:T.Scene,camera:T.Camera,resize:()=>void=()=>{}){
  const q=new URLSearchParams(location.search);if(!q.has('perf'))return null;
  let sync=q.get('perf')==='sync';
  let lap0=0,frames=0,first=0,prev=0;const parts:Record<string,number>={},gaps:number[]=[],calls:number[]=[],tris:number[]=[];
@@ -58,6 +58,10 @@ export function createPerfProbe(renderer:T.WebGLRenderer,scene:T.Scene,resize:()
    return Object.fromEntries(Object.entries(out).map(([k,v])=>[k,{...v,materials:[...v.materials]}]));},
   hide(kinds:PerfKind[]){hidden.clear();kinds.forEach(k=>hidden.add(k));applyAt=0;apply();},
   setSync(on:boolean){sync=on;},
+  /** Draws the current frame n times, waiting for each to finish: milliseconds per frame (median). With the fight paused this shows only what drawing costs. */
+  bench(n=6){const gl=renderer.getContext();renderer.render(scene,camera);gl.finish();const t:number[]=[];let c=0,tr=0;for(let i=0;i<n;i++){const a=performance.now();renderer.render(scene,camera);gl.finish();t.push(performance.now()-a);c=renderer.info.render.calls;tr=renderer.info.render.triangles;}t.sort((a,b)=>a-b);return {ms:t[Math.floor(t.length/2)],min:t[0],calls:c,triangles:tr};},
+  /** Sets a shader value on every fighter material that has it (uSculptHair 0 turns off per-pixel hair and beards, uFdOn 0 the face and skin detail); null puts the game's values back. */
+  uniform(name:string,value:number|null){scene.traverse(o=>{const mesh=o as T.Mesh;if(!mesh.isMesh)return;for(const m of Array.isArray(mesh.material)?mesh.material:[mesh.material]){const u=(renderer.properties.get(m) as any)?.uniforms?.[name];if(!u||typeof u.value!=='number')continue;if(value===null){if(u.perfSaved!==undefined){u.value=u.perfSaved;delete u.perfSaved;}}else{if(u.perfSaved===undefined)u.perfSaved=u.value;u.value=value;}}});},
   plainMaterials(on:boolean){plain=on;applyAt=0;apply();},
   setPixelRatio(r:number){renderer.setPixelRatio(r);resize();},
  };
