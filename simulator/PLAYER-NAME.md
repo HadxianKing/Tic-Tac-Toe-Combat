@@ -9,6 +9,9 @@ default: **Hadxian "The Almighty" King**.
 - **Where it shows:** the life bar (fight name, or first name when there is no
   fight name), your card in Customize (fight name, full name on a long press or hover) and the stats screen (full name with "(you)"). In Watch mode
   nobody is "you", so fighter 1 keeps its skin name and the life bar says Red, as before.
+- **Opponents (NAME-005, King 2027-01-01):** the other life bar names the fighter you face by who they are
+  (Kickboxer, Counter striker…), the same names as the stats screen, numbered when two match; it follows your
+  target. In Watch both bars are named. Online it shows the other player's own name.
 - **Rules (player-profile.ts, `cleanProfile`):** first name required, last and fight name optional; 20, 20 and
   24 characters; letters and marks of any language, numbers, spaces, apostrophes, hyphens and full stops only.
   Quotes, angle brackets, emoji, control and invisible characters are dropped. Every page sets names with
