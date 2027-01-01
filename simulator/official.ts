@@ -2,6 +2,7 @@ import * as T from 'three';
 // Original, stylized referee: no licensed likeness or external assets.
 export function createOfficial(parent:T.Object3D){
  const group=new T.Group(),black=new T.MeshStandardMaterial({color:0x20252b}),skin=new T.MeshStandardMaterial({color:0x79503b}),hair=new T.MeshStandardMaterial({color:0x24201d}),shoe=new T.MeshStandardMaterial({color:0x151719}),white=new T.MeshStandardMaterial({color:0xb8b9ae});
+ group.userData.tttcOfficial=true;/* PERF-001: lets the speed probe count the referee */
  const mesh=(geo:T.BufferGeometry,mat:T.Material,x:number,y:number,z:number,p:T.Object3D=group)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);p.add(m);return m;};
  mesh(new T.CapsuleGeometry(.17,.38,5,12),black,0,1.24,0);mesh(new T.BoxGeometry(.28,.055,.20),white,0,.97,0);mesh(new T.SphereGeometry(.12,16,12),skin,0,1.69,0);mesh(new T.CylinderGeometry(.13,.135,.065,16),black,0,1.79,0);mesh(new T.BoxGeometry(.18,.025,.13),black,0,1.77,.105);
  for(let k=0;k<9;k++){const a=Math.PI*.5+k*Math.PI/8;mesh(new T.CapsuleGeometry(.024,.16+.035*(k%3),4,6),hair,Math.cos(a)*.105,1.56,-Math.abs(Math.sin(a))*.11);}
