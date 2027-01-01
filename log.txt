@@ -1,0 +1,41 @@
+desktop-arcade-block: block vs leadHook (read false, head moved 0.00 m) | Player → Opponent 1 · head
+desktop arcade totals: {"block":1,"parry":0,"slip":1,"roll":0,"combo":0,"failed":1} {"slip-fail:landed":1,"block:blocked":1} | opponent: {"strikes":7,"defended":2} {"slip-fail:avoided":1,"block:avoided":1}
+desktop-cinematic-block: Parry then block vs rearHook (read false, head moved 0.00 m) | Player → Opponent 1 · head
+desktop cinematic totals: {"block":2,"parry":2,"slip":1,"roll":0,"combo":1,"failed":3} {"slip-fail:landed":1,"block:blocked":1,"parry-fail:blocked":1,"parry-fail:landed":1} | opponent: {"strikes":14,"defended":5} {"slip-fail:avoided":1,"block:avoided":1,"slip:avoided":1,"slip-fail:landed":1}
+desktop-fixed-slip: slip vs cross (read false, head moved 0.28 m) | Opponent 1 slipped jab
+desktop fixed totals: {"block":3,"parry":2,"slip":2,"roll":1,"combo":2,"failed":5} {"slip-fail:landed":1,"block:blocked":1,"parry-fail:blocked":1,"parry-fail:landed":1,"slip:avoided":1,"roll-fail:avoided":1,"block-fail:avoided":1} | opponent: {"strikes":25,"defended":6} {"slip-fail:avoided":2,"block:avoided":1,"slip:avoided":1,"slip-fail:landed":1}
+desktop-orbit-block: block vs cross (read false, head moved 0.00 m) | Player → Opponent 1 · blocked guard
+desktop orbit totals: {"block":7,"parry":2,"slip":4,"roll":1,"combo":2,"failed":8} {"slip-fail:landed":3,"block:blocked":3,"parry-fail:blocked":1,"parry-fail:landed":1,"slip:avoided":1,"roll-fail:avoided":1,"block-fail:avoided":1,"block:landed":1} | opponent: {"strikes":34,"defended":10} {"slip-fail:avoided":2,"block:avoided":2,"slip:avoided":1,"slip-fail:landed":1,"block:blocked":1,"parry-fail:blocked":1}
+desktop-referee-block: block vs leadKick (read false, head moved 0.00 m) | Opponent 1 → Player · blocked guard
+desktop referee totals: {"block":8,"parry":2,"slip":4,"roll":1,"combo":2,"failed":8} {"slip-fail:landed":3,"block:blocked":3,"parry-fail:blocked":1,"parry-fail:landed":1,"slip:avoided":1,"roll-fail:avoided":1,"block-fail:avoided":1,"block:landed":1,"block-fail:blocked":1} | opponent: {"strikes":44,"defended":12} {"slip-fail:avoided":2,"block:avoided":3,"slip:avoided":1,"slip-fail:landed":1,"block:blocked":1,"parry-fail:blocked":1,"block:landed":1}
+desktop-firstperson-block: block vs cross (read false, head moved 0.00 m) | Opponent 1 switches to orthodox
+desktop firstperson totals: {"block":13,"parry":2,"slip":4,"roll":2,"combo":2,"failed":11} {"slip-fail:landed":3,"block:blocked":5,"parry-fail:blocked":1,"parry-fail:landed":1,"slip:avoided":1,"roll-fail:avoided":1,"block-fail:avoided":1,"block:landed":2,"block-fail:blocked":1,"roll-fail:landed":1,"block-fail:landed":2} | opponent: {"strikes":54,"defended":16} {"slip-fail:avoided":2,"block:avoided":3,"slip:avoided":1,"slip-fail:landed":1,"block:blocked":3,"parry-fail:blocked":1,"block:landed":1,"roll:avoided":2}
+desktop errors: none
+phone back and up: lead kick button reads "Lead high kick"
+phone-arcade-block: block vs jab (read false, head moved 0.00 m) | Opponent 1 switches to southpaw
+phone arcade totals: {"block":1,"parry":0,"slip":0,"roll":1,"combo":0,"failed":1} {"roll-fail:avoided":1,"block:landed":1} | opponent: {"strikes":11,"defended":3} {"slip:avoided":1,"slip-fail:avoided":1,"block:blocked":1}
+phone-cinematic-block: block vs leadKick (read false, head moved 0.00 m) | Player → Opponent 1 · head
+phone cinematic totals: {"block":3,"parry":0,"slip":0,"roll":1,"combo":0,"failed":1} {"roll-fail:avoided":1,"block:landed":1,"block:avoided":1} | opponent: {"strikes":23,"defended":7} {"slip:avoided":4,"slip-fail:avoided":1,"block:blocked":1,"block:avoided":1}
+phone-fixed-block: block vs cross (read false, head moved 0.00 m) | Opponent 1 → Player · head
+phone-fixed-roll: roll vs rearHook (read false, head moved 0.27 m) | Opponent 1 → Player · head
+phone fixed totals: {"block":4,"parry":0,"slip":1,"roll":2,"combo":1,"failed":3} {"roll-fail:avoided":1,"block:landed":2,"block:avoided":1,"roll:avoided":1,"block-fail:landed":1} | opponent: {"strikes":32,"defended":8} {"slip:avoided":4,"slip-fail:avoided":1,"block:blocked":1,"block:avoided":2}
+phone-orbit-block: block vs jab (read false, head moved 0.00 m) | Player rolled under rear hook
+phone orbit totals: {"block":10,"parry":0,"slip":3,"roll":3,"combo":1,"failed":7} {"roll-fail:avoided":2,"block:landed":5,"block:avoided":1,"roll:avoided":1,"block-fail:landed":1,"block:blocked":2,"slip-fail:landed":1,"block-fail:blocked":1} | opponent: {"strikes":40,"defended":12} {"slip:avoided":4,"slip-fail:avoided":2,"block:blocked":1,"block:avoided":4,"parry-fail:avoided":1}
+phone-referee-block: block vs leadKick (read false, head moved 0.00 m) | Opponent 1 switches to southpaw
+phone referee totals: {"block":11,"parry":0,"slip":3,"roll":4,"combo":1,"failed":8} {"roll-fail:avoided":3,"block:landed":5,"block:avoided":2,"roll:avoided":1,"block-fail:landed":1,"block:blocked":2,"slip-fail:landed":1,"block-fail:blocked":1} | opponent: {"strikes":48,"defended":14} {"slip:avoided":4,"slip-fail:avoided":2,"block:blocked":1,"block:avoided":4,"parry-fail:avoided":1,"block:landed":1,"roll:avoided":1}
+phone-firstperson-parry: parry vs jab (read false, head moved 0.00 m) | Opponent 1 → Player · head
+phone-firstperson-block: block vs jab (read false, head moved 0.00 m) | Released clinch
+phone firstperson totals: {"block":13,"parry":1,"slip":4,"roll":4,"combo":3,"failed":10} {"roll-fail:avoided":3,"block:landed":5,"block:avoided":2,"roll:avoided":1,"block-fail:landed":1,"block:blocked":3,"slip-fail:landed":1,"block-fail:blocked":1,"parry:parried":1} | opponent: {"strikes":56,"defended":17} {"slip:avoided":4,"slip-fail:avoided":2,"block:blocked":3,"block:avoided":4,"parry-fail:avoided":1,"block:landed":1,"roll:avoided":2}
+phone DEF-010 camera 90 offset 45: guard
+phone DEF-010 camera 90 offset -45: guard
+phone DEF-010 camera 90 offset 0: guard
+phone DEF-010 camera 0 offset 45: guard
+phone DEF-010 camera 0 offset -45: guard
+phone DEF-010 camera 0 offset 0: guard
+phone DEF-010 camera 160 offset 45: guard
+phone DEF-010 camera 160 offset -45: guard
+phone DEF-010 camera 160 offset 0: guard
+phone errors: none
+phone lock-on dropped: true (label "No lock (free)")
+phone lock-on came back: true, fastest camera turn 0 deg/s
+phone crowd fixed camera: lock-on targets 3, fastest turn 0 deg/s, total turn 0 deg in 12 s
