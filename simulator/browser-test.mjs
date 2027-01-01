@@ -1,6 +1,13 @@
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
 const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+// PERF-007: big fights wait on game time, not real time. In software drawing a 20-fighter frame can take about a
+// second, and the game runs at most 8 steps a frame, so its clock can fall far behind the wall clock. The check
+// fails only after 40 s of game time (or 5 real minutes) with no hit.
+async function waitGameTime(page,ok,gameSeconds=40,label='fight'){const t0=await page.evaluate(()=>window.__TTTC_STATE__().metrics.simSeconds??0),start=Date.now();
+ for(;;){const r=await page.evaluate(ok);if(r)return;const st=await page.evaluate(()=>{const m=window.__TTTC_STATE__().metrics;return {sim:m.simSeconds??0,hits:m.totalHits,playing:window.__TTTC_STATE__().playing};});
+  if(st.sim-t0>gameSeconds||Date.now()-start>300000)throw Error(label+': no hit after '+(st.sim-t0).toFixed(1)+' s of game time ('+((Date.now()-start)/1000).toFixed(0)+' s real) '+JSON.stringify(st));
+  await page.waitForTimeout(250);}}
 try{
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(/Shader Error|WebGLProgram|VALIDATE_STATUS/.test(m.text()))errors.push('shader: '+m.text().slice(0,600));});
@@ -230,7 +237,7 @@ try{
  await page.selectOption('#arenaSize','medium');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.arenaRadius===3.5);
  await page.selectOption('#crowdCount','12');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.count===13,{},{timeout:30000});
  await page.selectOption('#ai','nearest');await page.locator('#play').click();
- await page.waitForFunction(()=>{const m=window.__TTTC_STATE__().metrics;return m.totalHits>0&&m.targets.slice(1).some(t=>t>0)&&window.__TTTC_STATE__().framed;},{},{timeout:40000});
+ await waitGameTime(page,()=>{const m=window.__TTTC_STATE__().metrics;return m.totalHits>0&&m.targets.slice(1).some(t=>t>0)&&window.__TTTC_STATE__().framed;},40,'13-fighter free-for-all');
  await page.screenshot({path:'crowd-free-for-all.png'});
  await page.locator('#stop').click();await page.selectOption('#crowdCount','2');
  await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.count===3);
