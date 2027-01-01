@@ -16,7 +16,7 @@ try{
   await page.goto('http://127.0.0.1:4173/?diagnostics=1&clock='+clock+(label==='phone'?'&countdown=1':''));
   const ready=()=>page.waitForFunction(()=>window.__TTTC_STATE__?.()?.ready,{},{timeout:120000});await ready();
   const set=async(id,value)=>{await page.locator('#'+id).evaluate((e,v)=>{e.value=v;e.dispatchEvent(new Event('change'));},value);};
-  if(label==='phone'){/* free-for-all: Teams is now ticked by default */await page.locator('#matchTeams').evaluate(e=>{if(e.checked){e.checked=false;e.dispatchEvent(new Event('change'));}});await ready();await set('gameMode','watch');await ready();await set('blueSkin','all');}
+  if(label==='phone'){/* free-for-all: Teams is now ticked by default */await page.locator('#matchTeams').evaluate(e=>{if(e.checked){e.checked=false;e.dispatchEvent(new Event('change'));}});await ready();await set('gameMode','watch');await ready();await set('blueSkin','all');await ready();/* All skins no longer sets the size by itself */await set('crowdCount','all');}
   else{await set('crowdCount','3');await ready();await page.locator('#matchTeams').evaluate(e=>{e.checked=true;e.dispatchEvent(new Event('change'));});await ready();}
   await page.waitForFunction(()=>{const s=window.__TTTC_STATE__();return s.ready&&s.metrics.remainingSeconds!==null&&s.metrics.count>=(document.querySelector('#blueSkin').value==='all'?11:4);},{},{timeout:120000});
   await set('speed','4');
