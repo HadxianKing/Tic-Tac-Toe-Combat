@@ -1,0 +1,2 @@
+Speed check (software drawing, 21 fighters): {"drawCalls":201,"trianglesDrawn":449798,"programs":16,"bodyTriangles":27036,"kingHairTriangles":29528,"gloveTriangles":2579,"fighterCostRatio":7.66,"drawMs":400,"emptyMs":52}
+Speed check passed
