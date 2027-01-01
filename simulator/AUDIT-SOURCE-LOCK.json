@@ -1240,7 +1240,7 @@
     },
     {
       "path": "tools/sculpt/export_hair.py",
-      "blob": "fb6ec0286e8cc2824e9e2979b5b38ce9c23e58ff",
+      "blob": "aef559787be07af69a296f7a69c1701806ef6beb",
       "features": [
         "V10"
       ]
@@ -1261,7 +1261,7 @@
     },
     {
       "path": "tools/sculpt/hair2.py",
-      "blob": "bc610aee152463390667048f73cebd6041c331c4",
+      "blob": "21b7a1db321ce0e22dc8e144333af039c4ed8e96",
       "features": [
         "V10"
       ]
@@ -1338,7 +1338,7 @@
     },
     {
       "path": "tools/sculpt/rescalp.py",
-      "blob": "009d19bc0f1161638bf6be9b5efd774bc77cadc6",
+      "blob": "cc36b0b494531cc88ba4ddc8937d916065694b39",
       "features": [
         "V10"
       ]

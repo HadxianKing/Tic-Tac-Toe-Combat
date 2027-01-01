@@ -80,6 +80,9 @@ def twist_paths(m,P,heads,n_spacing=.026,seed=3,length=(.12,.19),kink=.0025,surf
             # keep the face clear: anything in front of the face slides to the side
             if p[2]>c[2]+.05 and p[1]<c[1]+.03 and abs(p[0])<.08:
                 p[0]+=np.sign(p[0]+1e-6)*.005;v[0]+=np.sign(p[0])*.2;v/=np.linalg.norm(v)
+            # the owner's mix (12-31): keep the temples and cheeks as open as the braids left them, so the face keeps its shape
+            if woven and p[2]>c[2]+.02 and p[1]<c[1]+.05 and abs(p[0])<.095:
+                p[0]+=np.sign(p[0]+1e-6)*.004;p[2]-=.003;v[2]-=.15;v/=np.linalg.norm(v)
             pts.append(p.copy())
         pts=np.array(pts)
         T,A,B=frame(pts)
@@ -190,7 +193,7 @@ def build_mix(m,P,heads,factor,seed=21):
     rng=rng0(seed+1);kind=rng.integers(0,3,len(ps))
     pa=[p for p,k in zip(ps,kind) if k==0];pb=[p for p,k in zip(ps,kind) if k==1];pc=[p for p,k in zip(ps,kind) if k==2]
     # denser heads get lighter twists so the phone keeps up: fewer sides and longer segments
-    sides=5 if factor<2 else 4;ring=.0045 if factor<2 else .0058 if factor<3 else .0072
+    sides=5 if factor<2 else 4;ring=.0045 if factor<2 else .0058 if factor<3 else .0076
     core=merge(rope(pa,r0=.0036,sides=sides,ring=ring),rope(pc,r0=.0029,pitch=.008,sides=sides,ring=ring*1.15))
     frizz=merge(cards(pa+pc,.0064,halo=True,dark=1.0,ring=.008 if factor<2 else .011 if factor<3 else .014))
     twist=merge(cards(pb,.0055,dark=1.0))

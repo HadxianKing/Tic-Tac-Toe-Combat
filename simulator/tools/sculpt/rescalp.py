@@ -7,10 +7,10 @@ import json
 from bake import *
 from PIL import Image
 def hairline_weight(R):
-    """0 on the face, 1 on the scalp, a soft 8 mm edge a little below the old mask so it covers its zigzag"""
+    """0 on the face, 1 on the scalp, a soft 8 mm edge at the original hairline (the face keeps its forehead)"""
     x,y,z=R[...,0],R[...,1],R[...,2];fr=np.clip((z+.02)/.16,0,1)
     hy=1.62+0.165*fr**.8-0.05*np.clip((np.abs(x)-.045)/.035,0,1)*fr
-    t=np.clip((y-(hy-.009))/.008,0,1);return t*t*(3-2*t)
+    t=np.clip((y-(hy-.001))/.008,0,1);return t*t*(3-2*t)
 def h3(X,k):
     """smooth value noise from the rest position"""
     g=np.floor(X*k);f=X*k-g;f=f*f*(3-2*f)
@@ -45,7 +45,7 @@ if __name__=='__main__':
             # forehead skin from 2 cm lower down, so the triangles go and the skin runs up to the hair
             x,y,z=R[...,0],R[...,1],R[...,2];fr=np.clip((z+.02)/.16,0,1)
             hy=1.62+0.165*fr**.8-0.05*np.clip((np.abs(x)-.045)/.035,0,1)*fr
-            band=sel&(y>hy-.024)&(y<hy+.002)&(head>.5)
+            band=sel&(y>hy-.024)&(y<hy+.006)&(head>.5)
             dv=int(round(.02/(hi[1]-lo[1])*h))
             yy,xx=np.nonzero(band);src=np.clip(yy+dv,0,h-1)
             ok=sel[src,xx];yy,xx,src=yy[ok],xx[ok],src[ok]

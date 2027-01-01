@@ -54,6 +54,11 @@ sit closer to the head, so the back doesn't puff out. The hair versions use thei
 (king-atlas-colour-hair.jpg, tools/sculpt/rescalp.py): the scalp painted as dense dark-brown root hair
 with a soft even hairline, and the old hairline's small triangles replaced with forehead skin.
 
+Keeping the face (owner 01-01): the owner felt the face changed with the new hair. The hair atlas had
+moved the hairline about 9 mm down and the mixes let twists hang over the temples and cheeks, which
+narrowed the face. The hairline is back where the sculpt had it (soft, without the triangles) and the
+mixes keep the temples and cheeks as open as the braids did.
+
 Baked hairstyle (owner 12-31): the 3x look drew about a fifth slower, so `?hair=baked` bakes it into one
 light hairstyle: three nested shells that follow the hair's own volume (outermost twists, the layer
 under them, and the one under that, found by depth peeling), each carrying colour, cut-out and normal

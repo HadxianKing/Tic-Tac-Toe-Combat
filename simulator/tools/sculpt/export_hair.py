@@ -40,11 +40,11 @@ def export_mix():
     M=pickle.load(open(WORK+'/hair_mix.pkl','rb'))
     for f,(core,twist,frizz) in M.items():
         n=glb([('core',core),('twist',twist),('frizz',frizz)],WORK+f'/king-hair-m{f}.glb');print('mix',f,n,'bytes')
-if __name__=='__main__':
-    export_mix();export_baked()
 
 def export_baked():
     """the baked 3x hairstyle: one mesh 'baked' (three nested shells), textured by king-hair-baked-*.jpg"""
     d=np.load(WORK+'/hair_baked.npz');P=d['P'].astype(np.float32);UV=d['UV'].astype(np.float32);F=d['F']
     p=dict(P=P,UV=UV,F=F,C=np.full((len(P),3),.5),A=np.ones(len(P)))
     n=glb([('baked',p)],WORK+'/king-hair-baked.glb');print('baked',n,'bytes',len(P),'points',len(F),'triangles')
+if __name__=='__main__':
+    export_mix();export_baked()
