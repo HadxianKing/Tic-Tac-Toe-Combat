@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {attachBodyLod,chooseLod,lodView,releaseBodyLod} from './body-lod';
 import {applyFaceDetail} from './face-detail';
 import {kingMaterial,kingAtlasAttribute,kingHairMeshes,kingHairChoice,withoutBraids} from './king-sculpt';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -28,7 +29,7 @@ type Template={root:T.Group,cal:Cal,identity:string,modelHash:string};
 type Entry={fighter:any,template:Template,sync:()=>boolean,dispose:()=>void};
 async function sha(data:Uint8Array){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data as BufferSource)),b=>b.toString(16).padStart(2,'0')).join('');}
 function bytes(s:unknown){if(typeof s!=='string'||s.length>1500000)throw Error('Invalid package field');return Uint8Array.from(atob(s),c=>c.charCodeAt(0));}
-function releaseTemplate(t:Template){const g=new Set<T.BufferGeometry>(),m=new Set<T.Material>(),s=new Set<T.Skeleton>(),textures=new Set<T.Texture>();t.root.traverse(o=>{if(o instanceof T.Mesh){g.add(o.geometry);for(const a of Array.isArray(o.material)?o.material:[o.material])m.add(a);}if(o instanceof T.SkinnedMesh)s.add(o.skeleton);});s.forEach(v=>v.dispose());g.forEach(v=>v.dispose());m.forEach(v=>{for(const x of Object.values(v))if(x instanceof T.Texture)textures.add(x);v.dispose();});textures.forEach(v=>v.dispose());}
+function releaseTemplate(t:Template){const g=new Set<T.BufferGeometry>(),m=new Set<T.Material>(),s=new Set<T.Skeleton>(),textures=new Set<T.Texture>();t.root.traverse(o=>{if(o instanceof T.Mesh){g.add(o.geometry);for(const a of Array.isArray(o.material)?o.material:[o.material])m.add(a);}if(o instanceof T.SkinnedMesh)s.add(o.skeleton);});s.forEach(v=>v.dispose());g.forEach(v=>{releaseBodyLod(v);v.dispose();});m.forEach(v=>{for(const x of Object.values(v))if(x instanceof T.Texture)textures.add(x);v.dispose();});textures.forEach(v=>v.dispose());}
 const PERSONAL_MODEL='f61f4be4b2ed111be185168a5e033e4677196724fb7a081addd27b7efbae40bd';
 const PERSONAL_CAL='0929c453eb75eea0c1219d15836fa4fb3438b13e7b9b61e4c9c908b0a60ff8c4';
 async function readPackage(file:File,bundled=false,personal=false):Promise<Template>{
@@ -150,6 +151,8 @@ export function attachAvatar(f:any,t:Template,drive:RigDrive=rigDrive()):Entry{
  if(rig&&skeletonOrder.some(i=>i<0))throw Error('Skeleton does not cover every avatar bone');
  const skeletonTargets:T.Matrix4[]=[],segments:SegmentPose={};
  if(drive!=='blocks'){prepareSkin(root,drive);addGloves(root,gloveColors(t,drive,f.tttcTeam));}
+ // PERF-003: opponents far from the camera draw a lighter body; the player's own fighter keeps the full one.
+ const lods=drive!=='blocks'&&!f.isPlayer?attachBodyLod(root):[],chestPart=t.cal.parts.indexOf('chest'),lodAt=new T.Vector3();
  root.userData.netLocal=true;/* NET-001: each device builds its own skin over the moving parts, so the Online link never sends it */f.meshGroup.add(root);root.visible=false;
  let disposed=false,poseValid=false;const saved=new Float64Array(groups.length*7+16);
  function fallback(){poseValid=false;root.visible=false;groups.forEach((g,i)=>g.visible=visible[i]);}
@@ -188,7 +191,9 @@ export function attachAvatar(f:any,t:Template,drive:RigDrive=rigDrive()):Entry{
    for(const binding of t.cal.girdles??[])followShoulderGirdle(targets,nativeIndices,base[t.cal.parts.indexOf('chest')],binding);
   }
   for(let i=0;i<bones.length;i++){const b=bones[i],p=b.parent;if(!p)throw Error('Detached bone');const pi=index.get(p);const parent=pi===undefined?p.matrixWorld:targets[pi];if(Math.abs(parent.determinant())<1e-10)throw Error('Invalid parent');b.matrixAutoUpdate=false;b.matrix.multiplyMatrices(inverse.copy(parent).invert(),targets[i]);b.matrixWorldNeedsUpdate=true;}
-  root.updateMatrixWorld(true);root.visible=true;poseValid=true;groups.forEach(g=>g.visible=false);return true;
+  root.updateMatrixWorld(true);root.visible=true;poseValid=true;groups.forEach(g=>g.visible=false);
+  const view=lodView();if(lods.length&&view&&chestPart>=0)chooseLod(lods,view.distanceTo(lodAt.setFromMatrixPosition(base[chestPart])));
+  return true;
  }catch{fallback();return false;}}
  function dispose(){if(disposed)return;disposed=true;fallback();f.meshGroup.remove(root);root.traverse(o=>{if(o instanceof T.SkinnedMesh)o.skeleton.dispose();});}
  if(!sync()){dispose();throw Error('Initial avatar pose rejected');}return {fighter:f,template:t,sync,dispose};

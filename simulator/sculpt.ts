@@ -76,7 +76,7 @@ float shBeard(float bd,vec3 p){if(bd<.5||p.z<.065||p.y>1.684||p.y<1.548)return 0
  if(abs(bd-2.)<.5)v=max(mouth,.22*jaw);else if(abs(bd-1.)<.5)v=max(mouth*.34,jaw*.34);else if(abs(bd-3.)<.5)v=max(mouth,chin*.85);else if(abs(bd-4.)<.5)v=max(mouth,chin);
  else if(abs(bd-8.)<.5)v=max(mouth*.6,chin*(1.-smoothstep(1.59,1.62,p.y)));else if(abs(bd-5.)<.5)v=strap;else if(abs(bd-6.)<.5)v=max(mouth,jaw*.82);else if(abs(bd-7.)<.5)v=max(mouth,jaw);
  return v*front;}
-vec3 shHairColour(vec3 c,vec3 p){if(uSculptHair<.5)return c;float aa=clamp(1.3-fwidth(p.y)*380.,0.,1.);
+vec3 shHairColour(vec3 c,vec3 p){if(uSculptHair<.5)return c;float aa=clamp(1.3-fwidth(p.y)*380.,0.,1.);if(p.y<1.54)return c;/* PERF-002: no hair or beard below the jaw line (beards start at 1.548 m), so the noise is skipped there; the pixel-size measure is taken first */
  float strand=.6*shN(vec3(p.x*520.,p.y*110.,p.z*520.))+.4*shN(vec3(p.x*1300.,p.y*260.,p.z*1300.)),dots=shH(floor(p*1500.));
  float h=shHair(uHairStyle,p);h=clamp(h+(shN(p*450.)-.5)*1.6*h*(1.-h)*aa,0.,1.);
  float stub=abs(uHairStyle-1.)<.5?1.:0.;float hc=mix(h*mix(1.,.8+.4*strand,aa),h*mix(.7,step(.42,dots),aa),stub);

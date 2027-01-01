@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {loadBodyLod} from './body-lod';
 import {loadFaceDetail,attachFaceUv} from './face-detail';
 import {loadSculpt} from './sculpt';
 import {loadKingAtlas,loadKingHair,kingHairChoice} from './king-sculpt';
@@ -84,7 +85,7 @@ export async function loadAnatomy(variant:AnatomyVariant){
  if(hex(await crypto.subtle.digest('SHA-1',bytes))!==spec.blob)throw Error('Unexpected Model A asset identity');
  const gltf=await new GLTFLoader().parseAsync(data,'');
  // LOOK-021: MakeHuman's texture layout for the skin and eye detail.
- await Promise.all([loadFaceDetail(),loadSculpt()]);attachFaceUv(gltf.scene);
+ await Promise.all([loadFaceDetail(),loadSculpt(),loadBodyLod()]);attachFaceUv(gltf.scene);
  if(variant==='king'){gltf.scene.userData.kingSculpt=true;const hair=kingHairChoice();await Promise.all([loadKingAtlas(),hair?loadKingHair(hair):null]);}
  const cal=calibrateAnatomy(gltf.scene);
  return {root:gltf.scene,cal,identity:spec.identity,modelHash:hex(await crypto.subtle.digest('SHA-256',data))};
