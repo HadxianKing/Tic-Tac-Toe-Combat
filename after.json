@@ -1,0 +1,30 @@
+{
+ "label": "after",
+ "first": {
+  "skins": [
+   "hadxian",
+   "look:muay-thai:gihmyq",
+   "look:bjj:86kzmr"
+  ],
+  "ticks": 349
+ },
+ "after": {
+  "skins": [
+   "hadxian",
+   "look:muay-thai:gihmyq",
+   "look:bjj:86kzmr"
+  ],
+  "ticks": 0,
+  "done": false,
+  "count": "2",
+  "clock": "0:08",
+  "panel": false
+ },
+ "sameLineup": true,
+ "newMatch": true,
+ "laterPlaying": {
+  "playing": true,
+  "ticks": 29
+ },
+ "errors": []
+}
