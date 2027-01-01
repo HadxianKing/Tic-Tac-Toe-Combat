@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "a3b7c565d74e2563aa713f7cda0cdb7ea28c6f1a",
+  "registerBlob": "a2ad8f10ea8bb1d8319816c8265765b516c74514",
   "files": [
     {
       "path": "academy.ts",
@@ -440,7 +440,7 @@
     },
     {
       "path": "defense-record.mjs",
-      "blob": "3194442f50bf5903f087a8604157e7ed6fd61046",
+      "blob": "361c5e619cfa0d327cc640492fdf3cb886591be6",
       "features": [
         "S14"
       ]
@@ -684,7 +684,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "133341fca36873ff6feed3b95957ee77c6a8f9cc",
+      "blob": "89786c6fdce6d12c48f9768d5429ba519d9a4699",
       "features": [
         "A03",
         "A05",
@@ -935,6 +935,13 @@
       ]
     },
     {
+      "path": "rematch-record.mjs",
+      "blob": "14aef29dc789e4ed458bcfc42a491abee3cf5686",
+      "features": [
+        "M11"
+      ]
+    },
+    {
       "path": "rig-retarget.ts",
       "blob": "52eb8d2f73630648c62c2b81d75727c7fa8bc907",
       "features": [
@@ -1112,14 +1119,14 @@
     },
     {
       "path": "stats-record.mjs",
-      "blob": "765694972e983f1023beb4e1069083d4bf24c833",
+      "blob": "565cf40f1bce4db3ebaf6b7af8ab59cebcdea921",
       "features": [
         "M11"
       ]
     },
     {
       "path": "stats-screen.ts",
-      "blob": "26461f75ad9e37b1eb24216145c6da7195bfd36c",
+      "blob": "70e9c0b0077715f50025d79a830118da4a17d1b9",
       "features": [
         "M11"
       ]
