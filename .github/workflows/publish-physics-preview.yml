@@ -20,7 +20,7 @@ jobs:
         with:
           # Explicitly pinned test build; update only after review.
           # Owner approved 2026-12-31: sculpted fighter (PR 66), sculpted opponents (PR 68) and the fighter's brown braids (PR 67).
-          ref: 82d70a043a089a8032fcb21e44b2a3bd28c64ef6
+          ref: 43a6e3df3916ce3e1f4a0e87ad67bd8e8ced073e
           persist-credentials: false
       - name: Checkout pinned original Vanguard game asset
         uses: actions/checkout@v4
