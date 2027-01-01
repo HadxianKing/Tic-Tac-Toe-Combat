@@ -56,6 +56,8 @@ export function createPerfProbe(renderer:T.WebGLRenderer,scene:T.Scene,camera:T.
     e.meshes++;e.triangles+=triangles(mesh.geometry,o);e.vertices+=mesh.geometry.getAttribute('position')?.count??0;if(o instanceof T.SkinnedMesh)e.bones+=o.skeleton.bones.length;
     for(const m of Array.isArray(mesh.material)?mesh.material:[mesh.material]){e.materials.add(m.type+(m.userData.outfit?':outfit':'')+(m.userData.faceDetail?':face':''));for(const v of Object.values(m))if(v instanceof T.Texture&&!seen.has(v)){seen.add(v);e.textures++;}}});
    return Object.fromEntries(Object.entries(out).map(([k,v])=>[k,{...v,materials:[...v.materials]}]));},
+  /** Triangles in each mesh of one kind, whether or not it is showing now (a far fighter's full body still counts). */
+  largest(kind:PerfKind){const out:number[]=[];scene.traverse(o=>{const mesh=o as T.Mesh;if(mesh.isMesh&&perfKind(o)===kind)out.push(triangles(mesh.geometry,o));});return out;},
   hide(kinds:PerfKind[]){hidden.clear();kinds.forEach(k=>hidden.add(k));applyAt=0;apply();},
   setSync(on:boolean){sync=on;},
   /** Draws the current frame n times, waiting for each to finish: milliseconds per frame (median). With the fight paused this shows only what drawing costs. */

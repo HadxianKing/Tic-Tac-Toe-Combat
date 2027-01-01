@@ -54,6 +54,12 @@ jobs:
           npm run preview -- --port 4173 >/tmp/preview.log 2>&1 &
           for i in $(seq 1 40); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           OUT=avatar-evidence/speed node perf-record.mjs
+      - name: Speed check budgets
+        if: always()
+        continue-on-error: true
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          node speed-test.mjs 2>&1 | tee avatar-evidence/speed/speed-test.txt
       - name: Processor profile
         if: always()
         run: |
