@@ -222,7 +222,7 @@ try{
  await page.locator('#matchTeams').evaluate(e=>{e.checked=true;e.dispatchEvent(new Event('change'))});await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.match.teams?.length===20);
  await page.selectOption('#matchLives','3');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.match.lives===3);
  await page.locator('#referee').check();await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!!window.__TTTC_STATE__().metrics.referee);
- await page.locator('#play').click();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.totalHits>0&&window.__TTTC_STATE__().framed,{},{timeout:40000});
+ await page.locator('#play').click();await page.waitForFunction(()=>window.__TTTC_STATE__().metrics.totalHits>0&&window.__TTTC_STATE__().framed,{},{timeout:40000}).catch(async e=>{const st=await page.evaluate(()=>{const s=window.__TTTC_STATE__(),m=s.metrics;return {framed:s.framed,ready:s.ready,playing:s.playing,totalHits:m.totalHits,simSeconds:m.simSeconds,count:m.count,groundPairs:m.groundPairs,last:m.last,activeTies:m.activeTies};});console.log('20-fighter team match stalled:',JSON.stringify(st),'page errors:',JSON.stringify(errors.slice(-5)));throw e;});
  await page.screenshot({path:'arena-20-team-referee.png'});await page.locator('#stop').click();
  await page.locator('#referee').uncheck();await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&!window.__TTTC_STATE__().metrics.referee);
  await page.selectOption('#matchLives','0');await page.waitForFunction(()=>window.__TTTC_STATE__().ready&&window.__TTTC_STATE__().metrics.match.lives===0);
