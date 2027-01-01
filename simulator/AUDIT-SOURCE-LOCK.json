@@ -137,7 +137,7 @@
     },
     {
       "path": "body-lod.ts",
-      "blob": "f989f2f8d80b1b9fa2db1d0246f018f5d9ea0ef2",
+      "blob": "6a4fd088fe5f02a23735baaf4e45cfcd2b0fe3fe",
       "features": [
         "Q20"
       ]
@@ -678,7 +678,7 @@
     },
     {
       "path": "lod-record.mjs",
-      "blob": "680b8543c3afb7e736b786bfff437941604ba9a7",
+      "blob": "bdb857b40846aeeadc29cdead2e8b7cf050290b3",
       "features": [
         "Q20"
       ]
