@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "37495198d7ce543df57e0db078563cbfcd191895",
+  "registerBlob": "2bc1a8b489a0e548e69be5aac6d5c23ca8c66ea4",
   "files": [
     {
       "path": "academy.ts",
@@ -684,7 +684,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "50f50f52942135b303fd128a66ad06ac9d1ec90a",
+      "blob": "8774f9723cc9bfd0157b41e99e7349132f103eb3",
       "features": [
         "A03",
         "A05",
@@ -935,6 +935,13 @@
       ]
     },
     {
+      "path": "rematch-record.mjs",
+      "blob": "14aef29dc789e4ed458bcfc42a491abee3cf5686",
+      "features": [
+        "M11"
+      ]
+    },
+    {
       "path": "rig-retarget.ts",
       "blob": "52eb8d2f73630648c62c2b81d75727c7fa8bc907",
       "features": [
@@ -1119,7 +1126,7 @@
     },
     {
       "path": "stats-screen.ts",
-      "blob": "26461f75ad9e37b1eb24216145c6da7195bfd36c",
+      "blob": "70e9c0b0077715f50025d79a830118da4a17d1b9",
       "features": [
         "M11"
       ]
