@@ -86,7 +86,11 @@ const HYSTERESIS=.4;
 const live=new Set<LodBody>();let forced:number|null=null;
 function show(b:LodBody,want:number){b.level=want;b.full.visible=want===0;b.levels.forEach((m,k)=>m.visible=want===k+1);}
 /** Forces every opponent to one level (0 full, 1 half, 2 quarter), or back to choosing by distance with null. */
-export function forceLod(level:number|null){forced=level;for(const b of live){if(!b.full.parent){live.delete(b);continue;}show(b,level===null?0:Math.min(level,b.levels.length));}}
+const at=new T.Vector3();
+export function forceLod(level:number|null){forced=level;for(const b of live){if(!b.full.parent){live.delete(b);continue;}
+ if(level!==null){show(b,Math.min(level,b.levels.length));continue;}
+ // Back to choosing by distance: choose now from the body's hips, so a paused picture shows what play would.
+ const v=view,root=b.full.skeleton.bones[0];if(!v||!root){show(b,0);continue;}root.getWorldPosition(at);show(b,0);chooseLod([b],v.distanceTo(at));}}
 export function chooseLod(bodies:LodBody[],distance:number){
  if(!bodies.length)return;const [d1,d2]=lodDistances(),edges=[d1,d2];
  for(const b of bodies){
