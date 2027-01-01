@@ -16,7 +16,7 @@ type Source={root:T.Group,cal:LocalCalibration,identity:string,modelHash:string}
 const smooth=(a:number,b:number,x:number)=>T.MathUtils.smoothstep(x,a,b);
 export const rosterAppearanceKey=(id:string,slot:number)=>{const a=skinById(id);return [a.id,a.skin,a.shorts,a.hair,a.style,a.beard,a.gear??'',a.trim??'',a.glove??'',a.wraps??'',a.shoes??'',a.eye??'',a.face?Object.values(a.face).join(','):'',a.id==='classic'?(slot===0?'red':'blue'):''].join('|');};
 
-function hairBlend(style:string,y:number,z:number,x:number){
+export function hairBlend(style:string,y:number,z:number,x:number){
  if(style==='SHAVED')return 0;
  // +Z is the source's face direction. Preserve the forehead and ears.
  const front=smooth(.02,.115,z),sides=smooth(.042,.075,Math.abs(x));
