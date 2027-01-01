@@ -16,7 +16,7 @@ concurrency:
 jobs:
   measure:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 100
     defaults:
       run:
         working-directory: simulator
@@ -47,6 +47,7 @@ jobs:
         env:
           TTTC_VANGUARD_GLB: ${{ github.workspace }}/vanguard-source/character-library/characters/vanguard/models/fighter.glb
       - name: Measure
+        timeout-minutes: 70
         run: |
           export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
           lscpu | grep -E 'Model name|^CPU\(s\)' || true

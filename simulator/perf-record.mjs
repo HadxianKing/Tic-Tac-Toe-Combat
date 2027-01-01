@@ -9,7 +9,7 @@
 import {chromium} from 'playwright-core';import fs from 'node:fs/promises';
 const out=process.env.OUT||'avatar-evidence/speed',base=process.env.BASE||'http://127.0.0.1:4173/',profileOnly=!!process.env.PROFILE;
 const SIZES=(process.env.SIZES||'1 v 1 · 2,2 v 2 · 4,10 v 11 · 21').split(',');
-const SECONDS=Number(process.env.SECONDS||5);
+const SECONDS=Number(process.env.SECONDS||4);
 await fs.mkdir(out,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--disable-gpu-vsync','--disable-frame-rate-limit']});
 const report={when:new Date().toISOString(),note:'Software drawing in headless Chrome on a cloud computer, not a phone. Compare rows with each other.',sizes:{},pages:{}};
@@ -53,10 +53,11 @@ const VARIANTS={
  'pixel ratio 1':()=>__TTTC_PERF__.setPixelRatio(1),
 };
 const reset=()=>{__TTTC_PERF__.hide([]);__TTTC_PERF__.plainMaterials(false);__TTTC_PERF__.uniform('uSculptHair',null);__TTTC_PERF__.uniform('uFdOn',null);__TTTC_PERF__.setPixelRatio(Math.min(devicePixelRatio,1.5));};
-const ROUNDS=Number(process.env.ROUNDS||3);
+const ROUNDS=Number(process.env.ROUNDS||2),FRAMES=Number(process.env.FRAMES||3);
+const save=()=>fs.writeFile(out+(profileOnly?'/profile.json':'/report.json'),JSON.stringify({...report,errors},null,1));
 async function benchAll(page,variants){
  // The fight is paused, so every variant draws the same frame; rounds alternate the variants and the median is kept.
- const runs={};for(let r=0;r<ROUNDS;r++)for(const [name,setup] of Object.entries(variants)){await page.evaluate(setup);await page.waitForTimeout(150);const b=await page.evaluate(()=>__TTTC_PERF__.bench(5));await page.evaluate(reset);await page.waitForTimeout(100);(runs[name]??=[]).push(b);}
+ const runs={};for(let r=0;r<ROUNDS;r++)for(const [name,setup] of Object.entries(variants)){await page.evaluate(setup);await page.waitForTimeout(150);const b=await page.evaluate(f=>__TTTC_PERF__.bench(f),FRAMES);await page.evaluate(reset);await page.waitForTimeout(100);(runs[name]??=[]).push(b);}
  const out={};for(const [name,list] of Object.entries(runs)){const ms=list.map(b=>b.ms).sort((a,b)=>a-b);out[name]={ms:ms[Math.floor(ms.length/2)],runs:ms,calls:list[0].calls,triangles:list[0].triangles};}
  return out;
 }
@@ -80,14 +81,14 @@ try{
    row.playing=await measure(page,()=>{},SECONDS);console.log(size,'playing',Math.round(row.playing.fps*10)/10,'fps');
    await page.locator('#view').screenshot({path:`${out}/${n}-fighters.png`}).catch(()=>{});
    await pause(page);row.drawMs=await benchAll(page,VARIANTS);
-   for(const [k,v] of Object.entries(row.drawMs))console.log(size,'·',k,'·',Math.round(v.ms),'ms to draw');
+   for(const [k,v] of Object.entries(row.drawMs))console.log(size,'·',k,'·',Math.round(v.ms),'ms to draw');await save();
   }
   await page.close();
   // Switches that need a fresh page (opponents are random, so each page is compared with its own 'as live').
   for(const [name,query] of Object.entries({'every fighter full body (lighter bodies off)':'&lod=0','lighter bodies from closer':'&lod=near','block fighters (no skins)':'&rig=blocks','earlier opponent looks (no sculpt)':'&noSculpt=1','king old braids':'&hair=braids','king 3x twists (not baked)':'&hair=m3'})){
    const page=await open(query);const size=SIZES.at(-1);const n=await fight(page,size);
    report.pages[name]={fighters:n,census:await page.evaluate(()=>__TTTC_PERF__.census()),playing:await measure(page,()=>{},SECONDS)};await pause(page);
-   report.pages[name].drawMs=await benchAll(page,{'as live':VARIANTS['as live'],'fighters hidden':VARIANTS['fighters hidden']});console.log(name,Math.round(report.pages[name].drawMs['as live'].ms),'ms to draw');
+   report.pages[name].drawMs=await benchAll(page,{'as live':VARIANTS['as live'],'fighters hidden':VARIANTS['fighters hidden']});console.log(name,Math.round(report.pages[name].drawMs['as live'].ms),'ms to draw');await save();
    await page.close();
   }
  }
