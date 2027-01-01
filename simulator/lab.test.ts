@@ -2412,3 +2412,34 @@ test('NAMES-001 every fighter in the picker is named by its fighting style, with
  assert.deepEqual([HADXIAN_SKIN,...SKINS].map(s=>s.label),['Hadxian King · Balanced MMA','MMA all-rounder','Boxer','Muay Thai clinch striker','Kickboxer · outside striker','BJJ grappler','Wrestler','Counter striker','Pressure boxer','Control grappler','Counter grappler']);
  for(const s of SKINS)assert.ok(!/topknot|undercut|chinstrap|mustache|moustache/i.test(s.label),s.label);
 });
+
+// PERF-002..006 (owner 2027-01-01): a lighter game on phones; measured by perf-record.mjs, held by speed-test.mjs.
+import {loadBodyLod,bodyLod,LOD_BODY_VERTICES,LOD_FULL_TRIANGLES,chooseLod,lodDistances} from './body-lod';
+import {createAdaptiveRes,RES_STEPS} from './adaptive-res';
+import {HAIR_GLSL as PERF_HAIR_GLSL} from './sculpt';
+test('PERF-003 lighter bodies are shorter triangle lists over the same body points, with every open edge kept',async()=>{
+ const data=await loadBodyLod(async p=>{const b=readFileSync(new URL('./public/'+p,import.meta.url));return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);},async p=>readFileSync(new URL('./public/'+p,import.meta.url),'utf8'));
+ assert.ok(data&&bodyLod()===data,'lighter bodies load');assert.equal(data!.levels.length,2);
+ const [half,quarter]=data!.levels;assert.ok(Math.abs(half.length/3-LOD_FULL_TRIANGLES/2)<50&&Math.abs(quarter.length/3-LOD_FULL_TRIANGLES/4)<50,'half and quarter the triangles');
+ for(const l of data!.levels){assert.equal(l.length%3,0);assert.ok(l.every(i=>i<LOD_BODY_VERTICES));for(let t=0;t<l.length;t+=3)assert.ok(l[t]!==l[t+1]&&l[t+1]!==l[t+2]&&l[t]!==l[t+2],'no folded triangle');}
+});
+test('PERF-003 a fighter changes body only past a distance, with slack so it never flickers on the line',()=>{
+ const mk=()=>{const full=new T.SkinnedMesh(new T.BufferGeometry(),new T.MeshBasicMaterial());const levels=[0,1].map(()=>{const m=new T.SkinnedMesh(new T.BufferGeometry(),new T.MeshBasicMaterial());m.visible=false;return m;});return {full,levels,level:0};};
+ const b=mk(),[d1,d2]=lodDistances('far');
+ chooseLod([b],d1-1);assert.equal(b.level,0);assert.ok(b.full.visible);
+ chooseLod([b],d1+.1);assert.equal(b.level,0,'inside the slack');chooseLod([b],d1+1);assert.equal(b.level,1);assert.ok(!b.full.visible&&b.levels[0].visible);
+ chooseLod([b],d1-.1);assert.equal(b.level,1,'inside the slack');chooseLod([b],d2+1);assert.equal(b.level,2);assert.ok(b.levels[1].visible&&!b.levels[0].visible);
+ chooseLod([b],1);assert.equal(b.level,0);assert.ok(b.full.visible&&!b.levels[1].visible);
+});
+test('PERF-002 hair and beard noise is skipped below the jaw, after the pixel-size measure',()=>{
+ const i=PERF_HAIR_GLSL.indexOf('vec3 shHairColour');const body=PERF_HAIR_GLSL.slice(i);
+ assert.ok(body.indexOf('fwidth(p.y)')<body.indexOf('if(p.y<1.54)return c;')&&body.indexOf('if(p.y<1.54)return c;')<body.indexOf('shN('),'early return after fwidth, before the noise');
+ assert.ok(!/\/\//.test(PERF_HAIR_GLSL),'no line comments in the shader');
+});
+test('PERF-006 sharpness steps down only after frames stay slow, and back up once there is room',()=>{
+ const seen:number[]=[];const r=createAdaptiveRes(1.5,x=>seen.push(x));let t=0;
+ for(let i=0;i<30;i++)r.frame(40,t+=40);assert.deepEqual(seen,[],'a short slow patch changes nothing');
+ for(let i=0;i<120;i++)r.frame(40,t+=40);assert.equal(seen[0],RES_STEPS[1]);
+ for(let i=0;i<200;i++)r.frame(40,t+=40);assert.equal(r.ratio(),1);
+ for(let i=0;i<900;i++)r.frame(8,t+=8);assert.equal(r.ratio(),1.5,'back to full sharpness');
+});

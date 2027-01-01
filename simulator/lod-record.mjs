@@ -17,9 +17,8 @@ try{
   if(!(await page.evaluate(()=>window.__TTTC_STATE__().playing)))await page.locator('#play').click().catch(()=>{});
   await page.waitForTimeout(n>2?5000:2500);await page.locator('#stop').click().catch(()=>{});await page.waitForTimeout(800);
   if(n===2){
-   for(const [dist,tag] of [[2.5,'2.5m'],[6,'6m'],[10,'10m']])for(const level of [0,1,2]){
-    const url=await page.evaluate(([d,l])=>{__TTTC_PERF__.forceLod(l);return __TTTC_PERF__.snapshot(1,30,d,1.45,d>5?1.0:1.25);},[dist,level]);await save(`opponent-${tag}-level${level}`,url);}
-   for(const level of [0,2]){const url=await page.evaluate(l=>{__TTTC_PERF__.forceLod(l);return __TTTC_PERF__.snapshot(1,30,1.1,1.68,1.62);},level);await save(`opponent-face-level${level}`,url);}
+   for(const [dist,h,focus,tag] of [[2.4,1.45,1.15,'body'],[1.0,1.68,1.64,'face']])for(const level of [0,1,2]){
+    const url=await page.evaluate(([d,h,fy,l])=>{__TTTC_PERF__.forceLod(l);return __TTTC_PERF__.snapshot(1,20,d,h,fy);},[dist,h,focus,level]);await save(`opponent-${tag}-level${level}`,url);}
   }else{
    await page.evaluate(()=>__TTTC_PERF__.forceLod(null));await page.locator('#play').click().catch(()=>{});await page.waitForTimeout(400);await page.locator('#stop').click().catch(()=>{});await page.waitForTimeout(500);
    await save('crowd-lighter-by-distance',await page.evaluate(()=>__TTTC_PERF__.frame()));

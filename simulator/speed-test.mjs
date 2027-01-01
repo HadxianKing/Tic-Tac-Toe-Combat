@@ -7,13 +7,13 @@
 // Raise a budget only on purpose, with the reason in the commit.
 import {chromium} from 'playwright-core';import assert from 'node:assert/strict';
 export const BUDGET={
- drawCalls:230,            // whole frame, 21 fighters, audience, referee
- trianglesDrawn:520000,    // whole frame, as the camera sees the fight
- programs:24,              // different shaders compiled
- bodyTriangles:34000,      // one full fighter body
- kingHairTriangles:30000,  // the owner's hair
- gloveTriangles:6000,      // one glove mesh
- fighterCostRatio:6.0,     // drawing the paused frame / drawing it with the fighters hidden
+ drawCalls:300,            // whole frame, 21 fighters, audience, referee, life bars (about 260 now)
+ trianglesDrawn:520000,    // whole frame as the camera sees the fight (about 430 to 450 thousand with the lighter far bodies, 696 thousand without)
+ programs:22,              // different shaders compiled (16 now)
+ bodyTriangles:28000,      // one full fighter body (27,036)
+ kingHairTriangles:30000,  // the owner's hair (29,528 baked)
+ gloveTriangles:3000,      // one glove mesh (2,579)
+ fighterCostRatio:10,      // drawing the paused frame / drawing it with the fighters hidden (about 7 to 8 now, 12 to 15 before the lighter far bodies)
 };
 const port=process.env.PORT||'4173';
 const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});

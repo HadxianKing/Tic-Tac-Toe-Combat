@@ -184,3 +184,5 @@ phone browser test (browser-test.mjs), `ui:` a control id that must exist on the
 | — | Retreat / spacing test opponent (its pulling away now lives in Defensive / evasive, PF-88) | 2026-12-28 | King |
 | — | Approach + clinch and Active clinch opponents (folded into Clinch attacker) | 2026-12-28 | King |
 | — | MMA and RFC AI + clinch opponents (folded into Characters Default style, PF-98; MMA's fighters use the RFC-based brain as Balanced MMA) | 2026-12-28 | King |
+| PF-260 | Characters | Opponents far from the camera draw a lighter body with their look baked in; your own fighter always keeps its full body | lab:PERF-003 lighter bodies are shorter triangle lists |
+| PF-261 | Presentation | When a big fight runs slow on a phone, the picture gets a little softer until it keeps pace, then sharpens again | lab:PERF-006 sharpness steps down |

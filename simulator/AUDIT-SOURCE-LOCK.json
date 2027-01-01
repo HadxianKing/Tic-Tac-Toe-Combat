@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "53173b054305d5b10f0c49606ec4a5878651e0af",
+  "registerBlob": "657cd6307d3746983e6ba0a82c9e824ab6fdc2b9",
   "files": [
     {
       "path": "academy.ts",
@@ -33,9 +33,17 @@
       ]
     },
     {
-      "path": "anatomy-rig.ts",
-      "blob": "0d5d18155d09b98ec260a2398fae43e5b9f28a89",
+      "path": "adaptive-res.ts",
+      "blob": "6ce448862d22e284d9ae3be858c227513697333e",
       "features": [
+        "Q20"
+      ]
+    },
+    {
+      "path": "anatomy-rig.ts",
+      "blob": "a309f3da40df12a6a24e4e568f4434b404c8e7fe",
+      "features": [
+        "Q20",
         "V03"
       ]
     },
@@ -109,9 +117,10 @@
     },
     {
       "path": "avatar-overlay.ts",
-      "blob": "a57366249f3f4fe2066262fdcaae88104cf8be47",
+      "blob": "7bd86abcb6e9e13289e1793fe14d222d70f4c5cd",
       "features": [
         "M12",
+        "Q20",
         "V03",
         "V05",
         "V15",
@@ -124,6 +133,13 @@
       "blob": "9d524f15f4259152081a5650ef8ed5603d216ef7",
       "features": [
         "Q04"
+      ]
+    },
+    {
+      "path": "body-lod.ts",
+      "blob": "f989f2f8d80b1b9fa2db1d0246f018f5d9ea0ef2",
+      "features": [
+        "Q20"
       ]
     },
     {
@@ -636,7 +652,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "9d1ca9231f8f69c20b5af71425076838b31ebd1e",
+      "blob": "82320cb2f5a613cdb6104d006f325de98bd9fe6a",
       "features": [
         "A09",
         "A10",
@@ -658,6 +674,13 @@
         "C07",
         "C10",
         "V08"
+      ]
+    },
+    {
+      "path": "lod-record.mjs",
+      "blob": "680b8543c3afb7e736b786bfff437941604ba9a7",
+      "features": [
+        "Q20"
       ]
     },
     {
@@ -684,7 +707,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "806142beacc031b7976a8bf5050afaa979265082",
+      "blob": "9d564f8d3ac5cd6057874ac7ebdf935a1ffd270a",
       "features": [
         "A03",
         "A05",
@@ -721,6 +744,7 @@
         "M11",
         "M12",
         "Q04",
+        "Q20",
         "S14",
         "U01",
         "U02",
@@ -806,8 +830,9 @@
     },
     {
       "path": "official.ts",
-      "blob": "f44c4dfe6eb03c5d782247ac01bbf6c21981bf4d",
+      "blob": "7cfa967401d39003e8503f72536ce930afba232f",
       "features": [
+        "Q20",
         "R03"
       ]
     },
@@ -876,6 +901,20 @@
       "features": [
         "Q03",
         "Q06"
+      ]
+    },
+    {
+      "path": "perf-probe.ts",
+      "blob": "ba6bcde53d6834ee78187e48c24e4dd9a815108b",
+      "features": [
+        "Q20"
+      ]
+    },
+    {
+      "path": "perf-record.mjs",
+      "blob": "36ded6c6051a5cf2de0a93da324695682f8078a3",
+      "features": [
+        "Q20"
       ]
     },
     {
@@ -962,8 +1001,9 @@
     },
     {
       "path": "roster-anatomy.ts",
-      "blob": "271142a37a87a94be5efea2492b5a56f8ec8886b",
+      "blob": "da9f46b51e5b421224b400b74dca4729bb892032",
       "features": [
+        "Q20",
         "V01",
         "V03",
         "V20",
@@ -1016,8 +1056,9 @@
     },
     {
       "path": "sculpt.ts",
-      "blob": "ab824ed19eac385536b1317c6c2d8f3fb628dc97",
+      "blob": "98625e7bd520443fb7d92d4a28403208c858519f",
       "features": [
+        "Q20",
         "V20"
       ]
     },
@@ -1111,6 +1152,13 @@
       ]
     },
     {
+      "path": "speed-test.mjs",
+      "blob": "c1303b68c65fc6d2cad46a7c0d1f9c3279aa0469",
+      "features": [
+        "Q20"
+      ]
+    },
+    {
       "path": "stance-brain.ts",
       "blob": "44293e17fcf8ae3e13ac184e46779907e739a6d1",
       "features": [
@@ -1166,6 +1214,13 @@
       "blob": "eb387acd91df85820526a72b01c801b10ede1103",
       "features": [
         "V20"
+      ]
+    },
+    {
+      "path": "tools/perf/lod.py",
+      "blob": "8c99c839b14e4c6e7949f7efaa6d5a35d714ada3",
+      "features": [
+        "Q20"
       ]
     },
     {

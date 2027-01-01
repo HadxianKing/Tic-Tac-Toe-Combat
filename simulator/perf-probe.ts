@@ -62,9 +62,9 @@ export function createPerfProbe(renderer:T.WebGLRenderer,scene:T.Scene,camera:T.
   largest(kind:PerfKind){const out:number[]=[];scene.traverse(o=>{const mesh=o as T.Mesh;if(mesh.isMesh&&perfKind(o)===kind)out.push(triangles(mesh.geometry,o));});return out;},
   /** Forces every opponent's body level (0 full, 1 half, 2 quarter; null by distance). */
   forceLod(level:number|null){forceLod(level);},
-  /** Draws one picture with the camera aimed at fighter i (az degrees round it from its facing line, dist metres away), then puts the camera back. */
+  /** Draws one picture with the camera aimed at fighter i from az degrees round its front, dist metres away, then puts the camera back. */
   snapshot(i:number,az:number,dist:number,height=1.45,focusY=1.2){const lab=game();const p=lab?.position?.(i);if(!p)return null;const save=camera.position.clone(),q=camera.quaternion.clone();
-   const f=new T.Vector3(Math.cos(az*Math.PI/180),0,Math.sin(az*Math.PI/180));camera.position.set(p.x+f.x*dist,height,p.z+f.z*dist);camera.lookAt(p.x,focusY,p.z);camera.updateMatrixWorld();
+   const o=lab?.position?.(i===0?1:0)??p.clone().add(new T.Vector3(1,0,0));const f=new T.Vector3(o.x-p.x,0,o.z-p.z);if(f.lengthSq()<1e-6)f.set(1,0,0);f.normalize().applyAxisAngle(new T.Vector3(0,1,0),az*Math.PI/180);/* az 0 = in front of the fighter, toward the fighter it faces */camera.position.set(p.x+f.x*dist,height,p.z+f.z*dist);camera.lookAt(p.x,focusY,p.z);camera.updateMatrixWorld();
    renderer.render(scene,camera);const url=renderer.domElement.toDataURL('image/jpeg',.92);camera.position.copy(save);camera.quaternion.copy(q);camera.updateMatrixWorld();return url;},
   /** The picture of the game's own view as it is now. */
   frame(){renderer.render(scene,camera);return renderer.domElement.toDataURL('image/jpeg',.92);},

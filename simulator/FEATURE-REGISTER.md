@@ -4,7 +4,7 @@ Generated from FEATURE-REGISTER.json. Update JSON then run `node audit-register.
 
 Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c57fb09c42063b17ff0d2acf23a4b26f`; Avatar test `a6356414c57fb09c42063b17ff0d2acf23a4b26f`. Active simulator + published generic and isolated Avatar branch + review policies + Studio/legacy boundary. Not exhaustive historical chat access; unknowns stay open. I is code presence, not proof of parity.
 
-**147 feature groups** (not a count of individual tests). I: 31 · mixed: 19 · O: 31 · P: 58 · R: 6 · X: 2. No full parity signoff claimed.
+**148 feature groups** (not a count of individual tests). I: 31 · mixed: 20 · O: 31 · P: 58 · R: 6 · X: 2. No full parity signoff claimed.
 
 - I = Implemented (candidate)
 - P = Partial / discrepancy
@@ -226,6 +226,7 @@ Baseline `05e35f1d7e61c50f76562c0c5f2705feff63f7ec`; generic release `a6356414c5
 | Q08 | Release version pin and isolated asset review | P | P | P0 | Main workflow pin generic and Avatar001 separately; release gating and single build later. |
 | Q09 | Single common runtime and no mode-specific mechanical forks | O | O | P0 | Preserve reference feel; separate match policy, rendering, AI targeting; incremental parity, no wholesale substitution. |
 | Q10 | Type checking, strict adapter contract and build validation | P | P | P1 | Vite/tests exist; no full strict tsc gate, normalized metrics API pending. |
+| Q20 | Speed: lighter far opponents, sharpness that follows the phone, and a speed check that fails slower fights | N | I | P1 | Opponents farther than 5.5 m draw a half body and farther than 9 m a quarter body (same points, skin, bones), wearing their look baked into point colours with a plain material; the player's own fighter always keeps the full body and shader. Hair and beard noise is skipped below the jaw. Sharpness steps 1.5, 1.25, 1.0 pixels per point only while frames stay slow, and back up. ?perf measures each part of a frame; speed-test.mjs fails when the 21-fighter frame passes its budgets (draw calls, triangles, shaders, body, hair and glove size, fighter drawing cost against the empty arena). |
 
 ## Release
 
@@ -344,7 +345,7 @@ Every feature has an explicit modeEvidence object in the canonical JSON for duel
 
 ### Existing named test definitions
 
-Source-derived literal-name extraction (284 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
+Source-derived literal-name extraction (288 simulator literals, 1 asset literals); parameterized/dynamic names and browser assertions are additional, and test presence is not pass evidence.
 
 - input bounded and invalid values rejected
 - actual Yuka seek direction and stop radius
@@ -630,4 +631,8 @@ Source-derived literal-name extraction (284 simulator literals, 1 asset literals
 - BUILD-002 a built fighter takes its body from the sculpt or a style and its hair, beard and outfit masks from Model A
 - NAME-004 offensive names are refused, also spaced out, joined, stretched or with look-alike symbols, while real names pass
 - NAMES-001 every fighter in the picker is named by its fighting style, with no look words
+- PERF-003 lighter bodies are shorter triangle lists over the same body points, with every open edge kept
+- PERF-003 a fighter changes body only past a distance, with slack so it never flickers on the line
+- PERF-002 hair and beard noise is skipped below the jaw, after the pixel-size measure
+- PERF-006 sharpness steps down only after frames stay slow, and back up once there is room
 - all 17 registered CC0 clips match source manifest and contain humanoid animation

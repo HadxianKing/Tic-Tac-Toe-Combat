@@ -46,6 +46,12 @@ jobs:
           npm run build -- --base=./
         env:
           TTTC_VANGUARD_GLB: ${{ github.workspace }}/vanguard-source/character-library/characters/vanguard/models/fighter.glb
+      - name: Lab tests and register
+        run: |
+          node audit-register.mjs --check
+          npm test
+        env:
+          TTTC_VANGUARD_GLB: ${{ github.workspace }}/vanguard-source/character-library/characters/vanguard/models/fighter.glb
       - name: Measure
         timeout-minutes: 70
         run: |
