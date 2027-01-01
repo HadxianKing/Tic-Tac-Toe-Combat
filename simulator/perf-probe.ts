@@ -39,8 +39,9 @@ export function createPerfProbe(renderer:T.WebGLRenderer,scene:T.Scene,camera:T.
    else if(!plain&&o.userData.perfMaterial){mesh.material=o.userData.perfMaterial;delete o.userData.perfMaterial;}}});}
  let applyAt=0;
  const probe={
-  start(now:number){if(frames>0)gaps.push(now-prev);else first=now;prev=now;lap0=performance.now();},
-  lap(part:string){if(part==='render'&&sync)renderer.getContext().finish();const t=performance.now();parts[part]=(parts[part]??0)+t-lap0;lap0=t;},
+  // Frame gaps come from the clock, not the frame's own timestamp, which software drawing can hold back.
+  start(_now:number){const now=performance.now();if(frames>0)gaps.push(now-prev);else first=now;prev=now;lap0=now;},
+  lap(part:string){if(part==='render'&&sync){const gl=renderer.getContext();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));}const t=performance.now();parts[part]=(parts[part]??0)+t-lap0;lap0=t;},
   end(){frames++;calls.push(renderer.info.render.calls);tris.push(renderer.info.render.triangles);
    // Fighters are rebuilt when a match loads, so what is hidden is applied again now and then.
    if((hidden.size||plain)&&performance.now()>applyAt){applyAt=performance.now()+500;apply();}},
@@ -61,7 +62,7 @@ export function createPerfProbe(renderer:T.WebGLRenderer,scene:T.Scene,camera:T.
   hide(kinds:PerfKind[]){hidden.clear();kinds.forEach(k=>hidden.add(k));applyAt=0;apply();},
   setSync(on:boolean){sync=on;},
   /** Draws the current frame n times, waiting for each to finish: milliseconds per frame (median). With the fight paused this shows only what drawing costs. */
-  bench(n=6){const gl=renderer.getContext();renderer.render(scene,camera);gl.finish();const t:number[]=[];let c=0,tr=0;for(let i=0;i<n;i++){const a=performance.now();renderer.render(scene,camera);gl.finish();t.push(performance.now()-a);c=renderer.info.render.calls;tr=renderer.info.render.triangles;}t.sort((a,b)=>a-b);return {ms:t[Math.floor(t.length/2)],min:t[0],calls:c,triangles:tr};},
+  bench(n=6){const gl=renderer.getContext(),px=new Uint8Array(4),wait=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);/* reading a pixel back waits for the drawing itself, which finish() alone does not in software drawing */renderer.render(scene,camera);wait();const t:number[]=[];let c=0,tr=0;for(let i=0;i<n;i++){const a=performance.now();renderer.render(scene,camera);wait();t.push(performance.now()-a);c=renderer.info.render.calls;tr=renderer.info.render.triangles;}t.sort((a,b)=>a-b);return {ms:t[Math.floor(t.length/2)],min:t[0],calls:c,triangles:tr};},
   /** Sets a shader value on every fighter material that has it (uSculptHair 0 turns off per-pixel hair and beards, uFdOn 0 the face and skin detail); null puts the game's values back. */
   uniform(name:string,value:number|null){scene.traverse(o=>{const mesh=o as T.Mesh;if(!mesh.isMesh)return;for(const m of Array.isArray(mesh.material)?mesh.material:[mesh.material]){const u=(renderer.properties.get(m) as any)?.uniforms?.[name];if(!u||typeof u.value!=='number')continue;if(value===null){if(u.perfSaved!==undefined){u.value=u.perfSaved;delete u.perfSaved;}}else{if(u.perfSaved===undefined)u.perfSaved=u.value;u.value=value;}}});},
   plainMaterials(on:boolean){plain=on;applyAt=0;apply();},
