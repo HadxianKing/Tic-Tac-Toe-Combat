@@ -64,7 +64,7 @@ const scene=new T.Scene();scene.background=new T.Color(0x202c39);
 const camera=new T.PerspectiveCamera(48,1,.05,50);camera.position.set(4,2.9,5.5);
 const renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));$('view').append(renderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,.95,0);controls.enableDamping=true;controls.minDistance=2.5;controls.maxDistance=24;controls.maxPolarAngle=Math.PI*.46;controls.minPolarAngle=Math.PI*.20;controls.enabled=false;controls.enablePan=false;
-const perf=createPerfProbe(renderer,scene,camera,()=>resize());scene.add(new T.HemisphereLight(0xffffff,0x657584,2.2));const light=new T.DirectionalLight(0xffffff,2);light.position.set(3,5,4);scene.add(light);
+const perf=createPerfProbe(renderer,scene,camera,()=>resize(),()=>lab);scene.add(new T.HemisphereLight(0xffffff,0x657584,2.2));const light=new T.DirectionalLight(0xffffff,2);light.position.set(3,5,4);scene.add(light);
 const arena=createArena(scene),audienceReaction=new AudienceReaction(),arenaAudio=new ArenaAudio();let audienceEnergy=0,audienceKind='ambient',audienceTime=performance.now();
 
 let orbit=false,mode:CameraMode='fixed',calmHeld:{goal:number|null}={goal:null},lastLockOn=true,lockChangedAt=-1e9,azimuth=0,lockSides=true,lockedSide:1|-1=1,anchor=0,followDistance=0,fixedTarget:number|null=null;

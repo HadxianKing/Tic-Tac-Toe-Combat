@@ -75,20 +75,27 @@ export function attachBodyLod(root:T.Object3D):LodBody[]{
   const paint=lodPaint()&&!Array.isArray(o.material)?painted(g,o.material):null;
   const levels=(paint?paint.levels:lighter(g)).map(lg=>{const m=new T.SkinnedMesh(lg,paint?paint.material:o.material as T.Material);m.userData.tttcLod=true;m.name=o.name+' · lighter';m.bindMode=o.bindMode;m.position.copy(o.position);m.quaternion.copy(o.quaternion);m.scale.copy(o.scale);m.frustumCulled=false;m.renderOrder=o.renderOrder;m.bind(o.skeleton,o.bindMatrix);m.visible=false;return m;});
   out.push({full:o,levels,level:0});});
- for(const b of out)for(const m of b.levels)b.full.parent?.add(m);
+ for(const b of out){for(const m of b.levels)b.full.parent?.add(m);live.add(b);}
+ if(forced!==null)for(const b of out)show(b,Math.min(forced,b.levels.length));
  return out;
 }
 /** Distances (metres from the camera) at which a fighter switches to the half and quarter body. */
 export function lodDistances(mode=lodMode()){return mode==='near'?[3.2,6]:[5.5,9];}
 const HYSTERESIS=.4;
+// Diagnostics: every lighter body now in a match, so a recording can force one level on all of them.
+const live=new Set<LodBody>();let forced:number|null=null;
+function show(b:LodBody,want:number){b.level=want;b.full.visible=want===0;b.levels.forEach((m,k)=>m.visible=want===k+1);}
+/** Forces every opponent to one level (0 full, 1 half, 2 quarter), or back to choosing by distance with null. */
+export function forceLod(level:number|null){forced=level;for(const b of live){if(!b.full.parent){live.delete(b);continue;}show(b,level===null?0:Math.min(level,b.levels.length));}}
 export function chooseLod(bodies:LodBody[],distance:number){
  if(!bodies.length)return;const [d1,d2]=lodDistances(),edges=[d1,d2];
  for(const b of bodies){
   let want=distance>d2?2:distance>d1?1:0;want=Math.min(want,b.levels.length);
   // A little slack around each distance, so a fighter standing on the line does not flicker between bodies.
   if(want!==b.level&&Math.abs(distance-edges[Math.min(want,b.level)])<HYSTERESIS)want=b.level;
+  if(forced!==null)want=Math.min(forced,b.levels.length);
   if(want===b.level)continue;
-  b.level=want;b.full.visible=want===0;b.levels.forEach((m,k)=>m.visible=want===k+1);
+  show(b,want);
  }
 }
 let view:T.Vector3|null=null;

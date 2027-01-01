@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {forceLod} from './body-lod';
 // PERF-001: speed measurement, only with ?perf in the page address (never in normal play).
 // Times each part of a frame on the main thread, counts what the renderer draws, sorts every
 // drawn mesh into a kind (bodies, hair, gloves, arena...) and can hide a kind or give fighters a
@@ -27,7 +28,7 @@ export function perfKind(o:T.Object3D):PerfKind{
 }
 function visibleInScene(o:T.Object3D){for(let p:T.Object3D|null=o;p;p=p.parent)if(!p.visible)return false;return true;}
 function triangles(g:T.BufferGeometry,o:T.Object3D){const n=g.index?g.index.count:g.getAttribute('position')?.count??0;const d=g.drawRange.count;const c=Math.min(n,Number.isFinite(d)?d:n);const k=o instanceof T.InstancedMesh?o.count:1;return (o instanceof T.LineSegments||o instanceof T.Line?c/2:c/3)*k;}
-export function createPerfProbe(renderer:T.WebGLRenderer,scene:T.Scene,camera:T.Camera,resize:()=>void=()=>{}){
+export function createPerfProbe(renderer:T.WebGLRenderer,scene:T.Scene,camera:T.PerspectiveCamera,resize:()=>void=()=>{},game:()=>any=()=>null){
  const q=new URLSearchParams(location.search);if(!q.has('perf'))return null;
  let sync=q.get('perf')==='sync';
  let lap0=0,frames=0,first=0,prev=0;const parts:Record<string,number>={},gaps:number[]=[],calls:number[]=[],tris:number[]=[];
@@ -59,6 +60,14 @@ export function createPerfProbe(renderer:T.WebGLRenderer,scene:T.Scene,camera:T.
    return Object.fromEntries(Object.entries(out).map(([k,v])=>[k,{...v,materials:[...v.materials]}]));},
   /** Triangles in each mesh of one kind, whether or not it is showing now (a far fighter's full body still counts). */
   largest(kind:PerfKind){const out:number[]=[];scene.traverse(o=>{const mesh=o as T.Mesh;if(mesh.isMesh&&perfKind(o)===kind)out.push(triangles(mesh.geometry,o));});return out;},
+  /** Forces every opponent's body level (0 full, 1 half, 2 quarter; null by distance). */
+  forceLod(level:number|null){forceLod(level);},
+  /** Draws one picture with the camera aimed at fighter i (az degrees round it from its facing line, dist metres away), then puts the camera back. */
+  snapshot(i:number,az:number,dist:number,height=1.45,focusY=1.2){const lab=game();const p=lab?.position?.(i);if(!p)return null;const save=camera.position.clone(),q=camera.quaternion.clone();
+   const f=new T.Vector3(Math.cos(az*Math.PI/180),0,Math.sin(az*Math.PI/180));camera.position.set(p.x+f.x*dist,height,p.z+f.z*dist);camera.lookAt(p.x,focusY,p.z);camera.updateMatrixWorld();
+   renderer.render(scene,camera);const url=renderer.domElement.toDataURL('image/jpeg',.92);camera.position.copy(save);camera.quaternion.copy(q);camera.updateMatrixWorld();return url;},
+  /** The picture of the game's own view as it is now. */
+  frame(){renderer.render(scene,camera);return renderer.domElement.toDataURL('image/jpeg',.92);},
   hide(kinds:PerfKind[]){hidden.clear();kinds.forEach(k=>hidden.add(k));applyAt=0;apply();},
   setSync(on:boolean){sync=on;},
   /** Draws the current frame n times, waiting for each to finish: milliseconds per frame (median). With the fight paused this shows only what drawing costs. */
