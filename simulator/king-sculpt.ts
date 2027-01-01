@@ -59,7 +59,7 @@ export function kingMaterial(m:T.MeshStandardMaterial){
 }
 /** 1 where the atlas paints the skin and shorts, 0 on the braids (they keep their vertex colour). */
 export function kingAtlasAttribute(count:number){const a=new Float32Array(count).fill(1);if(count===KING_SCULPT_VERTICES)a.fill(0,KING_BRAIDS[0],KING_BRAIDS[1]);return new T.BufferAttribute(a,1);}
-// SCULPT-002 (owner 2026-12-31): realistic hair versions (tools/sculpt/hair2.py). The owner picked m3;
+// SCULPT-002 (owner 2026-12-31): realistic hair versions (tools/sculpt/hair2.py). The owner picked 'baked';
 // ?hair=... in the page address previews another version:
 //  a  Blender strands: guide curves turned into twisted two-strand geometry, with a frizz halo of cards
 //  b  MakeHuman cards: MakeHuman proxy-hair style, each twist a pair of crossed alpha-textured cards
@@ -70,9 +70,9 @@ export function kingAtlasAttribute(count:number){const a=new Float32Array(count)
 //              hair's volume, carrying colour, cut-out and normal maps baked from the twists (tools/sculpt/bakehair.py)
 export const KING_HAIR_VERSIONS=['a','b','c','m1','m2','m3','baked'] as const;
 export type KingHair=typeof KING_HAIR_VERSIONS[number];
-/** The owner picked the corrected 3x mix for his fighter (12-31): it is the default. ?hair= with another
- *  version previews that one, and ?hair=braids shows the earlier braids. */
-export const KING_HAIR_DEFAULT:KingHair='m3';
+/** The owner picked the 3x mix baked into one light hairstyle for his fighter (01-01): it is the default.
+ *  ?hair= with another version previews that one, and ?hair=braids shows the earlier braids. */
+export const KING_HAIR_DEFAULT:KingHair='baked';
 export function kingHairChoice():KingHair|null{
  let h:string|null=null;try{h=new URLSearchParams(globalThis.location?.search??'').get('hair');}catch{}
  if(h==='braids')return null;

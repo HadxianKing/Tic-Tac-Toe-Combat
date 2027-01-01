@@ -2188,9 +2188,9 @@ test('NAME-003 names are cut to length and stripped of anything unsafe to show',
  assert.ok(cleanProfile({first:'123',last:'',fight:''}).errors.length,'a name needs a letter');
 });
 // SCULPT-002 (owner 2026-12-31): realistic hair versions to pick from (king-sculpt.ts, tools/sculpt/hair2.py).
-test('SCULPT-002 each realistic hair version sits on the head, stays light enough for phones and replaces the old braids; the 3x mix is the default',async()=>{
+test('SCULPT-002 each realistic hair version sits on the head, stays light enough for phones and replaces the old braids; the baked 3x hairstyle is the default',async()=>{
  const {KING_HAIR_VERSIONS,KING_BRAIDS,withoutBraids,kingHairChoice}=await import('./king-sculpt');
- assert.equal(kingHairChoice(),'m3','the owner picked the corrected 3x mix (12-31)');
+ assert.equal(kingHairChoice(),'baked','the owner picked the 3x mix baked into one light hairstyle (01-01)');
  const twists:Record<string,number>={};
  for(const v of KING_HAIR_VERSIONS){
   const raw=readFileSync(new URL('./public/models/king-sculpt/king-hair-'+v+'.glb',import.meta.url));

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "registerBlob": "c7ef10a7f1db49a2c9eb5cc70e7fd651fd53d6c7",
+  "registerBlob": "708462ee23ebfe4a2c2e3e8833377293f170b1d1",
   "files": [
     {
       "path": "academy.ts",
@@ -628,7 +628,7 @@
     },
     {
       "path": "king-sculpt.ts",
-      "blob": "7187cf42cefc63f1618da62f35d29781208c5cde",
+      "blob": "528d56fffc54fadcf4949d3ed96d1f4fc245b5a3",
       "features": [
         "V10",
         "V21"
@@ -636,7 +636,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "e2c30db791cd16f97e0fac12b36b5bc9518938ed",
+      "blob": "9d1ca9231f8f69c20b5af71425076838b31ebd1e",
       "features": [
         "A09",
         "A10",
