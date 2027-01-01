@@ -5254,7 +5254,8 @@
    "BUILD-001 a built look lives in its fighter id, keeps the fighter it came from, parts that only go together stay together and Random draws every part",
    "BUILD-001 edited looks are saved on this device per fighter, play wherever that fighter is picked and Default puts the fighter back",
    "BUILD-002 a built fighter takes its body from the sculpt or a style and its hair, beard and outfit masks from Model A",
-   "NAME-004 offensive names are refused, also spaced out, joined, stretched or with look-alike symbols, while real names pass"
+   "NAME-004 offensive names are refused, also spaced out, joined, stretched or with look-alike symbols, while real names pass",
+   "NAMES-001 every fighter in the picker is named by its fighting style, with no look words"
   ],
   "assetTestNames": [
    "all 17 registered CC0 clips match source manifest and contain humanoid animation"
