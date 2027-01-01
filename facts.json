@@ -1,0 +1,89 @@
+{
+ "looks": [
+  {
+   "name": "02-builder-hadxian-default",
+   "id": "you:1.hadxian.king.0.p.o.o.o.2a1a10.o.e4ded4.e9e5dc.o.-.-",
+   "step": "body",
+   "identity": "Model A · Hadxian"
+  },
+  {
+   "name": "03-king-mohawk",
+   "id": "you:1.hadxian.king.0.p.5.o.o.2a1a10.o.e4ded4.e9e5dc.o.-.-",
+   "step": "hair",
+   "identity": "Model A · Hadxian · built"
+  },
+  {
+   "name": "05-step-skin",
+   "id": "you:1.hadxian.king.0.p.5.o.o.2a1a10.o.e4ded4.e9e5dc.o.-.-",
+   "step": "skin",
+   "identity": "Model A · Hadxian · built"
+  },
+  {
+   "name": "06-step-outfit-thai",
+   "id": "you:1.hadxian.king.0.p.5.o.o.2a1a10.3.e4ded4.e9e5dc.o.-.-",
+   "step": "gear",
+   "identity": "Model A · Hadxian · built"
+  },
+  {
+   "name": "07-random-1",
+   "id": "you:1.hadxian.classic.mftiez.f1c9a5.5.o.6.2a1a10.0.8a5a22.2f6fd0.2b2f36.-.-",
+   "step": "gear",
+   "identity": "Model A · built look"
+  },
+  {
+   "name": "07-random-2",
+   "id": "you:1.hadxian.kickboxer.b2etj9.f1c9a5.5.7d7770.7.4f3a1c.4.2d2d2d.15181d.c9a227.ece7dc.-",
+   "step": "gear",
+   "identity": "Model A · built look"
+  },
+  {
+   "name": "07-random-3",
+   "id": "you:1.hadxian.boxer.8vu0d3.c99573.5.8b4828.6.3c5a3a.6.4a4f57.b3262a.3a3f46.-.-",
+   "step": "gear",
+   "identity": "Model A · built look"
+  },
+  {
+   "name": "07-random-4",
+   "id": "you:1.hadxian.undercut.nh3sgp.5e3a26.7.15110f.3.3a5a7a.3.c23a1e.e9e5dc.2a7a4a.b3262a.-",
+   "step": "gear",
+   "identity": "Model A · built look"
+  },
+  {
+   "name": "08-default-again",
+   "id": "you:1.hadxian.king.0.p.o.o.o.2a1a10.o.e4ded4.e9e5dc.o.-.-",
+   "step": "gear",
+   "identity": "Model A · Hadxian"
+  },
+  {
+   "name": "09-random-to-save",
+   "id": "you:1.hadxian.undercut.oji1w0.7a4a30.6.5a3d26.5.2a1a10.2.c9ab55.e9e5dc.24459c.b3262a.-",
+   "step": "gear",
+   "identity": "Model A · built look"
+  },
+  {
+   "name": "11-builder-boxer",
+   "id": "you:1.boxer.boxer.0.855035.0.211b19.3.2a1a10.2.22242b.e9e5dc.b3262a.ece7dc.-",
+   "step": "body",
+   "identity": "Model A · Boxer"
+  },
+  {
+   "name": "12-boxer-edited",
+   "id": "you:1.boxer.boxer.0.855035.0.211b19.3.2a1a10.2.7b2b2b.e9e5dc.b3262a.ece7dc.-",
+   "step": "shorts",
+   "identity": "Model A · built look"
+  }
+ ],
+ "card": "★ You · Team 1 ✎ The Almighty",
+ "customizeButtons": 3,
+ "celebrationLabel": "Own celebration · Cheer",
+ "savedLook": "you:1.hadxian.undercut.oji1w0.7a4a30.6.5a3d26.5.2a1a10.2.c9ab55.e9e5dc.24459c.b3262a.-",
+ "stored": "{\"v\":1,\"looks\":{\"hadxian\":\"you:1.hadxian.undercut.oji1w0.7a4a30.6.5a3d26.5.2a1a10.2.c9ab55.e9e5dc.24459c.b3262a.-\"}}",
+ "matchSkins": [
+  "you:1.hadxian.undercut.oji1w0.7a4a30.6.5a3d26.5.2a1a10.2.c9ab55.e9e5dc.24459c.b3262a.-",
+  "you:1.boxer.boxer.0.855035.0.211b19.3.2a1a10.2.7b2b2b.e9e5dc.b3262a.ece7dc.-",
+  "look:classic:khslt0"
+ ],
+ "nameError": "That name isn't allowed here. Please pick another name.",
+ "errors": [],
+ "shaderErrors": []
+}
