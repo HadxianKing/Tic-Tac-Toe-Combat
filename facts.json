@@ -1,0 +1,16 @@
+{
+ "defaultLabel": "Hadxian \"The Almighty\" King",
+ "defaultHud": "The Almighty",
+ "hudOpponent": "Boxer",
+ "renamed": "Mia \"Storm\" Santos",
+ "renamedHud": "Storm",
+ "card": "★ You · Team 1 ✎ Storm",
+ "cardTitle": "Mia \"Storm\" Santos",
+ "statsNames": [
+  "★ BoxerTeam 2",
+  "★ Muay Thai clinch strikerTeam 2",
+  "Hadxian \"The Almighty\" King (you)Hadxian King · Team 1"
+ ],
+ "youRowWraps": true,
+ "errors": []
+}
