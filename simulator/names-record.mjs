@@ -13,6 +13,9 @@ try{
  facts.defaultLabel=await page.locator('#playerNameButton').getAttribute('data-name');facts.defaultHud=await page.locator('#hudPlayerName').textContent();
  if(facts.defaultLabel!=='Hadxian "The Almighty" King')fail('default name '+facts.defaultLabel);if(facts.defaultHud!=='The Almighty')fail('life bar '+facts.defaultHud);
  await page.screenshot({path:out+'/phone-default-name.png'});
+ // NAME-005: the top of the fight names the opponent you face (a style such as Kickboxer), and changes when the target changes
+ facts.hudOpponent=await page.locator('#targetName').textContent();if(/^(Blue|Target \d+)$/.test(facts.hudOpponent))fail('opponent life bar still '+facts.hudOpponent);
+ await page.locator('#healthhud').screenshot({path:out+'/phone-hud-names.png'});
  await page.locator('#playerNameButton').click();await page.waitForFunction(()=>document.querySelector('#namePanel').open);
  await page.screenshot({path:out+'/phone-name-form-default.png'});
  await page.locator('#playerFirst').fill('Mia');await page.locator('#playerLast').fill('Santos');await page.locator('#playerFight').fill('Storm');

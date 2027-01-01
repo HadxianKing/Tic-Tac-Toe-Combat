@@ -135,7 +135,7 @@
     },
     {
       "path": "browser-test.mjs",
-      "blob": "6e8f0534c6dcfec0277e4fd0199704ee7519dcd8",
+      "blob": "cf203193a4ca1bc314148035db46907b3cc52ded",
       "features": [
         "A10",
         "Q01",
@@ -596,7 +596,7 @@
     },
     {
       "path": "index.html",
-      "blob": "78c5c2803f491d570abfc7146db23ba5ee75bf4a",
+      "blob": "cb0f901bc44c69777a01d4c576089486801aee26",
       "features": [
         "A09",
         "A10",
@@ -684,7 +684,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "50f50f52942135b303fd128a66ad06ac9d1ec90a",
+      "blob": "bbd0ec59ea4ada009d8d75af11cbf4c84426ba98",
       "features": [
         "A03",
         "A05",
@@ -785,7 +785,7 @@
     },
     {
       "path": "names-record.mjs",
-      "blob": "e89e7c078039bddbb7231c5f76ad3e502f0bb9a3",
+      "blob": "a4b191fa55a19d0ce12d1b176bd88c5d545599b1",
       "features": [
         "U08"
       ]
