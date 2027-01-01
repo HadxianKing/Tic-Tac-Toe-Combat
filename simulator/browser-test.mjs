@@ -358,6 +358,7 @@ try{
  // NAME-001..003: your fighter's name, Hadxian "The Almighty" King by default, renamed on the phone and kept after a reload.
  const fullName=()=>page.locator('#playerNameButton').getAttribute('data-name');
  assert.equal(await fullName(),'Hadxian "The Almighty" King');assert.equal(await page.locator('#hudPlayerName').textContent(),'The Almighty');
+ {/* NAME-005: the life bar names the opponent by who they are */const t=await page.locator('#targetName').textContent();assert.ok(t&&!/^(Blue|Target \d+)$/.test(t),'opponent life bar name: '+t);}
  await page.locator('#playerNameButton').click();await page.waitForFunction(()=>document.querySelector('#namePanel').open);
  await page.locator('#playerFirst').fill('');await page.locator('#savePlayerName').click();assert.equal(await page.locator('#playerNameError').isVisible(),true,'an empty first name is refused');
  await page.locator('#playerFirst').fill('Mia');await page.locator('#playerLast').fill('Santos<b>');await page.locator('#playerFight').fill('"Storm"');

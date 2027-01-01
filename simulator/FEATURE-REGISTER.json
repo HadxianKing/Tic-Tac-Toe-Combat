@@ -4429,10 +4429,11 @@
     "arena-rules.ts",
     "index.html",
     "stats-record.mjs",
-    "MATCH-STATS.md"
+    "MATCH-STATS.md",
+    "rematch-record.mjs"
    ],
-   "acceptance": "Every match ends at 5:00 of match time, or sooner when one fighter or one team is left; the stats screen then shows every fighter by name with place, lives remaining, knockouts, revives and time survived, sortable, with details a tap away (strikes thrown and landed by kind, accuracy, damage, takedowns, reversals, ground control, clinch, defenses); the All matches tally adds every finished match by style with wins, win rate and what each style does better; the next match can run by itself after each one. With Teams ticked the screen also totals each team (still in, lives, knockouts, damage, takedowns, ground control, defenses, top fighter) and can sort fighters by team. Every match starts with a 3, 2, 1 count and runs by itself (Watch included); the clock starts when the count ends. In Play mode, after the player has lost every life the fight goes on to watch with a Skip to results button that ends the match there and cuts the stats. No Place column: time alive comes first and the whole list scrolls on a phone. A winner celebrates for about 3 seconds before the stats screen.",
-   "verification": "lab STAT-001..005, STAT-007, STAT-012, STAT-011; stats-record.mjs stills (STAT-006) pending owner review",
+   "acceptance": "Every match ends at 5:00 of match time, or sooner when one fighter or one team is left; the stats screen then shows every fighter by name with place, lives remaining, knockouts, revives and time survived, sortable, with details a tap away (strikes thrown and landed by kind, accuracy, damage, takedowns, reversals, ground control, clinch, defenses); the All matches tally adds every finished match by style with wins, win rate and what each style does better; the next match can run by itself after each one. With Teams ticked the screen also totals each team (still in, lives, knockouts, damage, takedowns, ground control, defenses, top fighter) and can sort fighters by team. Every match starts with a 3, 2, 1 count and runs by itself (Watch included); the clock starts when the count ends. In Play mode, after the player has lost every life the fight goes on to watch with a Skip to results button that ends the match there and cuts the stats. No Place column: time alive comes first and the whole list scrolls on a phone. A winner celebrates for about 3 seconds before the stats screen. Close on the results replays the same lineup with 3, 2, 1; Next match draws a new one.",
+   "verification": "lab STAT-001..005, STAT-007, STAT-012, STAT-011; stats-record.mjs stills (STAT-006) pending owner review; rematch-record.mjs before and after stills",
    "evidence": "King 2026-12-30 (match clock and stats thread); MATCH-STATS.md",
    "modeEvidence": {
     "duel-1v1": "not certified",
