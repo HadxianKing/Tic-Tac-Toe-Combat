@@ -20,7 +20,7 @@ jobs:
         with:
           # Explicitly pinned test build; update only after review.
           # Owner approved 2027-01-01: the fighter's baked realistic hair (PR 73), on top of PR 66-74.
-          ref: af9ae7a7d28362e3a7153665dae53df8e162c3d9
+          ref: f2673536035aa3d2ef831848fcb3e8e7e567b8d3
           persist-credentials: false
       - name: Checkout pinned original Vanguard game asset
         uses: actions/checkout@v4
