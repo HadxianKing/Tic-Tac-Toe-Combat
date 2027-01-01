@@ -636,7 +636,7 @@
     },
     {
       "path": "lab.test.ts",
-      "blob": "fb5683f3290c72c767264e6ac8c70c6ad9458738",
+      "blob": "2cc2716d13e16a21008ffd601452936cdf5073ff",
       "features": [
         "A09",
         "A10",
@@ -650,7 +650,7 @@
     },
     {
       "path": "loadouts.ts",
-      "blob": "572fdae3df4d886f8b54c728a3c858683868115a",
+      "blob": "1da0c4e30bd7485a40723cddf26423feb0b252a4",
       "features": [
         "A04",
         "C02",
@@ -684,7 +684,7 @@
     },
     {
       "path": "main.ts",
-      "blob": "5681e7a5bf62b2662c66c7b06c422c651afaacda",
+      "blob": "dc1d4fe3d29971a4498663b22add77e957df22ce",
       "features": [
         "A03",
         "A05",

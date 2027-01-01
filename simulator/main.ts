@@ -366,7 +366,8 @@ addEventListener('resize',placeJoystick);new ResizeObserver(placeJoystick).obser
 // CTL-011 (owner 2027-01-01): quick repeated taps on the fight area never zoom the page, even on a button that is off while
 // the fighter is down, and if the page does end up zoomed while playing it snaps back to normal size.
 {const inPlay=(t:EventTarget|null)=>t instanceof Element&&!!t.closest('#stage,#controller,#actions,#view')&&!t.closest('select,input,textarea,dialog');let lastTap=0;
- document.addEventListener('touchend',e=>{const now=performance.now();if(inPlay(e.target)&&now-lastTap<350&&e.cancelable)e.preventDefault();lastTap=now;},{passive:false});
+ /* a working button, tab or field keeps its own quick taps; a switched-off button, text or an empty spot can't zoom */const live=(t:EventTarget|null)=>t instanceof Element&&!!t.closest('button:not(:disabled),[role=tab],a,label,summary');
+ document.addEventListener('touchend',e=>{const now=performance.now();if(inPlay(e.target)&&!live(e.target)&&now-lastTap<350&&e.cancelable)e.preventDefault();lastTap=now;},{passive:false});
  document.addEventListener('dblclick',e=>{if(inPlay(e.target))e.preventDefault();},{passive:false});
  document.addEventListener('gesturestart',e=>{if(playing&&inPlay(e.target))e.preventDefault();},{passive:false} as AddEventListenerOptions);
  const vp=document.querySelector('meta[name="viewport"]') as HTMLMetaElement|null,base=vp?.content??'';
